@@ -43,8 +43,8 @@ void sky() {
 		f *= umgebung;                  // Schattenfarbe steuern; Wolken weglassen, damit nichts flackert
 	} else if (auf > 0.0) {
 		vec2 q = vec2(atan(EYEDIR.x, EYEDIR.z) / TAU, auf);
-		// Richtung zur Sonne am Himmel entlang, nach rechts und nach oben. Aus dem Winkelabstand gerechnet spränge sie genau
-		// gegenüber der Sonne von rechts nach links, das gab dort eine senkrechte Kante in den Wolken.
+		// Richtung zur Sonne am Himmel entlang: x zu wachsendem q.x hin (im Bild nach links), y nach oben. Aus dem Winkelabstand
+		// gerechnet spränge x genau gegenüber der Sonne von +1 auf -1, das gab dort eine senkrechte Kante in den Wolken.
 		vec2 quer = normalize(EYEDIR.zx * vec2(1.0, -1.0) + vec2(0.00001, 0.0));
 		vec2 l = vec2(dot(s.xz, quer), s.y * length(EYEDIR.xz) - EYEDIR.y * dot(s.xz, normalize(EYEDIR.xz + vec2(0.00001, 0.0))));
 		l = normalize(l + 0.0001) * vec2(0.25, 1.0);

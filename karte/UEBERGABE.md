@@ -5,7 +5,7 @@ Stand 23.12.2026, Branch `joshua/karte-aussenbezirke`. Für die Session, die hie
 
 ## Wo wir stehen
 
-Fertig, geprüft und gepusht. `main` ist bis `d0fa9c6` eingearbeitet (Fassaden, Balken, Wände, Rennen mit zweimal W). **Noch nicht in `main`:**
+Fertig, neu gebaut, geprüft und gepusht. `main` ist bis `d0fa9c6` eingearbeitet (Fassaden, Balken, Wände, Rennen mit zweimal W). **Noch nicht in `main`:**
 Das entscheidet Joshua, ein Pull Request ist noch nicht offen.
 
 - Wall als Spazierweg mit Lindenallee, Bänken, Laternen, Mauern, Brücken, Tunnelportalen und Gärten.
@@ -15,51 +15,63 @@ Das entscheidet Joshua, ein Pull Request ist noch nicht offen.
 
 ## Letzte Messwerte
 
-| Prüfung | Ergebnis |
-|---|---|
-| `tests/grenze.tscn` | 43.245 Proben, 0 Lücken, Grenze geschlossen. 11.830 Teile am Boden, 0 falsch |
-| `karte/werkstatt/schweben.py` | 726.860 Bauteile, 0 hängen frei |
-| `werkzeuge/pruefen.sh lauf` | Spiel startet ohne Fehler, 12 von 12 Wegen |
-| `werkzeuge/fassaden.sh` Innenstadt | Löcher 208, Lücken 4, Schilder 26, schwebend 0, steckend 5 |
-| `werkzeuge/fassaden.sh` außerhalb | Löcher 13, sonst 0 |
-| Bildrate, 1080p, RTX 4070 Laptop | 101 bis 134 FPS an 7 Stellen, gemessen vor dem Einarbeiten der neuen Wandshader |
+Vorher ist der Stand vor den Nacharbeiten, jetzt der Stand nach dem Neubau.
 
-## Zwischenstand 23.12.2026, abends (halbfertig)
+| Prüfung | Vorher | Jetzt |
+|---|---|---|
+| `tests/grenze.tscn` | 43.245 Proben, 0 Lücken, 11.830 Teile, 0 falsch | 43.245 Proben, 0 Lücken, 11.828 Teile, 0 falsch |
+| `karte/werkstatt/schweben.py` | 726.860 Bauteile, 0 hängen frei | 728.274 Bauteile, 0 hängen frei |
+| `werkzeuge/pruefen.sh lauf` | 12 von 12 Wegen | Spiel startet ohne Fehler, 12 von 12 Wegen |
+| `werkzeuge/fassaden.sh` Innenstadt, Saat 0 | Löcher 178, Lücken 4, Schilder 26, schwebend 0, steckend 5 | Löcher 157, Lücken 4, Schilder 26, schwebend 0, steckend 5 |
+| `werkzeuge/fassaden.sh` außerhalb, Saat 0 | Löcher 15, sonst 0 | Löcher 16, sonst 0 |
+| Gehwege durch Handwagen | 11 Wege und 4 Anschlüsse | 0 (98 Wagen) |
+| Bildrate am Netz, 1080p ohne VSync, RTX 4070 Laptop, 23 Stellen an Wall und Rand | im Mittel 109 bis 214 FPS, langsamste 5 % der Bilder ab 90 FPS | im Mittel 109 bis 207 FPS, langsamste 5 % ab 94 FPS |
+| Bildrate wie oben, 6 Plätze in der Innenstadt | nicht gemessen | im Mittel 90 bis 127 FPS, langsamste 5 % ab 76 FPS |
 
-Die Skripte sind geändert, die Karte ist **noch nicht neu gebaut**. `karte/stadt` und `karte/umland` sind also unverändert, die Messwerte oben gelten weiter.
+Die 157 Löcher sind fast nur harmlose Dachkanten. Ab 4 Treffern waren es 24, jetzt 17. Zwei Meldungen sind neu, (-268, 18) und (-314, 129), beide auf
+Bildern angesehen: Dachkanten, kein Loch. Auch bei (422, -250) meldet der Test noch 4 Treffer, das ist die Dachkante davor, der Schlitz selbst ist zu.
 
-| Thema | Stand |
-|---|---|
-| Bildrate | **Nicht gemessen**, der Laptop lief auf Akku |
-| Löcher 166 → 208 | Geklärt, siehe unten. Alle 332 gemeldeten Stellen sind fotografiert, aber noch **nicht** ausgewertet |
-| Schlitz (-307, 42) | Dem südlichen Seitenschiff von St. Marien fehlt die Westwand. Ergänzt in `marken.py`, ungebaut |
-| Schlitz (422, -250) | Echt: Unter der Wand von Haus 4290 klafft ein Dreieck über dem Dach des Schuppens 4292. **Noch nicht behoben** |
-| Handwagen | Kollision und `HINDER` über `wagen_kol()` in `deko_streuen.py`, ungebaut. Vorher standen 13 von 98 näher als 1 m an einem Gehweg |
-| Fass (440, -141) | `gefaelle()` in `deko_streuen.py`: am Hang einsinken, am steilen Hang weglassen, ungebaut. Regentonnen sind davon nicht erfasst |
-| Beule im Pflaster | Liegt bei (383, 113), rund 2 m hoch. `einebnen()` in `stadtwall.py`, ungebaut |
-| Naht im Himmel | Sonnenrichtung in `himmel.gdshader` neu gerechnet, nach Westen **noch nicht im Bild geprüft** |
+**Warum die Fassadenprüfung 208 statt 166 Löcher meldete:** Fast alles Zufall. Die Sehstrahlen waren nach der laufenden Nummer des Standpunkts versetzt, neue
+Standpunkte am Wall haben alle Strahlen der Stadt verschoben. `tests/fassaden.gd` richtet sie jetzt nach dem Ort. Damit meldet `main` 172 und 174, dieser Branch
+vor den Nacharbeiten 178, 180 und 177 (`FASSADEN_SAAT` 0, 1, 2). Werte nur mit derselben Saat vergleichen.
 
-**Warum 208 statt 166:** Fast alles Zufall. Die Sehstrahlen waren nach der laufenden Nummer des Standpunkts versetzt. Neue Standpunkte am Wall haben damit
-alle Strahlen der Stadt verschoben. `tests/fassaden.gd` richtet sie jetzt nach dem Ort. Damit meldet der Stand von `main` 172 und 174 Löcher, dieser Branch
-178, 180 und 177 (`FASSADEN_SAAT` 0, 1, 2). Neue Vergleichswerte mit Saat 0: Innenstadt Löcher 178, Lücken 4, Schilder 26, steckend 5, außerhalb Löcher 15.
+**Warum es auf Akku 21 bis 28 FPS waren:** Die Grafikkarte lief gedrosselt (975 statt rund 2300 MHz) und ein zweites Spiel lief mit. Am Netz ist nichts zu tun.
 
-**So geht es weiter:** Lochbilder ansehen, (422, -250) schließen, Teilbau und `bauen.sh kacheln probe`, Himmel nach Westen zu allen drei Tageszeiten ansehen,
-einmal neu bauen, alle Prüfungen aus der Tabelle oben wiederholen, Bildrate am Netzteil messen.
+**Ausreißer bei der Bildrate:** Direkt nach den Messungen am Wall lagen Weender Straße und Kornmarkt einmal nur bei 65 bis 68 FPS, in einem zweiten Lauf fielen die langsamsten
+5 % in der Weender Straße auf 54 FPS. Beim ersten Mal wurden 14 statt 10 Mio. Dreiecke gezeichnet, vermutlich waren nach dem Sprung noch Kacheln des vorigen Orts geladen.
+Für sich gemessen trat es in vier Durchgängen nicht mehr auf. Die Ursache ist nicht untersucht.
+
+## Nacharbeiten vom 23.12.2026
+
+- **Löcher:** Alle 332 gemeldeten Stellen sind auf Bildern angesehen. 45 Meldungen an rund 35 Stellen waren echt, der Rest harmlose Dachkanten. Rund 25 Stellen sind zu, die übrigen stehen unten bei „Offen“. Zwei Ursachen: Giebel über einem
+  Nachbardach waren zu schmal gezeichnet (`luecken()` in `geo_in/fas2.py`), und Ziegel verdrehter Dächer lagen bis 0,5 m neben dem Dach (`verwunden()` in `geo_in/bauen.py`).
+- **Einzelfälle:** St. Marien neben dem Turm auf beiden Seiten (`marken.py`), Hardenberger Hof und Auditorium (`gross.py`), Tor bei (82, -544) und Brücke bei
+  (-167, 331) (`walldeko.py`), Firste der Schuppen (`bauen.py`).
+- **Handwagen:** `wagen_kol()` in `deko_streuen.py`, samt Deckel, damit man beim Hinaufspringen nicht hineinfällt.
+- **Fässer und Kisten am Hang:** `einsinken()` in `deko_streuen.py`. Das Fass bei (440, -141) hing an der Talseite 0,79 m in der Luft.
+- **Beule im Pflaster:** lag bei (383, 113). `HUEGEL` und `einebnen()` in `stadtwall.py`.
+- **Naht im Himmel:** Sonnenrichtung in `shader/himmel.gdshader` neu gerechnet.
 
 ## Offen, wichtigstes zuerst
 
-1. **Bildrate am Netzteil nachmessen.** Die letzte Messung ergab 21 bis 28 FPS, aber auf Akku (Grafikkarte bei 975 von 3105 MHz, 21 W) und neben
-   einem zweiten laufenden Spiel. Alte und neue Wandshader waren dabei gleich schnell. Ein Wert am Netz für den Endstand fehlt noch.
-2. **Löcher in der Innenstadt: 166 → 208.** 166 war der Wert nach der Fassadenreparatur. 159 der 208 haben nur einen Treffer. Die 20 stärksten (ab 4 Treffern,
-   vorher 15) sind auf Bildern angesehen: Dachkanten niedriger Schuppen und dunkle Tunnelportale, kein offenes Haus. Die übrigen sind **nicht** einzeln
-   angesehen, und warum es mehr wurden, ist nicht geklärt. Zwei schmale Schlitze sind echt und alt: (422, -250) und (-307, 42).
-3. **Handwagen auf Gehwegen.** 14 Wege führen durch einen `bollerwagen`, z. B. (-172, -51), (111, 124), (219, -299). Er hat keinen Eintrag in `HINDER`
-   (`geo_in/deko_streuen.py`). Mit `kasten_kol(...)` an den beiden Stellen, die ihn setzen, wäre es erledigt. Braucht einen Neubau.
-4. **Kleinteile ohne Kollision:** Kisten, Bänke, Büsche.
-5. **Schönheitsfehler:** Naht im Himmel (senkrechte Kante in den Wolken nach Westen, `shader/himmel.gdshader`), Beule im Pflaster am östlichen Wall,
-   ein Fass am Hang bei (440, -141) steht nicht ganz auf.
-6. **Geschätzt, nicht belegt:** Belag und Geländer des Walls, Abstand der Linden, Form des Bismarckhäuschens. Fotos von 1900 bis 1930 haben wir nicht
+1. **Schmale Schlitze an Dachkanten.** Echt, aber klein, auf Joshuas Wunsch vorerst gelassen: Giebelkanten bei (6, 354) und (90, 251), Traufen bei (63, -256), (222, -554),
+   (-266, -411), (-94, 108) und (-90, 109), Haarrisse bei (67, -418), (-268, -406) und (422, -242). Bei (407, -96) steht ein Stück Zwerchhauswand frei vor dem Dach,
+   bei (180, -537) schaut ein kleines rotes Dach durch ein blaues. An den Türmen der Synagoge (-205, -389) fehlt dem Gesims die Unterseite,
+   von unten sieht man dort einen schmalen Streifen Himmel (`syn_rest()` in `geo_in/gross.py`, Ring bei Höhe 13,0).
+2. **Kleinteile ohne Kollision:** Kisten, Bänke, Büsche.
+3. **Himmel nach einer Stunde Spielzeit:** Godot setzt `TIME` nach 3600 s zurück, die Wolken könnten dann einmal springen. Nur aus dem Code hergeleitet, nicht beobachtet.
+4. **Schräg am Hang:** Bank bei (-102, -427) mit einem Ende rund 1,2 m über dem Boden, Holzstapel bei (412, 177) und (-188, 279), Bank bei (154, 345).
+   Nur gerechnet, nicht angesehen. Sie kommen vermutlich aus `gaerten.py` oder `walldeko.py`.
+5. **Geschätzt, nicht belegt:** Belag und Geländer des Walls, Abstand der Linden, Form des Bismarckhäuschens. Fotos von 1900 bis 1930 haben wir nicht
    gefunden, das Stadtarchiv wäre der nächste Versuch. Abbruch des Walls zwischen Geismartor und Nikolaitor 1894 ist unbestätigt.
+
+## Nach dem Neubau nicht geprüft
+
+- Die 332 gemeldeten Stellen sind nicht noch einmal alle fotografiert, nur die echten Löcher, die Einzelfälle und die zwei neuen Meldungen.
+- Fassadenprüfung nur mit Saat 0. Sie findet nicht alles, im Test waren es 40 von 48 absichtlich entfernten Wandstücken.
+- Handwagen: Der Abstand zu den Wegen ist für alle 98 gerechnet. Dagegenlaufen und Hinaufspringen ist nur an zweien im Spiel getestet, (111, 124) und (382, 36).
+- Himmel nur auf Standbildern zu drei Tageszeiten und nur auf der RTX 4070 Laptop.
+- `bauen.sh kacheln probe` lief nicht, stattdessen Probebauten der ganzen Stadt ohne Umland in einem Ordner außerhalb des Projekts.
 
 ## Gut zu wissen
 

@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Stadtwall, Altstadtrand, Vorstadt und Horizont. Nacharbeiten (Löcher, Handwagen, Himmel) halbfertig, Karte noch nicht neu gebaut, Stand in `karte/UEBERGABE.md` | `joshua/karte-aussenbezirke` |
+| Joshua | Stadtwall, Altstadtrand, Vorstadt und Horizont. Fertig und neu gebaut, noch nicht in `main`, Einzelheiten in `karte/UEBERGABE.md` | `joshua/karte-aussenbezirke` |
 
 ## Zuletzt passiert
 
+- **23.12.2026, Joshua:** Rund 25 Löcher in Giebeln, Dächern und Kirchenwänden sind zu, z. B. an St. Marien. Um Handwagen laufen alle herum, statt hindurch. Der Himmel hat keine Naht mehr,
+  der Pflasterbuckel am östlichen Wall ist weg, Fässer stehen am Hang auf dem Boden. (`karte/stadt`, `karte/werkstatt`, `karte/shader/himmel.gdshader`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Der Wall ist jetzt ein richtiger Spazierweg mit Lindenallee, Bänken, Mauern, Brücken und Gärten. Am äußeren Fuß ist Schluss (Zäune, Hecken,
   Straßensperren), dahinter sieht man die weitere Stadt bis zu den Bergen. Plätze am Altstadtrand sind belebter. (`karte/`, `spiel/spieler.gd`, `spiel/passanten.gd`, `tests/grenze.gd`)
 - **23.12.2026, Joshua:** Rennen geht jetzt mit zweimal schnell W, beim zweiten Mal gedrückt halten. Shift hat keine Funktion mehr. (`spiel/spieler.gd`, `tests/lauf.gd`)
@@ -33,7 +35,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 - Spielziel festlegen: Was macht man in der Stadt?
 - FPS mit F3 messen und hier eintragen, mit Grafikkarte dazu. Bisher: Startplatz in 1080p ohne VSync 104 bis 106 FPS (RTX 4070 Laptop, Joshua).
-  Mit Wall und Umland an 7 Stellen 101 bis 134 FPS. Auf Akku nur 21 bis 28, also am Netzteil messen. Endstand am Netz fehlt noch.
+  Mit Wall und Umland am Netzteil: Innenstadt 90 bis 127 FPS, Wall und Rand 109 bis 207. Auf Akku nur 21 bis 28, also immer am Netzteil messen.
 - **Fassaden, Session A** (Werkstatt, braucht Neubau): 1. Erledigt: `bash werkzeuge/fassaden.sh` prüft die Stadt in 2 Minuten, Innenstadt zuerst. Gut zu wissen:
      - Wichtig sind `loch` (vor allem ab 4 Treffern), `luecke`, `schild`, `schwebt` und `steckt`. `dach` und `spalt` sind nur Stichproben, meist Dachkanten, die man kaum sieht.
      - Bild einer Stelle: den Wert `foto` aus der Liste an `foto.sh` geben. Bei „Man kommt ins Haus hinein“ und „Man läuft durch ein niedriges Dach“ steht unter `weg`, wie man hinkommt.
@@ -44,9 +46,9 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
        keine stadtweiten Zufallsfolgen, Zähler oder Obergrenzen einbauen, sondern `DK=rng(Schlüssel)` je Fassade, Platz oder Gehweg.
      - Unter Linux ist das neue `bauen.sh` noch nicht ausprobiert.
   3. Erledigt: Fassaden repariert. Innenstadt vorher und jetzt, mit demselben Test gemessen: Löcher 840 → 166 (ab 4 Treffern 220 → 15), Lücken 53 → 4, Schilder 86 → 27,
-  schwebend 9 → 0, steckend 10 → 5. Außerhalb: Löcher 64 → 13, Lücken 41 → 0, Schilder 1 → 0. Das sind die neuen Ausgangswerte. Gut zu wissen:
+  schwebend 9 → 0, steckend 10 → 5. Außerhalb: Löcher 64 → 13, Lücken 41 → 0, Schilder 1 → 0. Neue Ausgangswerte nach dem Wall stehen in `karte/UEBERGABE.md`. Gut zu wissen:
      - Die 4 Lücken sind Fehlalarme: Man steht unter dem Portal von St. Johannis (-56, -8) und zwischen Strebepfeilern (462, -80), nicht im Haus.
-     - Die 15 Löcher ab 4 Treffern sind fast nur Dachkanten eng stehender Schuppen, z. B. (88, -522). Offene Häuser sind keine mehr dabei, zwei schmale Schlitze bleiben: (422, -250) und neben dem Tor von St. Marien (-307, 42).
+     - Die 15 Löcher ab 4 Treffern sind fast nur Dachkanten eng stehender Schuppen, z. B. (88, -522). Die beiden Schlitze bei (422, -250) und an St. Marien (-307, 42) sind inzwischen zu.
      - Von den 27 Schildern hängen 19 frei, man sieht sie nur von keinem erreichbaren Platz aus. 8 sitzen dicht hinter einer anderen Wand, z. B. (170, -83).
      - Wände, die in den Daten fehlen, ergänzt `fehlende()` in `geo_in/fas2.py`. Neue Vorbauten in `geo_in/marken.py` brauchen eine eigene Kollision (`sockel()`), sonst läuft man hindurch.
      - Der Durchhang der Firste (`DHG`) ist entfernt: Er bog nur die Firstziegel und riss Walmdächer auf. Wer ihn zurückwill, muss ihn für alle Flächen eines Dachs gemeinsam rechnen.
@@ -57,5 +59,5 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 ## Bekannte Fehler
 
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.
-- 14 Gehwege führen noch durch einen Handwagen, z. B. bei (-172, -51). An Karren und Marktständen gehen die Passanten jetzt vorbei. (Karte, nur Joshua)
+- An einigen Dachkanten sind noch schmale Schlitze zu sehen, z. B. bei (6, 354) und (90, 251). Liste in `karte/UEBERGABE.md`. (Karte, nur Joshua)
 - Kleinteile wie Kisten und Bänke haben keine Kollision (Karte, nur Joshua).

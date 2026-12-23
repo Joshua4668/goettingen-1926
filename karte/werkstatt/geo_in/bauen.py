@@ -126,9 +126,9 @@ lin=lambda c:np.clip(np.asarray(c,float),0,1)**2.2
 UP=np.array([0,0,1.]); FAS=collections.Counter(); SCH=[]
 exec(open('fas2.py').read())
 def verwunden(ringe,o,n,f):
-    """Manche Dachflächen sind leicht verdreht. Gibt zu Punkten (u, v) der Ausgleichsebene den Höhenunterschied zum echten Dach."""
-    if max(np.abs((x-o)@n/n[2]).max() for x in ringe)<.03: return lambda a:np.zeros(len(a))
-    p=np.concatenate([a+(b-a)*np.arange(m)[:,None]/m for x in ringe for a,b in zip(x,np.roll(x,-1,0)) for m in[max(1,int(np.linalg.norm(b-a)/.5))]]); uv=f(p); _,i=np.unique(np.round(uv,2),axis=0,return_index=True); z=((p-o)@n/n[2])[i]; uv=uv[i]
+    """Manche Dachflächen sind leicht verdreht. Gibt zu Punkten (u, v) der Ausgleichsebene den Abstand zum echten Dach, senkrecht zur Ebene."""
+    if max(np.abs((x-o)@n).max() for x in ringe)<.02: return lambda a:np.zeros(len(a))
+    p=np.concatenate([a+(b-a)*np.arange(m)[:,None]/m for x in ringe for a,b in zip(x,np.roll(x,-1,0)) for m in[max(1,int(np.linalg.norm(b-a)/.5))]]); uv=f(p); _,i=np.unique(np.round(uv,2),axis=0,return_index=True); z=((p-o)@n)[i]; uv=uv[i]
     lin_,nah_=LinearNDInterpolator(uv,z),NearestNDInterpolator(uv,z); return lambda a:np.where(np.isnan(q:=lin_(a)),nah_(a),q)
 def dach(T,ring,st):
     r=ring[0]; n=newell(r); 
@@ -142,7 +142,7 @@ def dach(T,ring,st):
             v,ix=ear(q); P=np.c_[v,np.full(len(v),z)]; X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; tri(k,'neutral',P[ix.ravel()],UP,v[ix.ravel()]/1.5,lin((.40,.36,.33)))
             if niedrig: KOL[k].append(P[ix.ravel()])
         return
-    h=np.cross(UP,n); h/=np.linalg.norm(h); v=np.cross(n,h); o=r[0]; f=lambda a:np.c_[(a-o)@h,(a-o)@v]; q=Polygon(f(r),[f(x) for x in ring[1:]]).buffer(0); dz=verwunden([r,*ring[1:]],o,n,f); ab=lambda x,y:o+x*h+y*v+UP*float(dz(np.array([[x,y]]))[0])
+    h=np.cross(UP,n); h/=np.linalg.norm(h); v=np.cross(n,h); o=r[0]; f=lambda a:np.c_[(a-o)@h,(a-o)@v]; q=Polygon(f(r),[f(x) for x in ring[1:]]).buffer(0); dz=verwunden([r,*ring[1:]],o,n,f); ab=lambda x,y:o+x*h+y*v+n*float(dz(np.array([[x,y]]))[0])
     if q.is_empty: return
     if q.geom_type!='Polygon': q=max(q.geoms,key=lambda x:x.area)
     x0,v0,x1,v1=q.bounds; steil=math.degrees(math.acos(st_)); c=np.array(q.exterior.coords); ex=[]; trauf=[]
@@ -153,7 +153,7 @@ def dach(T,ring,st):
     if ex and T['innen']:
         q=unary_union([q]+ex); q=max(teile(q),key=lambda x:x.area)
         for g in ex: a,b_,c,e=g.bounds; viereck(k,'holz',[ab(x,y)-n*.04 for x,y in((a,b_),(a,e),(c,e),(c,b_))],np.array(st['holz'])*.6)   # Unterseite des Überstands
-    if niedrig: w_,ix=dreiecke(q); KOL[k].append((o+w_[:,:1]*h+w_[:,1:2]*v+UP*dz(w_)[:,None])[ix])
+    if niedrig: w_,ix=dreiecke(q); KOL[k].append((o+w_[:,:1]*h+w_[:,1:2]*v+n*dz(w_)[:,None])[ix])
     x0,v0,x1,v1=q.bounds; R_=.33 if T['innen'] else 1.32; nr=max(1,math.ceil((v1-v0)/R_)); gr=rng(T['id']+str(round(x0,1))); mat='schiefer' if st['schiefer'] else 'ziegel'; dc=lin(st['dach']); ph=int(gr.integers(4)); nn=n
     lo=v0+np.arange(nr)*R_; bs=shapely.box(x0-1,lo,x1+1,lo+R_); cut=shapely.intersection(bs,q); PP=[];UU=[];CC=[]; RP=[]
     for i,g in enumerate(cut):
@@ -161,7 +161,7 @@ def dach(T,ring,st):
             if len(s.interiors)==0 and len(s.exterior.coords)==5 and s.convex_hull.area-s.area<1e-3: w_=np.array(s.exterior.coords)[:-1]; ix=np.array([[0,1,2],[0,2,3]])
             else: w_,ix=ear(s)
             X=w_[ix]; fl=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[fl]=ix[fl][:,::-1]; ix=ix.ravel()
-            t=np.clip((w_[:,1]-lo[i])/R_,0,1); P=o+w_[:,:1]*h+w_[:,1:]*v+UP*dz(w_)[:,None]+n*(.03+.075*(1-t) if T['innen'] else 0*t+.03)[:,None]; row=(i+ph)%4 if T['innen'] else 0; uv=np.c_[w_[:,0]/1.6,1-(row+.01+t*(.98 if T['innen'] else 3.98))/4]; PP.append(P[ix]);UU.append(uv[ix]);CC.append(np.broadcast_to(dc*gr.uniform(.86,1.1),(len(ix),3)))
+            t=np.clip((w_[:,1]-lo[i])/R_,0,1); P=o+w_[:,:1]*h+w_[:,1:]*v+n*dz(w_)[:,None]+n*(.03+.075*(1-t) if T['innen'] else 0*t+.03)[:,None]; row=(i+ph)%4 if T['innen'] else 0; uv=np.c_[w_[:,0]/1.6,1-(row+.01+t*(.98 if T['innen'] else 3.98))/4]; PP.append(P[ix]);UU.append(uv[ix]);CC.append(np.broadcast_to(dc*gr.uniform(.86,1.1),(len(ix),3)))
             if T['innen']:
                 e=w_[np.abs(w_[:,1]-lo[i])<1e-6][:,0]
                 if len(e)>1: a,b=e.min(),e.max(); A_=ab(a,lo[i]);B_=ab(b,lo[i]); RP.append(np.array([A_,B_,B_+n*.105,A_,B_+n*.105,A_+n*.105]))
@@ -169,7 +169,7 @@ def dach(T,ring,st):
     if RP: RP=np.concatenate(RP); tri(k,mat,RP,-v,np.full((len(RP),2),.04),dc*.35)
     if not T['innen']: return
     kz=lambda p,q:tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))
-    if hv_ok:=(v1-v0)>1.6 and not st['klein']:
+    if (hv_ok:=(v1-v0)>1.6 and not st['klein']) or st['klein'] and v1-v0>.5:   # Schuppen bekommen nur Firstziegel, sonst bleibt oben ein Schlitz
         rr_=ring[0]
         for pa,pz in zip(rr_,np.roll(rr_,-1,0)):
             L=np.linalg.norm(pz-pa)
@@ -178,7 +178,7 @@ def dach(T,ring,st):
             if flach_ and min(pa[2],pz[2])>rr_[:,2].max()-.15 and kz(pa,pz) not in FIRST:
                 FIRST.add(kz(pa,pz)); m=max(1,int(round(L/1.2))); e=(pz-pa)/L; s_=np.cross(UP,e)
                 for i in range(m): a_,b_=sg(i/m),sg((i+1)/m); ins(k,'first',b_-a_,s_,UP,(a_+b_)/2+UP*.05,dc*gr.uniform(.88,1.08))
-            elif not flach_ and KANTEN[T['id']][kz(pa,pz)]==1 and T['st']['art']!='kirche':
+            elif hv_ok and not flach_ and KANTEN[T['id']][kz(pa,pz)]==1 and T['st']['art']!='kirche':
                 e=pz-pa; e=e if e[2]>0 else -e; b0=pa if pz[2]>pa[2] else pz; x=e/np.linalg.norm(e); aus=np.cross(x,n); mm=np.append((pa+pz)[:2]/2,0); aus=aus if aus[:2]@(mm[:2]-r[:,:2].mean(0))>0 else -aus
                 pt=Point(mm[:2]+aus[:2]*.4)
                 if not any(shapely.intersects(FP[j],pt) and TEILE[j]['ztop']>(pa[2]+pz[2])/2-.5 for j in TF.query(pt) if FP[j] is not T['fp']): ins(k,'balken',e+x*.3,aus*.16,np.cross(x,aus)*.26*(1 if np.cross(x,aus)[2]>0 else -1),b0+e/2-n*.02+aus*.02,lin(st['holz']))

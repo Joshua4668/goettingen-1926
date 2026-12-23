@@ -18,14 +18,23 @@ def freiraum(p,n,mx=16.,start=.35):   # freie Strecke ab Fassade
     return g
 HINDER=[]; PERS=[]
 def person(art,p,f): PERS.append([art,float(p[0]),float(p[1]),math.atan2(f[0],-f[1])])
-def kasten_kol(p,d,n,b,t,h):
+def kasten_kol(p,d,n,b,t,h,deckel=False):   # Deckel: nötig, wo man hinaufspringen kann (gut 1 m), sonst fällt man hinein und steckt fest
     HINDER.append((float(p[0]),float(p[1]),math.hypot(b,t)/2+.45))
     z=boden_(p); q=[np.array([*(p[:2]+d[:2]*sx*b/2+n[:2]*sy*t/2),0]) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]
     for i in range(4): a_,b_=q[i],q[(i+1)%4]; u_,o_=UP*(z-.2),UP*(z+h); KOL[kach(p[0],p[1])].append(np.array([a_+u_,b_+u_,b_+o_,a_+u_,b_+o_,a_+o_]))
+    if deckel: KOL[kach(p[0],p[1])].append(np.array([q[i]+UP*(z+h) for i in(0,1,2,0,2,3)]))
 def wagen_kol(p,d,n,rot,sk=1.):
     """Kollision für den Handwagen samt Deichsel, gedreht wie leg() ihn stellt"""
-    a=math.radians(rot); X=d*math.cos(a)+n*math.sin(a); kasten_kol(p-X*.32*sk,X,-d*math.sin(a)+n*math.cos(a),1.5*sk,.62*sk,.7*sk)
-def gefaelle(p,r=.35): z=hz(p[0]+r*np.array([0,1,-1,0,0]),p[1]+r*np.array([0,0,0,1,-1])); return float(z[0]-z.min())   # so weit hängt am Hang die Talseite in der Luft
+    a=math.radians(rot); X=d*math.cos(a)+n*math.sin(a); kasten_kol(p-X*.32*sk,X,d*math.sin(a)-n*math.cos(a),1.5*sk,.62*sk,.6*sk,True)   # Querachse nach hinten: So zeigen Wände und Deckel nach außen
+def einsinken(p,r=.35):
+    """So tief muss ein Gegenstand am Hang in den Boden, damit auch die Talseite aufsteht. None: zu steil, dort steht nichts."""
+    z=hz(p[0]+r*np.array([0,1,-1,0,0]),p[1]+r*np.array([0,0,0,1,-1])); t=float(z[0]-z.min()); return None if t>.18 else t if t>.06 else 0
+# fas2.py stellt Fässer und Kisten auf Sockelhöhe ans Haus. Am Hang hingen sie in der Luft oder steckten im Boden.
+for k_ in sorted(INS):
+    for t in('fass','kisten'):
+        if not INS[k_].get(t): continue
+        INS[k_][t]=[a for a in INS[k_][t] if einsinken(a[9:11]) is not None]
+        for a in INS[k_][t]: z=boden_(a[9:11])-max(einsinken(a[9:11]),.015); a[11]=z if abs(a[11]-z)>.05 else a[11]
 BAUMP=[]; 
 for k_ in sorted(INS): BAUMP+=[a[9:12] for a in INS[k_]['baum']]
 BT=STRtree([Point(p[:2]) for p in BAUMP]) if BAUMP else None
@@ -55,9 +64,9 @@ GW={ # vor Wohnhäusern und in Gassen
 def gruppe(F,u,name,G,sp,extra=True):
     b,_,T=G[name]; s=float(DK.uniform(.94,1.06))
     for t,x,y,rot,z in T:
-        p=F.p(u+sp*x*s,0,y); w=sp*rot+float(DK.normal(0,2.5)); tief=gefaelle(p)
-        if tief>.18: continue   # am steilen Hang steht nichts
-        leg(t,p,F.d,F.n,w,s,z=(z*s-(tief if tief>.06 else 0)) or None)   # am sanften Hang so tief, dass auch die Talseite aufsteht
+        p=F.p(u+sp*x*s,0,y); w=sp*rot+float(DK.normal(0,2.5)); tief=einsinken(p)
+        if tief is None: continue
+        leg(t,p,F.d,F.n,w,s,z=(z*s-tief) or None)
         if t=='bollerwagen': wagen_kol(p,F.d,F.n,w,s)
     if extra and DK.random()<.08: leg('katze_rot' if DK.random()<.5 else 'katze_grau',F.p(u-sp*(b/2+.15),0,.45),F.d,F.n,float(DK.uniform(-60,60)))
 ZUNFT=['z_brezel','z_stiefel','z_schluessel','z_buch','z_traube','z_schere','z_uhr','z_schild','z_schild']; ZS={'Bäck':'z_brezel','Schuh':'z_stiefel','Buch':'z_buch','Wein':'z_traube','Uhr':'z_uhr','Schneid':'z_schere','Tuch':'z_schere','Eisen':'z_schluessel','Schloss':'z_schluessel','Hut':'z_schild'}

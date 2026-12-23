@@ -118,18 +118,19 @@ def portal(p,n,b,h,zs,B,H_,tor=None,tief=1.4):
     flaeche(k,p,d,n,O.intersection(box(-9,-1.6,9,99)),'holz',lin((.045,.05,.05) if tor is None else tor),-.55)
     if tor is not None: [quader('metall',(v(0,0,-.50))[:2],d[:2],b,.05,zs+h*q,zs+h*q+.08,EIS,k=k) for q in(.22,.62)]
     for x in(-1,1): f=[v(x*B/2,-1.6,0),v(x*B/2,-1.6,-tief),v(x*B/2,H_,-tief),v(x*B/2,H_,0)]; viereck(k,'bruchstein',f if x>0 else f[::-1],BS); KOL[k].append(np.array([f[0],f[1],f[2],f[0],f[2],f[3]]))
+    f=[v(B/2,-1.6,-tief),v(-B/2,-1.6,-tief),v(-B/2,H_,-tief),v(B/2,H_,-tief)]; viereck(k,'bruchstein',f,BS); viereck(k,'bruchstein',f[::-1],np.array(BS)*.4); KOL[k].append(np.array([f[0],f[1],f[2],f[0],f[2],f[3]]))   # Rückwand, wo der Wall niedriger ist als das Tor
     m=v(0,0,-tief/2+.06); quader('stein',m[:2],d[:2],B+.24,tief+.24,zs+H_-.02,zs+H_+.17,DP,True,k=k); q=[v(-B/2,-1.6,.05),v(B/2,-1.6,.05),v(B/2,H_,.05),v(-B/2,H_,.05)]; KOL[k].append(np.array([q[0],q[1],q[2],q[0],q[2],q[3]])); WD['portal_wall']+=1
 def steg(s,a,b,breit,art):
     """Brücke im Zug des Wallwegs von Punkt a bis b"""
     a_,b_=max(a-3,0),min(b+3,len(s.p)-1); j=np.unique(np.r_[np.arange(a_,b_,2),b_]); mi=s.p[(a+b)//2]
     if not im_ausschnitt(*mi): return
-    d0=s.d[(a+b)//2]; n0=s.n[(a+b)//2]; mat,farbe=('holz',(.55,.44,.34)) if art=='eisen' else ('stein',(.80,.75,.67))
+    d0=s.d[(a+b)//2]; n0=s.n[(a+b)//2]; zm=s.z[(a+b)//2]; mat,farbe=('holz',(.55,.44,.34)) if art=='eisen' else ('stein',(.80,.75,.67))
     for i,e in zip(j,j[1:]):
         P=[np.array([*(s.p[q]+s.n[q]*o),s.z[q]+.04]) for q,o in((i,-breit/2),(e,-breit/2),(e,breit/2),(i,breit/2))]; m=(s.p[i]+s.p[e])/2; l=np.linalg.norm(s.p[e]-s.p[i])+.06; quader(mat,m,s.p[e]-s.p[i],l,breit,(s.z[i]-.16,s.z[e]-.16),(s.z[i]+.04,s.z[e]+.04),farbe); KOL[kach(*m)].append(np.array([P[0],P[1],P[2],P[0],P[2],P[3]]))
         for sg in(-1,1):
             r0,r1=s.p[i]+s.n[i]*sg*(breit/2-.10),s.p[e]+s.n[e]*sg*(breit/2-.10); X=np.array([*((r1-r0)/2),(s.z[e]-s.z[i])/2]); h=np.linalg.norm(X[:2]); Mi=np.array([*((r0+r1)/2),(s.z[i]+s.z[e])/2+.04]); KOL[kach(*m)].append(np.array([Mi-X,Mi+X,Mi+X+UP*1.15,Mi-X,Mi+X+UP*1.15,Mi-X+UP*1.15]))
             if art=='eisen': X_=-X if e==j[-1] else X; ins(kach(*m),'gelaender',X_,np.array([-X_[1],X_[0],0])/h,UP,Mi,np.ones(3)); quader('metall',(r0+r1)/2+s.n[i]*sg*.08,r1-r0,l,.12,(s.z[i]-.52,s.z[e]-.52),(s.z[i]+.06,s.z[e]+.06),EIS)
-            else: quader('bruchstein',(r0+r1)/2,r1-r0,l,.34,(s.z[i]-.2,s.z[e]-.2),(s.z[i]+.92,s.z[e]+.92),BS); quader('stein',(r0+r1)/2,r1-r0,l,.46,(s.z[i]+.90,s.z[e]+.90),(s.z[i]+1.04,s.z[e]+1.04),DP)
+            else: quader('bruchstein',(r0+r1)/2,r1-r0,l,.34,(min(s.z[i],zm)-.2,min(s.z[e],zm)-.2),(s.z[i]+.92,s.z[e]+.92),BS); quader('stein',(r0+r1)/2,r1-r0,l,.46,(s.z[i]+.90,s.z[e]+.90),(s.z[i]+1.04,s.z[e]+1.04),DP)
     return mi,d0,n0,a_,b_
 def saeule(p,r,z0,z1,col):
     k=kach(*p); e=[np.array([p[0]+math.cos(q*math.pi/5),p[1]+math.sin(q*math.pi/5)])-np.asarray(p) for q in range(11)]
