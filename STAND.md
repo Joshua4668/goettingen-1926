@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| – | gerade nichts | – |
+| Joshua | Spielfigur mit Joshuas Gesicht. Eingebaut und geprüft, liegt nur auf Joshuas Rechner, bis er das Hochladen freigibt | `joshua/spielfigur-gesicht` |
 
 ## Zuletzt passiert
 
+- **24.12.2026, Joshua:** Die Spielfigur hat jetzt Joshuas Gesicht: Sie blinzelt, schaut umher und bewegt beim Stehen die Miene. Am besten zu sehen, wenn man stehen bleibt und die
+  Kamera herumdreht. (`figuren/kopf`, `figuren/student.glb`, `spiel/spieler.gd`, `tests/spielfigur.gd`)
 - **23.12.2026, Joshua:** Rund 25 Löcher in Giebeln, Dächern und Kirchenwänden sind zu, z. B. an St. Marien. Um Handwagen laufen alle herum, statt hindurch. Der Himmel hat keine Naht mehr,
   der Pflasterbuckel am östlichen Wall ist weg, Fässer stehen am Hang auf dem Boden. (`karte/stadt`, `karte/werkstatt`, `karte/shader/himmel.gdshader`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Der Wall ist jetzt ein richtiger Spazierweg mit Lindenallee, Bänken, Mauern, Brücken und Gärten. Am äußeren Fuß ist Schluss (Zäune, Hecken,

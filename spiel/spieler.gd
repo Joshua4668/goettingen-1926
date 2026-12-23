@@ -11,6 +11,7 @@ const ABSTAND := 3.4
 
 var figur: Node3D
 var teile := {}
+var gesicht: Gesicht
 var kopf: Node3D
 var arm: SpringArm3D
 var kamera: Camera3D
@@ -40,6 +41,8 @@ func _ready() -> void:
 	figur.rotation.y = PI
 	for n in ["Rumpf", "Kopf", "Arm_L", "Arm_R", "Ellbogen_L", "Ellbogen_R", "Bein_L", "Bein_R", "Knie_L", "Knie_R"]:
 		teile[n] = figur.find_child(n, true, false)
+	gesicht = Gesicht.new()
+	teile["Kopf"].add_child(gesicht)
 
 	kopf = Node3D.new()
 	kopf.position.y = 1.68
@@ -124,11 +127,11 @@ func _process(delta: float) -> void:
 	var verstecken := arm.get_hit_length() < 0.7
 	if verstecken != nur_schatten:
 		nur_schatten = verstecken
-		var modus := GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if verstecken:
-			modus = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		for m in figur.find_children("*", "GeometryInstance3D", true, false):
-			m.cast_shadow = modus
+			# Haare und Wimpern werfen sonst keinen Schatten, das soll danach wieder so sein
+			if not m.has_meta("schatten"):
+				m.set_meta("schatten", m.cast_shadow)
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if verstecken else m.get_meta("schatten")
 
 
 func _drehen(teil: String, winkel: float, k: float) -> void:
@@ -141,6 +144,7 @@ func _animieren(delta: float) -> void:
 	var v := Vector2(velocity.x, velocity.z).length()
 	var k := 1.0 - exp(-16.0 * delta)
 	var staerke := clampf(v / GEHEN, 0.0, 1.0)
+	gesicht.steht = v < 0.1
 	var renn := clampf((v - GEHEN) / (RENNEN - GEHEN), 0.0, 1.0)
 	schritt = fmod(schritt + delta * lerpf(5.6, 9.6, renn) * signf(v) * maxf(staerke, 0.2), TAU)
 	var s := sin(schritt)
