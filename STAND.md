@@ -12,6 +12,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 - **23.12.2026, Joshua:** Der Wall ist jetzt ein richtiger Spazierweg mit Lindenallee, Bänken, Mauern, Brücken und Gärten. Am äußeren Fuß ist Schluss (Zäune, Hecken,
   Straßensperren), dahinter sieht man die weitere Stadt bis zu den Bergen. Plätze am Altstadtrand sind belebter. (`karte/`, `spiel/spieler.gd`, `spiel/passanten.gd`, `tests/grenze.gd`)
+- **23.12.2026, Joshua:** Rennen geht jetzt mit zweimal schnell W, beim zweiten Mal gedrückt halten. Shift hat keine Funktion mehr. (`spiel/spieler.gd`, `tests/lauf.gd`)
 - **23.12.2026, Joshua:** Hauswände wirken gealterter: dunklerer Sockel und Spritzwasser unten, Regenstreifen und Altersflecken, Putzstruktur und Textur je Haus verschieden. Ohne Neubau, nur im Shader. (`karte/shader/wand.gdshader`, `karte/skripte/materialien.gd`)
 - **23.12.2026, Joshua:** Häuser sind jetzt dicht: fehlende Giebel, Wände und Dachunterseiten ergänzt, Wände stehen am Hang im Boden. Man läuft nicht mehr durch St. Michael,
   Schuppen oder die Rathaus-Laube, auf niedrige Schuppendächer kann man springen. Verdeckte Schilder sind weg. (`karte/stadt`, `karte/werkstatt`, `tests/fassaden.gd`)
@@ -55,4 +56,5 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 ## Bekannte Fehler
 
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.
+- 14 Gehwege führen noch durch einen Handwagen, z. B. bei (-172, -51). An Karren und Marktständen gehen die Passanten jetzt vorbei. (Karte, nur Joshua)
 - Kleinteile wie Kisten und Bänke haben keine Kollision (Karte, nur Joshua).
