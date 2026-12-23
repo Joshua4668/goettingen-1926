@@ -82,7 +82,7 @@ func _boden(plan: Dictionary) -> int:
 				var t := _strahl(o + Vector3.UP * 0.7, o + Vector3.DOWN * 4.0)
 				geprueft += 1
 				var ab: float = 9.0 if t.is_empty() else o.y - t.position.y
-				if absf(ab) > STEHT[eintrag[0]]:
+				if ab > STEHT[eintrag[0]] or ab < -0.6:
 					schlecht[eintrag[0]] = schlecht.get(eintrag[0], 0) + 1
 					stellen.append("%s %.0f,%.0f %+.2f" % [eintrag[0], o.x, o.z, ab])
 		w.queue_free()

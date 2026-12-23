@@ -111,6 +111,7 @@ def portal(p,n,b,h,zs,B,H_,tor=None,tief=1.4):
     p=np.array([p[0],p[1],zs],float); n=np.array([n[0],n[1],0.]); n/=np.linalg.norm(n); d=np.cross(UP,n); k=kach(p[0],p[1]); O=bogen_(b,h)
     if not im_ausschnitt(p[0],p[1]): return
     flaeche(k,p,d,n,box(-B/2,-1.6,B/2,H_).difference(O),'bruchstein',lin(BS)); ring_=O.buffer(.30,join_style=2).difference(O).intersection(box(-B/2,-1.5,B/2,H_)); flaeche(k,p,d,n,ring_,'stein',lin(DP),.05); v=lambda x,z,y:p+d*x+UP*z+n*y
+    KOL[k].append(np.array([v(-B/2,-1.6,0),v(B/2,-1.6,0),v(B/2,H_,0),v(-B/2,-1.6,0),v(B/2,H_,0),v(-B/2,H_,0)]))   # Öffnung bleibt für den Spieler zu
     c=np.array(O.exterior.coords)[1:-1]
     for a,e in zip(c,c[1:]): viereck(k,'stein',[v(a[0],a[1],.05),v(a[0],a[1],-.55),v(e[0],e[1],-.55),v(e[0],e[1],.05)],(.62,.57,.50))
     viereck(k,'stein',[v(-b/2,-1.6,.05),v(-b/2,-1.6,-.55),v(-b/2,.1,-.55),v(-b/2,.1,.05)][::-1],(.62,.57,.50)); aus_=np.array(O.buffer(.30,join_style=2).exterior.coords)

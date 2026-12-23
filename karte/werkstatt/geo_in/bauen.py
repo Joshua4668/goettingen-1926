@@ -106,7 +106,7 @@ for id_,ps in G.items():
             if q.area/a_>.84 and kz<14.5: wl,rf=satteldach(mr,zb-1.5,ze,1.0)
             else: wl,rf=mansarde(q.simplify(.4),zb-1.5,ze)
             stat['Flachdach umgebaut']+=1
-        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,klein=he<4.0 or (q.area<22 and he<6)))
+        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,klein=(he<4.0 or (q.area<22 and he<6)) and not vorsatz(q,ps)))
 def walm(poly,zb,ze,h):
     r=np.array(poly.exterior.coords)[:-1]; r=r if poly.exterior.is_ccw else r[::-1]; L=[np.hypot(*(r[(i+1)%4]-r[i])) for i in range(4)]; a,b,c,d=np.roll(r,0 if L[0]>L[1] else -1,0); w=min(L); u=(b-a)/max(L); m1=(a+d)/2+u*w*.5; m2=(b+c)/2-u*w*.5; p=lambda q,z:np.array([*q,z])
     return waende(r,zb-1.5,zb+ze),[[np.array([p(a,zb+ze),p(b,zb+ze),p(m2,zb+ze+h),p(m1,zb+ze+h)])],[np.array([p(c,zb+ze),p(d,zb+ze),p(m1,zb+ze+h),p(m2,zb+ze+h)])],[np.array([p(b,zb+ze),p(c,zb+ze),p(m2,zb+ze+h)])],[np.array([p(d,zb+ze),p(a,zb+ze),p(m1,zb+ze+h)])]]
@@ -115,7 +115,7 @@ for id_,poly,ze,hd,art_ in(('REITSTALL',REIT,7.7,9.9,'walm'),('SYNAGOGE',SYT['be
     c=poly.centroid; zb=float(hz([c.x],[c.y])[0]); wl,rf=walm(poly,zb,ze,hd) if art_=='walm' else satteldach(np.array(poly.exterior.coords)[:-1],zb-1.5,zb+ze,.95)
     T=dict(id=id_,wall=wl,roof=rf,fp=poly,zb=zb,innen=True,kirche=False,fn='31001_3000',ztop=zb+ze,neu=True,fest=True); TEILE.append(T); SONDER.append(T)
 print(len(TEILE),'Teile',dict(stat),time.time()-t0)
-_nah=ALT.buffer(VORSTADT); shapely.prepare(_nah); TEILE=[t for t in TEILE if t['id']!=BISMARCK]; FERNE=[t for t in TEILE if not _nah.contains(t['fp'].centroid)]; TEILE=[t for t in TEILE if _nah.contains(t['fp'].centroid)]; INNEN=FERN=_nah   # FERNE: nur einfache Häuser, siehe umland.py
+_nah=ALT.buffer(VORSTADT); shapely.prepare(_nah); TEILE=[t for t in TEILE if t['id'] not in WEG]; FERNE=[t for t in TEILE if not _nah.contains(t['fp'].centroid)]; TEILE=[t for t in TEILE if _nah.contains(t['fp'].centroid)]; INNEN=FERN=_nah   # FERNE: nur einfache Häuser, siehe umland.py
 for t in TEILE: t['aussen']=aussen_(t['fp'].centroid)
 FP=[t['fp'] for t in TEILE]; TF=STRtree(FP); shapely.prepare(FP)
 HAUPT=('Weender Straße','Groner Straße','Lange-Geismar-Straße','Kurze-Geismar-Straße','Theaterstraße','Markt','Johannisstraße','Rote Straße','Kornmarkt','Prinzenstraße','Barfüßerstraße','Jüdenstraße','Düstere Straße','Papendiek','Nikolaistraße','Goetheallee','Wilhelmsplatz','Kurze Straße','Lange Geismarstraße','Kurze Geismarstraße')
