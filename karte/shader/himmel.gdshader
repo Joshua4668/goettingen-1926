@@ -43,8 +43,10 @@ void sky() {
 		f *= umgebung;                  // Schattenfarbe steuern; Wolken weglassen, damit nichts flackert
 	} else if (auf > 0.0) {
 		vec2 q = vec2(atan(EYEDIR.x, EYEDIR.z) / TAU, auf);
-		vec2 sq = vec2(atan(s.x, s.z) / TAU, asin(clamp(s.y, -1.0, 1.0)) / (0.5 * PI));
-		vec2 l = vec2((fract(sq.x - q.x + 0.5) - 0.5) * 4.0, sq.y - q.y);
+		// Richtung zur Sonne am Himmel entlang: x zu wachsendem q.x hin (im Bild nach links), y nach oben. Aus dem Winkelabstand
+		// gerechnet spränge x genau gegenüber der Sonne von +1 auf -1, das gab dort eine senkrechte Kante in den Wolken.
+		vec2 quer = normalize(EYEDIR.zx * vec2(1.0, -1.0) + vec2(0.00001, 0.0));
+		vec2 l = vec2(dot(s.xz, quer), s.y * length(EYEDIR.xz) - EYEDIR.y * dot(s.xz, normalize(EYEDIR.xz + vec2(0.00001, 0.0))));
 		l = normalize(l + 0.0001) * vec2(0.25, 1.0);
 		float strich = textureLod(pinsel, vec2(q.x * 12.0, q.y * 5.0), 0.0).r;
 		f *= 0.97 + 0.06 * textureLod(pinsel, vec2(q.x * 3.0, q.y * 2.0), 0.0).r;               // gemalter Grund

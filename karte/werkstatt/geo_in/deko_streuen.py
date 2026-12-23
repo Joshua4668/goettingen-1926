@@ -18,10 +18,23 @@ def freiraum(p,n,mx=16.,start=.35):   # freie Strecke ab Fassade
     return g
 HINDER=[]; PERS=[]
 def person(art,p,f): PERS.append([art,float(p[0]),float(p[1]),math.atan2(f[0],-f[1])])
-def kasten_kol(p,d,n,b,t,h):
+def kasten_kol(p,d,n,b,t,h,deckel=False):   # Deckel: nötig, wo man hinaufspringen kann (gut 1 m), sonst fällt man hinein und steckt fest
     HINDER.append((float(p[0]),float(p[1]),math.hypot(b,t)/2+.45))
     z=boden_(p); q=[np.array([*(p[:2]+d[:2]*sx*b/2+n[:2]*sy*t/2),0]) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]
     for i in range(4): a_,b_=q[i],q[(i+1)%4]; u_,o_=UP*(z-.2),UP*(z+h); KOL[kach(p[0],p[1])].append(np.array([a_+u_,b_+u_,b_+o_,a_+u_,b_+o_,a_+o_]))
+    if deckel: KOL[kach(p[0],p[1])].append(np.array([q[i]+UP*(z+h) for i in(0,1,2,0,2,3)]))
+def wagen_kol(p,d,n,rot,sk=1.):
+    """Kollision für den Handwagen samt Deichsel, gedreht wie leg() ihn stellt"""
+    a=math.radians(rot); X=d*math.cos(a)+n*math.sin(a); kasten_kol(p-X*.32*sk,X,d*math.sin(a)-n*math.cos(a),1.5*sk,.62*sk,.6*sk,True)   # Querachse nach hinten: So zeigen Wände und Deckel nach außen
+def einsinken(p,r=.35):
+    """So tief muss ein Gegenstand am Hang in den Boden, damit auch die Talseite aufsteht. None: zu steil, dort steht nichts."""
+    z=hz(p[0]+r*np.array([0,1,-1,0,0]),p[1]+r*np.array([0,0,0,1,-1])); t=float(z[0]-z.min()); return None if t>.18 else t if t>.06 else 0
+# fas2.py stellt Fässer und Kisten auf Sockelhöhe ans Haus. Am Hang hingen sie in der Luft oder steckten im Boden.
+for k_ in sorted(INS):
+    for t in('fass','kisten'):
+        if not INS[k_].get(t): continue
+        INS[k_][t]=[a for a in INS[k_][t] if einsinken(a[9:11]) is not None]
+        for a in INS[k_][t]: z=boden_(a[9:11])-max(einsinken(a[9:11]),.015); a[11]=z if abs(a[11]-z)>.05 else a[11]
 BAUMP=[]; 
 for k_ in sorted(INS): BAUMP+=[a[9:12] for a in INS[k_]['baum']]
 BT=STRtree([Point(p[:2]) for p in BAUMP]) if BAUMP else None
@@ -50,7 +63,11 @@ GW={ # vor Wohnhäusern und in Gassen
  'kannen':(2.0,0,[('milchkannen',-.1,.42,0,0),('eimer',.60,.34,0,0)])}
 def gruppe(F,u,name,G,sp,extra=True):
     b,_,T=G[name]; s=float(DK.uniform(.94,1.06))
-    for t,x,y,rot,z in T: leg(t,F.p(u+sp*x*s,0,y),F.d,F.n,sp*rot+float(DK.normal(0,2.5)),s if z==0 else s,z=z*s if z else None)
+    for t,x,y,rot,z in T:
+        p=F.p(u+sp*x*s,0,y); w=sp*rot+float(DK.normal(0,2.5)); tief=einsinken(p)
+        if tief is None: continue
+        leg(t,p,F.d,F.n,w,s,z=(z*s-tief) or None)
+        if t=='bollerwagen': wagen_kol(p,F.d,F.n,w,s)
     if extra and DK.random()<.08: leg('katze_rot' if DK.random()<.5 else 'katze_grau',F.p(u-sp*(b/2+.15),0,.45),F.d,F.n,float(DK.uniform(-60,60)))
 ZUNFT=['z_brezel','z_stiefel','z_schluessel','z_buch','z_traube','z_schere','z_uhr','z_schild','z_schild']; ZS={'Bäck':'z_brezel','Schuh':'z_stiefel','Buch':'z_buch','Wein':'z_traube','Uhr':'z_uhr','Schneid':'z_schere','Tuch':'z_schere','Eisen':'z_schluessel','Schloss':'z_schluessel','Hut':'z_schild'}
 SZENE=collections.Counter()
@@ -70,7 +87,7 @@ def szene(F,u,tf):
     if w_=='baecker': leg('baeckerkarren',p(-.6,2.35),F.d,F.n,6); leg('klapptafel',p(1.6,2.3),F.d,F.n,-14); leg('brotkorb',p(.55,2.35),F.d,F.n,12); person('arbeiter',p(-1.7,1.75),-F.d*0+F.n*.3+F.d); person('dame',p(-.75,1.45),F.n); kasten_kol(p(-.6,2.35),F.d,F.n,1.3,.9,1.3)
     if w_=='kohle': leg('pritschenwagen',p(0,2.95),F.d,F.n,2); leg('kohlensaecke',p(-.55,3.05),F.d,F.n,-6,z=.94); leg('kohlensaecke',p(.45,2.85),F.d,F.n,12,z=.94); leg('kohlenhaufen',p(-1.9,.60),F.d,F.n); leg('schaufel',p(-1.35,.08),F.d,F.n); person('arbeiter',p(-1.2,1.25),-F.d-F.n*.4); kasten_kol(p(0,2.95),F.d,F.n,2.9,1.7,1.4)
     if w_=='umzug': leg('leiterwagen',p(.2,2.7),F.d,F.n,-4); leg('truhe',p(.6,2.7),F.d,F.n,4,z=.81); leg('koffer',p(-.4,2.68),F.d,F.n,70,z=.81); leg('truhe',p(-1.6,.42),F.d,F.n,5); leg('buecherstapel',p(-1.7,.42),F.d,F.n,20,z=.56); leg('koffer',p(1.2,.36),F.d,F.n,-8); leg('stuhl',p(-2.5,.55),F.d,F.n,24); person('student',p(-.7,1.3),F.d*.6+F.n); kasten_kol(p(.2,2.7),F.d,F.n,2.6,1.3,1.5)
-    if w_=='buch': leg('bollerwagen',p(.4,2.3),F.d,F.n,10); leg('buecherstapel',p(.4,2.3),F.d,F.n,25,z=.36); leg('klapptafel',p(-1.2,2.3),F.d,F.n,12); person('bart',p(.3,1.35),F.n)
+    if w_=='buch': leg('bollerwagen',p(.4,2.3),F.d,F.n,10); wagen_kol(p(.4,2.3),F.d,F.n,10); leg('buecherstapel',p(.4,2.3),F.d,F.n,25,z=.36); leg('klapptafel',p(-1.2,2.3),F.d,F.n,12); person('bart',p(.3,1.35),F.n)
 FASS=[x for x in WFR+WFP if x[1]>2.6 and GRENZE.contains(Point(x[0].p(x[1]/2,0,1)[:2]))]; FASS.sort(key=lambda x:(round(float(x[0].o[0]),2),round(float(x[0].o[1]),2)))
 for F,w,he,ge in FASS:
     if MARKT.buffer(1).contains(Point(F.p(w/2,0,1)[:2])) and False: continue
