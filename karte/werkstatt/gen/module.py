@@ -1,4 +1,4 @@
-import bpy,numpy as np; bpy.ops.wm.read_factory_settings(use_empty=True)
+import bpy,os,numpy as np; bpy.ops.wm.read_factory_settings(use_empty=True)
 import geo; geo.STEIN=[1,1,1]
 import stadt; from stadt import *; G=stadt.G; EN=(.93,.90,.82)
 def export(path):
@@ -7,7 +7,7 @@ def export(path):
         for n in [n for n in nt.nodes if n.type not in('BSDF_PRINCIPLED','OUTPUT_MATERIAL')]: nt.nodes.remove(n)
     for o in bpy.data.objects:
         if o.type=='MESH' and o.data.color_attributes: o.data.color_attributes.active_color=o.data.color_attributes['Col']
-    bpy.ops.export_scene.gltf(filepath=path,export_format='GLB',export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(path),export_format='GLB',export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_yup=True)
 def einheit(b,h): G.push(np.diag([1/b,1,1/h,1.]))
 def balken(n,mat):
     G.g=n; e=.10; r_=np.random.default_rng(4 if mat=='holz' else 8); X=[-.5,-.31,-.05,.22,.5] if mat=='holz' else [-.5,0,.5]; J=r_.uniform(-.035,.035,(len(X),2)); J[0]=J[-1]=0
@@ -157,8 +157,8 @@ for n,mt in(('balken','holz'),('stein','stein')):
     G.g=n+'_fern'; G.add(mt,[[(-.5,-1,-.5),(.5,-1,-.5),(.5,-1,.5),(-.5,-1,.5)]],None,(1,1,1) if mt=='holz' else (1,1,1)); G.add(mt,[[(-.5,0,.5),(-.5,-1,.5),(.5,-1,.5),(.5,0,.5)],[(-.5,0,-.5),(.5,0,-.5),(.5,-1,-.5),(-.5,-1,-.5)]],None,(.85,.85,.85))
 G.g='schnitz_fern'; G.add('schnitz',[[(-.5,-1,-.5),(.5,-1,-.5),(.5,-1,.5),(-.5,-1,.5)]],[[(0,1),(1,1),(1,.5),(0,.5)]],(1,1,1))
 G.g='baum_fern'; G.tube('holz',[(0,0,0),(-.05,.05,3.6),(0,0,5.3)],[.34,.2,.12],5,k); krone(12,.80,6)
-exec(open('/home/claude/gen/deko.py').read()); exec(open('/home/claude/gen/grossmod.py').read())
-O=build(G); print({o.name:len(o.data.polygons) for o in O}); export('/home/claude/gen/stadt_module.glb')
+exec(open('deko.py').read()); exec(open('grossmod.py').read())
+O=build(G); print({o.name:len(o.data.polygons) for o in O}); export('stadt_module.glb')
 # --- Marktplatz
 bpy.ops.wm.read_factory_settings(use_empty=True); geo.STEIN=[.88,.95,.82]; geo.MATS.clear(); G.d.clear(); sk=1.12
 haus0=stadt.haus; stadt.BAENKE=(); stadt.boden=lambda:None; stadt.johannis=lambda *a:None; stadt.haus=lambda *a,**k:None; stadt.gehweg=lambda *a:None
@@ -187,4 +187,4 @@ for x,y,rz,w,d in((13,-14.5,-60,2.9,1.5),(14.2,-20.6,-85,2.9,1.5),(8.2,-22.5,24,
 q=build(K)[0]; q.name='kollision-colonly'; q.data.materials.clear()
 while q.data.color_attributes: q.data.color_attributes.remove(q.data.color_attributes[0])
 O=[]
-export('/home/claude/gen/stadt_markt.glb'); print('markt',sum(len(o.data.polygons) for o in O))
+export('stadt_markt.glb'); print('markt',sum(len(o.data.polygons) for o in O))

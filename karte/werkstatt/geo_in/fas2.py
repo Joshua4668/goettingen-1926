@@ -1,5 +1,5 @@
 # ================= Stile, Fassaden, bekannte Häuser =================
-SJ=json.load(open('/home/claude/gen/schilder.json')); TAF=SJ['tafeln']; STRS={k:v for k,v in SJ['strassen'].items() if k not in('Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passage','Am Wochenmarkt','Reitstallstraße','Alte-Wollenweber-Weg')}; RE='/home/claude/recherche/'
+SJ=json.load(open('../gen/schilder.json')); TAF=SJ['tafeln']; STRS={k:v for k,v in SJ['strassen'].items() if k not in('Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passage','Am Wochenmarkt','Reitstallstraße','Alte-Wollenweber-Weg')}; RE='../recherche/'
 from pyproj import Transformer
 _T=Transformer.from_crs(4326,25832,always_xy=True); lok=lambda lon,lat:tuple(np.array(_T.transform(lon,lat))-[E0,N0])
 PAAR=[p for p in json.load(open(RE+'hausdetails.json'))['farbpaare'] if p['id']!='P8']; PW=np.array([{'gut':5.,'möglich':2.2}.get(p['eignung_1926'],.7) for p in PAAR]); PW/=PW.sum()

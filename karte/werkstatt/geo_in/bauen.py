@@ -1,6 +1,6 @@
 import json,os,sys,time,math,zlib,collections,shutil
 from basis import *; from glb import schreibe; import shapely, mapbox_earcut as earcut
-t0=time.time(); OUT='/home/claude/gen/stadt_out'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/kacheln',exist_ok=True); Z0=149.0; K=80
+t0=time.time(); OUT='../gen/stadt_out'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/kacheln',exist_ok=True); Z0=149.0; K=80
 INNEN=ALT.buffer(22); FERN=ALT.buffer(120); BODEN=ALT.buffer(190)
 MARKT=box(23,-31,80,18)
 rng=lambda s:np.random.default_rng(zlib.crc32(s.encode()))
@@ -22,6 +22,8 @@ def teile(g):
 def newell(r): 
     n=np.cross(r,np.roll(r,-1,0)).sum(0); l=np.linalg.norm(n); return n/l if l>1e-9 else np.array([0,0,0.])
 # ---------- Daten vorbereiten
+# Für Häuser math.hypot statt np.hypot: np.hypot rundet je Betriebssystem in der letzten Stelle anders. Gleich große
+# Häuser einer Zeile bekämen dann andere Stile, und über die gemeinsame Zufallsfolge ändert sich das ganze Straßenleben.
 def waende(ring2,zb,zt): # aus Grundriss
     r=np.asarray(ring2); 
     if Polygon(r).exterior.is_ccw is False: r=r[::-1]
@@ -29,15 +31,15 @@ def waende(ring2,zb,zt): # aus Grundriss
 def satteldach(rect,zb,ze,steig=1.15,quer=None):
     r=np.asarray(rect); 
     if not Polygon(r).exterior.is_ccw: r=r[::-1]
-    L=[np.hypot(*(r[(i+1)%4]-r[i])) for i in range(4)]; lang=0 if L[0]>=L[1] else 1
+    L=[math.hypot(*(r[(i+1)%4]-r[i])) for i in range(4)]; lang=0 if L[0]>=L[1] else 1
     if quer is not None: lang=quer
-    a,b,c,d=np.roll(r,-lang,0); w=np.hypot(*(c-b)); h=w/2*steig; m1,m2=(b+c)/2,(a+d)/2; p=lambda q,z:np.array([*q,z])
+    a,b,c,d=np.roll(r,-lang,0); w=math.hypot(*(c-b)); h=w/2*steig; m1,m2=(b+c)/2,(a+d)/2; p=lambda q,z:np.array([*q,z])
     wl=[[np.array([p(a,zb),p(b,zb),p(b,ze),p(a,ze)])],[np.array([p(b,zb),p(c,zb),p(c,ze),p(m1,ze+h),p(b,ze)])],[np.array([p(c,zb),p(d,zb),p(d,ze),p(c,ze)])],[np.array([p(d,zb),p(a,zb),p(a,ze),p(m2,ze+h),p(d,ze)])]]
     rf=[[np.array([p(a,ze),p(b,ze),p(m1,ze+h),p(m2,ze+h)])],[np.array([p(c,ze),p(d,ze),p(m2,ze+h),p(m1,ze+h)])]]; return wl,rf
 def mansarde(q,zb,ze):
     r=np.array(q.exterior.coords)[:-1]; 
     if not q.exterior.is_ccw: r=r[::-1]
-    mr=np.array(q.minimum_rotated_rectangle.exterior.coords); mn=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); d=min(2.6,mn*.3); e=np.roll(r,-1,0)-r; e/=np.linalg.norm(e,axis=1)[:,None]; n=np.stack([-e[:,1],e[:,0]],1); np_=np.roll(n,1,0); b=n+np_; b/=np.maximum((b*n).sum(1),.35)[:,None]; i=r+b*d
+    mr=np.array(q.minimum_rotated_rectangle.exterior.coords); mn=min(math.hypot(*(mr[1]-mr[0])),math.hypot(*(mr[2]-mr[1]))); d=min(2.6,mn*.3); e=np.roll(r,-1,0)-r; e/=np.linalg.norm(e,axis=1)[:,None]; n=np.stack([-e[:,1],e[:,0]],1); np_=np.roll(n,1,0); b=n+np_; b/=np.maximum((b*n).sum(1),.35)[:,None]; i=r+b*d
     if not Polygon(i).is_valid or Polygon(i).area<.15*q.area or not Polygon(i).exterior.is_ccw: return waende(r,zb,ze),[[np.c_[r,np.full(len(r),ze)]]]
     h=d*1.35; rf=[[np.array([[*r[j],ze],[*r[(j+1)%len(r)],ze],[*i[(j+1)%len(r)],ze+h],[*i[j],ze+h]])] for j in range(len(r))]; rf.append([np.c_[i,np.full(len(i),ze+h)]]); return waende(r,zb,ze),rf
 G=collections.defaultdict(list)
@@ -84,7 +86,7 @@ for id_,ps in G.items():
                     if k_.is_valid and k_.geom_type=='Polygon': pl.append(k_); ww,rf=mansarde(k_,zb-1.5,zb+10.5); TEILE.append(dict(id='ECK1617',wall=ww,roof=rf,fp=k_,zb=zb,innen=True,neu=True,kirche=False,fn='31001_1000',ztop=zb+10.5)); print('Eckhaus 16/17',round(k_.area))
                     break
         for q in teile(g):
-            r=np.array(q.exterior.coords)[:-1]; r=r if q.exterior.is_ccw else r[::-1]; E=sorted(((np.hypot(*(b-a)),a,b) for a,b in zip(r,np.roll(r,-1,0))),key=lambda e:-e[0])
+            r=np.array(q.exterior.coords)[:-1]; r=r if q.exterior.is_ccw else r[::-1]; E=sorted(((math.hypot(*(b-a)),a,b) for a,b in zip(r,np.roll(r,-1,0))),key=lambda e:-e[0])
             for L,a,b in E:
                 if L<6.5: continue
                 n=max(1,round(L/8.6)); d=(b-a)/L; nn=np.array([-d[1],d[0]]); T_=10.5
@@ -257,7 +259,7 @@ johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_r
 for T in TEILE:
     if 'gang' in T:
         stat['Durchgang']+=1; v,ix=ear(T['fp']); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])>0; ix[f]=ix[f][:,::-1]; tri(kach(*T['fp'].centroid.coords[0]),'holz',np.c_[v,np.full(len(v),T['gang'])][ix.ravel()],-UP,v[ix.ravel()]/1.6,lin((.45,.36,.28)))
-print('Sonderfronten',{k:v for k,v in FERTIG.items() if isinstance(k,str)}); print(dict(stat)); print('Häuser',time.time()-t0,dict(FAS),{t:sum(len(v[t]) for v in INS.values()) for t in {q for v in INS.values() for q in v}})
+print('Sonderfronten',{k:v for k,v in FERTIG.items() if isinstance(k,str)}); print(dict(stat)); print('Häuser',time.time()-t0,dict(FAS),{t:sum(len(v[t]) for v in INS.values()) for t in dict.fromkeys(q for v in INS.values() for q in v)})   # v[t] legt leere Einträge an: feste Reihenfolge statt Menge, sonst sortiert jeder Neubau anders
 # ---------- Boden 2 m: Farbkanal r=Garten, g=Platten, b=Wasser
 bx=BODEN.bounds; X=np.arange(math.floor(bx[0]/K)*K,math.ceil(bx[2]/K)*K+1,2.);Y=np.arange(math.floor(bx[1]/K)*K,math.ceil(bx[3]/K)*K+1,2.); XX,YY=np.meshgrid(X,Y,indexing='ij'); ZZ=hz(XX,YY); sh=XX.shape
 org=(X[0],Y[0]); ras=lambda:np.zeros((sh[0]*2,sh[1]*2),np.uint8); px=lambda g:np.round((np.asarray(g)[:,::-1]-[org[1],org[0]])*1.0).astype(np.int32)
@@ -319,7 +321,7 @@ MODERN={'Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passa
 gs={{'Goethe-Allee':'Allee (heute Goethe-Allee)'}.get(q,q):v for q,v in gs.items()}
 rand=[[round(x,1),round(-y,1)] for x,y in ALT.buffer(38).simplify(3).exterior.coords]
 json.dump(dict(kachel=K,kacheln=kl,strassen=gs,rand=rand,stat={**stat,'Teile':len(TEILE)}),open(OUT+'/stadt.json','w'),ensure_ascii=False)
-print(dict(NTM)); print(len(kl),'Kacheln',nt,'Dreiecke',dict(ni),'Bäume',nb,time.time()-t0); os.system(f'du -sh {OUT}')
+print(dict(NTM)); print(len(kl),'Kacheln',nt,'Dreiecke',dict(ni),'Bäume',nb,time.time()-t0); print(round(sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)/2**20),'MB',OUT)
 B={}
 for F,w,he,ge in WFR:
     pass

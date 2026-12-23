@@ -1,4 +1,4 @@
-import numpy as np, bpy, math
+import numpy as np, bpy, math, os
 D2=math.pi/180
 TILE=dict(pflaster=2.2,bruchstein=2.6,sandstein=2.4,platten=2.6,putz=3.2,holz=1.6,ziegel=1.6,schiefer=1.3,neutral=1.5,glas=2,blatt=1,wasser=2,metall=1,bronze=1,schilder=1,stoff=1.5,licht=1,stein=2.0,stoffhell=1.5,backstein=1.5,schnitz=1.0,saum=1,schauglas=1,bleiglas=1,glasklar=1,laub=1,tuch=1,pholz=1.6,pmetall=1.5,rauch=1,dampf=1,wirbel=1)
 def T(x=0,y=0,z=0,rz=0,rx=0,ry=0,s=1):
@@ -157,11 +157,11 @@ def material(name):
     vc=nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name='Col'
     texn=dict(stoff='neutral',stoffhell='neutral',blatt=None,glas=None,wasser=None,metall='neutral',bronze='neutral',licht=None,**{k:None for k in('saum','schauglas','bleiglas','glasklar','laub','tuch','pholz','pmetall','rauch','dampf','wirbel','vogel')}).get(name,name)
     if texn:
-        t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f'/home/claude/gen/tex/{texn}.png',check_existing=True)
+        t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(os.path.abspath(f'tex/{texn}.png'),check_existing=True)
         mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1
         nt.links.new(t.outputs[0],mx.inputs[6]); nt.links.new(vc.outputs[0],mx.inputs[7]); nt.links.new(mx.outputs[2],b.inputs['Base Color'])
         if texn!='schilder':
-            n=nt.nodes.new('ShaderNodeTexImage'); n.image=bpy.data.images.load(f'/home/claude/gen/tex/{texn}_n.png',check_existing=True); n.image.colorspace_settings.name='Non-Color'
+            n=nt.nodes.new('ShaderNodeTexImage'); n.image=bpy.data.images.load(os.path.abspath(f'tex/{texn}_n.png'),check_existing=True); n.image.colorspace_settings.name='Non-Color'
             nm=nt.nodes.new('ShaderNodeNormalMap'); nm.inputs[0].default_value=.8; nt.links.new(n.outputs[0],nm.inputs[1]); nt.links.new(nm.outputs[0],b.inputs['Normal'])
     else: nt.links.new(vc.outputs[0],b.inputs['Base Color'])
     if name=='licht': b.inputs['Emission Color'].default_value=(1,.55,.20,1); b.inputs['Emission Strength'].default_value=.9
