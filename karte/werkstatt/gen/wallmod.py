@@ -55,9 +55,9 @@ g('schranke')
 for s in(-1,1): [cyl('holz',(s*.95,q*.34,0),(s*.95,q*.03,1.12),.035,6,H2) for q in(-1,1)]; cyl('holz',(s*.95,-.22,.40),(s*.95,.22,.40),.022,5,H2)
 for z in(.62,1.02): [G.box('holz',(-1.05+.35*(i+.5),-.07,z),(.352,.045,.20),.006,rw(i+(z>.8)),along=0) for i in range(6)]
 G.lathe('metall',[(.085,1.14),(.085,1.17),(.06,1.19)],(.62,-.05,0),8,EI); G.lathe('licht',[(.060,1.19),(.070,1.28),(.055,1.36)],(.62,-.05,0),8,(1.,.45,.25)); G.lathe('metall',[(.075,1.36),(.03,1.42),(.02,1.46)],(.62,-.05,0),8,EI); ring('metall',(.62,-.05,1.46),.055,.008,EI,8,'y')
-g('steinhaufen')
-for i in range(150):
-    r=rz.uniform(0,1)**.6; a=rz.uniform(0,6.28); h_=max(0,(1-r)*.62); x,y=math.cos(a)*r*1.05,math.sin(a)*r*.75; G.push(T(x,y,h_*rz.uniform(.65,1.)+.04,rz=rz.uniform(0,90),rx=rz.uniform(-25,25),ry=rz.uniform(-25,25))); q=rz.uniform(.13,.18); G.box('stein',(0,0,0),(q,q,q*.9),.02,tuple(np.array((.62,.58,.56))*rz.uniform(.8,1.15))); G.pop()
+g('steinhaufen'); G.lathe('stein',[(1.02,-.05),(.80,.14),(.45,.36),(.16,.52),(.001,.55)],n=12,col=(.40,.38,.36),sq=(1.,.72))
+for i in range(64):
+    r=rz.uniform(0,1)**.6; a=rz.uniform(0,6.28); h_=max(0,(1-r)*.62); x,y=math.cos(a)*r*1.05,math.sin(a)*r*.75; G.push(T(x,y,h_*rz.uniform(.88,1.)+.05,rz=rz.uniform(0,90),rx=rz.uniform(-25,25),ry=rz.uniform(-25,25))); q=rz.uniform(.16,.21); G.box('stein',(0,0,0),(q,q,q*.9),.02,tuple(np.array((.62,.58,.56))*rz.uniform(.8,1.15))); G.pop()
 g('sandhaufen'); G.lathe('putz',[(1.05,-.05),(.80,.16),(.45,.42),(.18,.58),(.001,.62)],n=12,col=(.80,.66,.46),sq=(1.15,.9)); cyl('holz',(.45,-.2,.28),(1.05,-.62,1.25),.018,5,H2); G.box('metall',(.42,-.18,.24),(.22,.05,.26),.01,EI)
 g('sperrschild'); [cyl('holz',(s*.42,0,0),(s*.42,0,1.75),.03,6,H2) for s in(-1,1)]; G.box('holz',(0,-.03,1.42),(1.15,.035,.50),.01,(.93,.90,.80)); G.box('holz',(0,-.052,1.42),(1.02,.012,.06),.002,(.25,.22,.22)); G.box('holz',(0,-.052,1.56),(.70,.012,.05),.002,(.25,.22,.22)); G.box('holz',(0,-.052,1.29),(.82,.012,.05),.002,(.62,.18,.14))
 # Gärten hinter den Häusern
