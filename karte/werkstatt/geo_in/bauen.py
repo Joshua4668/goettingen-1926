@@ -1,5 +1,5 @@
 import json,os,sys,time,math,zlib,collections,shutil
-from basis import *; from glb import schreibe; import shapely, mapbox_earcut as earcut
+from basis import *; from glb import schreibe; import shapely, mapbox_earcut as earcut; from scipy.interpolate import LinearNDInterpolator,NearestNDInterpolator
 t0=time.time(); OUT='../gen/stadt_out'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/kacheln',exist_ok=True); Z0=149.0; K=80
 INNEN=ALT.buffer(22); FERN=ALT.buffer(120); BODEN=ALT.buffer(190)
 MARKT=box(23,-31,80,18)
@@ -27,7 +27,7 @@ def newell(r):
 def waende(ring2,zb,zt): # aus Grundriss
     r=np.asarray(ring2); 
     if Polygon(r).exterior.is_ccw is False: r=r[::-1]
-    return [[np.array([[*a,zb],[*b,zb],[*b,zt],[*a,zt]])] for a,b in zip(r,np.roll(r,-1,0)) if np.hypot(*(b-a))>.05]
+    return [[np.array([[*a,zb],[*b,zb],[*b,zt],[*a,zt]])] for a,b in zip(r,np.roll(r,-1,0)) if np.hypot(*(b-a))>.01]
 def satteldach(rect,zb,ze,steig=1.15,quer=None):
     r=np.asarray(rect); 
     if not Polygon(r).exterior.is_ccw: r=r[::-1]
@@ -122,17 +122,24 @@ LAD=[(.24,.38,.30),(.62,.24,.16),(.26,.34,.42),(.22,.32,.26),(.50,.36,.20)]; ECK
 lin=lambda c:np.clip(np.asarray(c,float),0,1)**2.2
 UP=np.array([0,0,1.]); FAS=collections.Counter(); SCH=[]
 exec(open('fas2.py').read())
+def verwunden(ringe,o,n,f):
+    """Manche Dachflächen sind leicht verdreht. Gibt zu Punkten (u, v) der Ausgleichsebene den Höhenunterschied zum echten Dach."""
+    if max(np.abs((x-o)@n/n[2]).max() for x in ringe)<.03: return lambda a:np.zeros(len(a))
+    p=np.concatenate([a+(b-a)*np.arange(m)[:,None]/m for x in ringe for a,b in zip(x,np.roll(x,-1,0)) for m in[max(1,int(np.linalg.norm(b-a)/.5))]]); uv=f(p); _,i=np.unique(np.round(uv,2),axis=0,return_index=True); z=((p-o)@n/n[2])[i]; uv=uv[i]
+    lin_,nah_=LinearNDInterpolator(uv,z),NearestNDInterpolator(uv,z); return lambda a:np.where(np.isnan(q:=lin_(a)),nah_(a),q)
 def dach(T,ring,st):
     r=ring[0]; n=newell(r); 
     if n[2]<0: n=-n; r=r[::-1]
     k=kach(*r[:,:2].mean(0)); st_=n[2]
     if st_<.05: return
+    e=np.concatenate([r+(np.roll(r,-1,0)-r)*t for t in(0,.25,.5,.75)]); niedrig=(e[:,2]-hz(e[:,0],e[:,1])).min()<1.8   # Schuppen am Hang: aufs Dach kann man steigen, durch nicht
     if st_>.985:
         q=Polygon(r[:,:2],[x[:,:2] for x in ring[1:]]).buffer(0); z=r[:,2].mean()
         for q in teile(q):
             v,ix=ear(q); P=np.c_[v,np.full(len(v),z)]; X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; tri(k,'neutral',P[ix.ravel()],UP,v[ix.ravel()]/1.5,lin((.40,.36,.33)))
+            if niedrig: KOL[k].append(P[ix.ravel()])
         return
-    h=np.cross(UP,n); h/=np.linalg.norm(h); v=np.cross(n,h); o=r[0]; f=lambda a:np.c_[(a-o)@h,(a-o)@v]; q=Polygon(f(r),[f(x) for x in ring[1:]]).buffer(0)
+    h=np.cross(UP,n); h/=np.linalg.norm(h); v=np.cross(n,h); o=r[0]; f=lambda a:np.c_[(a-o)@h,(a-o)@v]; q=Polygon(f(r),[f(x) for x in ring[1:]]).buffer(0); dz=verwunden([r,*ring[1:]],o,n,f); ab=lambda x,y:o+x*h+y*v+UP*float(dz(np.array([[x,y]]))[0])
     if q.is_empty: return
     if q.geom_type!='Polygon': q=max(q.geoms,key=lambda x:x.area)
     x0,v0,x1,v1=q.bounds; steil=math.degrees(math.acos(st_)); c=np.array(q.exterior.coords); ex=[]; trauf=[]
@@ -140,19 +147,21 @@ def dach(T,ring,st):
         if abs(a[1]-v0)<.12 and abs(b[1]-v0)<.12 and abs(b[0]-a[0])>.8:
             m=o+h*(a[0]+b[0])/2+v*v0; hinaus=-v[:2]/np.linalg.norm(v[:2]); pt=Point(m[:2]+hinaus*.45)
             if not any(shapely.intersects(FP[j],pt) and TEILE[j]['ztop']>m[2]-Z0*0-.6 for j in TF.query(pt) if FP[j] is not T['fp']): ex.append(box(min(a[0],b[0])-.12,v0-.48,max(a[0],b[0])+.12,v0+.02)); trauf.append((min(a[0],b[0]),max(a[0],b[0]),hinaus))
-    if ex and T['innen']: q=unary_union([q]+ex); q=max(teile(q),key=lambda x:x.area)
+    if ex and T['innen']:
+        q=unary_union([q]+ex); q=max(teile(q),key=lambda x:x.area)
+        for g in ex: a,b_,c,e=g.bounds; viereck(k,'holz',[ab(x,y)-n*.04 for x,y in((a,b_),(a,e),(c,e),(c,b_))],np.array(st['holz'])*.6)   # Unterseite des Überstands
+    if niedrig: w_,ix=dreiecke(q); KOL[k].append((o+w_[:,:1]*h+w_[:,1:2]*v+UP*dz(w_)[:,None])[ix])
     x0,v0,x1,v1=q.bounds; R_=.33 if T['innen'] else 1.32; nr=max(1,math.ceil((v1-v0)/R_)); gr=rng(T['id']+str(round(x0,1))); mat='schiefer' if st['schiefer'] else 'ziegel'; dc=lin(st['dach']); ph=int(gr.integers(4)); nn=n
-    DHG=min(.38,(x1-x0)*.022)*(.6+.8*rng(T['id']+'hang').random()) if T['innen'] and not T['kirche'] and not st.get('keine') else 0
     lo=v0+np.arange(nr)*R_; bs=shapely.box(x0-1,lo,x1+1,lo+R_); cut=shapely.intersection(bs,q); PP=[];UU=[];CC=[]; RP=[]
     for i,g in enumerate(cut):
         for s in teile(g):
             if len(s.interiors)==0 and len(s.exterior.coords)==5 and s.convex_hull.area-s.area<1e-3: w_=np.array(s.exterior.coords)[:-1]; ix=np.array([[0,1,2],[0,2,3]])
             else: w_,ix=ear(s)
             X=w_[ix]; fl=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[fl]=ix[fl][:,::-1]; ix=ix.ravel()
-            t=np.clip((w_[:,1]-lo[i])/R_,0,1); P=o+w_[:,:1]*h+w_[:,1:]*v-UP*(DHG*4*np.clip((w_[:,0]-x0)/(x1-x0),0,1)*(1-np.clip((w_[:,0]-x0)/(x1-x0),0,1))*np.clip((w_[:,1]-v0)/(v1-v0),0,1))[:,None]+n*(.03+.075*(1-t) if T['innen'] else 0*t+.03)[:,None]; row=(i+ph)%4 if T['innen'] else 0; uv=np.c_[w_[:,0]/1.6,1-(row+.01+t*(.98 if T['innen'] else 3.98))/4]; PP.append(P[ix]);UU.append(uv[ix]);CC.append(np.broadcast_to(dc*gr.uniform(.86,1.1),(len(ix),3)))
+            t=np.clip((w_[:,1]-lo[i])/R_,0,1); P=o+w_[:,:1]*h+w_[:,1:]*v+UP*dz(w_)[:,None]+n*(.03+.075*(1-t) if T['innen'] else 0*t+.03)[:,None]; row=(i+ph)%4 if T['innen'] else 0; uv=np.c_[w_[:,0]/1.6,1-(row+.01+t*(.98 if T['innen'] else 3.98))/4]; PP.append(P[ix]);UU.append(uv[ix]);CC.append(np.broadcast_to(dc*gr.uniform(.86,1.1),(len(ix),3)))
             if T['innen']:
                 e=w_[np.abs(w_[:,1]-lo[i])<1e-6][:,0]
-                if len(e)>1: a,b=e.min(),e.max(); A_=o+a*h+lo[i]*v;B_=o+b*h+lo[i]*v; RP.append(np.array([A_,B_,B_+n*.105,A_,B_+n*.105,A_+n*.105]))
+                if len(e)>1: a,b=e.min(),e.max(); A_=ab(a,lo[i]);B_=ab(b,lo[i]); RP.append(np.array([A_,B_,B_+n*.105,A_,B_+n*.105,A_+n*.105]))
     if PP: tri(k,mat,np.concatenate(PP),n,np.concatenate(UU),np.concatenate(CC))
     if RP: RP=np.concatenate(RP); tri(k,mat,RP,-v,np.full((len(RP),2),.04),dc*.35)
     if not T['innen']: return
@@ -162,7 +171,7 @@ def dach(T,ring,st):
         for pa,pz in zip(rr_,np.roll(rr_,-1,0)):
             L=np.linalg.norm(pz-pa)
             if L<.7: continue
-            flach_=abs(pz[2]-pa[2])<.06*L; sg=lambda s:pa+(pz-pa)*s-UP*(DHG*4*s*(1-s))
+            flach_=abs(pz[2]-pa[2])<.06*L; sg=lambda s:pa+(pz-pa)*s
             if flach_ and min(pa[2],pz[2])>rr_[:,2].max()-.15 and kz(pa,pz) not in FIRST:
                 FIRST.add(kz(pa,pz)); m=max(1,int(round(L/1.2))); e=(pz-pa)/L; s_=np.cross(UP,e)
                 for i in range(m): a_,b_=sg(i/m),sg((i+1)/m); ins(k,'first',b_-a_,s_,UP,(a_+b_)/2+UP*.05,dc*gr.uniform(.88,1.08))
@@ -171,22 +180,22 @@ def dach(T,ring,st):
                 pt=Point(mm[:2]+aus[:2]*.4)
                 if not any(shapely.intersects(FP[j],pt) and TEILE[j]['ztop']>(pa[2]+pz[2])/2-.5 for j in TF.query(pt) if FP[j] is not T['fp']): ins(k,'balken',e+x*.3,aus*.16,np.cross(x,aus)*.26*(1 if np.cross(x,aus)[2]>0 else -1),b0+e/2-n*.02+aus*.02,lin(st['holz']))
     for a,b,hin in trauf:
-        if not st['klein'] and b-a>1.5: p=o+h*(a+b)/2+v*(v0-.02)+n*.02; x=np.r_[h[:2],0]; q_=np.r_[hin,0]; ins(k,'rinne',(x if np.cross(q_,x)[2]>0 else -x)*(b-a+.1),-q_,UP,p+q_*.07-UP*.05,lin((.62,.64,.64)))
+        if not st['klein'] and b-a>1.5: p=ab((a+b)/2,v0-.02)+n*.02; x=np.r_[h[:2],0]; q_=np.r_[hin,0]; ins(k,'rinne',(x if np.cross(q_,x)[2]>0 else -x)*(b-a+.1),-q_,UP,p+q_*.07-UP*.05,lin((.62,.64,.64)))
     for a,b,hin in trauf: # Traufbrett
-        p=o+h*(a+b)/2+v*(v0+.02)-n*.02; x=np.r_[h[:2],0]; L=b-a+.24; ins(k,'balken',x*L,np.r_[-hin,0]*.08 if False else np.cross(UP,x)*.08,UP*.17,p,lin(st['holz']))
+        p=ab((a+b)/2,v0+.02)-n*.02; x=np.r_[h[:2],0]; L=b-a+.24; ins(k,'balken',x*L,np.r_[-hin,0]*.08 if False else np.cross(UP,x)*.08,UP*.17,p,lin(st['holz']))
     if st['klein'] or st['art']=='kirche': return
     lang=x1-x0; hv=v1-v0; zw=False
     if trauf and not st.get('keine') and st['zwerch'] and 34<steil<68 and lang>5.4 and hv>3.4 and FERTIG[('zw',T['id'])]<1:
-        a,b,hin=trauf[0]; dx=np.r_[-hin[1],hin[0],0]; u=(a+b)/2+(b-a-4.2)*(float(gr.choice([-.42,.42])) if lang>8 else 0); u=(a+(b-a)*st['zwu'][0] if hin@(h[:2])*0+1 else u) if st.get('zwu') else u; P=o+u*h+(v0+.48)*v; pt=Point(P[:2]+hin*3); j_=TN.query_nearest(pt); f_=min(1,(b-a-1.2)/3.6)*(st['zwu'][1] if st.get('zwu') else 1)
+        a,b,hin=trauf[0]; dx=np.r_[-hin[1],hin[0],0]; u=(a+b)/2+(b-a-4.2)*(float(gr.choice([-.42,.42])) if lang>8 else 0); u=(a+(b-a)*st['zwu'][0] if hin@(h[:2])*0+1 else u) if st.get('zwu') else u; P=ab(u,v0+.48); pt=Point(P[:2]+hin*3); j_=TN.query_nearest(pt); f_=min(1,(b-a-1.2)/3.6)*(st['zwu'][1] if st.get('zwu') else 1)
         if NAMSTR[j_[0]][1].distance(pt)<11 and hv*math.sin(math.radians(steil))>2.6: FERTIG[('zw',T['id'])]+=1; zw=True; ins(k,'zwerch',dx*f_,np.r_[-hin,0],UP*min(1,.25*hv*math.sin(math.radians(steil))),P+np.r_[hin*(.02+min(.34,st['vor']*2)),0],lin(np.clip(np.array(st['inf'])*1.02,0,1)))
     if trauf and not zw and not st.get('keine') and 36<steil<66 and lang>4.5 and hv>4.6 and gr.random()<.62:
         m=min(5,int(lang//3.3)); hin=trauf[0][2]; dx=np.r_[-hin[1],hin[0]]
         for i in range(m):
             u=x0+lang*(i+.5)/m; vv=v0+1.25
-            if q.contains(box(u-.9,vv-.2,u+.9,vv+2.9)): P=o+u*h+vv*v; ins(k,'gaube',np.r_[dx,0],np.r_[-hin,0],UP,P,lin(st['inf']))
+            if q.contains(box(u-.9,vv-.2,u+.9,vv+2.9)): P=ab(u,vv); ins(k,'gaube',np.r_[dx,0],np.r_[-hin,0],UP,P,lin(st['inf']))
     if hv>3 and lang>3 and gr.random()<.42:
         u=x0+lang*gr.uniform(.2,.8); vv=v1-gr.uniform(.6,1.4)
-        if q.contains(Point(u,vv)): P=o+u*h+vv*v; ins(k,'schornstein',h if abs(h[2])<.1 else (1,0,0),np.cross(UP,h),UP,P,(1,1,1))
+        if q.contains(Point(u,vv)): P=ab(u,vv); ins(k,'schornstein',h if abs(h[2])<.1 else (1,0,0),np.cross(UP,h),UP,P,(1,1,1))
 STI={}; GF=collections.defaultdict(list)
 for T in TEILE: GF[T['id']].append(T)
 for T in sorted(TEILE,key=lambda T:-T['fp'].area):
@@ -253,7 +262,7 @@ for T in TEILE:
     for w in T['roof']:
         for p,q in zip(w[0],np.roll(w[0],-1,0)): KANTEN[T['id']][tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))]+=1
 for i,T in enumerate(TEILE):
-    for w in T['wall']: wand(T,w,T['st'])
+    for w in waende_von(T): wand(T,w,T['st'])
     for w in T['roof']: dach(T,w,T['st'])
 johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_rest()
 for T in TEILE:

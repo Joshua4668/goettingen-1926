@@ -67,7 +67,11 @@ class Fas:
         elif typ=='auslage': s.schau.append((u,b))
         elif typ in('fenster','fensterstein'): (s.fen.append(u) if z<1.4 else s.ofen.append((u,z)))
         ins(s.k,typ,s.d*b,-s.n*t,UP*h,s.p(u,z,y,z+.05),lin(c))
+    def versperrt(s,u,tief,z):
+        """Steht bis tief Meter vor dieser Stelle der Wand ein anderes Haus, das bis zur Höhe z reicht?"""
+        a=s.o[:2]+s.d[:2]*u; l=LineString([a+s.n[:2]*.15,a+s.n[:2]*tief]); return any(TEILE[j]['ztop']>s.o[2]+z-.3 for j in TF.query(l,predicate='intersects'))
     def bild(s,mat,uv,u,z,b,h,y=.06,brett=None):
+        if mat=='schilder2' and sum(s.versperrt(u+q*b,1.5,z) for q in(-.4,0,.4))>1: return   # hinter dem Nachbarhaus sieht es niemand
         q=[s.p(u-b/2,z-h/2,y,z),s.p(u+b/2,z-h/2,y,z),s.p(u+b/2,z+h/2,y,z),s.p(u-b/2,z+h/2,y,z)]; a,b_,c,d=uv; e=.0004; UV=np.array([(a+e,d-e),(c-e,d-e),(c-e,b_+e),(a+e,b_+e)]); ix=[0,1,2,0,2,3]; tri(s.k,mat,np.array(q)[ix],s.n,UV[ix],(1,1,1))
         if brett is not None: s.balken(u-b/2-.05,z,u+b/2+.05,z,h+.10,y-.012,brett)
     def frei(s,u0,z0,u1,z1): return not any(u0<b[2] and u1>b[0] and z0<b[3] and z1>b[1] for b in s.bel)
@@ -150,7 +154,9 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
                 key=next((k for k in LADK if TAF[k]['text'].startswith(st['schild'])),None) if st['schild'] else LADK[int(r.integers(len(LADK)))]
                 if key and TAF[key]['art']!='wandschrift' or st['schild']: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec)
                 elif key: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec)
-                if r.random()<.38 and not kn: F.modul('markise',c,2.62,B-.7,1,MAR[int(r.integers(4))],y=.1)
+                if r.random()<.38 and not kn:
+                    c_=MAR[int(r.integers(4))]
+                    if not any(F.versperrt(c+q*(B/2-.35),1.3,2.6) for q in(-1,1)): F.modul('markise',c,2.62,B-.7,1,c_,y=.1)
                 for s_ in(-1,1):
                     if r.random()<.24: e=EMA[int(r.integers(len(EMA)))]; F.bild('schilder2',TAF[e]['u'],c+s_*(B/2-.34),1.55+r.uniform(-.1,.2),.40,.53,.14)
                 platz+=[(c+s_*(B/2-.8),'laden') for s_ in(-1,1)]
@@ -167,8 +173,12 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
                 F.balken(a_,.52,b_,.52,.24,.11,hz_); F.balken(a_,ge-.14,b_,ge-.14,.22,.09,hz_)
                 for i in range(n):
                     if i!=di: F.balken(a_+B*i+.1,2.52,a_+B*(i+1)-.1,2.52,.13,.065,hz_)
-            if di>=0 and r.random()<.16: F.modul('wandlampe',a_+B*(di+.5)+.95,2.25)
-        if r.random()<(.16 if laden else .03) or st.get('ausl'): F.modul('ausleger',u0+.35 if r.random()<.5 else u1-.35,ge-.55 if ng else 2.6,1,1,BUNT[int(r.integers(5))],y=.05)
+            if di>=0 and r.random()<.16:
+                u=next((q for q in(a_+B*(di+.5)+.95,a_+B*(di+.5)-.95) if u0+.15<q<u1-.15),None)   # rechts neben der Tür, am Hausende links
+                if u is not None: F.modul('wandlampe',u,2.25)
+        if r.random()<(.16 if laden else .03) or st.get('ausl'):
+            uu=[u0+.35,u1-.35] if r.random()<.5 else [u1-.35,u0+.35]; c_=BUNT[int(r.integers(5))]; uu=[u for u in uu if not F.versperrt(u,1.4,ge)]
+            if uu: F.modul('ausleger',uu[0],ge-.55 if ng else 2.6,1,1,c_,y=.05)
         if platz and F.strd>3.6:
             for x,t in platz:
                 if False:
@@ -188,8 +198,8 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
             q=r.random()
             if q<.07: F.modul('efeu',u0+w*r.uniform(.3,.7),0,min(w*.8,4.5),min(he,7),y=.02)
             elif q<.13: F.modul('fass' if r.random()<.5 else 'kisten',u0+w*.2,0,y=.5)
-            elif q<.18: e=EMA[int(r.integers(len(EMA)))]; F.bild('schilder2',TAF[e]['u'],u0+w*.5,1.7,.7,.93,.04)
-            elif q<.20: e=f'amt{int(r.integers(4))}'; F.bild('schilder2',TAF[e]['u'],u0+w*.5,1.9,.60,.28,.04)
+            elif q<.18: e=EMA[int(r.integers(len(EMA)))]; F.sicht and F.bild('schilder2',TAF[e]['u'],u0+w*.5,1.7,.7,.93,.04)
+            elif q<.20: e=f'amt{int(r.integers(4))}'; F.sicht and F.bild('schilder2',TAF[e]['u'],u0+w*.5,1.9,.60,.28,.04)
         if F.sicht and w>5.5 and he>6 and zq<4 and r.random()<.22 and typ in('verputzt','klassik','backstein','klein'):
             e=WSCH[int(r.integers(len(WSCH)))]; b=min(w-1.2,6.5); zz=he-1.1
             F.bild('schilder2',TAF[e]['u'],(u0+u1)/2,zz,b,b/6.4,.02); F.bel.append((u0,zz-.7,u1,zz+.7))
@@ -295,15 +305,67 @@ def st_boden(T,o,d,n,x0,x1):
     m=max(1,int(math.ceil((x1-x0)/2.))); u=np.linspace(x0,x1,m+1); p0=o[:2]+d[:2]*u[:,None]-n[:2]*.05; p1=o[:2]+d[:2]*u[:,None]+n[:2]*1.05; z0=hz(p0[:,0],p0[:,1])+.02; z1=hz(p1[:,0],p1[:,1])+.02
     for i in range(m):
         P=np.array([[*p0[i],z0[i]],[*p0[i+1],z0[i+1]],[*p1[i+1],z1[i+1]],[*p1[i],z1[i]]]); C=np.array([1,1,0,0])[:,None]*np.ones(3); ix=[0,1,2,0,2,3]; k=kach(*P[:,:2].mean(0)); S[k]['bodensaum'].append((P[ix],np.broadcast_to(UP,(6,3)),np.zeros((6,2)),C[ix]))
+def verdeckt(T,o,d,n,w,zb):
+    """Der Teil einer Wand, vor dem wirklich ein Nachbarhaus steht, in Wandkoordinaten (u, Höhe über zb).
+    Gemessen 2 cm vor der Wand unter dem Dach des Nachbarn, mit 30 cm Zugabe."""
+    a=o[:2]+n[:2]*.02; l=LineString([a,a+d[:2]*w]); aus=[]
+    for j in TF.query(l,predicate='intersects'):
+        if FP[j] is T['fp']: continue
+        for r in TEILE[j]['roof']:
+            q=r[0]; m=newell(q)
+            if abs(m[2])<.05: continue
+            g=Polygon(q[:,:2],[x[:,:2] for x in r[1:]]).buffer(0).intersection(l)
+            for e in getattr(g,'geoms',[g]):
+                if e.geom_type!='LineString' or e.length<.01: continue
+                (u0,z0),(u1,z1)=(((p-a)@d[:2],q[0,2]-(p-q[0,:2])@m[:2]/m[2]-zb-.3) for p in(np.array(e.coords[0]),np.array(e.coords[-1])))
+                aus.append(Polygon([(u0-.005,-99),(u1+.005,-99),(u1+.005,z1),(u0-.005,z0)] if u0<u1 else [(u1-.005,-99),(u0+.005,-99),(u0+.005,z0),(u1-.005,z1)]))
+    return unary_union(aus) if aus else Polygon()
+def fehlende(T):
+    """Hauskanten, für die es in den Daten keine Wand gibt: Wand vom Boden bis unters Dach ergänzen. Was der Nachbar verdeckt, lässt wand() weg."""
+    if not T['wall'] or T['kirche'] or T['st']['art']=='kirche': return []
+    da=unary_union([LineString(w[0][:,:2]).buffer(.5) for w in T['wall'] if np.ptp(w[0][:,:2],axis=0).max()>.01]); c=np.array(T['fp'].simplify(.05).exterior.coords); aus=[]; zu=T['zb']-1.5
+    for a,b in zip(c,c[1:]):
+        l=LineString([a,b]); q=l.difference(da)
+        if q.length<.4: continue
+        q=l.intersection(q.buffer(.52)); d=(b-a)/l.length; i=T['fp'].representative_point(); v=np.array([-d[1],d[0]]); v=v if T['fp'].contains(Point((a+b)/2+v*.05)) else -v
+        for e in getattr(q,'geoms',[q]):
+            for r in T['roof']:
+                r=r[0]; m=newell(r)
+                if abs(m[2])<.05: continue
+                h=Polygon(r[:,:2]).buffer(.03).intersection(LineString(np.array(e.coords)+v*.02)); z=lambda p:r[0,2]-(p-r[0,:2])@m[:2]/m[2]
+                for g in getattr(h,'geoms',[h]):
+                    if g.geom_type!='LineString' or g.length<.1: continue
+                    p,s=np.array(g.coords[0])-v*.02,np.array(g.coords[-1])-v*.02; aus.append([np.array([[*p,zu],[*s,zu],[*s,z(s)],[*p,z(p)]])]); stat['Wand ergänzt']+=1
+    return aus
+def fuss(T): return min(w[0][:,2].min() for w in T['wall'])
+def waende_von(T):
+    """Alle Wände, zuerst die vom Boden aus, dann Giebel und andere Stücke, die erst weiter oben anfangen"""
+    if not T['wall']: return []
+    T['fuss']=fuss(T); return sorted(T['wall'],key=lambda w:w[0][:,2].min()>T['fuss']+1)+fehlende(T)
+def dreiecke(q):
+    """Polygon in Dreiecke zerlegen, alle gegen den Uhrzeigersinn"""
+    v,ix=ear(q); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; return v,ix.ravel()
+def kollision(k,o,d,Q):
+    x0,z0,x1,_=Q.bounds
+    for q in teile(unary_union([Q,box(x0,z0-.3,x1,z0+.02)]) if z0<0 else Q): v,ix=dreiecke(q); KOL[k].append((o+v[:,:1]*d+v[:,1:2]*UP)[ix])
+def rest(k,o,d,n,teile_,mat,col):
+    """Schlichte Wandstücke ohne Fenster dort, wo neben oder über dem Nachbarhaus sonst ein Loch bliebe"""
+    for q in teile_:
+        flaeche(k,o,d,n,q,mat,col); kollision(k,o,d,q)
 def wand(T,ring,st):
     r=ring[0]; b=r[:,2].min(); lo=r[r[:,2]<b+.35][:,:2]
     n=newell(r)
     if abs(n[2])>.3 or np.hypot(n[0],n[1])<.5: return
     n=np.array([n[0],n[1],0]); n/=np.linalg.norm(n); d=np.cross(UP,n); o=r[0].copy(); u=(r-o)@d; i0=u.min(); o=o+d*i0; u=u-i0; w=u.max()
-    if w<.12: return
+    if w<.01: return
     m=o[:2]+d[:2]*w/2; zb=float(hz([m[0]],[m[1]])[0]); o[2]=zb
     if T['fp'].contains(Point(m+n[:2]*.12)) and not T['fp'].contains(Point(m-n[:2]*.12)): n=-n; d=-d; o=o-d*w; u=w-u
-    zz=r[:,2]-zb; zz=np.where(r[:,2]<b+.05,-1.2,zz); Q=Polygon(np.c_[u,zz]).buffer(0); Q=max(teile(Q),key=lambda q:q.area,default=None)
+    zz=r[:,2]-zb
+    if b<=T['fuss']+1: p=o[:2]+d[:2]*np.linspace(0,w,max(2,int(w/2)+1))[:,None]; zz=np.where(r[:,2]<b+.05,min(-1.2,float(hz(p[:,0],p[:,1]).min())-zb-.4),zz)   # am Hang bis unter das Gelände
+    elif w>.3:   # setzt erst über dem Nachbardach an: bis unter dieses Dach ziehen, sonst klafft dazwischen ein Loch
+        V=verdeckt(T,o,d,n,w,zb); t=[V.intersection(LineString([(x,-50),(x,90)])).bounds for x in np.linspace(.05,w-.05,5)]; t=min(x[3] for x in t) if all(t) else 99
+        if b-zb-4<t<b-zb: zz=np.where(r[:,2]<b+.05,t,zz)
+    Q=Polygon(np.c_[u,zz]).buffer(0); Q=max(teile(Q),key=lambda q:q.area,default=None)
     if Q is None: return
     cov=1e9
     for q in(.12,.5,.88):
@@ -312,15 +374,19 @@ def wand(T,ring,st):
             if FP[j] is not T['fp'] and shapely.intersects(FP[j],pt): c=max(c,TEILE[j]['ztop']-zb)
         cov=min(cov,c)
     k=kach(*m); top=zz.max()
-    if cov>=top-.4: return
-    if cov>1: Q=max(teile(Q.intersection(box(-1,cov-.3,w+1,99))),key=lambda q:q.area,default=None)
+    mat=st['mat'] if st.get('mat') else 'bruchstein' if st['art']=='kirche' and not st.get('kputz') else 'backstein' if st['typ']=='backstein' and not st['klein'] else ('holz' if st['klein'] and st['brett'] else 'putz'); col=lin(st.get('kf',(1,.96,.9))) if mat=='bruchstein' else lin((.60,.49,.38)) if mat=='holz' else lin(np.clip(np.array(st.get('ziegelf',(1,.97,.94))),0,1)) if mat=='backstein' else lin((1,.96,.90)) if mat=='klinker' and st['typ']=='backstein' else lin(st['inf'])
+    sichtbar=lambda g:[q for q in teile(g) if not q.buffer(-.01).is_empty]
+    if w<.12 or cov>1 or cov>=top-.4:
+        R=Q.difference(verdeckt(T,o,d,n,w,zb)); Q=None if w<.12 or cov>=top-.4 else max(teile(Q.intersection(box(-1,cov-.3,w+1,99))),key=lambda q:q.area,default=None)
+        R=sichtbar(R if Q is None else R.difference(Q))
+        if Q is None and w>=.12: Q=max((q for q in R if q.area>6 and q.bounds[2]-q.bounds[0]>1.5),key=lambda q:q.area,default=None); R=[q for q in R if q is not Q]   # großes Stück: richtige Fassade
+        rest(k,o,d,n,R,mat,col)
     if Q is None: return
     offen=w>1.2 and top>4.6 and not T.get('fest') and durchgang(o[:2]+d[:2]*.3,o[:2]+d[:2]*(w-.3),T['fp'])
     if offen: T['gang']=zb+3.4; Q=max(teile(Q.intersection(box(-1,3.4,w+1,99))),key=lambda q:q.area,default=None)
     if Q is None: return
     ms=Point(m+n[:2]*3.0); nah=TN.query_nearest(ms); dist=NAMSTR[nah[0]][1].distance(ms); sicht=LineString([m+n[:2]*.6,m+n[:2]*5.5]); frei=not any(shapely.intersects(FP[j],sicht) for j in TF.query(sicht) if FP[j] is not T['fp'])
-    front=dist<11 and frei and cov<1 and w>2.6 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
-    mat=st['mat'] if st.get('mat') else 'bruchstein' if st['art']=='kirche' and not st.get('kputz') else 'backstein' if st['typ']=='backstein' and not st['klein'] else ('holz' if st['klein'] and st['brett'] else 'putz'); col=lin(st.get('kf',(1,.96,.9))) if mat=='bruchstein' else lin((.60,.49,.38)) if mat=='holz' else lin(np.clip(np.array(st.get('ziegelf',(1,.97,.94))),0,1)) if mat=='backstein' else lin((1,.96,.90)) if mat=='klinker' and st['typ']=='backstein' else lin(st['inf'])
+    front=dist<11 and frei and cov<1 and Q.bounds[1]<2 and w>2.6 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
     ob,he,ge,ng,hg,Z=geschosse(Q,st); H_=Q.bounds[3]; ends=(0,0)
     F.soll=soll_seite(st,F,w) if st.get('soll') and cov<1 and Q.bounds[1]<1 and he>7 else None
     if F.soll and st['art']=='fach' and H_-he<.8:
@@ -341,7 +407,7 @@ def wand(T,ring,st):
             flaeche(k,o,d,n,q,mat,col,y,min(e,he))
             if y>0:
                 _,za,_,ze=q.bounds; p=lambda u_,z,y_:o+d*u_+UP*z+n*y_; x0,x1=q.bounds[0],q.bounds[2]; y0=F.off(a-.01)
-                viereck(k,mat,[p(x0,za,0),p(x0,za,y),p(x0,ze,y),p(x0,ze,0)][::-1],np.array(st['inf'])*.9); viereck(k,mat,[p(x1,za,y),p(x1,za,0),p(x1,ze,0),p(x1,ze,y)][::-1],np.array(st['inf'])*.9); viereck(k,'holz',[p(x0,za,y0-.01),p(x1,za,y0-.01),p(x1,za,y),p(x0,za,y)],np.array(st['holz'])*.5)
+                viereck(k,mat,[p(x0,za,0),p(x0,za,y),p(x0,ze,y),p(x0,ze,0)],np.array(st['inf'])*.9); viereck(k,mat,[p(x1,za,y),p(x1,za,0),p(x1,ze,0),p(x1,ze,y)],np.array(st['inf'])*.9); viereck(k,'holz',[p(x0,za,y0-.01),p(x1,za,y0-.01),p(x1,za,y),p(x0,za,y)],np.array(st['holz'])*.5)
     elif st.get('zonen'):
         for a,e,c_,m_ in st['zonen']: flaeche(k,o,d,n,Q.intersection(box(-1,a,w+1,e)),m_,lin(c_),0,he if e>50 else None)
     else:
@@ -350,7 +416,7 @@ def wand(T,ring,st):
         if beh: flaeche(k,o,d,n,Q.intersection(box(-1,he,w+1,99)),'schiefer',lin((.86,.62,.52) if st['dach'][0]>.9 else (.9,.95,1)))
     x0,z0,x1,z1=Q.bounds
     if z0<2 and T['innen'] and w>.6 and st_boden(T,o,d,n,x0,x1): pass
-    if z0<2: a,b_=o+d*x0,o+d*x1; zt_=zb+min(z1,6); KOL[k].append(np.array([[*a[:2],zb-1.5],[*b_[:2],zb-1.5],[*b_[:2],zt_],[*a[:2],zb-1.5],[*b_[:2],zt_],[*a[:2],zt_]]))
+    kollision(k,o,d,Q)
     if w<1.1 or not T['innen'] and st['klein']: return
     rr=rng(T['id']+f'{m[0]:.1f}{m[1]:.1f}')
     if not T['innen']:

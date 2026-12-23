@@ -100,7 +100,8 @@ for F,w,he,ge in FASS:
             for s in(-1,1): leg('prellstein',F.p(u+s*(b/2-.05),0,.16),F.d,F.n,0 if s>0 else 180)
     if haupt and tf>5 and DK.random()<.05 and frei_(w-.75,w-.25) and fern('brief',mitte,130): F.modul('briefkasten',w-.5,max(zg(w-.5),0))
     if la and he>5 and DK.random()<(.62 if haupt else .45) and fern('zunft',mitte,8.5):
-        s=st_=str(F.st_.get('schild') or ''); z_=next((v for k_,v in ZS.items() if k_.lower() in s.lower()),ZUNFT[int(DK.integers(9))]); u=.45 if DK.random()<.5 else w-.45; zz=ge-.10; F.modul('zunftarm',u,zz,y=.02); F.modul(z_,u,zz,1.35,1.35,(BUNT[int(DK.integers(5))] if z_=='z_schild' else (1,1,1)),y=.02+.86,t=1.35); DZ['zunft']+=1
+        s=st_=str(F.st_.get('schild') or ''); z_=next((v for k_,v in ZS.items() if k_.lower() in s.lower()),ZUNFT[int(DK.integers(9))]); uu=[.45,w-.45] if DK.random()<.5 else [w-.45,.45]; zz=ge-.10; c_=BUNT[int(DK.integers(5))] if z_=='z_schild' else (1,1,1); uu=[u for u in uu if not F.versperrt(u,1.7,ge)]
+        if uu: F.modul('zunftarm',uu[0],zz,y=.02); F.modul(z_,uu[0],zz,1.35,1.35,c_,y=.02+.86,t=1.35); DZ['zunft']+=1
     if haupt and he>7 and w>5 and DK.random()<.07 and fern('fahne',mitte,48): F.modul(['fahne_stadt','fahne_a','fahne_b','fahne_c'][int(DK.integers(4))],w*.5,ge+.35,y=.03); DZ['fahne']+=1
     if not la and he>6 and DK.random()<.035: ob_=[x for x in getattr(F,'ofen',[]) if x[1]>3]; ob_ and F.modul('bettzeug',*ob_[int(DK.integers(len(ob_)))],y=.06)
     # über Kopf

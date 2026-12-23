@@ -45,6 +45,7 @@ const INNENSTADT := [[-215, -415], [-320, -330], [-400, -180], [-440, -60], [-45
 	[-215, 320], [-60, 368], [110, 368], [320, 375], [400, 290], [440, 150], [500, 20], [520, -60], [480, -190],
 	[440, -300], [400, -440], [300, -560], [180, -580], [60, -520], [-30, -540], [-130, -480]]
 
+var kachelordner := "res://karte/stadt/kacheln/"
 var kisten := {}
 var befunde: Array = []
 var orte := {}
@@ -184,8 +185,12 @@ func _waende(f: Dictionary, name: String) -> void:
 		_koerper(E_BEIDE, f[mat], true, name + ":" + mat)
 
 
+func _kachel_szene(n: String) -> Node3D:
+	return (load("res://karte/stadt/kacheln/%s.glb" % n) as PackedScene).instantiate()
+
+
 func _kachel_laden(k: Dictionary) -> Array:
-	var w: Node3D = (load("res://karte/stadt/kacheln/%s.glb" % k.n) as PackedScene).instantiate()
+	var w := _kachel_szene(k.n)
 	add_child(w)
 	for b: StaticBody3D in w.find_children("*", "StaticBody3D", true, false):
 		b.collision_layer = E_KOL
@@ -195,7 +200,7 @@ func _kachel_laden(k: Dictionary) -> Array:
 	for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
 		mi.queue_free()
 	var fueller := PackedVector3Array()
-	var datei := FileAccess.open("res://karte/stadt/kacheln/%s.bin" % k.n, FileAccess.READ)
+	var datei := FileAccess.open(kachelordner + "%s.bin" % k.n, FileAccess.READ)
 	var teile: Array = []
 	for eintrag in k.m:
 		var typ: String = eintrag[0]
@@ -347,11 +352,22 @@ func _koerper_an(p: Vector3, weg := Vector3.ZERO) -> PhysicsShapeQueryParameters
 
 
 func _passt(p: Vector3) -> bool:
-	return raum.intersect_shape(_koerper_an(p), 1).is_empty()
+	if not raum.intersect_shape(_koerper_an(p), 1).is_empty():
+		return false
+	# Kollisionsflächen gelten nur von vorn. Wer genau in einer Wand oder dicht dahinter steht, passt auch nicht.
+	for r in 8:
+		var w := TAU * r / 8.0
+		var r3 := Vector3(sin(w) * 0.3, 0, cos(w) * 0.3)
+		if _strahl(p + Vector3.UP * 1.2 - r3, p + Vector3.UP * 1.2 + r3, E_KOL):
+			return false
+	return true
 
 
 ## Wie weit kommt der Körper auf diesem Weg? 0..1. Der Start muss frei sein (_passt).
 func _kommt(p: Vector3, weg: Vector3) -> float:
+	# Streift der Körper am Start etwas, übersieht cast_motion den Rest derselben Kachel. Der Strahl nicht.
+	if _strahl(p + Vector3.UP * 1.2, p + Vector3.UP * 1.2 + weg, E_KOL):
+		return 0.0
 	return raum.cast_motion(_koerper_an(p, weg))[0]
 
 
