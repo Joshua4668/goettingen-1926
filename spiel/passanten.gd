@@ -19,8 +19,9 @@ var geher: Array[Dictionary] = []
 
 func _ready() -> void:
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karte/stadt/wege.json"))
-	anschluss = plan.anschluss
-	for k in plan.ketten:
+	# Hinter der Grenze des Spielfelds laufen auch Leute, ihre Wege stehen getrennt
+	anschluss = plan.anschluss + plan.draussen.anschluss
+	for k in plan.ketten + plan.draussen.ketten:
 		var p := PackedVector3Array()
 		for q in k:
 			p.append(Vector3(q[0], q[1], q[2]))

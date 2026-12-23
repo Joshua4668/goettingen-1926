@@ -79,6 +79,9 @@ def albani():
 def marien():
     c=(-308.6,-38.8); rot=achse(name['Sankt Marien'])[0]; P=(.93,.87,.82); R=(.70,.55,.52); lx,ly=5.8,4.5
     if abs(math.cos(rot))<.7: rot-=math.pi/2
+    for a,b,za,ze in(((-306.10,-36.14),(-306.44,-39.06),18.61,16.31),((-306.53,-39.9),(-306.77,-41.91),None,None)):   # Neben dem Turm haben Hauptschiff und südliches Seitenschiff in den Daten keine Westwand
+        a,b=np.array(a),np.array(b); L=np.linalg.norm(b-a); d=np.r_[(b-a)/L,0]; z=float(hz([a[0]],[a[1]])[0]); T=min((T for T in TEILE if T['kirche']),key=lambda T:T['fp'].distance(Point((a+b)/2))); za,ze=za or T['ztop'],ze or T['ztop']
+        rest(kach(*a),np.r_[a,z],d,np.array([d[1],-d[0],0]),[Polygon([(0,-1.2),(L,-1.2),(L,ze-z),(0,za-z)])],'bruchstein',lin(T['st']['kf']))
     r=lx/2; sy_=ly/lx; zb=float(hz([c[0]],[c[1]])[0]); sockel(c,2.6,rot,zb); stumpf(c,zb,4,rot,'putz',P,r,-1.5,r,20.2,1,sy_); stumpf(c,zb,4,rot,'stein',R,r+.14,13.5,r+.14,13.85,1,(ly/2+.14)/(r+.14)); stumpf(c,zb,4,rot,'stein',R,r+.2,19.9,r+.35,20.3,1,(ly/2+.3)/(r+.3))
     helm(c,rot,4,zb,20.2,1.,[(r*1.20,0),(r*.95,.55),(r*.80,1.45),(r*.78,5.3),(r*.86,5.4),(r*.66,6.3),(r*.28,8.1)],'schiefer',(.72,.78,.88),1,sy_); stumpf(c,zb,4,rot,'neutral',(.62,.70,.76),.72,28.2,.72,29.5); helm(c,rot,8,zb,29.5,1.,[(1.0,0),(.95,.1),(.72,.7),(.12,1.45)],'neutral',(.66,.74,.80)); spitze(c,zb+30.8,2.4)
     e=np.array([math.cos(rot),math.sin(rot),0]); f=np.array([-e[1],e[0],0])

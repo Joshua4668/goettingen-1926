@@ -9,7 +9,7 @@ TYPEN=dict(spaet=.09,renais=.08,kreuz=.12,raster=.15,verputzt=.19,klassik=.13,kl
 DACHF=[(1,1,1),(.92,.84,.82),(1,.90,.82),(.95,.86,.84),(.80,.73,.70),(.74,.64,.56),(.86,.80,.70)]
 def stil(T,nachb):
     r=rng(T['id']); a=T['fp'].area; oeff=T['fn'].startswith('31001_3') and T['fn']!='31001_3041'; art='kirche' if T['kirche'] else 'fach'
-    tp=dict(TYPEN)
+    tp=dict(TYPEN_AUSSEN if T.get('aussen') else TYPEN)
     if a<70: tp.update(klein=.35,backstein=.02,stuck=.01)
     if oeff and a>120: tp=dict(klassik=.7,stuck=.2,backstein=.1)
     elif a>420: tp=dict(klassik=.35,stuck=.25,backstein=.2,verputzt=.2)
@@ -118,7 +118,8 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
     if st['klein']:
         if w>2.4 and he>1.9 and st['innen']:
             for e in(u0+.08,u1-.08): F.balken(e,-.3,e,ob(e),.15,.05,hz_)
-            F.balken(u0,he-.08,u1,he-.08,.15,.05,hz_)
+            hk=min(he,ob(u0+.15),ob(u1-.15))   # am Hang schaut oft weniger als 2,40 m Wand heraus
+            if hk>.5: F.balken(u0,hk-.08,u1,hk-.08,.15,.05,hz_)
             if passt(u0+w/2,.0,1.0,1.95): F.modul('tuer',u0+w/2,0,.85,.82,st['eck'])
             if r.random()<.10 and w>3: F.modul('fass' if r.random()<.5 else 'kisten',u0+.6,0,y=.5)
         return
@@ -341,13 +342,25 @@ def fuss(T): return min(w[0][:,2].min() for w in T['wall'])
 def waende_von(T):
     """Alle Wände, zuerst die vom Boden aus, dann Giebel und andere Stücke, die erst weiter oben anfangen"""
     if not T['wall']: return []
-    T['fuss']=fuss(T); return sorted(T['wall'],key=lambda w:w[0][:,2].min()>T['fuss']+1)+fehlende(T)
+    T['fuss']=fuss(T); T['alle']=sorted(T['wall'],key=lambda w:w[0][:,2].min()>T['fuss']+1)+fehlende(T); return T['alle']
 def dreiecke(q):
     """Polygon in Dreiecke zerlegen, alle gegen den Uhrzeigersinn"""
     v,ix=ear(q); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; return v,ix.ravel()
 def kollision(k,o,d,Q):
     x0,z0,x1,_=Q.bounds
     for q in teile(unary_union([Q,box(x0,z0-.3,x1,z0+.02)]) if z0<0 else Q): v,ix=dreiecke(q); KOL[k].append((o+v[:,:1]*d+v[:,1:2]*UP)[ix])
+def luecken(T,ring,o,d,n,w,zb,Q):
+    """Offene Flächen zwischen der Unterkante einer Wand, die erst weiter oben anfängt, und dem Nachbardach darunter, mit 30 cm
+    Zugabe. Die Kante läuft oft schräg, oder das Dach liegt viel tiefer. Was schon eine andere eigene Wand schließt, fällt weg."""
+    V=verdeckt(T,o,d,n,w,zb)
+    if V.is_empty: return []
+    c=np.array(shapely.geometry.polygon.orient(Q).exterior.coords)[:-1]; x=np.round(c[:,0],3); c=np.roll(c,-np.lexsort((c[:,1],x))[0],0); c=c[:np.lexsort((c[:,1],-np.round(c[:,0],3)))[0]+1]
+    A=Polygon([*c,(c[-1][0],-40),(c[0][0],-40)]).buffer(0).intersection(unary_union([box(p.bounds[0],-40,p.bounds[2],90) for p in teile(V)])).difference(V)
+    for r in T['alle']:
+        r=r[0]
+        if r is ring[0] or np.abs((r-o)@n).max()>.6 or np.ptp((r-o)@n)>.1: continue
+        A=A.difference(Polygon(np.c_[(r-o)@d,r[:,2]-zb]).buffer(.02))
+    return [q for q in teile(A.buffer(-.02).buffer(.021,join_style='mitre')) if q.area>.02]
 def rest(k,o,d,n,teile_,mat,col):
     """Schlichte Wandstücke ohne Fenster dort, wo neben oder über dem Nachbarhaus sonst ein Loch bliebe"""
     for q in teile_:
@@ -362,11 +375,10 @@ def wand(T,ring,st):
     if T['fp'].contains(Point(m+n[:2]*.12)) and not T['fp'].contains(Point(m-n[:2]*.12)): n=-n; d=-d; o=o-d*w; u=w-u
     zz=r[:,2]-zb
     if b<=T['fuss']+1: p=o[:2]+d[:2]*np.linspace(0,w,max(2,int(w/2)+1))[:,None]; zz=np.where(r[:,2]<b+.05,min(-1.2,float(hz(p[:,0],p[:,1]).min())-zb-.4),zz)   # am Hang bis unter das Gelände
-    elif w>.3:   # setzt erst über dem Nachbardach an: bis unter dieses Dach ziehen, sonst klafft dazwischen ein Loch
-        V=verdeckt(T,o,d,n,w,zb); t=[V.intersection(LineString([(x,-50),(x,90)])).bounds for x in np.linspace(.05,w-.05,5)]; t=min(x[3] for x in t) if all(t) else 99
-        if b-zb-4<t<b-zb: zz=np.where(r[:,2]<b+.05,t,zz)
-    Q=Polygon(np.c_[u,zz]).buffer(0); Q=max(teile(Q),key=lambda q:q.area,default=None)
+    Q=Polygon(np.c_[u,zz]).buffer(0); Q=max(teile(Q),key=lambda q:q.area,default=None); lose=[]
     if Q is None: return
+    if w>.3 and b>T['fuss']+1:   # setzt erst über dem Nachbardach an: bis unter dieses Dach auffüllen. Nie die unteren Ecken ziehen, sonst passt der Giebel nicht mehr zum Dach
+        g=teile(unary_union([Q,*luecken(T,ring,o,d,n,w,zb,Q)]).buffer(.001,join_style='mitre')); Q=max(g,key=lambda q:q.area); lose=[q for q in g if q is not Q]
     cov=1e9
     for q in(.12,.5,.88):
         pt=Point(o[:2]+d[:2]*w*q+n[:2]*.35); c=-9
@@ -376,6 +388,7 @@ def wand(T,ring,st):
     k=kach(*m); top=zz.max()
     mat=st['mat'] if st.get('mat') else 'bruchstein' if st['art']=='kirche' and not st.get('kputz') else 'backstein' if st['typ']=='backstein' and not st['klein'] else ('holz' if st['klein'] and st['brett'] else 'putz'); col=lin(st.get('kf',(1,.96,.9))) if mat=='bruchstein' else lin((.60,.49,.38)) if mat=='holz' else lin(np.clip(np.array(st.get('ziegelf',(1,.97,.94))),0,1)) if mat=='backstein' else lin((1,.96,.90)) if mat=='klinker' and st['typ']=='backstein' else lin(st['inf'])
     sichtbar=lambda g:[q for q in teile(g) if not q.buffer(-.01).is_empty]
+    if lose: stat['Lücke unter Wand geschlossen']+=len(lose); rest(k,o,d,n,lose,mat,col)
     if w<.12 or cov>1 or cov>=top-.4:
         R=Q.difference(verdeckt(T,o,d,n,w,zb)); Q=None if w<.12 or cov>=top-.4 else max(teile(Q.intersection(box(-1,cov-.3,w+1,99))),key=lambda q:q.area,default=None)
         R=sichtbar(R if Q is None else R.difference(Q))
@@ -386,7 +399,7 @@ def wand(T,ring,st):
     if offen: T['gang']=zb+3.4; Q=max(teile(Q.intersection(box(-1,3.4,w+1,99))),key=lambda q:q.area,default=None)
     if Q is None: return
     ms=Point(m+n[:2]*3.0); nah=TN.query_nearest(ms); dist=NAMSTR[nah[0]][1].distance(ms); sicht=LineString([m+n[:2]*.6,m+n[:2]*5.5]); frei=not any(shapely.intersects(FP[j],sicht) for j in TF.query(sicht) if FP[j] is not T['fp'])
-    front=dist<11 and frei and cov<1 and Q.bounds[1]<2 and w>2.6 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
+    front=dist<(24 if T.get('aussen') else 11) and frei and cov<1 and Q.bounds[1]<2 and w>2.6 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
     ob,he,ge,ng,hg,Z=geschosse(Q,st); H_=Q.bounds[3]; ends=(0,0)
     F.soll=soll_seite(st,F,w) if st.get('soll') and cov<1 and Q.bounds[1]<1 and he>7 else None
     if F.soll and st['art']=='fach' and H_-he<.8:

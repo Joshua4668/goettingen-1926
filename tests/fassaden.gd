@@ -58,6 +58,7 @@ var koerper_frage := PhysicsShapeQueryParameters3D.new()
 var strahl_frage := PhysicsRayQueryParameters3D.new()
 var teil := 0
 var teile := 1
+var saat := 0  # andere Zahl, andere Blicke: zeigt, wie stark der Zufall die Zahl der Löcher bewegt
 var raum: PhysicsDirectSpaceState3D  # für viele tausend Strahlen je Sekunde wiederverwendet
 
 
@@ -67,6 +68,8 @@ func _ready() -> void:
 	if OS.has_environment("FASSADEN_TEIL"):
 		teil = int(OS.get_environment("FASSADEN_TEIL").get_slice("/", 0))
 		teile = int(OS.get_environment("FASSADEN_TEIL").get_slice("/", 1))
+	if OS.has_environment("FASSADEN_SAAT"):
+		saat = int(OS.get_environment("FASSADEN_SAAT"))
 	var nur := Vector3.ZERO
 	var umkreis := 1.0e9
 	if a.size() > 2:
@@ -499,27 +502,30 @@ func _blick(von: Vector3, richt: Vector3, weit: float) -> Dictionary:
 func _loecher() -> void:
 	var bloecke := {}
 	var fertig := {}
+	# Aus jedem Feld von 4 m schaut immer derselbe Punkt mit denselben Blicken, egal was sich anderswo in der Stadt
+	# ändert. Sonst träfen die Strahlen nach jedem Umbau andere Stellen und die Zahlen wären nicht vergleichbar.
 	for f: Vector2i in erreicht:
 		var b := Vector2i(floori(f.x / 2.0), floori(f.y / 2.0))
 		for p: Vector3 in erreicht[f]:
 			var schluessel := Vector3i(b.x, roundi(p.y / 3.0), b.y)
-			if bloecke.has(schluessel):
-				continue
-			bloecke[schluessel] = p
+			if not bloecke.has(schluessel) or p < bloecke[schluessel]:
+				bloecke[schluessel] = p
 	if teil == 0:
 		print("Schaut aus %d Punkten" % bloecke.size())
-	var nr := 0
-	for p: Vector3 in bloecke.values():
+	var reihe := bloecke.keys()
+	reihe.sort()
+	for schluessel: Vector3i in reihe:
+		var p: Vector3 = bloecke[schluessel]
 		var von := p + Vector3.UP * AUGE
-		nr += 1
 		# Teil 0 hat mehr zu tun und schaut deshalb nur aus halb so vielen Punkten wie die anderen
-		if teile > 1 and (nr % (2 * teile - 1) + 1) / 2 != teil:
+		if teile > 1 and (posmod(hash(schluessel), 2 * teile - 1) + 1) / 2 != teil:
 			continue
+		var versatz := float(posmod(hash([schluessel, saat]), 1000)) / 1000.0
 		for blick: Array in BLICKE:
 			var neigung := deg_to_rad(blick[0])
 			for r in int(blick[1]):
 				# Jeder Standort schaut etwas versetzt, so bleibt zwischen den Strahlen keine feste Lücke
-				var w := TAU * (r + fposmod(nr * 0.618, 1.0)) / float(blick[1])
+				var w := TAU * (r + versatz) / float(blick[1])
 				var richt := Vector3(sin(w) * cos(neigung), sin(neigung), cos(w) * cos(neigung))
 				var t := _blick(von, richt, WEIT)
 				if not t:

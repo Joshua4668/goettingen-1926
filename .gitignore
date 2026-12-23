@@ -3,6 +3,8 @@ export/
 *.tmp
 __pycache__/
 foto*.png
+fassaden.json
+schweben.json
 .DS_Store
 Thumbs.db
 .claude/settings.local.json

@@ -4,6 +4,7 @@ render_mode cull_disabled, diffuse_lambert_wrap;
 uniform vec3 mitte = vec3(0.0, 5.6, 0.0);
 uniform float kugel = 0.8;
 uniform float wind = 1.0;
+global uniform float abend;
 varying float hoehe;
 
 void vertex() {
@@ -25,7 +26,8 @@ void fragment() {
 	NORMAL = n;
 	ALBEDO = COLOR.rgb;
 	BACKLIGHT = COLOR.rgb * vec3(0.85, 0.80, 0.35);
-	EMISSION = COLOR.rgb * vec3(0.38, 0.43, 0.30);
+	// Eigenlicht hellt die Schattenseite auf, nachts würde das Laub sonst leuchten
+	EMISSION = COLOR.rgb * vec3(0.38, 0.43, 0.30) * mix(1.0, 0.07, smoothstep(0.6, 1.0, abend));
 	ROUGHNESS = 0.82;
 	SPECULAR = 0.25;
 }

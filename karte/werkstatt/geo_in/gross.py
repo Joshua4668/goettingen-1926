@@ -10,7 +10,8 @@ def dreieck(F,uc,b,z,h,y,col,mat='putz'):
     q=np.array([F.p(uc-b/2,z,y),F.p(uc+b/2,z,y),F.p(uc,z+h,y)]); tri(F.k,mat,q,F.n,np.array([(0,0),(b/2.6,0),(b/5.2,-h/2.6)]),lin(col))
 def giebel(F,uc,b,z,h,y,col,dach=(.74,.78,.82),tiefe=2.4,mat='schiefer',kr=.34):
     for s in(-1,1):
-        F.balken(uc+s*(b/2+.15),z+.06,uc,z+h+.12,kr,y+.32,col,'stein'); q=[F.p(uc+s*(b/2+.3),z+.12,y+.4),F.p(uc+s*(b/2+.3),z+.12,-tiefe),F.p(uc,z+h+.30,-tiefe),F.p(uc,z+h+.30,y+.4)]; viereck(F.k,mat,q if s>0 else q[::-1],dach)
+        F.balken(uc+s*(b/2+.15),z+.06,uc,z+h+.12,kr,y+.32,col,'stein'); q=[F.p(uc+s*(b/2+.3),z+.12,y+.4),F.p(uc+s*(b/2+.3),z+.12,-tiefe),F.p(uc,z+h+.30,-tiefe),F.p(uc,z+h+.30,y+.4)]; viereck(F.k,mat,q if s>0 else q[::-1],dach); q=[F.p(uc+s*(b/2+.3),z+.08,y+.4),F.p(uc+s*(b/2+.3),z+.08,y-.04),F.p(uc,z+h+.26,y-.04),F.p(uc,z+h+.26,y+.4)]; viereck(F.k,'stein',q[::-1] if s>0 else q,np.array(col)*.8)   # Unterseite des Überstands
+    dreieck(F,uc,b+.6,z+.08,h+.18,y-.03,np.array(col)*.9,'stein')   # füllt den Streifen zwischen Giebelfeld und Dach
 def scheibe(F,u,z,r,y,mat,col,rahmen=None,rb=.2):
     t=np.linspace(0,2*np.pi,21); P=[F.p(u,z,y)]+[F.p(u+math.sin(q)*r,z+math.cos(q)*r,y) for q in t]
     for i in range(20): tri(F.k,mat,np.array([P[0],P[i+2],P[i+1]]),F.n,np.array([(.5,.5),(.5+math.sin(t[i+1])*.5,.5-math.cos(t[i+1])*.5),(.5+math.sin(t[i])*.5,.5-math.cos(t[i])*.5)]),lin(col))
@@ -71,6 +72,7 @@ def auditorium(F,c,w,he,Q):
     [F.modul('statue_baldachin',U(u),2.1,.95,.95,(.88,.85,.78),y=.45) for u in(-4.4,-1.48,1.48,4.4)]
     band(F,U(-b/2),U(b/2),6.35,.30,.30,W_); band(F,U(-b/2),U(b/2),6.95,.16,.2,W_); [F.balken(U(u-.55),11.35,U(u+.55),11.35,1.0,.06,W_,'stein') for u in(-1.48,1.48)]; [F.balken(U(u),2.0,U(u),17.4,.34,.13,W_,'stein') for u in(-1.48,1.48)]
     scheibe(F,U(0),16.0,.62,.12,'neutral',(.95,.95,.92),W_,.2); G2=Fas(F.k,F.p(U(0),0),F.d,F.n); [G2.balken(0,16.0,x,16.0+z,.06,.18,(.15,.15,.18)) for x,z in((0,.5),(.3,-.15))]
+    viereck(F.k,'putz',[F.p(U(-b/2),he-.3,.02),F.p(U(b/2),he-.3,.02),F.p(U(b/2),17.62,.02),F.p(U(-b/2),17.62,.02)],OG)   # Wand bis ans Gesims, das echte Dach fällt dort schon ab
     band(F,U(-b/2-.1),U(b/2+.1),17.5,.30,.42,W_); zahn(F,U(-b/2),U(b/2),17.18,.34,.22,W_,.55); dreieck(F,U(0),b,17.6,2.7,.10,OG); giebel(F,U(0),b,17.6,2.75,.10,W_,(1,.90,.84),4.5,'ziegel'); [F.modul('zackengiebel',U(s*(b/2-.5-q*.82)),17.95+q*.41+.14,1,1,W_,y=.25) for q in range(6) for s in(-1,1)]; F.modul('palmette',U(0),20.65,.9,1.2,W_,y=.2)
     for u,h in((-2.9,1.0),(0,1.9),(2.9,1.0)): F.balken(U(u),17.8,U(u),17.8+h*.72,.7,.05,W_,'stein',y=.1)
     for s in(-1,1):
@@ -125,7 +127,9 @@ def aufsatz(F,u,b,z0,z1,gh,tiefe,inf,rahm,fx,fh,fach=None,dachc=(1,.90,.84)):
     """höherer Mittelteil mit Giebel über der Traufe"""
     p=lambda x,z,y:F.p(u+x,z,y); k=F.k; e=b/2
     viereck(k,'putz',[p(-e,z0-.3,.06),p(e,z0-.3,.06),p(e,z1,.06),p(-e,z1,.06)],inf); viereck(k,'putz',[p(-e,z0-.3,-tiefe),p(-e,z0-.3,.06),p(-e,z1,.06),p(-e,z1,-tiefe)],np.array(inf)*.9); viereck(k,'putz',[p(e,z0-.3,.06),p(e,z0-.3,-tiefe),p(e,z1,-tiefe),p(e,z1,.06)],np.array(inf)*.9); dreieck(F,u,b,z1,gh,.06,inf)
-    for s in(-1,1): q=[p(s*(e+.35),z1-.25,.45),p(s*(e+.35),z1-.25,-tiefe),p(0,z1+gh+.12,-tiefe),p(0,z1+gh+.12,.45)]; viereck(k,'ziegel',q if s>0 else q[::-1],dachc); F.balken(u+s*(e+.35),z1-.22,u,z1+gh+.12,.26,.48,rahm,'stein' if fach is None else 'balken')
+    viereck(k,'putz',[p(e,z0-.3,-tiefe),p(-e,z0-.3,-tiefe),p(-e,z1,-tiefe),p(e,z1,-tiefe)],np.array(inf)*.9); tri(k,'putz',np.array([p(e+.35,z1-.25,-tiefe),p(-e-.35,z1-.25,-tiefe),p(0,z1+gh+.12,-tiefe)]),-F.n,np.array([(0,0),(b/2.6,0),(b/5.2,-gh/2.6)]),lin(np.array(inf)*.9))   # Rückgiebel über dem Hauptdach
+    dreieck(F,u,b+.7,z1-.29,gh+.37,.03,inf)   # füllt den Streifen zwischen Giebelfeld und Dach
+    for s in(-1,1): q=[p(s*(e+.35),z1-.25,.45),p(s*(e+.35),z1-.25,-tiefe),p(0,z1+gh+.12,-tiefe),p(0,z1+gh+.12,.45)]; viereck(k,'ziegel',q if s>0 else q[::-1],dachc); q=[p(s*(e+.35),z1-.29,.45),p(s*(e+.35),z1-.29,.02),p(0,z1+gh+.08,.02),p(0,z1+gh+.08,.45)]; viereck(k,'holz',q[::-1] if s>0 else q,np.array(rahm)*.7); F.balken(u+s*(e+.35),z1-.22,u,z1+gh+.12,.26,.48,rahm,'stein' if fach is None else 'balken')
     for x in fx: fen(F,'fensterstein' if fach is None else 'fenster',u+x,z0+.7,1.0 if fach is None else .8,fh,(1,1,1),None,.06)
     if fach is None: band(F,u-e,u+e,z1-.05,.35,.34,rahm); scheibe(F,u,z1+gh*.42,.42,.10,'glas',(1,1,1),rahm,.18)
     else:

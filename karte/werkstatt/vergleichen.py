@@ -105,6 +105,7 @@ def main():
     if was != 'module':
         aus = gen / 'stadt_out'; paare += [(aus / n, stadt / n) for n in ('stadt.json', 'wege.json')]
         paare += [(p, stadt / 'kacheln' / p.name) for p in sorted((aus / 'kacheln').iterdir())]
+        paare += [(p, stadt.parent / 'umland' / p.name) for p in sorted((gen / 'umland_out').iterdir())]
         plan = [{k['n']: k['m'] for k in lesen(p)['kacheln']} for p in (aus / 'stadt.json', stadt / 'stadt.json')]
         for p in sorted(p for e in ('*.glb', '*.bin') for p in (stadt / 'kacheln').glob(e) if not (aus / 'kacheln' / p.name).exists()):
             print(f'  {p.name}: gibt es im Neubau nicht mehr, bitte von Hand löschen')

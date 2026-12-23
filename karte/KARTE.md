@@ -20,12 +20,30 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 
 ## Dateien
 
-- `stadt/kacheln`: 251 Kacheln zu 80 m. `.glb` enthält Wände, Dächer, Boden und Kollision, `.bin` die Lage der Bauteile.
+- `stadt/kacheln`: 229 Kacheln zu 80 m. `.glb` enthält Wände, Dächer, Boden und Kollision, `.bin` die Lage der Bauteile.
 - `stadt/module.glb`: Bauteile, `stadt/markt.glb`: Rathaus, Brunnen, Marktstände
 - `stadt/stadt.json`: Kachelliste, Straßen, Grenze. `stadt/wege.json`: Gehwege. `stadt/orte.json`: bekannte Orte
-- `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `karte.gd`: Licht und Himmel in `ZEITEN`
+- `umland/`: die Stadt hinter der Grenze, nur zum Ansehen und ohne Kollision. `nah.glb` ist die einfache Fassung jeder Kachel und zu sehen,
+  solange die echte nicht geladen ist, `fern.glb` reicht bis zum Horizont. Dazu Bäume in `baum.glb` und `baeume.json`
+- `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
-  nur ansehen, was sich ändern würde: `bash karte/werkstatt/bauen.sh alles probe`. Braucht Python 3.13, den Rest holt das Skript selbst
+  nur ansehen, was sich ändern würde: `bash karte/werkstatt/bauen.sh alles probe`. Braucht Python 3.13, den Rest holt das Skript selbst.
+  Nur einen Ausschnitt bauen (zum Testen, landet nicht in `stadt`): `AUSSCHNITT=x0,y0,x1,y1` vor `python bauen.py` in `geo_in`, y zählt nach Norden
+
+## Wall, Rand und Umland
+
+Reihenfolge in `werkstatt/geo_in`: `stadtwall.py` (Verlauf, Mauern, Treppen und Grenze aus dem Geländemodell), `vorstadt.py` (Häuser und Straßen draußen),
+`wallboden.py` (Kiesweg, Böschungen, Wasser), `walldeko.py` (Linden, Bänke, Brücken, Portale), `gaerten.py` (Gärten, Zäune, Straßensperren, Plätze),
+`umland.py` (einfache Häuser, Tal und Berge). Die Bauteile dazu stehen in `gen/wallmod.py`.
+
+Die Grenze des Spielfelds liegt am äußeren Fuß des Walls. Dort stehen Zäune, Hecken und Straßensperren und dahinter eine unsichtbare Wand.
+Bis 125 m vor dem Wall sind die Häuser ausgearbeitet, danach einfach.
+
+| Prüfung | Was sie macht |
+|---|---|
+| `Godot --headless --path . res://tests/grenze.tscn` | Sucht Lücken in der Grenze und Dinge, die über oder tief im Boden stehen |
+| `python karte/werkstatt/schweben.py` | Sucht Bauteile, die frei in der Luft hängen. Mit `probe`: Selbsttest |
+| `bash werkzeuge/rundgang.sh ordner` | Bilder von festen Blickpunkten am Wall und am Stadtrand, mit eigener Liste auch von anderen Orten |
 
 ## Malstil
 Abgeleitet aus Bildern und Vorträgen zu Sea of Thieves, nichts daraus übernommen: krumme,
@@ -48,6 +66,11 @@ warme Fenster gegen blaue Nacht.
 - Heute verschwunden, hier wieder da: Universitäts-Reitstall (Abriss 1968) und Synagoge
   in der Oberen Masch (1938 zerstört). Beide vereinfacht nach alten Bildern,
   die genaue Lage der Synagoge ist geschätzt.
+- Wall: Verlauf, Höhe, Stützmauern und Treppen kommen aus dem heutigen Geländemodell. Belegt sind die Lindenallee in zwei Reihen (ab 1765, über
+  400 Bäume), der Durchbruch der Gartenstraße mit eiserner Fußgängerbrücke (1890), die Bögen über dem Leinekanal, die Tunnel zum Botanischen
+  Garten und das Bismarckhäuschen. Dessen Form, der Belag, die Abstände der Bäume, Bänke, Laternen und Geländer sind geschätzt.
+- Gärten, Zäune, Lauben und Straßensperren sind erfunden. Die Vorstadt nutzt heutige Umrisse, moderne Blöcke sind durch
+  erfundene Altbauten ersetzt. Weiter draußen sind Häuser, Felder und Bäume erfunden, Leinetal und Hainberg nur grob nachgeformt.
 - Asphalt liegt dort, wo er für 1925/26 belegt ist (Weender, Groner, Nikolaistraße, Markt,
   Kornmarkt, Theaterplatz), dazu geschätzt in Theater- und Kurze-Geismar-Straße. Der Markt
   selbst ist gepflastert dargestellt. Die übrigen Beläge sind geschätzt.

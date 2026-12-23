@@ -1,11 +1,12 @@
 import json,os,sys,time,math,zlib,collections,shutil
 from basis import *; from glb import schreibe; import shapely, mapbox_earcut as earcut; from scipy.interpolate import LinearNDInterpolator,NearestNDInterpolator
-t0=time.time(); OUT='../gen/stadt_out'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/kacheln',exist_ok=True); Z0=149.0; K=80
-INNEN=ALT.buffer(22); FERN=ALT.buffer(120); BODEN=ALT.buffer(190)
+t0=time.time(); OUT=os.environ.get('AUSGABE','../gen/stadt_out'); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/kacheln',exist_ok=True); Z0=149.0; K=80
+VORSTADT=125; INNEN=FERN=ALT.buffer(3000); BODEN=ALT.buffer(150)
 MARKT=box(23,-31,80,18)
 rng=lambda s:np.random.default_rng(zlib.crc32(s.encode()))
 def hz(x,y):
     h=hoehe(x,y)-Z0; x=np.asarray(x,float);y=np.asarray(y,float); d=np.hypot(np.maximum(np.maximum(28-x,x-76),0),np.maximum(np.maximum(-30-y,y-16),0)); k=np.clip(1-d/9,0,1); k=k*k*(3-2*k); return h*(1-k)+.05*k
+exec(open('vorstadt.py').read())
 # ---------- Sammler je Kachel
 S=collections.defaultdict(lambda:collections.defaultdict(list)); INS=collections.defaultdict(lambda:collections.defaultdict(list)); KOL=collections.defaultdict(list)
 kach=lambda x,y:(int(math.floor(x/K)),int(math.floor(y/K)))
@@ -64,9 +65,9 @@ SM=np.array([-222.,384.]); SR=_synrot(); sy=lambda x,y:SM+np.array([x*math.cos(S
 rh=name['Altes Rathaus']; TEILE=[]; stat=collections.Counter(); weg=[]
 ZU=lambda t,g:t.get('area')=='yes' or (len(g)>3 and np.allclose(g[0],g[-1]) and t.get('highway') in('pedestrian','footway','service','living_street'))
 FLA=[Polygon(g).buffer(0) for t,g,i in W if t.get('highway') and len(g)>3 and ZU(t,g)]
-STR=[(t,LineString(g)) for t,g,i in W if t.get('highway') in('residential','pedestrian','living_street','tertiary','secondary','primary','unclassified','service','footway') and len(g)>1 and not ZU(t,g)]
+STR=[(t,LineString(g)) for t,g,i in W if t.get('highway') in('residential','pedestrian','living_street','tertiary','secondary','primary','unclassified','service','footway') and len(g)>1 and not ZU(t,g)]; STR=strassen_1926(STR); FLA=[f for f in FLA if AN_WALL.intersects(f)]
 NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t]; TN=STRtree([l for _,l in NAMSTR])
-ECHT=('residential','pedestrian','living_street','tertiary','secondary','primary','unclassified'); QUER=[l for t,l in STR if t['highway'] in ECHT]; TQ=STRtree(QUER)
+ECHT=('aussen','residential','pedestrian','living_street','tertiary','secondary','primary','unclassified'); QUER=[l for t,l in STR if t['highway'] in ECHT]; TQ=STRtree(QUER)
 KIR=[name[n] for n in('Sankt Johannis','St. Jacobi','St. Nikolai','St. Albani','Sankt Marien','Paulinerkirche','St. Michael') if n in name]
 for id_,ps in G.items():
     fp=unary_union([p['fp'] for p in ps]); c=fp.centroid
@@ -75,7 +76,7 @@ for id_,ps in G.items():
     kirche=any(fp.intersection(k).area>.5*fp.area for k in KIR) or fn=='31001_3041'
     if any(fp.intersection(q).area>.06*fp.area or fp.intersection(q).area>12 for q in RES) and not(fl>.6*A_ and fp.area>480): stat['Platz gemacht']+=1; continue
     if fn in raus and A_<400: stat['Garage weg']+=1; continue
-    if innen and not kirche and fl>.6*A_ and fp.area>480: # moderner Block -> Altbauzeile
+    if innen and not kirche and (fl>.6*A_ and fp.area>480 or aussen_(c) and fp.area>300 and neubau(fp)): # moderner Block -> Altbauzeile
         stat['ersetzt']+=1; pl=[]; g=unary_union([fp]).simplify(1.2)
         if id_.endswith('003AtP'):
             q=max(teile(g),key=lambda x:x.area); r=np.array(q.exterior.coords)[:-1]; r=r if q.exterior.is_ccw else r[::-1]; m_=len(r)
@@ -101,11 +102,11 @@ for id_,ps in G.items():
         if q.area<9 and he>5.5 and id_.endswith('003A2e'): continue   # freistehendes dünnes Türmchen
         if not wl: wl=waende(np.array(q.exterior.coords)[:-1],zb-1.5,zmin)
         if flach and innen and not kirche and q.area>38 and he>3.6:
-            mr=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; a_=Polygon(mr).area; kz=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); ze=zmin-(1.2 if he>7 else 0)
+            mr=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; a_=Polygon(mr).area; kz=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); ze=zmin-(1.2 if he>7 else 0); ze=min(ze,zb+13.) if aussen_(c) else ze
             if q.area/a_>.84 and kz<14.5: wl,rf=satteldach(mr,zb-1.5,ze,1.0)
             else: wl,rf=mansarde(q.simplify(.4),zb-1.5,ze)
             stat['Flachdach umgebaut']+=1
-        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,klein=he<4.0 or (q.area<22 and he<6)))
+        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,klein=(he<4.0 or (q.area<22 and he<6)) and not vorsatz(q,ps)))
 def walm(poly,zb,ze,h):
     r=np.array(poly.exterior.coords)[:-1]; r=r if poly.exterior.is_ccw else r[::-1]; L=[np.hypot(*(r[(i+1)%4]-r[i])) for i in range(4)]; a,b,c,d=np.roll(r,0 if L[0]>L[1] else -1,0); w=min(L); u=(b-a)/max(L); m1=(a+d)/2+u*w*.5; m2=(b+c)/2-u*w*.5; p=lambda q,z:np.array([*q,z])
     return waende(r,zb-1.5,zb+ze),[[np.array([p(a,zb+ze),p(b,zb+ze),p(m2,zb+ze+h),p(m1,zb+ze+h)])],[np.array([p(c,zb+ze),p(d,zb+ze),p(m1,zb+ze+h),p(m2,zb+ze+h)])],[np.array([p(b,zb+ze),p(c,zb+ze),p(m2,zb+ze+h)])],[np.array([p(d,zb+ze),p(a,zb+ze),p(m1,zb+ze+h)])]]
@@ -114,6 +115,8 @@ for id_,poly,ze,hd,art_ in(('REITSTALL',REIT,7.7,9.9,'walm'),('SYNAGOGE',SYT['be
     c=poly.centroid; zb=float(hz([c.x],[c.y])[0]); wl,rf=walm(poly,zb,ze,hd) if art_=='walm' else satteldach(np.array(poly.exterior.coords)[:-1],zb-1.5,zb+ze,.95)
     T=dict(id=id_,wall=wl,roof=rf,fp=poly,zb=zb,innen=True,kirche=False,fn='31001_3000',ztop=zb+ze,neu=True,fest=True); TEILE.append(T); SONDER.append(T)
 print(len(TEILE),'Teile',dict(stat),time.time()-t0)
+_nah=ALT.buffer(VORSTADT); shapely.prepare(_nah); TEILE=[t for t in TEILE if t['id'] not in WEG]; FERNE=[t for t in TEILE if not _nah.contains(t['fp'].centroid)]; TEILE=[t for t in TEILE if _nah.contains(t['fp'].centroid)]; INNEN=FERN=_nah   # FERNE: nur einfache Häuser, siehe umland.py
+for t in TEILE: t['aussen']=aussen_(t['fp'].centroid)
 FP=[t['fp'] for t in TEILE]; TF=STRtree(FP); shapely.prepare(FP)
 HAUPT=('Weender Straße','Groner Straße','Lange-Geismar-Straße','Kurze-Geismar-Straße','Theaterstraße','Markt','Johannisstraße','Rote Straße','Kornmarkt','Prinzenstraße','Barfüßerstraße','Jüdenstraße','Düstere Straße','Papendiek','Nikolaistraße','Goetheallee','Wilhelmsplatz','Kurze Straße','Lange Geismarstraße','Kurze Geismarstraße')
 INF=[(.96,.90,.78),(.90,.75,.52),(.86,.66,.55),(.82,.84,.72),(.97,.94,.88),(.97,.94,.88),(.76,.82,.84),(.94,.85,.64),(.95,.88,.75),(.88,.81,.72),(.95,.91,.82)]
@@ -123,9 +126,9 @@ lin=lambda c:np.clip(np.asarray(c,float),0,1)**2.2
 UP=np.array([0,0,1.]); FAS=collections.Counter(); SCH=[]
 exec(open('fas2.py').read())
 def verwunden(ringe,o,n,f):
-    """Manche Dachflächen sind leicht verdreht. Gibt zu Punkten (u, v) der Ausgleichsebene den Höhenunterschied zum echten Dach."""
-    if max(np.abs((x-o)@n/n[2]).max() for x in ringe)<.03: return lambda a:np.zeros(len(a))
-    p=np.concatenate([a+(b-a)*np.arange(m)[:,None]/m for x in ringe for a,b in zip(x,np.roll(x,-1,0)) for m in[max(1,int(np.linalg.norm(b-a)/.5))]]); uv=f(p); _,i=np.unique(np.round(uv,2),axis=0,return_index=True); z=((p-o)@n/n[2])[i]; uv=uv[i]
+    """Manche Dachflächen sind leicht verdreht. Gibt zu Punkten (u, v) der Ausgleichsebene den Abstand zum echten Dach, senkrecht zur Ebene."""
+    if max(np.abs((x-o)@n).max() for x in ringe)<.02: return lambda a:np.zeros(len(a))
+    p=np.concatenate([a+(b-a)*np.arange(m)[:,None]/m for x in ringe for a,b in zip(x,np.roll(x,-1,0)) for m in[max(1,int(np.linalg.norm(b-a)/.5))]]); uv=f(p); _,i=np.unique(np.round(uv,2),axis=0,return_index=True); z=((p-o)@n)[i]; uv=uv[i]
     lin_,nah_=LinearNDInterpolator(uv,z),NearestNDInterpolator(uv,z); return lambda a:np.where(np.isnan(q:=lin_(a)),nah_(a),q)
 def dach(T,ring,st):
     r=ring[0]; n=newell(r); 
@@ -139,7 +142,7 @@ def dach(T,ring,st):
             v,ix=ear(q); P=np.c_[v,np.full(len(v),z)]; X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; tri(k,'neutral',P[ix.ravel()],UP,v[ix.ravel()]/1.5,lin((.40,.36,.33)))
             if niedrig: KOL[k].append(P[ix.ravel()])
         return
-    h=np.cross(UP,n); h/=np.linalg.norm(h); v=np.cross(n,h); o=r[0]; f=lambda a:np.c_[(a-o)@h,(a-o)@v]; q=Polygon(f(r),[f(x) for x in ring[1:]]).buffer(0); dz=verwunden([r,*ring[1:]],o,n,f); ab=lambda x,y:o+x*h+y*v+UP*float(dz(np.array([[x,y]]))[0])
+    h=np.cross(UP,n); h/=np.linalg.norm(h); v=np.cross(n,h); o=r[0]; f=lambda a:np.c_[(a-o)@h,(a-o)@v]; q=Polygon(f(r),[f(x) for x in ring[1:]]).buffer(0); dz=verwunden([r,*ring[1:]],o,n,f); ab=lambda x,y:o+x*h+y*v+n*float(dz(np.array([[x,y]]))[0])
     if q.is_empty: return
     if q.geom_type!='Polygon': q=max(q.geoms,key=lambda x:x.area)
     x0,v0,x1,v1=q.bounds; steil=math.degrees(math.acos(st_)); c=np.array(q.exterior.coords); ex=[]; trauf=[]
@@ -150,7 +153,7 @@ def dach(T,ring,st):
     if ex and T['innen']:
         q=unary_union([q]+ex); q=max(teile(q),key=lambda x:x.area)
         for g in ex: a,b_,c,e=g.bounds; viereck(k,'holz',[ab(x,y)-n*.04 for x,y in((a,b_),(a,e),(c,e),(c,b_))],np.array(st['holz'])*.6)   # Unterseite des Überstands
-    if niedrig: w_,ix=dreiecke(q); KOL[k].append((o+w_[:,:1]*h+w_[:,1:2]*v+UP*dz(w_)[:,None])[ix])
+    if niedrig: w_,ix=dreiecke(q); KOL[k].append((o+w_[:,:1]*h+w_[:,1:2]*v+n*dz(w_)[:,None])[ix])
     x0,v0,x1,v1=q.bounds; R_=.33 if T['innen'] else 1.32; nr=max(1,math.ceil((v1-v0)/R_)); gr=rng(T['id']+str(round(x0,1))); mat='schiefer' if st['schiefer'] else 'ziegel'; dc=lin(st['dach']); ph=int(gr.integers(4)); nn=n
     lo=v0+np.arange(nr)*R_; bs=shapely.box(x0-1,lo,x1+1,lo+R_); cut=shapely.intersection(bs,q); PP=[];UU=[];CC=[]; RP=[]
     for i,g in enumerate(cut):
@@ -158,7 +161,7 @@ def dach(T,ring,st):
             if len(s.interiors)==0 and len(s.exterior.coords)==5 and s.convex_hull.area-s.area<1e-3: w_=np.array(s.exterior.coords)[:-1]; ix=np.array([[0,1,2],[0,2,3]])
             else: w_,ix=ear(s)
             X=w_[ix]; fl=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[fl]=ix[fl][:,::-1]; ix=ix.ravel()
-            t=np.clip((w_[:,1]-lo[i])/R_,0,1); P=o+w_[:,:1]*h+w_[:,1:]*v+UP*dz(w_)[:,None]+n*(.03+.075*(1-t) if T['innen'] else 0*t+.03)[:,None]; row=(i+ph)%4 if T['innen'] else 0; uv=np.c_[w_[:,0]/1.6,1-(row+.01+t*(.98 if T['innen'] else 3.98))/4]; PP.append(P[ix]);UU.append(uv[ix]);CC.append(np.broadcast_to(dc*gr.uniform(.86,1.1),(len(ix),3)))
+            t=np.clip((w_[:,1]-lo[i])/R_,0,1); P=o+w_[:,:1]*h+w_[:,1:]*v+n*dz(w_)[:,None]+n*(.03+.075*(1-t) if T['innen'] else 0*t+.03)[:,None]; row=(i+ph)%4 if T['innen'] else 0; uv=np.c_[w_[:,0]/1.6,1-(row+.01+t*(.98 if T['innen'] else 3.98))/4]; PP.append(P[ix]);UU.append(uv[ix]);CC.append(np.broadcast_to(dc*gr.uniform(.86,1.1),(len(ix),3)))
             if T['innen']:
                 e=w_[np.abs(w_[:,1]-lo[i])<1e-6][:,0]
                 if len(e)>1: a,b=e.min(),e.max(); A_=ab(a,lo[i]);B_=ab(b,lo[i]); RP.append(np.array([A_,B_,B_+n*.105,A_,B_+n*.105,A_+n*.105]))
@@ -166,7 +169,7 @@ def dach(T,ring,st):
     if RP: RP=np.concatenate(RP); tri(k,mat,RP,-v,np.full((len(RP),2),.04),dc*.35)
     if not T['innen']: return
     kz=lambda p,q:tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))
-    if hv_ok:=(v1-v0)>1.6 and not st['klein']:
+    if (hv_ok:=(v1-v0)>1.6 and not st['klein']) or st['klein'] and v1-v0>.5:   # Schuppen bekommen nur Firstziegel, sonst bleibt oben ein Schlitz
         rr_=ring[0]
         for pa,pz in zip(rr_,np.roll(rr_,-1,0)):
             L=np.linalg.norm(pz-pa)
@@ -175,7 +178,7 @@ def dach(T,ring,st):
             if flach_ and min(pa[2],pz[2])>rr_[:,2].max()-.15 and kz(pa,pz) not in FIRST:
                 FIRST.add(kz(pa,pz)); m=max(1,int(round(L/1.2))); e=(pz-pa)/L; s_=np.cross(UP,e)
                 for i in range(m): a_,b_=sg(i/m),sg((i+1)/m); ins(k,'first',b_-a_,s_,UP,(a_+b_)/2+UP*.05,dc*gr.uniform(.88,1.08))
-            elif not flach_ and KANTEN[T['id']][kz(pa,pz)]==1 and T['st']['art']!='kirche':
+            elif hv_ok and not flach_ and KANTEN[T['id']][kz(pa,pz)]==1 and T['st']['art']!='kirche':
                 e=pz-pa; e=e if e[2]>0 else -e; b0=pa if pz[2]>pa[2] else pz; x=e/np.linalg.norm(e); aus=np.cross(x,n); mm=np.append((pa+pz)[:2]/2,0); aus=aus if aus[:2]@(mm[:2]-r[:,:2].mean(0))>0 else -aus
                 pt=Point(mm[:2]+aus[:2]*.4)
                 if not any(shapely.intersects(FP[j],pt) and TEILE[j]['ztop']>(pa[2]+pz[2])/2-.5 for j in TF.query(pt) if FP[j] is not T['fp']): ins(k,'balken',e+x*.3,aus*.16,np.cross(x,aus)*.26*(1 if np.cross(x,aus)[2]>0 else -1),b0+e/2-n*.02+aus*.02,lin(st['holz']))
@@ -262,6 +265,7 @@ for T in TEILE:
     for w in T['roof']:
         for p,q in zip(w[0],np.roll(w[0],-1,0)): KANTEN[T['id']][tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))]+=1
 for i,T in enumerate(TEILE):
+    if not im_ausschnitt(*T['fp'].centroid.coords[0]): continue
     for w in waende_von(T): wand(T,w,T['st'])
     for w in T['roof']: dach(T,w,T['st'])
 johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_rest()
@@ -274,8 +278,8 @@ bx=BODEN.bounds; X=np.arange(math.floor(bx[0]/K)*K,math.ceil(bx[2]/K)*K+1,2.);Y=
 org=(X[0],Y[0]); ras=lambda:np.zeros((sh[0]*2,sh[1]*2),np.uint8); px=lambda g:np.round((np.asarray(g)[:,::-1]-[org[1],org[0]])*1.0).astype(np.int32)
 def linien(sel,b):
     m=ras(); [cv2.polylines(m,[px(l.coords)],False,255,max(1,int(b(t)))) for t,l in sel]; return m
-BR=dict(residential=11,pedestrian=15,living_street=11,tertiary=14,secondary=16,primary=18,unclassified=10,service=6,footway=3)
-stm=linien(STR,lambda t:BR[t['highway']]*(1 if t['highway']!='footway' or not t.get('name') else 2.4)); [cv2.fillPoly(stm,[px(q.exterior.coords)],255) for f in FLA for q in teile(f)]; cv2.fillPoly(stm,[px(MARKT.exterior.coords)],255); cv2.fillPoly(stm,[px(KIR[0].buffer(9).exterior.coords)],255)
+BR=dict(aussen=9,residential=11,pedestrian=15,living_street=11,tertiary=14,secondary=16,primary=18,unclassified=10,service=6,footway=3)
+stm=linien([q for q in STR if q[0].get('name') not in stadtwall.NAMEN],lambda t:BR[t['highway']]*(1 if t['highway']!='footway' or not t.get('name') else 2.4)); [cv2.fillPoly(stm,[px(q.exterior.coords)],255) for f in FLA for q in teile(f)]; cv2.fillPoly(stm,[px(MARKT.exterior.coords)],255); cv2.fillPoly(stm,[px(KIR[0].buffer(9).exterior.coords)],255)
 hm=ras(); [cv2.fillPoly(hm,[px(f.exterior.coords)],255) for f in FP]
 nah=cv2.dilate(hm,np.ones((3,3),np.uint8)); was=ras(); [cv2.polylines(was,[px(g)],False,255,5) for t,g,i in W if t.get('waterway') in('canal','stream') and len(g)>1 and not t.get('tunnel')]
 wallm=ras(); cv2.fillPoly(wallm,[px(ALT.buffer(-14).exterior.coords)],255)
@@ -287,7 +291,9 @@ AS={'Weender Straße','Kornmarkt','Markt','Groner Straße','Nikolaistraße','The
 GAS={'Gasse','gasse','kirchhof','Papendiek','Mühlenstraße','Neustadt','Wendenstraße','Gotmarstraße','Zindelstraße','Ritterplan','Stumpfebiel'}
 def klasse(sel): return cv2.GaussianBlur(linien([(t,l) for t,l in STR if sel(t)],lambda t:BR[t['highway']]+5).astype(np.float32)/255,(0,0),1.1)
 nm=lambda t:t.get('name',''); m_as=klasse(lambda t:nm(t) in AS); m_bo=klasse(lambda t:nm(t) in BOG); m_re=klasse(lambda t:nm(t) and t['highway'] in ECHT and nm(t) not in AS|BOG and not any(g_ in nm(t) for g_ in GAS)); m_ki=((wallm==0)|(cv2.GaussianBlur((linien([(t,l) for t,l in STR if t['highway']=='footway' and not nm(t)],lambda t:4)>0).astype(np.float32),(0,0),1.)>.4)).astype(np.float32); m_ki=np.where((m_as+m_bo+m_re)>.3,0,m_ki).astype(np.float32); mk=ras(); cv2.fillPoly(mk,[px(MARKT.buffer(-3).exterior.coords)],255); m_as=np.where(mk>0,0,m_as).astype(np.float32); m_bo=np.where(mk>0,1,m_bo).astype(np.float32); print('Straßen',sorted({nm(t) for t,_ in STR if nm(t) and ALT.contains(Point(_.coords[0]))}))
-m_re=np.maximum(0,m_re-m_bo-m_as); m_bo=np.maximum(0,m_bo-m_as); smp=lambda m:cv2.remap(m,((YY-org[1])*1.).astype(np.float32),((XX-org[0])*1.).astype(np.float32),cv2.INTER_LINEAR); CR=np.stack([smp(garten),smp(platten),smp(wasser)],-1)
+m_re=np.maximum(0,m_re-m_bo-m_as); m_bo=np.maximum(0,m_bo-m_as)
+exec(open('wallboden.py').read())
+smp=lambda m:cv2.remap(m,((YY-org[1])*1.).astype(np.float32),((XX-org[0])*1.).astype(np.float32),cv2.INTER_LINEAR); CR=np.stack([smp(garten),smp(platten),smp(wasser)],-1)
 BU=smp(m_as)-smp(m_ki); BV=smp(m_re)-smp(m_bo)
 gx,gy=np.gradient(ZZ,2.); NN=np.stack([-gx,-gy,np.ones_like(gx)],-1); NN/=np.linalg.norm(NN,axis=-1,keepdims=True)
 for i in range(0,sh[0]-1,K//2):
@@ -296,25 +302,29 @@ for i in range(0,sh[0]-1,K//2):
         if n1<2 or n2<2: continue
         k=kach(X[i]+1,Y[j]+1)
         if not BODEN.intersects(box(X[i],Y[j],X[i]+K,Y[j]+K)): continue
-        id_=np.arange(n1*n2).reshape(n1,n2); I=np.stack([id_[:-1,:-1],id_[1:,:-1],id_[1:,1:],id_[:-1,:-1],id_[1:,1:],id_[:-1,1:]],-1).ravel(); P=np.stack([x,YY[a,b],ZZ[a,b]],-1).reshape(-1,3); KOL[k].append(P[I]); N_,U_,C_=NN[a,b].reshape(-1,3),np.stack([BU[a,b],BV[a,b]],-1).reshape(-1,2),CR[a,b].reshape(-1,3); q_=[id_[:,0],id_[-1,:],id_[::-1,-1],id_[0,::-1]]; I_=[I]; Ps=[P];Ns=[N_];Us=[U_];Cs=[C_]; o_=len(P)
+        if not im_ausschnitt(X[i]+K/2,Y[j]+K/2,0): continue
+        if FEIN[i:i+K//2,j:j+K//2].any(): P,N_,U_,C_,I,q_=bodenraster(i,j,(garten,platten,wasser,m_as-m_ki,m_re-m_bo)); KOL[k].append(P[I])
+        else: id_=np.arange(n1*n2).reshape(n1,n2); I=np.stack([id_[:-1,:-1],id_[1:,:-1],id_[1:,1:],id_[:-1,:-1],id_[1:,1:],id_[:-1,1:]],-1).ravel(); P=np.stack([x,YY[a,b],ZZ[a,b]],-1).reshape(-1,3); KOL[k].append(P[I]); N_,U_,C_=NN[a,b].reshape(-1,3),np.stack([BU[a,b],BV[a,b]],-1).reshape(-1,2),CR[a,b].reshape(-1,3); q_=[id_[:,0],id_[-1,:],id_[::-1,-1],id_[0,::-1]]
+        I_=[I]; Ps=[P];Ns=[N_];Us=[U_];Cs=[C_]; o_=len(P)
         for e_,(dx_,dy_) in zip(q_,((0,-.06),(.06,0),(0,.06),(-.06,0))): m_=len(e_); Ps.append(P[e_]+[dx_,dy_,-.02]); Ns.append(N_[e_]);Us.append(U_[e_]);Cs.append(C_[e_]); j_=np.arange(m_-1); I_.append(np.stack([o_+j_,o_+j_+1,e_[1:],o_+j_,e_[1:],e_[:-1]],-1).ravel()); o_+=m_
         S[k]['_boden']=tuple(np.concatenate(z_) for z_ in(Ps,Ns,Us,Cs,I_))
 # ---------- Bäume, Laternen
-rb=rng('baum'); nb=0
+nb=0
 for t,g,i in W:
     if t.get('natural')=='tree':
         p=g[0]
-        if BODEN.contains(Point(p)) and not MARKT.contains(Point(p)): 
-            s=rb.uniform(.75,1.3); a=rb.uniform(0,6.28); z=float(hz([p[0]],[p[1]])[0]); ins(kach(*p),'baum',(s*math.cos(a),s*math.sin(a),0),(-s*math.sin(a),s*math.cos(a),0),(0,0,s*rb.uniform(.9,1.2)),(*p,z-.1),np.full(3,rb.uniform(.8,1.1))); nb+=1; KOL[kach(*p)].append(np.array([[p[0]+.3*math.cos(q),p[1]+.3*math.sin(q),z+zz] for q0 in range(5) for q,zz in((q0*1.2566,-.5),((q0+1)*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,3))]))
+        if BODEN.contains(Point(p)) and not MARKT.contains(Point(p)) and BAND.distance(Point(p))>0 and im_ausschnitt(*p):
+            rb=rng(f'baum{p[0]:.1f}{p[1]:.1f}'); s=rb.uniform(.75,1.3); a=rb.uniform(0,6.28); z=float(hz([p[0]],[p[1]])[0]); ins(kach(*p),'baum',(s*math.cos(a),s*math.sin(a),0),(-s*math.sin(a),s*math.cos(a),0),(0,0,s*rb.uniform(.9,1.2)),(*p,z-.1),np.full(3,rb.uniform(.8,1.1))); nb+=1; KOL[kach(*p)].append(np.array([[p[0]+.3*math.cos(q),p[1]+.3*math.sin(q),z+zz] for q0 in range(5) for q,zz in((q0*1.2566,-.5),((q0+1)*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,3))]))
 gut=[]
 for p in LAT:
     if all(math.hypot(p[0]-q[0],p[1]-q[1])>17 for q in gut) and not MARKT.contains(Point(p)): gut.append(p); ins(kach(*p),'laterne',(1,0,0),(0,1,0),(0,0,1),(*p,float(hz([p[0]],[p[1]])[0])))
 # ---------- Straßenleben
-exec(open('deko_streuen.py').read())
+exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read())
 # ---------- Schreiben
 exec(open('verzug.py').read())
 C4=np.array([[1,0,0],[0,0,1],[0,-1,0]]); kl=[]; nt=0; NTM=collections.Counter(); ni=collections.Counter()
 for k in sorted(set(S)|set(INS)):
+    if not im_ausschnitt((k[0]+.5)*K,(k[1]+.5)*K,0): continue
     ms=[]
     for mat,v in S[k].items():
         if mat=='_boden': P,N,U,C,I=v; ms.append(('boden','boden',P,N,U,C,I)); nt+=len(I)//3; continue
@@ -326,9 +336,9 @@ for k in sorted(set(S)|set(INS)):
         a=ins_verziehen(typ,np.array(v)); Mx=a[:,:9].reshape(-1,3,3).transpose(0,2,1); Mg=C4@Mx@C4.T; o=a[:,9:12]@C4.T; b=np.zeros((len(a),16),np.float32); b[:,[0,1,2,4,5,6,8,9,10]]=Mg.reshape(-1,9); b[:,[3,7,11]]=o; b[:,12:15]=a[:,12:15]; b[:,15]=1; hd.append([typ,len(a)]); bl+=b.tobytes(); ni[typ]+=len(a)
     open(f'{OUT}/kacheln/{n}.bin','wb').write(bl); zc=[float(ZZ.min()),float(ZZ.max())]; kl.append(dict(n=n,x=(k[0]+.5)*K,z=-(k[1]+.5)*K,m=hd))
 gs=collections.defaultdict(list); echt={t['name'] for t,l in STR if 'name' in t and t['highway'] in ECHT}; NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t and (t['highway'] in ECHT or t['name'] not in echt)]; [gs[n].append([[round(p[0],1),round(-p[1],1)] for p in l.coords]) for n,l in NAMSTR if ALT.buffer(30).intersects(l)]
-MODERN={'Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passage','Am Wochenmarkt','Reitstallstraße','Alte-Wollenweber-Weg'}; gs={k_:v for k_,v in gs.items() if k_ not in MODERN}
+MODERN={'Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passage','Am Wochenmarkt','Reitstallstraße','Alte-Wollenweber-Weg','Berliner Straße','Godehardstraße','Platz der Göttinger Sieben','Bertha-von-Suttner-Platz','Hiroshimaplatz','Willi-Eichler-Straße'}; gs={k_:v for k_,v in gs.items() if k_ not in MODERN}
 gs={{'Goethe-Allee':'Allee (heute Goethe-Allee)'}.get(q,q):v for q,v in gs.items()}
-rand=[[round(x,1),round(-y,1)] for x,y in ALT.buffer(38).simplify(3).exterior.coords]
+rand=[[round(x,1),round(-y,1)] for x,y in GRENZE.simplify(.6).exterior.coords]
 json.dump(dict(kachel=K,kacheln=kl,strassen=gs,rand=rand,stat={**stat,'Teile':len(TEILE)}),open(OUT+'/stadt.json','w'),ensure_ascii=False)
 print(dict(NTM)); print(len(kl),'Kacheln',nt,'Dreiecke',dict(ni),'Bäume',nb,time.time()-t0); print(round(sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)/2**20),'MB',OUT)
 B={}
@@ -352,3 +362,5 @@ for n_,z_,r_ in(('Johannis',(-51,16),45),('Jacobi',(89,234),40),('Reitstall',(8,
     if k_: k_=min(k_); bl['@'+n_]=[round(k_[1],1),round(-k_[2],1),z_[0],-z_[1],r_]
 for q_,(c_,n_) in bl0.items(): bl[q_]=[*[round(float(v),1) for v in(c_[0]+n_[0]*15,-c_[1]-n_[1]*15,c_[0],-c_[1])],6]
 json.dump(bl,open('bekannt_blicke.json','w'),ensure_ascii=False); print(len(bl),'Blicke')
+# ---------- Umland: einfache Häuser und Landschaft bis zum Horizont
+if AUSSCHNITT is None or os.environ.get('UMLAND'): exec(open('umland.py').read())
