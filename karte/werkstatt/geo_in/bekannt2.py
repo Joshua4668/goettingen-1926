@@ -50,7 +50,7 @@ def soll_seite(st,F,w):
 def kastenerker(F,x0,x1,z0,z1,v,inf,holz,schn):
     p=lambda u,z,y:F.p(u,z,y,z0+.05); k=F.k; yb=F.off(z0-.05)-F.off(z0+.05)
     viereck(k,'putz',[p(x0,z0,v),p(x1,z0,v),p(x1,z1,v),p(x0,z1,v)],inf); viereck(k,'putz',[p(x0,z0,0),p(x0,z0,v),p(x0,z1,v),p(x0,z1,0)],np.array(inf)*.9); viereck(k,'putz',[p(x1,z0,v),p(x1,z0,0),p(x1,z1,0),p(x1,z1,v)],np.array(inf)*.9); viereck(k,'holz',[p(x0,z1,0),p(x0,z1,v),p(x1,z1,v),p(x1,z1,0)][::-1],np.array(holz)*.8); viereck(k,'holz',[p(x0,z0-.62,yb+.02),p(x1,z0-.62,yb+.02),p(x1,z0,v),p(x0,z0,v)],np.array(schn)*.9)
-    for e in(x0,x1): q=[p(e,z0-.62,yb+.02),p(e,z0,v),p(e,z0,0)]; m=F.d*(1 if e==x1 else -1); q=np.array(q if e==x1 else q[::-1]); tri(k,'holz',q,m,np.zeros((3,2)),lin(np.array(holz)*.7))
+    for e in(x0,x1): q=[p(e,z0-.62,yb+.02),p(e,z0,v),p(e,z0,0)]; m=F.d*(1 if e==x1 else -1); q=np.array(q if e==x0 else q[::-1]); tri(k,'holz',q,m,np.zeros((3,2)),lin(np.array(holz)*.7))
 def plan_haus(F,Q,st,S,w,he,H_):
     d=st['soll']; u0,zq,u1,_=Q.bounds; n=S['achsen']; ob,he,ge,ng,hg,Z=geschosse(Q,st); hz_=st['holz']; inf=st['inf']; ra=st['rahmen']; fach=st['art']=='fach'; schn=d.get('schn',tuple(np.array(hz_)*.8)); LB=d.get('laden',(.4,.3,.25)); prep=Q.buffer(-.04)
     B=(u1-u0)/n; xs=[u0+B*i for i in range(n+1)]

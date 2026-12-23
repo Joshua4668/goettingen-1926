@@ -27,7 +27,7 @@ Bildstatistik [M], unsere Werte aus `gen/Goettingen-1926_Strassen-in-Godot.jpg` 
 | Eckständer / Geschosshöhe | ca. 15 % [M] | wie Zwischenständer | 0,32-0,36 m |
 | Schwelle, Giebelriegel / Geschosshöhe | 13-14 % [M] | 0,22 m = 8 % | 0,30-0,34 m |
 | Durchhang Giebelriegel | ca. 3 % der Länge [M] | über Verzug | 1,5-3 % |
-| Durchhang First | 1-1,5 % [M] | 1,3-3,1 % (`DHG`) | bleibt |
+| Durchhang First | 1-1,5 % [M] | keiner (`DHG` bog nur die Firstziegel und riss Walmdächer auf, entfernt) | 1-1,5 %, dann für alle Flächen eines Dachs gemeinsam rechnen |
 | Abweichung der Ständer vom Lot | meist unter 2° [M] | bis ca. 1,2° | bleibt |
 | Kleinteile (Läden, Schilder, Stege) | 2-5° [S] | gering | 2-5° |
 | Fase / Balkenbreite | 8-15 % [M] | 9-13 % | bleibt, Highlight fehlt |
