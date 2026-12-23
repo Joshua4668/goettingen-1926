@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.glb binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.pkl binary
+*.tif binary
+*.ttf binary
+karte/stadt/** linguist-generated

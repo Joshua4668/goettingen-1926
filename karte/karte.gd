@@ -1,0 +1,180 @@
+class_name Karte
+extends Node3D
+## Die Stadt als fertiger Baustein: Kacheln, Marktplatz, Licht und Himmel.
+## Das Spiel benutzt nur die Funktionen in diesem oberen Teil (siehe karte/KARTE.md).
+
+signal zeit_gewechselt(name: String, nacht: bool)
+
+const START := Vector3(80.0, 0.6, 10.0)
+const BRUNNEN := Vector3(63.54, 0.0, 7.2)
+
+var stadt: Node3D
+var _orte := {}
+
+
+func _ready() -> void:
+	_licht()
+	stadt = Node3D.new()
+	stadt.set_script(load("res://karte/skripte/stadt.gd"))
+	add_child(stadt)
+	stadt.sofort(START, 130.0)
+	var markt := (load("res://karte/stadt/markt.glb") as PackedScene).instantiate()
+	add_child(markt)
+	markt.position = Vector3(47.3, 0.05, 5.2)
+	markt.rotation.y = PI / 2.0
+	Materialien.anwenden(markt)
+	_orte = JSON.parse_string(FileAccess.get_file_as_string("res://karte/stadt/orte.json"))
+
+
+## Um diese Figur herum werden Häuser nachgeladen und Laternen angezündet.
+func folgen(figur: Node3D) -> void:
+	stadt.spieler = figur
+
+
+## Lädt die Umgebung eines Ortes sofort, vor einem Sprung dorthin aufrufen.
+func laden(p: Vector3, umkreis := 130.0) -> void:
+	stadt.sofort(p, umkreis)
+
+
+## Bodenhöhe, nur wo schon geladen ist.
+func boden(x: float, z: float) -> float:
+	return stadt.boden(x, z)
+
+
+## Name der Straße an dieser Stelle, leer wenn keine in der Nähe ist.
+func strasse(p: Vector3) -> String:
+	return stadt.strasse(p)
+
+
+## Namen aller bekannten Orte, zum Beispiel "Aula" oder "Junkernschänke".
+func orte() -> Array:
+	return _orte.keys()
+
+
+## Platz auf der Straße vor einem bekannten Ort (Höhe 0, mit boden() ergänzen).
+func platz_vor(ort: String) -> Vector3:
+	var o: Array = _orte[ort].stehen
+	return Vector3(o[0], 0.0, o[1])
+
+
+## Punkt an der Fassade eines bekannten Ortes, gut zum Hinschauen.
+func fassade(ort: String) -> Vector3:
+	var o: Array = _orte[ort].fassade
+	return Vector3(o[0], 0.0, o[1])
+
+
+func ist_nacht() -> bool:
+	return ZEITEN[zeit].abend > 0.9
+
+
+func zeit_name() -> String:
+	return ZEITEN[zeit].name
+
+
+## Drei gemalte Tageszeiten
+const ZEITEN := [
+	{
+		"name": "Vormittag", "sonne": Vector3(-0.70, -0.72, -0.36), "farbe": "ffeccf", "kraft": 1.55,
+		"weich": 0.6, "schatten": 0.93, "fuell": "b3c0ec", "fuellkraft": 0.34,
+		"zenit": "2f7fc4", "mitte": "86bfe0", "dunst": "e6e2d2", "licht": "fff4dc",
+		"wschatten": "a3b0d2", "umgebung": "e2e2ff", "sterne": 0.0, "menge": 0.62, "hinten": 1.35,
+		"nebel": 0.0017, "nebelfarbe": "d5dee6", "streu": 0.10, "luft": 0.30, "glow": 0.35,
+		"schwelle": 1.0, "belichtung": 1.0, "satt": 1.12, "kontrast": 1.03, "abend": 0.0
+	},
+	{
+		"name": "Abendsonne", "sonne": Vector3(-0.30, -0.27, -0.90), "farbe": "ffb870", "kraft": 2.1,
+		"weich": 1.0, "schatten": 0.88, "fuell": "a898d4", "fuellkraft": 0.42,
+		"zenit": "4a7ab8", "mitte": "b4bcc8", "dunst": "ffc47a", "licht": "ffd9a0",
+		"wschatten": "8a7caa", "umgebung": "dccdf2", "sterne": 0.0, "menge": 0.70, "hinten": 1.35,
+		"nebel": 0.0022, "nebelfarbe": "ffd2a0", "streu": 0.35, "luft": 0.22, "glow": 0.6,
+		"schwelle": 0.9, "belichtung": 1.05, "satt": 1.15, "kontrast": 1.05, "abend": 0.45
+	},
+	{
+		"name": "Nacht", "sonne": Vector3(-0.60, -0.62, -0.50), "farbe": "8fb0ff", "kraft": 0.30,
+		"weich": 1.0, "schatten": 0.85, "fuell": "4a6aa0", "fuellkraft": 0.10,
+		"zenit": "0b1730", "mitte": "1b3354", "dunst": "33506a", "licht": "5f7c9c",
+		"wschatten": "1c2b47", "umgebung": "9fb4e0", "sterne": 0.8, "menge": 0.45, "hinten": 1.0,
+		"nebel": 0.0020, "nebelfarbe": "22344c", "streu": 0.05, "luft": 0.18, "glow": 0.8,
+		"schwelle": 0.8, "belichtung": 1.4, "satt": 1.05, "kontrast": 1.04, "abend": 1.0
+	}
+]
+var zeit := 0
+var sonne: DirectionalLight3D
+var fuellung: DirectionalLight3D
+var umwelt: Environment
+var himmel_mat: ShaderMaterial
+
+
+func _licht() -> void:
+	sonne = DirectionalLight3D.new()
+	add_child(sonne)
+	sonne.shadow_enabled = true
+	sonne.directional_shadow_max_distance = 170.0
+	sonne.directional_shadow_blend_splits = true
+	fuellung = DirectionalLight3D.new()
+	add_child(fuellung)
+	fuellung.light_specular = 0.0
+	fuellung.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+
+	himmel_mat = ShaderMaterial.new()
+	himmel_mat.shader = load("res://karte/shader/himmel.gdshader")
+	himmel_mat.set_shader_parameter("ballen", load("res://karte/material/ballen.png"))
+	himmel_mat.set_shader_parameter("pinsel", load("res://karte/material/pinsel.png"))
+	var himmel := Sky.new()
+	himmel.sky_material = himmel_mat
+	himmel.radiance_size = Sky.RADIANCE_SIZE_128
+	himmel.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	var e := Environment.new()
+	umwelt = e
+	e.background_mode = Environment.BG_SKY
+	e.sky = himmel
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_energy = 1.1
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_white = 6.0
+	e.sdfgi_enabled = true
+	e.ssao_enabled = true
+	e.ssao_radius = 0.8
+	e.ssao_intensity = 1.6
+	e.ssao_light_affect = 0.15
+	e.glow_enabled = true
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	e.fog_enabled = true
+	e.fog_sky_affect = 0.0
+	e.adjustment_enabled = true
+	var we := WorldEnvironment.new()
+	we.environment = e
+	add_child(we)
+	zeit_setzen(0)
+
+
+func zeit_setzen(i: int) -> void:
+	zeit = i % ZEITEN.size()
+	var z: Dictionary = ZEITEN[zeit]
+	sonne.look_at_from_position(Vector3.ZERO, z.sonne, Vector3.UP)
+	sonne.light_color = Color(z.farbe)
+	sonne.light_energy = z.kraft
+	sonne.light_angular_distance = z.weich
+	sonne.shadow_opacity = z.schatten
+	var gegen: Vector3 = z.sonne
+	fuellung.look_at_from_position(Vector3.ZERO, Vector3(-gegen.x, -0.45, -gegen.z), Vector3.UP)
+	fuellung.light_color = Color(z.fuell)
+	fuellung.light_energy = z.fuellkraft
+	for n in [["zenit", "zenit"], ["mitte", "mitte"], ["dunst", "dunst"], ["wolke_licht", "licht"], ["wolke_schatten", "wschatten"], ["umgebung", "umgebung"]]:
+		himmel_mat.set_shader_parameter(n[0], Color(z[n[1]]))
+	himmel_mat.set_shader_parameter("menge", z.menge)
+	himmel_mat.set_shader_parameter("sterne", z.sterne)
+	umwelt.background_energy_multiplier = z.hinten
+	umwelt.tonemap_exposure = z.belichtung
+	umwelt.glow_intensity = z.glow
+	umwelt.glow_hdr_threshold = z.schwelle
+	umwelt.fog_density = z.nebel
+	umwelt.fog_light_color = Color(z.nebelfarbe)
+	umwelt.fog_sun_scatter = z.streu
+	umwelt.fog_aerial_perspective = z.luft
+	umwelt.adjustment_saturation = z.satt
+	umwelt.adjustment_contrast = z.kontrast
+	RenderingServer.global_shader_parameter_set("abend", z.abend)
+	if stadt:
+		stadt.laternen_an(z.abend > 0.2)
+	zeit_gewechselt.emit(z.name, ist_nacht())

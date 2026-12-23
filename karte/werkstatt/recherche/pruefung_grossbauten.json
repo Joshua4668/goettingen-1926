@@ -1,0 +1,1532 @@
+{
+ "meta": {
+  "stand": "2026-12-23",
+  "bauzeit_ziel": "um 1926",
+  "methode": "Fotos im Browser angesehen, Achsen/Geschosse am Bild gezaehlt, Masse aus Bildverhaeltnissen umgerechnet und auf LoD2-Breiten/-Hoehen geeicht. Lagefehler aus LoD2-Waenden und Quelltext (marken.py/bauen.py) gerechnet.",
+  "sicherheit_werte": "gesehen = am Foto/Plan gezaehlt; gemessen = aus LoD2/OSM gerechnet; abgeleitet = logisch gefolgert; geschaetzt = Naeherung",
+  "genauigkeit": "Metermasse aus Fotos +-10 %, Hoehenanteile +-0.03, Farben von Tageslichtfotos nach Augenmass (heutiger Zustand, nicht 1926 belegt)",
+  "koordinaten": "lokal wie im Projekt: x=E-564800, y=N-5709500; n = Aussennormale; laengs + = nach rechts, von aussen gesehen",
+  "web_aufrufe": 40,
+  "nicht_geschafft": [
+   "Synagoge: Hochwasserbild 1909 (Untere Masch, Gesamtbild) lieferte Fehler 429",
+   "Paulinerkirche: kein intaktes Foto vor 1944 gesehen",
+   "Accouchierhaus: Ost- und Nordseite nicht gesehen",
+   "Rathaus: Suedbau und Laube nur auf Nachtfoto"
+  ]
+ },
+ "gemeinsame_ursachen": [
+  {
+   "nr": 1,
+   "was": "giebelfront() setzt den Vorbau an den Schwerpunkt des GANZEN Grundrisses (cc=poly.centroid) auf einer mit simplify(1) begradigten Kante, die Fluegel und Mittelbau zusammenfasst. Dadurch ist er verschoben UND gegen die echte Wand verdreht.",
+   "gemessen": {
+    "Aula": "1.78 m nach links, 3.5 Grad verdreht",
+    "Deutsches Theater": "2.19 m nach links, 0.84 m in der Wand, 5.2 Grad verdreht",
+    "Auditorium": "0.65 m nach rechts, schwebt 1.53 m vor der Wand, 0.3 Grad verdreht"
+   },
+   "korrektur": "Mitte, Richtung und Breite direkt aus der LoD2-Wand des Mittelbaus nehmen (Werte je Bau unter lage.mittelbau). Keine simplify-Kante, kein Schwerpunkt.",
+   "sicherheit": "gemessen"
+  },
+  {
+   "nr": 2,
+   "was": "gh=4.3 fuer alle vier Bauten macht zu viele Geschosse: Aula-Fluegel 3 statt 2, Auditorium 4 statt 3.",
+   "korrektur": "Geschosshoehen je Bau und Bauteil fest vorgeben (hoehen_anteile).",
+   "sicherheit": "gesehen"
+  },
+  {
+   "nr": 3,
+   "was": "Alle Vorbauten nutzen dieselbe Schablone: glatte Saeulen vom Boden bis zum Gebaelk, 3 Stufen, Palmetten im Giebel. Keiner der vier Bauten sieht so aus.",
+   "korrektur": "Je Bau eigene Front bauen; Saeulen/Pilaster beginnen bei Aula und Theater erst UEBER dem Erdgeschoss, Auditorium und Reitstall haben gar keinen Saeulenvorbau.",
+   "sicherheit": "gesehen"
+  }
+ ],
+ "bauten": [
+  {
+   "nr": 1,
+   "name": "Aula der Universitaet",
+   "adresse": "Wilhelmsplatz 1",
+   "lage": {
+    "front": "SSO, zum Wilhelmsplatz und zum Denkmal Wilhelms IV.",
+    "mittelbau": {
+     "mitte_xy": [
+      258.28,
+      118.28
+     ],
+     "laengs": [
+      0.916,
+      0.402
+     ],
+     "n": [
+      0.402,
+      -0.916
+     ],
+     "breite_m": 16.9,
+     "traufe_m": 16.0,
+     "first_m": 19.3
+    },
+    "fluegel": {
+     "breite_m": [
+      16.9,
+      17.1
+     ],
+     "traufe_m": 12.5,
+     "first_m": 14.7,
+     "ruecksprung_m": "gegen die echte Mittelbau-Wand: links 1.5 bis 1.9, rechts 1.2 bis 1.4 (gemessen)"
+    },
+    "probe": "Das Denkmal (271,87) liegt 0.9 m neben der echten Mittelachse, aber 2.9 m neben der heutigen Portikusachse.",
+    "sicherheit": "gemessen"
+   },
+   "geschosse": {
+    "mittelbau": 3,
+    "fluegel": 2,
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "mittelbau": {
+     "EG": "2 Fenster, Tuer, 2 Fenster",
+     "OG1": 5,
+     "OG2": 5
+    },
+    "fluegel_je": {
+     "EG": 4,
+     "OG": 4
+    },
+    "gesamt": "4+5+4 = 13",
+    "mittelbau_versatz_m": [
+     -6.2,
+     -3.1,
+     0,
+     3.1,
+     6.2
+    ],
+    "fluegel_versatz_m_von_mitte": [
+     10.75,
+     14.5,
+     18.2,
+     21.9
+    ],
+    "sicherheit": "Anzahl gesehen, Versatz abgeleitet"
+   },
+   "hoehen_anteile": {
+    "bezug": "Mittelbau, 1.0 = 16.0 m Traufe",
+    "sockel": [
+     0,
+     0.055
+    ],
+    "EG_fenster": [
+     0.115,
+     0.28
+    ],
+    "tuer": [
+     0.06,
+     0.28
+    ],
+    "tuerverdachung": 0.345,
+    "gurt_rot": [
+     0.37,
+     0.415
+    ],
+    "OG1_fenster": [
+     0.44,
+     0.62
+    ],
+    "OG1_gebaelk": [
+     0.62,
+     0.67
+    ],
+    "bruestung_putz": [
+     0.68,
+     0.735
+    ],
+    "OG2_fenster": [
+     0.76,
+     0.84
+    ],
+    "pilaster": [
+     0.42,
+     0.885
+    ],
+    "gebaelk_inschrift_gesims": [
+     0.885,
+     1.0
+    ],
+    "giebelspitze": 1.21,
+    "akroter": 1.29,
+    "fluegel": "EG, Gurt und OG-Fenster auf gleicher Hoehe wie am Mittelbau, Traufe bei 0.78",
+    "sicherheit": "abgeleitet"
+   },
+   "fenster": {
+    "form": "alle rechteckig, weisse zweifluegelige Sprossenfenster, KEINE Paare",
+    "EG": "1.2 x 2.7 m, je Fluegel 4 Scheiben, ohne Rahmen in der Quaderung, rote Sandstein-Sohlbank",
+    "OG1": "1.3 x 2.8 m, je Fluegel 4 Scheiben, grauer Steinrahmen mit schmalen Wandpfeilern und Gebaelk darueber",
+    "OG2": "1.3 x 1.3 m, fast quadratisch, 2 x 2 Scheiben, grauer Rahmen",
+    "fluegel_OG": "1.25 x 2.7 m, grauer Rahmen, gerade vorstehende Verdachung mit Abstand darueber",
+    "sicherheit": "Form gesehen, Mass abgeleitet"
+   },
+   "portal": {
+    "anzahl": 1,
+    "lage": "genau Mittelachse",
+    "form": "RECHTECKIG, zweifluegelig, Kassetten mit runden Rosetten, dunkles Petrolgruen",
+    "mass_m": [
+     1.8,
+     3.5
+    ],
+    "rahmen": "graues Steingewaende 2.7 m breit, gerade Verdachung auf zwei Konsolen, 3.2 m breit",
+    "treppe": "6 Stufen: die unteren 3 laufen dreiseitig um (unten 7.6 m breit), die oberen 3 nur 2.8 m breit zwischen zwei roten Sandsteinbloecken (je 1.1 m); auf jedem Block ein gusseiserner Laternenkandelaber, etwa 3.8 m hoch; duenner Handlauf aussen",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "saeulen": {
+    "typ": "6 FLACHE kannelierte Pilaster an der Wand, keine Saeulen, kein Vorbau",
+    "geschosse": "OG1 bis OG2, stehen auf dem roten Gurt ueber dem EG",
+    "mass_m": "0.8 breit, etwa 0.15 vor der Wand (geschaetzt), etwa 7.4 hoch",
+    "versatz_m": [
+     -7.8,
+     -4.7,
+     -1.55,
+     1.55,
+     4.7,
+     7.8
+    ],
+    "kapitell": "niedriges Blockkapitell mit Blattfries",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "giebel": {
+    "lage": "ueber dem ganzen Mittelbau",
+    "breite_m": 18.1,
+    "verhaeltnis": "1.07 x Mittelbau, 0.36 x Gesamtfront",
+    "hoehe_m": 3.3,
+    "neigung_grad": 20,
+    "relief": "volles Figurenrelief: Mitte stehende gefluegelte Figur, links und rechts je 1 stehende und 1 sitzende/lagernde Figur, in den Ecken Tiere/Fluegelwesen; Tiefe etwa 0.3 m",
+    "akrotere": "grosse Palmette auf der Spitze (2.1 breit, 1.4 hoch), je eine kleinere auf den beiden Ecken",
+    "inschrift": "GUILIELMUS.IV.REX.ACADEMIAE.SUAE.GEORGIAE.AUGUSTAE.ET.BONIS.ARTIBUS.MDCCCXXXVII, dunkle Buchstaben auf grauem Fries, darueber Zahnschnitt",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "sockel": "rote grosse Sandsteinplatten, 0.9 m",
+    "EG": "Putz mit Quaderfugen, creme",
+    "gurt": "durchlaufendes rotes Sandsteinband 0.7 m mit Deckgesims, auch an den Fluegeln",
+    "ecken": "glatte breite Wandstreifen an den Fluegelenden (etwa 1.6 m), keine Eckquader",
+    "balustrade": "keine",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "putz": [
+     0.9,
+     0.85,
+     0.74
+    ],
+    "werkstein_grau": [
+     0.66,
+     0.63,
+     0.57
+    ],
+    "sandstein_rot": [
+     0.52,
+     0.38,
+     0.35
+    ],
+    "relief": [
+     0.74,
+     0.71,
+     0.66
+    ],
+    "tuer": [
+     0.22,
+     0.31,
+     0.33
+    ],
+    "fensterholz": [
+     0.9,
+     0.9,
+     0.88
+    ],
+    "dach": [
+     0.42,
+     0.45,
+     0.48
+    ],
+    "sicherheit": "geschaetzt vom Foto"
+   },
+   "dach": "Mittelbau Satteldach mit Giebel nach vorn (First 19.3 m, laeuft hinter dem Giebel durch, keine Gauben zur Front sichtbar); Fluegel flach geneigt, vom Platz kaum sichtbar, dunkelgrau",
+   "anders_als_1926": "Strahler, Schilder, Poller, Infosaeule weglassen. Fassade sonst Zustand von 1837; Anstrichfarbe von 1926 nicht belegt.",
+   "fehler_im_nachbau": [
+    "Vorbau 1.78 m nach links verschoben und um 3.5 Grad gegen die Wand verdreht",
+    "Vorbau endet bei 12.5 m, die echte Traufe des Mittelbaus liegt bei 16.0 m: dahinter ragt ein zweiter Giebel mit Dachfenstern und Resten eines Geschosses hervor",
+    "6 freistehende Saeulen ab Boden statt 6 flacher Pilaster ab dem 1. Obergeschoss",
+    "3 Rundbogentore statt einer rechteckigen Tuer in der Mitte",
+    "Treppe ueber die ganze Vorbaubreite statt 6 Stufen vor der Tuer",
+    "Fluegel mit 3 statt 2 Geschossen und viel zu vielen, gepaarten Fenstern statt 4 Achsen",
+    "Fluegel: rote Extratuer rechts, Faesser und Kuebel, gibt es nicht",
+    "5 Palmetten im Giebel statt Figurenrelief; Akrotere, Inschrift und Zahnschnitt fehlen",
+    "roter Sockel, rotes Gurtband und Quaderfugen im EG fehlen"
+   ],
+   "korrektur": "Vorbau ersetzen: Front auf Mitte (258.28,118.28), Richtung (0.916,0.402), Breite 16.9 m, Pilaster von 6.7 bis 14.2 m, Gebaelk bis 16.0 m, Giebel 18.1 x 3.3 m, fertig. EG glatt mit einer Tuer in der Achse und 4 Fenstern. Fluegel 2 Geschosse mit je 4 Einzelfenstern.",
+   "sicherheit": "gesehen (3 Fotos, frontal)",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Göttingen_asv2022-06_img42_Uni_Aula_Wilhelmsplatz.jpg",
+    "https://commons.wikimedia.org/wiki/File:Aula_am_Wilhelmsplatz_Georg-August-Universität_Göttingen_2017_01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Wilhelmsplatz_1_Göttingen_20180119_003.jpg"
+   ]
+  },
+  {
+   "nr": 2,
+   "name": "Auditorium am Weender Tor",
+   "adresse": "Weender Landstrasse 2",
+   "lage": {
+    "front": "WSW, zur Weender Landstrasse; U-foermiger Vorhof",
+    "mittelbau": {
+     "mitte_xy": [
+      17.23,
+      579.67
+     ],
+     "laengs": [
+      0.227,
+      -0.974
+     ],
+     "n": [
+      -0.974,
+      -0.227
+     ],
+     "breite_m": 10.9,
+     "first_m": 19.7
+    },
+    "kopfbauten": {
+     "breite_m": 12.4,
+     "vorsprung_vor_ruecklage_m": 10.3
+    },
+    "ruecklagen": {
+     "breite_m": 10.8,
+     "hinter_risalit_m": 3.3
+    },
+    "traufe_m": 16.9,
+    "first_m": 21.3,
+    "sicherheit": "gemessen"
+   },
+   "geschosse": {
+    "alle": 3,
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "mittelrisalit": 3,
+    "ruecklage_je": 3,
+    "kopfbau_stirn": 3,
+    "kopfbau_hofseite": 3,
+    "gesamt_front": "3+3+3+3+3 = 15, dazu je 3 an den Hofseiten",
+    "ruecklage_abstand_m": 3.0,
+    "risalit_abstand_m": 2.9,
+    "sicherheit": "gesehen, Abstaende abgeleitet"
+   },
+   "hoehen_anteile": {
+    "bezug": "1.0 = Traufe der Ruecklage",
+    "sockel": [
+     0,
+     0.07
+    ],
+    "EG_fenster": [
+     0.085,
+     0.23
+    ],
+    "gurt": 0.36,
+    "OG1_fenster": [
+     0.37,
+     0.55
+    ],
+    "OG2_fenster": [
+     0.68,
+     0.85
+    ],
+    "bogenfries": [
+     0.89,
+     0.94
+    ],
+    "risalit": {
+     "treppe_oben": 0.085,
+     "portale": [
+      0.085,
+      0.3
+     ],
+     "statuen": [
+      0.26,
+      0.37
+     ],
+     "gesims_ueber_portal": 0.42,
+     "OG1_fenster": [
+      0.42,
+      0.59
+     ],
+     "rauten": 0.67,
+     "OG2_fenster": [
+      0.73,
+      0.89
+     ],
+     "uhr_mitte": 0.94,
+     "giebelansatz": 1.05,
+     "spitze": 1.2
+    },
+    "sicherheit": "abgeleitet"
+   },
+   "fenster": {
+    "form": "ALLE rundbogig, Rahmen aus grauem Werkstein",
+    "EG": "1.15 x 2.4 m, einfacher Bogen",
+    "OG1": "1.3 x 2.9 m, zwei Bahnen mit Rundscheibe im Bogen, breiter vorstehender Bogenrahmen",
+    "OG2": "1.4 x 2.7 m, zwei Bahnen, etwas schlichter, Sohlbank",
+    "rundmedaillons": "an den Kopfbau-Stirnen zwischen OG1 und OG2 je 3 Rundmedaillons mit Buesten; am Risalit zwei Rauten mit Koepfen",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "portal": {
+    "anzahl": 3,
+    "lage": "alle drei Achsen des Mittelrisalits",
+    "form": "rundbogig, dunkelbraune Holztueren mit Glas, breite Bogenlaibung",
+    "mass_m": [
+     1.6,
+     3.6
+    ],
+    "treppe": "Freitreppe etwa 7 Stufen, 1.4 m hoch, so breit wie der Risalit, seitlich Steinpodeste mit Laternen",
+    "figuren": "4 lebensgrosse Standbilder (1.7 m) auf kurzen Saeulen mit Baldachin, zwischen und neben den Boegen",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "saeulen": {
+    "typ": "KEIN Saeulenvorbau. Nur zwei schlanke runde Ecktuermchen (Durchmesser etwa 0.7 m) an den Risalitkanten, vom Boden bis ueber die Traufe, oben ausladender Kopf mit Zinnenkranz; dazu duenne Saeulchen in den Bogenlaibungen",
+    "sicherheit": "gesehen"
+   },
+   "giebel": {
+    "lage": "Mittelrisalit",
+    "breite_m": 10.9,
+    "verhaeltnis": "1.0 x Risalit, 0.19 x Gesamtfront",
+    "neigung_grad": 26,
+    "relief": "kein Relief: treppenfoermiger Bogenfries unter den Schraegen, Zackenkamm auf dem Giebel, Steinblume auf der Spitze; darin drei hohe Blendboegen, der mittlere hoeher mit Uhr (0.9 m, helles Blatt)",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "gesims": "kraeftiges Traufgesims mit haengendem Bogenfries ringsum",
+    "ecken": "graue Lisenen an allen Kanten und zwischen den Achsen der Kopfbauten",
+    "farbzonen": "Sockel dunkelrot, EG rotbraun gefleckter Sandstein in duennen Schichten, OG1 und OG2 heller Kalkstein, Rahmen und Lisenen grau",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "sockel": [
+     0.45,
+     0.31,
+     0.29
+    ],
+    "EG": [
+     0.6,
+     0.5,
+     0.44
+    ],
+    "OG": [
+     0.76,
+     0.73,
+     0.67
+    ],
+    "werkstein": [
+     0.55,
+     0.52,
+     0.45
+    ],
+    "dach": [
+     0.5,
+     0.33,
+     0.28
+    ],
+    "tuer": [
+     0.25,
+     0.15,
+     0.12
+    ],
+    "uhr": [
+     0.8,
+     0.86,
+     0.9
+    ],
+    "sicherheit": "geschaetzt vom Foto"
+   },
+   "dach": "Walmdaecher mit roten bis rotbraunen Ziegeln, Schornsteine auf den Kopfbauten; Deckung 1926 nicht belegt",
+   "anders_als_1926": "Banner, Fahnenmasten, Gelaender, Poller, Ampeln weglassen.",
+   "fehler_im_nachbau": [
+    "Orange Saeulenreihe vor dem Haus: gibt es nicht, sie schwebt 1.5 m vor der Wand",
+    "4 Geschosse mit kleinen Rechteckfenstern statt 3 Geschosse mit grossen Rundbogenfenstern",
+    "Mittelrisalit mit 3 Portalen, Figuren, Uhr, Zackengiebel und Ecktuermchen fehlt",
+    "ein einheitlicher Sandton statt Farbzonen rot/rotbraun/hell",
+    "blaugraues Schieferdach statt rotem Ziegeldach",
+    "Bogenfries, Lisenen und Medaillons fehlen"
+   ],
+   "korrektur": "giebelfront fuer das Auditorium streichen. Drei feste Geschosse, Rundbogenfenster in 3er-Gruppen je Bauteil, Risalit an (17.23,579.67) mit Freitreppe, 3 Boegen, 4 Figuren, 3 Blendboegen, Uhr und zwei runden Ecktuermchen. Material je Geschoss wechseln, Dach auf Ziegel.",
+   "sicherheit": "gesehen (2 Fotos)",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Göttingen,_das_Auditorium.jpg",
+    "https://commons.wikimedia.org/wiki/File:Auditorium_der_Universität_Göttingen,_1,_Weender_Landstraße_2,_Innenstadt,_Göttingen,_Landkreis_Göttingen.jpg"
+   ]
+  },
+  {
+   "nr": 3,
+   "name": "Deutsches Theater (1926: Stadttheater)",
+   "adresse": "Theaterplatz",
+   "lage": {
+    "front": "SSO, zum Theaterplatz",
+    "mittelbau": {
+     "mitte_xy": [
+      416.71,
+      386.64
+     ],
+     "laengs": [
+      0.924,
+      0.383
+     ],
+     "n": [
+      0.383,
+      -0.924
+     ],
+     "breite_m": 10.0
+    },
+    "front_breite_m": 21.7,
+    "traufe_m": 12.6,
+    "first_m": 17.3,
+    "sicherheit": "gemessen"
+   },
+   "geschosse": {
+    "front": "2 Hauptgeschosse plus kleines Mezzanin oben",
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "mittelbau": {
+     "EG": 3,
+     "OG": 3,
+     "Mezzanin": "3 Rundfenster"
+    },
+    "seite_je": {
+     "EG": "1 Blendfeld ohne Fenster",
+     "OG": "1 Figurennische",
+     "Mezzanin": "1 kleines Rechteckfenster"
+    },
+    "abstand_m": 3.2,
+    "laengsseite": "Stich 1891: EG Rundbogenfenster, OG hohe Rechteckfenster, darueber kleine Mezzaninfenster; mit eigenem Vorsprung",
+    "sicherheit": "gesehen"
+   },
+   "hoehen_anteile": {
+    "bezug": "1.0 = Traufe Front",
+    "treppe_oben": 0.13,
+    "EG_boegen": [
+     0.13,
+     0.36
+    ],
+    "gesims_EG": [
+     0.45,
+     0.475
+    ],
+    "saeulen": [
+     0.475,
+     0.925
+    ],
+    "OG_fenster": [
+     0.51,
+     0.7
+    ],
+    "rundfenster_mitte": 0.81,
+    "gebaelk": [
+     0.93,
+     1.0
+    ],
+    "giebelspitze": 1.22,
+    "figur_oben": 1.41,
+    "sicherheit": "abgeleitet"
+   },
+   "fenster": {
+    "OG": "rechteckig 1.35 x 2.4 m, zurueckgesetzt in einer Loggia hinter den Saeulen",
+    "rund": "Durchmesser 0.8 m mit Stuckrahmen",
+    "seite_mezzanin": "1.2 x 0.7 m, breiter Steinrahmen",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "portal": {
+    "anzahl": 3,
+    "lage": "alle drei Achsen, Abstand 3.2 m",
+    "form": "Rundbogen mit Faecheroberlicht, zweifluegelig, in Quaderwand mit strahlenden Bogensteinen",
+    "mass_m": [
+     1.6,
+     2.9
+    ],
+    "treppe": "etwa 8 bis 9 Stufen: die unteren 2 umlaufend (13.7 m breit), darueber 6 bis 7 zwischen roten Sandsteinwangen (etwa 11 m)",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "saeulen": {
+    "typ": "4 freistehende glatte runde Saeulen vor einer Loggia",
+    "geschosse": "nur Obergeschoss, stehen auf dem EG",
+    "durchmesser_m": 0.6,
+    "kapitell": "korinthisch",
+    "versatz_m": [
+     -4.8,
+     -1.6,
+     1.6,
+     4.8
+    ],
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "giebel": {
+    "lage": "ueber dem Mittelbau",
+    "breite_m": 10.8,
+    "verhaeltnis": "0.50 x Front",
+    "neigung_grad": 28,
+    "relief": "Figurengruppe",
+    "spitze": "stehende gefluegelte Figur mit erhobenem Arm, etwa 2.4 m",
+    "seitlich": "je ein Obelisk neben dem Giebel; Stich 1891 zeigt ausserdem Vasen auf den Gebaeudeecken",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "EG": "helle Quaderrustika im Mittelbau",
+    "wand": "kleinteiliger rotbeiger Bruchstein seitlich",
+    "ecken": "Eckquader, am EG roetlich, oben hell",
+    "gesims": "breites Kranzgesims auf Konsolen",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "werkstein": [
+     0.8,
+     0.76,
+     0.67
+    ],
+    "bruchstein": [
+     0.67,
+     0.57,
+     0.49
+    ],
+    "eckquader_rot": [
+     0.7,
+     0.5,
+     0.42
+    ],
+    "tuer": [
+     0.85,
+     0.87,
+     0.86
+    ],
+    "dach": [
+     0.42,
+     0.43,
+     0.45
+    ],
+    "sicherheit": "geschaetzt vom Foto"
+   },
+   "dach": "flach geneigt hinter dem Gesims, hoeherer Buehnenteil hinten; Material nicht erkennbar",
+   "anders_als_1926": "Glasfoyer links und Neubauten hinten/seitlich weglassen (im Stich 1891 nicht vorhanden). 1891 Vorplatz mit Beeten, Laternen und Springbrunnen; ob der 1926 noch lief, ist offen.",
+   "fehler_im_nachbau": [
+    "kein Bild vorhanden, aus dem Quelltext: Vorbau 2.19 m nach links, 0.84 m in der Wand, 5.2 Grad verdreht",
+    "6 Saeulen ab Boden statt 4 Saeulen nur im Obergeschoss",
+    "14 m breit statt 10 m; verdeckt die Seitenteile mit den Nischen",
+    "Giebel ohne Relief, Figur und Obelisken fehlen",
+    "normale Fensterreihen seitlich statt Blendfeld, Nische und kleinem Fenster"
+   ],
+   "korrektur": "Vorbau auf Mitte (416.71,386.64), Richtung (0.924,0.383), Breite 10 m setzen: unten Quaderwand mit 3 Rundbogentueren, oben Loggia mit 4 korinthischen Saeulen, darueber Giebel. Seitenteile je eine Achse mit Nische.",
+   "sicherheit": "gesehen (Foto 2017 und Stich 1891), Modellfehler aus Quelltext",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Deutsches_Theater_Göttingen,_Ansicht_von_1891_(aus_Deutsche_Bauzeitung).jpg",
+    "https://commons.wikimedia.org/wiki/File:Deutsches_Theater_Göttingen_2017_01.jpg"
+   ]
+  },
+  {
+   "nr": 4,
+   "name": "Accouchierhaus",
+   "adresse": "Kurze-Geismar-Strasse 1",
+   "lage": {
+    "front": "Strassenfront S zur Kurze-Geismar-Strasse, 27.5 m; Giebelseite mit Durchfahrt nach W; Ostseite nicht gesehen",
+    "west_risalit": {
+     "breite_m": 11.1,
+     "ruecksprung_hinter_fluegel_m": 4.3
+    },
+    "traufe_m": 14.1,
+    "first_m": 20.1,
+    "sicherheit": "gemessen"
+   },
+   "geschosse": {
+    "alle": 3,
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "sued": "1+1+3+1+1 = 7",
+    "west_mitte": "1+3+1 = 5, Mittelrisalit 3",
+    "west_fluegelstirnen": "0, komplett fensterlos",
+    "fluegel_innenseite": 1,
+    "sicherheit": "gesehen"
+   },
+   "hoehen_anteile": {
+    "bezug": "1.0 = 14.1 m",
+    "sockel": [
+     0,
+     0.035
+    ],
+    "EG_fenster": [
+     0.11,
+     0.25
+    ],
+    "gurt1": 0.33,
+    "OG1_fenster": [
+     0.41,
+     0.585
+    ],
+    "gurt2": 0.68,
+    "OG2_fenster": [
+     0.757,
+     0.88
+    ],
+    "gesims": [
+     0.92,
+     1.0
+    ],
+    "giebelspitze": 1.21,
+    "sicherheit": "abgeleitet"
+   },
+   "fenster": {
+    "EG": "rechteckig 1.2 x 1.9 m",
+    "OG1": "rechteckig 1.15 x 2.45 m; am Westrisalit seitlich gerade Verdachung, Mitte Segmentbogen",
+    "OG2": "rechteckig 1.1 x 1.75 m",
+    "sued_mitte": "je 3 dicht gereihte Rundbogenfenster in EG und OG1, ganz in braunem Sandstein gefasst; OG2 rechteckig",
+    "rahmen": "breiter brauner Sandstein, viele kleine weisse Sprossen",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "portal": {
+    "anzahl": "1 im Westrisalit, Suedseite ohne Tuer",
+    "lage": "Mittelachse",
+    "form": "grosser Rundbogen, zweifluegeliges schwarzes Tor, Faecherfenster, Quaderfeld 4 m breit",
+    "mass_m": [
+     2.4,
+     4.0
+    ],
+    "treppe": "nur eine flache Schwelle (Durchfahrt)",
+    "sicherheit": "gesehen"
+   },
+   "saeulen": {
+    "typ": "keine",
+    "sicherheit": "gesehen"
+   },
+   "giebel": {
+    "lage": "Westrisalit",
+    "breite_m": 12.5,
+    "neigung_grad": 26,
+    "relief": "keins, Rundfenster 1.3 m in Steinring",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "gesims": "sehr breites braunes Traufgesims mit kleinen Kloetzchen (Zahnschnitt/Konsolen)",
+    "ecken": "Eckquader in Zahnmuster an den Risalitkanten, glatte Streifen an den Fluegelecken",
+    "gurte": "2 braune Gurtgesimse",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "putz": [
+     0.9,
+     0.8,
+     0.68
+    ],
+    "sandstein": [
+     0.5,
+     0.41,
+     0.34
+    ],
+    "gesims": [
+     0.45,
+     0.31,
+     0.17
+    ],
+    "dach": [
+     0.68,
+     0.33,
+     0.26
+    ],
+    "tor": [
+     0.13,
+     0.15,
+     0.18
+    ],
+    "sicherheit": "geschaetzt vom Foto"
+   },
+   "dach": "rotes Ziegel-Walmdach, Fluegel eigene Walme",
+   "anders_als_1926": "Klinik-Schilder und Autos weglassen. Heutiger Putzton und Unterschied weiss (Strasse) / lachs (Hof) fuer 1926 nicht belegt.",
+   "fehler_im_nachbau": [
+    "kein Bild vorhanden, aus dem Quelltext: Bruchsteinwand statt glattem hellem Putz mit braunem Sandstein",
+    "Westgiebel mit Rundfenster und grossem Tor fehlt vermutlich als eigenes Bauteil",
+    "Gruppe aus 2 x 3 Rundbogenfenstern an der Strassenfront fehlt",
+    "Stirnseiten der Fluegel nach Westen muessen fensterlos sein"
+   ],
+   "korrektur": "mat auf Putz stellen, Eckquader, Gurte und Zahnschnittgesims in braunem Sandstein. Suedseite 7 Achsen mit Rundbogengruppe in der Mitte, Westseite 5 Achsen mit Giebel und Tor.",
+   "sicherheit": "gesehen (West, Sued), Ost und Nord nicht geprueft",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Accouchierhaus_Göttingen,_Westfassade,_2023.jpg",
+    "https://commons.wikimedia.org/wiki/File:Göttingen,_Accouchierhaus,_Südfassade,_2023.jpg"
+   ]
+  },
+  {
+   "nr": 5,
+   "name": "Universitaets-Reitstall (Abriss 1968)",
+   "adresse": "Weender Strasse 75",
+   "lage": {
+    "front": "O, zur Weender Strasse",
+    "aussenmass_m": [
+     46.2,
+     17.4
+    ],
+    "innenmass_m": [
+     44.2,
+     15.1
+    ],
+    "traufe_m": 7.7,
+    "first_m": 17.6,
+    "sicherheit": "Innenmass belegt, Rest aus Bauzeichnung 1746 abgeleitet"
+   },
+   "geschosse": {
+    "halle": 1,
+    "stallfluegel": 2,
+    "sicherheit": "gesehen/belegt"
+   },
+   "achsen": {
+    "front": "4 Fenster + Portal + 4 Fenster",
+    "versatz_m": [
+     -18.7,
+     -14.5,
+     -10.3,
+     -6.0,
+     0,
+     5.8,
+     10.0,
+     14.2,
+     18.3
+    ],
+    "stirnseite": 2,
+    "rueckseite": "Plan zeigt ebenfalls Tor in der Mitte und Fensterachsen",
+    "sicherheit": "gesehen (Zeichnung)"
+   },
+   "hoehen_anteile": {
+    "bezug": "1.0 = 7.7 m Traufe",
+    "fenster": [
+     0.36,
+     0.8
+    ],
+    "portal": [
+     0,
+     0.72
+    ],
+    "inschrift": [
+     0.86,
+     0.99
+    ],
+    "giebelspitze": 1.35,
+    "sicherheit": "abgeleitet"
+   },
+   "fenster": {
+    "form": "rechteckig 1.6 x 3.0 m (mit Rahmen 1.9 x 3.4), hoch sitzend, Sohlbank bei 2.8 m",
+    "rahmen": "schlichte Sandsteinfassung",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "portal": {
+    "anzahl": 1,
+    "lage": "Mittelachse",
+    "form": "grosses Rundbogentor, Bogen auf Kaempfersteinen, Schlussstein als Fratzenkopf",
+    "mass_m": [
+     3.0,
+     5.4
+    ],
+    "rahmen_m": 0.5,
+    "treppe": "KEINE, ebenerdig fuer Pferde",
+    "sicherheit": "gesehen (Zeichnung und erhaltenes Portal)"
+   },
+   "saeulen": {
+    "typ": "KEINE. Mittelteil 9.3 m breit, nur wenig vortretend, Kanten mit Quadern (0.6 m breit)",
+    "sicherheit": "gesehen"
+   },
+   "giebel": {
+    "lage": "ueber dem Mittelteil",
+    "breite_m": 10.6,
+    "verhaeltnis": "0.23 x Front",
+    "hoehe_m": 2.7,
+    "neigung_grad": 27,
+    "relief": "britisches Koenigswappen mit Loewe links, Einhorn rechts, Krone, Ranken",
+    "inschrift": "querliegende Tafel 4.0 x 1.05 m direkt unter dem Gesims",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "ecken": "Eckquader an allen Gebaeudekanten",
+    "gesims": "roter Sandstein am Giebel, schlichtes Traufgesims",
+    "sockel": "niedrig",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "bruchstein": [
+     0.72,
+     0.64,
+     0.54
+    ],
+    "quader": [
+     0.74,
+     0.65,
+     0.53
+    ],
+    "giebelgesims": [
+     0.52,
+     0.36,
+     0.31
+    ],
+    "relief": [
+     0.7,
+     0.6,
+     0.46
+    ],
+    "dach": [
+     0.62,
+     0.32,
+     0.23
+    ],
+    "sicherheit": "Stein gesehen am erhaltenen Portal, Dach geschaetzt"
+   },
+   "dach": "hohes Walmdach, Dachhoehe groesser als Wandhoehe; vorne unten 4 stehende Gauben mit kleinem Giebel, darueber 3 kleine Rundgauben (Zeichnung 1746; ob 1926 noch alle da waren, ist offen)",
+   "anders_als_1926": "Bau existiert nicht mehr; Portal steht auf dem Zentralcampus. Wikipedia nennt keine groesseren Umbauten am Hauptbau vor 1965.",
+   "fehler_im_nachbau": [
+    "4 orangerote Freisaeulen mit Vorbau: gab es nie",
+    "3 Stufen vor dem Tor: gab es nicht",
+    "kleine Tuer mit Fenster darueber statt 3 x 5.4 m grossem Rundbogentor",
+    "5 Palmetten statt Koenigswappen, Inschrifttafel fehlt",
+    "links 5 statt 4 Fensterachsen, Fenster sitzen zu tief und sind zu lang",
+    "glatter Putz statt hellem Bruchstein mit Eckquadern",
+    "7 Dachgauben fehlen",
+    "2.2 m zu kurz und 2.4 m zu schmal: 44 x 15 m ist das Innenmass der Halle; Traufe/First je etwa 1 m zu niedrig",
+    "zweigeschossiger Stallfluegel hinten rechts (Nord) fehlt"
+   ],
+   "korrektur": "REIT auf 46.2 x 17.4 m, Traufe 7.7, Dach 9.9 m. giebelfront ersetzen durch Bruchsteinflaeche 9.3 m, 0.3 m vortretend, mit Quaderkanten, Rundbogentor, Tafel und Wappengiebel.",
+   "sicherheit": "gesehen (Bauzeichnung 1746, erhaltenes Portal), kein Foto des ganzen Baus vor 1968 gesehen",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Universitätsreitstall_Göttingen_-_Bauzeichnung.jpg",
+    "https://commons.wikimedia.org/wiki/File:Göttingen_asv2022-06_img18_Uni_Reitstallportal.jpg",
+    "https://de.wikipedia.org/wiki/Universitätsreitstall_(Göttingen)"
+   ]
+  },
+  {
+   "nr": 6,
+   "name": "Synagoge (zerstoert 1938)",
+   "adresse": "Obere-Masch-Strasse, Ecke Untere Masch",
+   "lage": {
+    "front": "O, zur Oberen Masch; Nordflanke mit Gruenflaeche zur Unteren Masch",
+    "achse": "Laengsachse WEST-OST",
+    "masse_laut_notizen_m": "Gemeindehaus im W 14 breit x 7 tief x 11 hoch; Betsaal ueber 25 x 12 x 10; Querbau 19 x 8; Tuerme knapp 20 hoch",
+    "gesamtlaenge_m": "etwa 33 bis 36",
+    "vorschlag": "Mitte etwa (-222,384); Drehung gegen die Untere Masch im Lageplan pruefen; Neubauten bei y 358-379 und 392-407 begrenzen die Breite",
+    "sicherheit": "Richtung aus Notizen (OAPEN-Buch), passt zu beiden Fotos; genaue Lage geschaetzt"
+   },
+   "geschosse": {
+    "betsaal": "2 Fensterzonen",
+    "querbau": "2 Fensterzonen",
+    "gemeindehaus": 2,
+    "tuerme": "etwa 4 Zonen",
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "betsaal_nord": "mindestens 3 sichtbar, Abstand etwa 3.9 m",
+    "querbau_nord": {
+     "unten": "4 Rundbogen sichtbar, wohl 5",
+     "oben": 1
+    },
+    "gemeindehaus_nord": "2",
+    "turm_je_seite": 1,
+    "ostfront": "zwischen den Tuermen schmales Mittelfeld mit grossem Rundfenster",
+    "sicherheit": "gesehen"
+   },
+   "hoehen_anteile": {
+    "bezug": "1.0 = 10 m Traufe Betsaal",
+    "unten_fenster": [
+     0.12,
+     0.3
+    ],
+    "gurt": 0.42,
+    "oben_fenster": [
+     0.48,
+     0.87
+    ],
+    "bogenfries": [
+     0.92,
+     1.0
+    ],
+    "turm": "Schaft bis etwa 1.3, Helm bis etwa 1.95",
+    "sicherheit": "geschaetzt"
+   },
+   "fenster": {
+    "betsaal_oben": "gross rundbogig, 1.9 x 3.9 m, zwei helle Bahnen mit Rundscheibe im Bogen, Rautenverglasung",
+    "betsaal_unten": "je Achse ein PAAR kleiner Rundbogenfenster, je 0.55 x 1.8 m",
+    "querbau_oben": "ein grosses dreibahniges Rundbogenfenster in flachem Blendfeld",
+    "gemeindehaus": "mit flachem Segmentbogen, etwa 1.1 x 2.0 m, beide Geschosse",
+    "turm": "unten Rundbogenpaar bzw. Einzelfenster, darueber kleines Rundfenster, oben Rundbogenpaar als Schalloeffnung",
+    "sicherheit": "gesehen, Masse geschaetzt"
+   },
+   "portal": {
+    "anzahl": "1 sichtbar",
+    "lage": "an der NORDFLANKE zwischen Turm und Querbau, nicht in der Turmfront",
+    "form": "Rundbogen in kleinem Vorbau mit Spitzgiebel, darueber Rundbogenpaar und Rundfenster",
+    "mass_m": [
+     1.3,
+     2.7
+    ],
+    "gegenseite": "Suedseite wohl spiegelgleich",
+    "sicherheit": "gesehen; Suedseite abgeleitet"
+   },
+   "saeulen": {
+    "typ": "flache Wandstreifen (Lisenen) zwischen den Achsen, dunkler als die Wand",
+    "sicherheit": "gesehen"
+   },
+   "giebel": {
+    "lage": "kleine Giebel mit Eckzacken am Fuss jedes Turmhelms",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "wand": "heller Ziegel mit schmalen dunklen Querbaendern im unteren Geschoss und an den Tuermen",
+    "gesims": "Rundbogenfries unter der Traufe, Ziegelgurt in halber Hoehe",
+    "einfriedung": "niedriger Zaun mit zwei hellen Torpfosten, Baeume, Rasen",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "ziegel": [
+     0.78,
+     0.66,
+     0.48
+    ],
+    "baender_lisenen": [
+     0.48,
+     0.3,
+     0.24
+    ],
+    "rahmen": [
+     0.85,
+     0.8,
+     0.7
+    ],
+    "dach": [
+     0.55,
+     0.32,
+     0.24
+    ],
+    "turmhelm": [
+     0.62,
+     0.53,
+     0.42
+    ],
+    "sicherheit": "geschaetzt: nur S/W-Fotos; sicher ist nur helle Wand mit dunklen Baendern"
+   },
+   "dach": "Pfannendach, Betsaal Sattel, Querbau und Gemeindehaus abgewalmt; Turmhelme steil und gemauert wirkend, im Ton der Wand, grosse Kreuzblumen-artige Bekroenung",
+   "anders_als_1926": "Fotos vor 1938, Zustand nach Erweiterung 1895 gilt fuer 1926. Heute Mahnmal am Platz.",
+   "fehler_im_nachbau": [
+    "Baukoerper um 90 Grad falsch: 13 x 21 m quer, Tuerme nach Sueden, statt lang nach Westen mit Turmfront nach Osten",
+    "einfacher Kasten statt T-Form mit Querbau und Gemeindehaus, etwa 12 bis 15 m zu kurz",
+    "kraeftig orangeroter Ziegel ohne Baender statt heller Wand mit dunklen Querbaendern",
+    "Rechteckfenster in einer Reihe statt grosser Rundbogenfenster oben und Paaren unten",
+    "Turmhelme niedrig und in Schiefer (4.7 m) statt steil, etwa 6 bis 7 m, wandfarben mit kleinen Giebeln am Fuss",
+    "Portal in der Turmfront statt seitlich im Giebelvorbau",
+    "Lisenen und Bogenfries fehlen"
+   ],
+   "korrektur": "Neu bauen: Achse W-O, von Ost nach West Doppelturmfront, Querbau 19 x 8 m, Betsaal 12 m breit, Gemeindehaus 14 x 7 m. Wand hell mit dunklen Baendern, Rundbogenfenster in zwei Zonen, Eingang in der Nordflanke.",
+   "sicherheit": "gesehen (2 S/W-Fotos), Farben und genaue Lage geschaetzt",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Göttingen,_Synagoge.jpg",
+    "https://commons.wikimedia.org/wiki/File:Synagoge_Göttingen_Untere_Masch_1.jpg"
+   ],
+   "warnung": "Die Commons-Datei \"Göttinger Synagoge.jpeg\" zeigt einen kleinen Fachwerkbau mit Zeltdach, nicht die Synagoge von 1872. Nicht als Vorlage nehmen."
+  },
+  {
+   "nr": 7,
+   "name": "Altes Rathaus",
+   "adresse": "Markt 9",
+   "lage": {
+    "front": "O, zum Markt",
+    "traufe_m": "LoD2 ueber Marktniveau: Nordbau (rechts) 14.2, Suedbau (links) 9.9",
+    "sicherheit": "gemessen",
+    "first_m": "Nordbau etwa 22.0, Suedbau 17.0",
+    "laenge_m": "Nordbau etwa 23, Suedbau etwa 17 bis 18",
+    "hinweis": "Modell in gen/stadt.py: Nordbau 20 m lang, HN=11.6 plus etwa 1.7 m Zinnen, Suedbau HS=7.8. Der Nordbau ist damit etwa 1 m zu niedrig, der Suedbau etwa 2 m. Ob LoD2 14.2 m die Zinnenkante oder die Traufe meint, ist offen."
+   },
+   "geschosse": {
+    "nordbau": "2 ueber Kellersockel mit Rampe",
+    "suedbau": "1 hohes ueber Sockel",
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "nordbau": {
+     "OG": 4,
+     "Hauptgeschoss": "Fenster, Fenster, Portal, Fenster"
+    },
+    "zuordnung": "Portal unter dem 3. Fenster von links",
+    "sicherheit": "gesehen"
+   },
+   "fenster": {
+    "form": "rechteckige Kreuzstockfenster mit DREI Bahnen und Querbalken im oberen Drittel, breiter dunkelroter Rahmen",
+    "mass_m": [
+     2.2,
+     2.7
+    ],
+    "lage": "OG-Fenster sitzen direkt auf dem Gurtgesims",
+    "sicherheit": "gesehen, Mass geschaetzt"
+   },
+   "portal": {
+    "anzahl": 1,
+    "form": "Spitzbogen mit mehrfach profiliertem rotem Gewaende",
+    "treppe": "ueber die Rampe mit seitlichen Freitreppen",
+    "sicherheit": "gesehen"
+   },
+   "laube": {
+    "heute": "links ein breiter Rundbogen, dann Strebepfeiler, rechts zwei schmale Spitzboegen; darueber Wand mit Rechteckfenstern, Steildach und Spitzgiebel",
+    "stand_1926": "flaches Steinplattendach ohne Giebel (Dach und Steingiebel erst 1979/80)",
+    "sicherheit": "Boegen gesehen (Nachtfoto), Dachstand 1926 belegt"
+   },
+   "saeulen": {
+    "typ": "keine"
+   },
+   "giebel": {
+    "lage": "Fachwerkgiebel des Nordbaus nach Sueden, ueber dem Dach des Suedbaus",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "zinnen": "dunkelroter Sandstein, hohe Bruestung mit etwa 14 bis 15 schmalen Zinnen, darunter 2 rote Gesimse",
+    "ecktuermchen": "RUND, auf 4 bis 5 Wulstringen auskragend, die am Gurtgesims ansetzen, Kranz hoeher als die uebrigen Zinnen",
+    "dachreiter": "blaugrauer Schieferschaft mit quadratischem, hellem Zifferblatt, offene ROTE Laterne mit Spitzboegen, sehr schlanker Schieferhelm, goldene Kugel",
+    "sicherheit": "gesehen; Zinnenzahl geschaetzt"
+   },
+   "farben": {
+    "mauer": [
+     0.7,
+     0.65,
+     0.57
+    ],
+    "sandstein_rot": [
+     0.56,
+     0.36,
+     0.35
+    ],
+    "schiefer": [
+     0.32,
+     0.4,
+     0.52
+    ],
+    "laterne": [
+     0.62,
+     0.18,
+     0.18
+    ],
+    "dach": [
+     0.5,
+     0.28,
+     0.24
+    ],
+    "sicherheit": "geschaetzt vom Foto"
+   },
+   "dach": "rote Ziegel; Nordbau nach Norden abgewalmt",
+   "anders_als_1926": "Aufzug (2012), Schirme, Fahnen weg. Das Gefallenen-Ehrenmal an der Ostfassade ist von 1928, gehoert also nicht in 1926; die heutige Figur zwischen 2. Fenster und Portal ist vermutlich dieses Ehrenmal.",
+   "fehler_im_nachbau": [
+    "Zinnen, Rahmen und Ecktuermchen lachsrosa statt dunkelrot",
+    "Fenster zweibahnig statt dreibahnig",
+    "Mauer aus grossen runden Feldsteinen statt flachem, kleinteiligem Kalkbruchstein in Lagen",
+    "Laube mit 3 gleichen Spitzboegen statt breitem Rundbogen links und 2 schmalen Spitzboegen rechts",
+    "Ecktuermchen achteckig und glatt statt rund mit Wulstringen",
+    "Zifferblatt rund mit Goldring statt quadratisch, Laterne braun statt rot",
+    "12 statt etwa 14 bis 15 Zinnen",
+    "Suedbau etwa 2 m zu niedrig (7.8 statt 9.9 m), Nordbau 20 statt etwa 23 m lang"
+   ],
+   "richtig_im_nachbau": [
+    "4 Obergeschossfenster und Portal unter dem dritten",
+    "flaches Laubendach fuer 1926",
+    "Dachreiter am Suedende des Nordbaus",
+    "kein Ehrenmal von 1928"
+   ],
+   "korrektur": "Sandstein auf etwa (0.56,0.36,0.35) abdunkeln, zweiten Fensterpfosten einziehen, Mauertextur feiner und lagig, Laubenboegen ungleich machen.",
+   "sicherheit": "gesehen (1 Tagfoto Nordbau, 1 Nachtfoto gesamt)",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Göttingen,_das_Alte_Rathaus.jpg",
+    "https://commons.wikimedia.org/wiki/File:Altes_Rathaus_Göttingen_2019_ESE.jpg",
+    "https://de.wikipedia.org/wiki/Altes_Rathaus_(Göttingen)"
+   ]
+  },
+  {
+   "nr": 8,
+   "name": "Gaenseliesel-Brunnen",
+   "adresse": "Markt",
+   "lage": {
+    "front": "allseitig; Figur auf der Karte um 1910 im Profil nach rechts",
+    "hinweis": "genaue Himmelsrichtung der Karte nicht bestimmt",
+    "sicherheit": "gesehen"
+   },
+   "aufbau": [
+    {
+     "teil": "Stufen",
+     "mass": "3 hohe Stufen, achteckig, zusammen etwa 1.0 m, Breite unten etwa 8 m",
+     "sicherheit": "gesehen, Mass abgeleitet"
+    },
+    {
+     "teil": "Ecksteine",
+     "mass": "an JEDER Achteckecke auf JEDER Stufe ein liegender Steinblock mit halbrunder Oberseite, etwa 0.35 x 0.8 m, Laengsachse nach aussen",
+     "sicherheit": "gesehen"
+    },
+    {
+     "teil": "Becken",
+     "mass": "achteckig, 5.0 m breit, 0.75 m hoch, glatte Felder mit Kehlprofil, an den Eckpfeilern schraege Wappenschilde",
+     "sicherheit": "gesehen, Mass abgeleitet"
+    },
+    {
+     "teil": "obere Schale",
+     "mass": "DUNKLES Metall, 2.1 m breit, verzierter Rand, Oberkante etwa 2.5 m, Mitte verzierter Schaft",
+     "sicherheit": "gesehen; Material abgeleitet"
+    },
+    {
+     "teil": "Figur",
+     "mass": "etwa 1.15 m hoch auf abgetrepptem Sockel, Fuesse bei etwa 3.25 m",
+     "sicherheit": "abgeleitet"
+    },
+    {
+     "teil": "Eisenlaube",
+     "mass": "schlanke Stuetzenbuendel aus 2 bis 3 duennen Staeben mit Ranken, im Becken auf kleinen Steinsockeln; Stand weit aussen (1.35 m breit), oben breite Kuppel aus Blattranken (1.6 m), grosser offener Bogen vor der Figur, dann lange Spitze; Gesamthoehe etwa 7.1 m",
+     "anzahl": "vorne 2 Buendel sichtbar, insgesamt wohl 4",
+     "sicherheit": "gesehen, Anzahl abgeleitet"
+    },
+    {
+     "teil": "Wasser",
+     "mass": "mehrere duenne Strahlen aus Figurensockel und Schale",
+     "sicherheit": "gesehen"
+    }
+   ],
+   "farben": {
+    "stein": [
+     0.8,
+     0.75,
+     0.66
+    ],
+    "eisen": [
+     0.15,
+     0.18,
+     0.16
+    ],
+    "schale": [
+     0.22,
+     0.22,
+     0.2
+    ],
+    "bronze": [
+     0.28,
+     0.24,
+     0.17
+    ],
+    "sicherheit": "geschaetzt, Karte ist S/W"
+   },
+   "anders_als_1926": "Postkarte um 1910 ist der beste Beleg fuer 1926. Heutige Stufen- und Platzform nicht verwenden.",
+   "fehler_im_nachbau": [
+    "Ring aus 24 Pollern rundum: auf der Karte um 1910 nicht vorhanden, stattdessen halbrunde Ecksteine auf den Stufen",
+    "Eisenlaube zu schmal und oben zusammengezogen; die Figur steht wie in einem Kaefig, statt frei unter einem breiten Bogen",
+    "obere Schale aus hellem Sandstein statt dunkel und verziert",
+    "5 niedrige statt 3 hohe Stufen",
+    "Kuppel nur Blattbueschel statt breiter Rankenkuppel mit langer Spitze",
+    "Wappenschilde am Becken fehlen"
+   ],
+   "korrektur": "Poller loeschen, 3 Stufen mit halbrunden Ecksteinen je Ecke. Laube auf 4 Stuetzenbuendel mit 1.35 m Abstand verbreitern, Kuppel bei 4.6 bis 5.8 m, Spitze bis 7.1 m; Schale dunkel.",
+   "sicherheit": "gesehen (Postkarte um 1910)",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Gänseliesel-Brunnen_(Göttingen),_Ansichtskarte_von_um_1910.jpg"
+   ]
+  },
+  {
+   "nr": 9,
+   "name": "Paulinerkirche / Alte Universitaetsbibliothek",
+   "adresse": "Papendiek 14",
+   "lage": {
+    "front": "W-Giebel mit Portal zum Papendiek, Langseite S zur Paulinerstrasse",
+    "traufe_m": 15.2,
+    "first_m": 27.8,
+    "hinweis": "LoD2 teilt das Dach in Mittelteil (20.5 bis 27.8) und Seitenstreifen (15.2 bis 20.5); im Foto ist es eine durchgehende Dachflaeche",
+    "sicherheit": "gemessen"
+   },
+   "geschosse": {
+    "langhaus": "2 Fensterzonen",
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "sued_langhaus": 5,
+    "sued_chor": "2 weitere schmale, dann Chorpolygon",
+    "west": 1,
+    "sicherheit": "gesehen"
+   },
+   "hoehen_anteile": {
+    "bezug": "1.0 = Traufe Langseite",
+    "untere_fenster": [
+     0.1,
+     0.27
+    ],
+    "obere_fenster": [
+     0.42,
+     0.82
+    ],
+    "sicherheit": "geschaetzt"
+   },
+   "fenster": {
+    "oben": "hohe Spitzbogenfenster OHNE Masswerk, weisse Rechtecksprossen, rotbraune Laibung",
+    "unten": "grosse Rechteckfenster mit Sprossen, je Joch eins",
+    "west": "ein sehr hohes schmales Spitzbogenfenster ueber dem Portal",
+    "sicherheit": "gesehen (heute)"
+   },
+   "portal": {
+    "anzahl": 1,
+    "lage": "Mitte Westgiebel",
+    "form": "hohe rechteckige Tuer mit Steinrahmen und Bogenaufsatz",
+    "sicherheit": "gesehen, schraeg"
+   },
+   "saeulen": {
+    "typ": "kraeftige Strebepfeiler zwischen allen Fenstern, einmal abgesetzt, oben mit schraeger Steinplatte abgedeckt (keine Giebelchen)",
+    "sicherheit": "gesehen"
+   },
+   "giebel": {
+    "lage": "Westen, glatte Bruchsteinwand, Spitze abgewalmt (Krueppelwalm)",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "ecken": "grosse rotbraune Sandsteinquader",
+    "gesims": "schlicht",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "bruchstein": [
+     0.62,
+     0.54,
+     0.44
+    ],
+    "sandstein": [
+     0.48,
+     0.35,
+     0.31
+    ],
+    "dach": [
+     0.68,
+     0.33,
+     0.25
+    ],
+    "sicherheit": "geschaetzt vom Foto"
+   },
+   "dach": "sehr hohes, durchgehendes rotes Ziegeldach ohne Dachreiter",
+   "anders_als_1926": "1944 zerstoert, vereinfacht wieder aufgebaut. Ruinenfoto 1944: Chor mit hohen Spitzbogenfenstern im Polygon, darunter niedriger Anbau mit Rechteckfenstern, daneben Bibliotheksfluegel mit grossen Rundbogenfenstern. 1926 also dichter umbaut; Spielplatz und Freiflaeche im Sueden sind heutig.",
+   "fehler_im_nachbau": [
+    "nicht pruefbar: kein Bild des Nachbaus dabei; Quelltext behandelt sie nur als allgemeine Kirche (kf 1,0.96,0.9)",
+    "darauf achten: keine Masswerkfenster, untere Rechteckfensterreihe, rotbraune Quader und Laibungen"
+   ],
+   "korrektur": "Eigene Regel: 5 Joche mit Strebepfeilern, oben Spitzbogen ohne Masswerk, unten Rechteckfenster, Portal und Hochfenster im Westgiebel.",
+   "sicherheit": "gesehen (Foto 2022, Ruine 1944), Zustand 1926 teilweise abgeleitet",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Göttingen_asv2022-06_img07_Paulinerkirche.jpg",
+    "https://commons.wikimedia.org/wiki/File:Paulinerkirche_Göttingen_1944.png"
+   ]
+  },
+  {
+   "nr": 10,
+   "name": "Michaelishaus",
+   "adresse": "Prinzenstrasse 21",
+   "lage": {
+    "front": "S, zur Prinzenstrasse, 31.6 m",
+    "ostseite_m": 14.3,
+    "traufe_m": 9.8,
+    "first_m": 16.3,
+    "sicherheit": "gemessen"
+   },
+   "geschosse": {
+    "seiten": 2,
+    "mittelrisalit": 3,
+    "sockel": "hoher Kellersockel",
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "front": "4+3+4 = 11 je Geschoss",
+    "mitte_OG2": 3,
+    "ostseite": 5,
+    "sicherheit": "gesehen"
+   },
+   "hoehen_anteile": {
+    "bezug": "1.0 = 9.8 m Traufe Seiten",
+    "sockel": [
+     0,
+     0.14
+    ],
+    "EG_fenster": [
+     0.25,
+     0.44
+    ],
+    "OG_fenster": [
+     0.59,
+     0.82
+    ],
+    "gesims": [
+     0.91,
+     1.0
+    ],
+    "sicherheit": "abgeleitet"
+   },
+   "fenster": {
+    "form": "alle rechteckig, weiss, 2 Fluegel mit Oberlicht, graue Steinrahmen, vorstehende Sohlbank",
+    "mass_m": "EG 1.1 x 1.9, OG 1.1 x 2.2",
+    "keller": "kleine Oeffnungen im Sockel unter den Achsen",
+    "sicherheit": "gesehen, Masse abgeleitet"
+   },
+   "portal": {
+    "anzahl": 1,
+    "lage": "Mittelachse",
+    "form": "rechteckig, gerade Verdachung, blaugruene Tuer, zwei Wandlaternen",
+    "treppe": "zweilaeufige Freitreppe seitlich hoch, etwa 8 Stufen je Seite, verziertes Eisengelaender",
+    "sicherheit": "gesehen; Stufenzahl geschaetzt"
+   },
+   "saeulen": {
+    "typ": "keine"
+   },
+   "giebel": {
+    "lage": "ueber den 3 Mittelachsen, im 3. Geschoss",
+    "relief": "keins, kleines Rundfenster",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "gesims": "breites graues Holzgesims",
+    "ecken": "Eckquader nur am Sockel",
+    "tafeln": "kleine helle Gedenktafeln zwischen den Geschossen",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "putz": [
+     0.8,
+     0.65,
+     0.59
+    ],
+    "rahmen": [
+     0.47,
+     0.47,
+     0.44
+    ],
+    "sockelstein": [
+     0.45,
+     0.38,
+     0.33
+    ],
+    "dach": [
+     0.34,
+     0.31,
+     0.3
+    ],
+    "sicherheit": "geschaetzt vom Foto; Farbe 1926 nicht belegt"
+   },
+   "dach": "hohes Walmdach, heute dunkle Pfannen; je 3 Schleppgauben mit Schieferwangen links und rechts vom Giebel, an der Ostseite 2 plus 1 oben (Gauben evtl. juenger)",
+   "anders_als_1926": "Schilder, Zaun rechts pruefen; Rosa und dunkles Dach nicht fuer 1926 belegt.",
+   "fehler_im_nachbau": [
+    "im Quelltext kein Sonderbau: vermutlich normale Hausfassade ohne Mittelgiebel, Freitreppe und 11er-Achsen"
+   ],
+   "korrektur": "Eigene Front: 11 Achsen, 2 Geschosse, Mitte 3 Achsen ein Geschoss hoeher mit Giebel, zweilaeufige Treppe.",
+   "sicherheit": "gesehen (1 Foto schraeg)",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:2023_02_03_Göttingen_Michaelishaus(Ausschn.1)_ShiftN.jpg"
+   ]
+  },
+  {
+   "nr": 11,
+   "name": "Staedtisches Museum / Hardenberger Hof",
+   "adresse": "Ritterplan 7",
+   "lage": {
+    "front": "SSO, zum Ritterplan, 20.9 m; Kapelle links (W) angebaut, etwa 8 m",
+    "traufe_m": 9.6,
+    "first_m": 14.6,
+    "sicherheit": "gemessen"
+   },
+   "geschosse": {
+    "haupthaus": "hohes EG mit zwei Fensterreihen, darueber 1 OG",
+    "zwerchhaus": "zusaetzlich 1 Geschoss plus Giebelfenster",
+    "sicherheit": "gesehen"
+   },
+   "achsen": {
+    "OG": "5 Fensterpaare: 1 im Zwerchhaus, 4 rechts davon",
+    "zwerchhaus": "je Geschoss 1 Paar, oben 1 Einzelfenster",
+    "gauben": 2,
+    "sicherheit": "gesehen; das 5. Paar halb verdeckt"
+   },
+   "hoehen_anteile": {
+    "bezug": "1.0 = 9.6 m Traufe",
+    "EG_unten": [
+     0.04,
+     0.19
+    ],
+    "EG_oben": [
+     0.34,
+     0.54
+    ],
+    "OG": [
+     0.71,
+     0.93
+    ],
+    "zwerchhaus_traufe": 1.43,
+    "zwerchhaus_spitze": 2.1,
+    "sicherheit": "abgeleitet"
+   },
+   "fenster": {
+    "form": "rechteckig, paarweise, weisse Sprossen, etwa 0.8 x 1.9 m; rechts unten in der Steinwand ein grosses vergittertes Rechteckfenster mit Verdachung",
+    "kapelle": "Rundbogen-Doppelfenster, darunter flacher Bogen",
+    "sicherheit": "gesehen"
+   },
+   "portal": {
+    "anzahl": 1,
+    "lage": "rechts der Mitte, am Uebergang zur Steinwand",
+    "form": "verziertes Steinportal, groesstenteils verdeckt",
+    "sicherheit": "gesehen, unscharf"
+   },
+   "saeulen": {
+    "typ": "keine"
+   },
+   "giebel": {
+    "lage": "grosses Zwerchhaus am linken Ende der Fachwerkfront, 6.5 m breit",
+    "neigung_grad": 60,
+    "spitze": "Eisenknauf",
+    "sicherheit": "gesehen"
+   },
+   "gliederung": {
+    "material": "Fachwerk dunkelbraun mit weissen Gefachen, geschnitzte Knaggen und Balkenkoepfe; rechtes Drittel im EG Stein mit Eckquadern; Kapelle grauer Rauputz mit Steingiebel und Kreuz",
+    "einfriedung": "Bruchsteinmauer etwa 1.2 m mit Eisenzaun und Steinpfeilern",
+    "sicherheit": "gesehen"
+   },
+   "farben": {
+    "holz": [
+     0.27,
+     0.17,
+     0.15
+    ],
+    "gefach": [
+     0.93,
+     0.93,
+     0.91
+    ],
+    "kapelle": [
+     0.68,
+     0.62,
+     0.54
+    ],
+    "dach": [
+     0.66,
+     0.34,
+     0.24
+    ],
+    "mauer": [
+     0.66,
+     0.6,
+     0.51
+    ],
+    "sicherheit": "geschaetzt vom Foto"
+   },
+   "dach": "steiles rotes Ziegeldach, 2 Gauben mit spitzem Fachwerkgiebel und Eisenknauf",
+   "anders_als_1926": "Banner und Glaskasten weg. Bemalung/Anstrich 1926 nicht belegt.",
+   "fehler_im_nachbau": [
+    "im Quelltext kein Sonderbau",
+    "Laserscan-Modell endet bei 14.6 m: das Zwerchhaus (Spitze laut Foto etwa 20 m) fehlt darin vermutlich",
+    "Kapelle links und Steinwand rechts fehlen vermutlich"
+   ],
+   "korrektur": "Zwerchhaus 6.5 m breit am linken Ende der Fachwerkfront ergaenzen, Traufe 13.7 m, Spitze etwa 20 m, Fensterpaare je Geschoss; rechtes EG-Drittel in Stein, Kapelle mit Rundbogenfenster.",
+   "sicherheit": "gesehen (1 Foto frontal)",
+   "quellen": [
+    "https://commons.wikimedia.org/wiki/File:Göttingen_asv2022-06_img45_Hardenberger_Hof.jpg"
+   ]
+  }
+ ],
+ "reihenfolge_der_reparatur": [
+  "Aula: Vorbau, Tuer, Fluegelgeschosse",
+  "Synagoge: Richtung und T-Form",
+  "Auditorium: Saeulen weg, Rundbogenfronten, Dach",
+  "Reitstall: Saeulen weg, Tor, Masse",
+  "Deutsches Theater: Vorbau",
+  "Gaenseliesel: Poller, Laube",
+  "Rathaus: Farbe, Fensterpfosten, Laubenboegen",
+  "Accouchierhaus, Michaelishaus, Hardenberger Hof, Paulinerkirche: eigene Fronten"
+ ]
+}

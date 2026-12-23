@@ -1,0 +1,8 @@
+.godot/
+export/
+*.tmp
+__pycache__/
+foto*.png
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

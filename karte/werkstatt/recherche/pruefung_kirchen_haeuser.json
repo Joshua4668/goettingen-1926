@@ -1,0 +1,3264 @@
+{
+ "meta": {
+  "thema": "Soll-Ist-Prüfung Kirchen und Bürgerhäuser, Göttingen um 1926",
+  "stand": "2026-12-23",
+  "web_aufrufe": 40,
+  "sicherheit": {
+   "gesehen": "auf einem Foto selbst gezählt oder abgelesen",
+   "abgeleitet": "aus Grundriss/Laserscan, Code oder Bildvergleich gefolgert",
+   "geschätzt": "Augenmaß, vor allem alle Meterangaben ohne Laserscan und alle RGB-Werte"
+  },
+  "lesart_achsen": "Achsen immer von links nach rechts, vor dem Haus stehend. Geschosse von unten nach oben. Achse 1 = ganz links.",
+  "codes": {
+   "F": "Fenster",
+   "f": "kleines/niedriges Fenster",
+   "D": "gekuppeltes Doppelfenster (2 Öffnungen in einer Achse)",
+   "0": "geschlossenes Gefach",
+   "K": "geschlossenes Gefach mit Strebenkreuz",
+   "T": "Tor (mehrere gleiche Codes nebeneinander = ein Tor über diese Achsen)",
+   "t": "Haustür",
+   "L": "Ladenfenster",
+   "B": "Balkontür",
+   "P": "bemaltes Putzfeld",
+   "?": "nicht gesehen"
+  },
+  "streben_codes": {
+   "keine": "nur helles Rechteckfeld unter dem Fenster",
+   "V": "zwei Fußstreben laufen im Brüstungsfeld nach unten zusammen",
+   "Lambda": "Fußstreben-Paar beidseits eines Ständers, oben am Ständer",
+   "X": "Andreaskreuz",
+   "Raute": "Scherenband, helle Rauten auf dunklem Holz",
+   "Schraeg": "eine einzelne Strebe"
+  },
+  "farben": "RGB 0..1, sRGB, nach Augenmaß aus Fotohauptfarben. Mehrere Fotos sind oben überbelichtet, dunkles Holz deshalb bewusst dunkler angesetzt als der Pixelwert. Fassungen sind heutiger Zustand; um 1926 meist nicht belegt.",
+  "helmprofil": "[r,h]: r = Abstand Mitte-Seitenfläche, h = Höhe über Traufe, beide geteilt durch die Turmbreite W (Seite zu Seite).",
+  "fotos_ohne_ergebnis": "Bildersuche liefert Agents nur Titel. WebFetch liest keine Bilddateien. Wikimedia hat zeitweise gedrosselt (429). Nicht gesehen: Weender Front von Deuerlich, Westfront St. Nikolai, Tordurchfahrt St. Marien, Rote Str. 14 West als Ganzes, historische Fotos des Schwarzen Bären."
+ },
+ "systematische_fehler": [
+  {
+   "rang": 1,
+   "fehler": "Fächerrosetten und Schnitzband laufen über ganze Fassaden (typ renais). Auf keinem der angesehenen Fotos ist eine Rosettenreihe in den Brüstungen zu sehen; echte Brüstungen sind meist schlichte helle Rechtecke.",
+   "korrektur": "modul rosette bei bekannten Häusern abschalten. Schmuck nur dort setzen, wo er je Haus unten steht. Kleine goldene Halbrosetten gibt es nur als Endstück unter den Knaggen (Barfüßerstr. 12).",
+   "code": "fas2.py fassade(), Zweig typ==renais",
+   "sicherheit": "gesehen"
+  },
+  {
+   "rang": 2,
+   "fehler": "bekannt() stylt nur ein Teilstück. Im Laserscan bestehen Lichtenberghaus (5 Teile), Junkernschänke (2), Ratsapotheke (2), Barfüßerstr. 18 (4) aus mehreren Teilen. Beim Lichtenberghaus trifft die Koordinate nur die 3,7 m breite Eckschräge, die beiden 17 und 19 m langen Fronten bekommen einen Zufallsstil. Bei der Junkernschänke fehlt dadurch der Portalbau.",
+   "korrektur": "Stil auf alle Teile mit derselben Gebäude-ID übertragen (IDs je Haus unten unter laserscan).",
+   "code": "fas2.py bekannt(), min(q0,...)",
+   "sicherheit": "abgeleitet"
+  },
+  {
+   "rang": 3,
+   "fehler": "Vorkragung sitzt an jedem Geschoss und ist fast unsichtbar: vv=min(vor,.34/ng), an Ecken .13/ng, also rund 0,07 m. Echt kragen die spätgotischen Dielenhäuser nur einmal vor, unter dem 2. OG, dazu die Traufe, dort aber kräftig (0,35-0,5 m) auf hohen Knaggen. EG und 1. OG stehen bündig.",
+   "korrektur": "Vorkragung als Liste je Geschoss aus dieser Datei setzen, auch an Ecken. Unter Überstand und unter der Traufe Knaggen von 0,6-0,9 m Höhe.",
+   "code": "fas2.py wand(), F.st",
+   "sicherheit": "gesehen"
+  },
+  {
+   "rang": 4,
+   "fehler": "Fachwerkhäuser haben im EG eine glatte Putzwand mit weißen Fenstern. Echt läuft das Fachwerk bis zum Steinsockel durch, oder das EG ist eine Ladenzone.",
+   "korrektur": "Ständer, Riegel und Schwelle auch im EG zeichnen, Steinsockel nur 0,3-0,5 m hoch.",
+   "code": "fas2.py fassade(), Zweig front",
+   "sicherheit": "gesehen"
+  },
+  {
+   "rang": 5,
+   "fehler": "Kirchen: Strebepfeiler, Eckstreifen und Gesimse sind fast weiß und stehen zu dicht (w//4.6). Echt sind sie gleich dunkel oder dunkler als die Wand, aus rotbraunem Sandstein. Dächer wirken im Bild fast schwarz, echt sind alle Schiffe ziegelrot.",
+   "korrektur": "Pfeilerfarbe je Kirche aus dieser Datei, Achsmaß 5,5-6 m statt 4,6 m. Dach fest auf ziegelrot setzen und prüfen, warum die Ziegeltextur so dunkel erscheint.",
+   "code": "fas2.py fassade(), Zweig art==kirche",
+   "sicherheit": "gesehen"
+  },
+  {
+   "rang": 6,
+   "fehler": "Gotische Fenster zeigen nur zwei dunkle Keile statt eines verglasten Spitzbogens.",
+   "korrektur": "Im Modul gotik fehlt sichtbar der obere Glasfächer; vermutlich ist er verkehrt herum gewickelt ([:,::-1]). Reihenfolge der Punkte umdrehen, Maßwerk oben ergänzen (zwei Lanzetten plus Kreis).",
+   "code": "gen/module.py, G.g=gotik",
+   "sicherheit": "abgeleitet"
+  },
+  {
+   "rang": 7,
+   "fehler": "Lage von Tor, Tür und Erker wird ausgewürfelt (r.random()).",
+   "korrektur": "Bei bekannten Häusern die Achsen aus dieser Datei verwenden.",
+   "code": "fas2.py fassade()",
+   "sicherheit": "gesehen"
+  },
+  {
+   "rang": 8,
+   "fehler": "Fensterrahmen sind überall weiß. Viele Häuser haben farbige Rahmen: Ziegelrot, Weinrot, Dunkelgrün, Blaugrün, Olivgelb, Grau.",
+   "korrektur": "Feld rahmen je Haus übernehmen.",
+   "code": "fas2.py bekannt()",
+   "sicherheit": "gesehen"
+  }
+ ],
+ "kirchen": [
+  {
+   "name": "St. Johannis",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Johanniskirchhof_4,_St._Johanniskirche_Göttingen_20180115_003.jpg",
+    "https://commons.wikimedia.org/wiki/File:Goettingen-Johanniskirche.01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Göttingen-_Türme_der_Johanniskirche_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._070963.jpg",
+    "https://commons.wikimedia.org/wiki/File:Markt-_und_Ratskirche_St._Johannis_(2).JPG"
+   ],
+   "material": {
+    "westblock": "graubeiger Kalkbruchstein in flachen Lagen, unten dunkel verwittert, Eckquader rotbraun",
+    "achtecke": "rötlicher Sandstein, einzelne hellere Quader",
+    "schiff": "rotbrauner Sandstein, Pfeiler gleiche Farbe"
+   },
+   "farben": {
+    "westblock": [
+     0.6,
+     0.54,
+     0.49
+    ],
+    "westblock_unten": [
+     0.4,
+     0.33,
+     0.29
+    ],
+    "achteck_unten": [
+     0.6,
+     0.47,
+     0.43
+    ],
+    "achteck_oben": [
+     0.58,
+     0.41,
+     0.37
+    ],
+    "schiff": [
+     0.46,
+     0.37,
+     0.34
+    ],
+    "pfeiler": [
+     0.47,
+     0.37,
+     0.33
+    ],
+    "dach": [
+     0.66,
+     0.35,
+     0.27
+    ],
+    "helm": [
+     0.3,
+     0.33,
+     0.38
+    ],
+    "galerie_holz": [
+     0.5,
+     0.55,
+     0.61
+    ]
+   },
+   "westbau": {
+    "grundriss_m": "ein einziger Block, 23 m breit (N-S), 9 m tief; Laserscan zerlegt ihn in Nordturm 8,4x8,9, Mitte 9,0x5,4, Südturm 9,2x9,1",
+    "hoehen_m": {
+     "sockelgesims": 4.5,
+     "kaffgesims": 27,
+     "giebelspitzen_am_block": 33,
+     "mittelbau_traufe": 32.3,
+     "mittelbau_first": 38.7
+    },
+    "westseite": "4 Fensterachsen in 2 Reihen: eine Reihe kleiner Spitzbogenfenster knapp unter dem Kaffgesims, eine knapp darüber. Darunter bis zum Portal völlig geschlossen.",
+    "nord_und_suedseite": "fensterlos, nur Bruchstein, oben ein flach geneigter Dreiecksgiebel",
+    "portal": "mittig im Westen, Spitzbogen mit 4 Stufen und je 2 Säulchen, darüber steiler Wimperg aus Sandstein mit Radkreuz, helle Eichentür mit schwarzen Beschlägen, etwa 4,2 m breit, Wimpergspitze bei 7,5 m",
+    "uebergang": "Über jeder freien Blockseite ein Dreiecksgiebel, der ins Achteck läuft. An den Blockecken schlanke Fialen auf eigenem Pfeiler, etwa 7 m hoch. Zwischen den Türmen ein Glockenhaus mit steilem Giebel, großem Maßwerkfenster, schmalen Seitenfenstern und Kreuzblume.",
+    "sicherheit": "gesehen (Höhen geschätzt, Mittelbau aus Laserscan)"
+   },
+   "tuerme": [
+    {
+     "lage": "Nord, mit Türmerwohnung",
+     "W_m": 8.7,
+     "gliederung": [
+      {
+       "von": 33,
+       "bis": 37,
+       "was": "Achteck unten, je Seite ein hohes zweibahniges Spitzbogenfenster mit Schallläden, beginnt teils hinter den Giebeln ab 28 m; runde Dienste an allen 8 Ecken"
+      },
+      {
+       "von": 37,
+       "bis": 37.9,
+       "was": "kräftiges, mehrstufiges Gesims, 0,45 m vor"
+      },
+      {
+       "von": 37.9,
+       "bis": 45.6,
+       "was": "Achteck oben, je Seite ein Spitzbogenfenster in doppelt abgetreppter Bogenblende, Blende füllt fast die ganze Seite"
+      },
+      {
+       "von": 45.6,
+       "bis": 48.4,
+       "was": "offener Holzumgang, Brüstung mit Andreaskreuzen, Pfosten an den Ecken, dahinter dunkle Öffnung"
+      }
+     ],
+     "uhr": "keine gesehen",
+     "helmprofil": [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.5,
+       0.32
+      ],
+      [
+       0.56,
+       0.33
+      ],
+      [
+       0.33,
+       0.42
+      ],
+      [
+       0.21,
+       0.55
+      ],
+      [
+       0.155,
+       0.62
+      ],
+      [
+       0.155,
+       0.7
+      ],
+      [
+       0.19,
+       0.71
+      ],
+      [
+       0.11,
+       0.72
+      ],
+      [
+       0.0,
+       1.57
+      ]
+     ],
+     "kugel_h": 1.62,
+     "fahne_h": 1.88,
+     "gesamt_m": 62
+    },
+    {
+     "lage": "Süd",
+     "W_m": 9.15,
+     "gliederung": [
+      {
+       "von": 28,
+       "bis": 37.8,
+       "was": "wie Nordturm"
+      },
+      {
+       "von": 37.8,
+       "bis": 46.3,
+       "was": "wie Nordturm, aber KEIN Umgang"
+      }
+     ],
+     "uhr": "blaues Zifferblatt mit goldenen Zeigern im oberen Teil des Spitzbogenfensters, gesehen auf einer Seite des oberen Achtecks zum Schiff/Markt hin",
+     "helmprofil": [
+      [
+       0.53,
+       0
+      ],
+      [
+       0.42,
+       0.08
+      ],
+      [
+       0.3,
+       0.16
+      ],
+      [
+       0.16,
+       0.27
+      ],
+      [
+       0.135,
+       0.28
+      ],
+      [
+       0.135,
+       0.56
+      ],
+      [
+       0.16,
+       0.57
+      ],
+      [
+       0.12,
+       0.68
+      ],
+      [
+       0.05,
+       0.76
+      ],
+      [
+       0.01,
+       0.82
+      ]
+     ],
+     "laterne": "offen, 8 Holzpfosten, unten Brüstung mit Kreuzen",
+     "kugel_h": 0.85,
+     "fahne_h": 1.11,
+     "gesamt_m": 56.5
+    }
+   ],
+   "schiff": "Spitzbogenfenster hoch und schmal mit Maßwerk, Chor mit Fünfachtelschluss und eigenem, etwas niedrigerem Ziegeldach; über dem Schiff hohes rotes Satteldach mit Giebel zum Chor",
+   "umfeld": "gepflasterter Kirchhof, große Laubbäume an Süd- und Nordseite, Bürgerhäuser dicht herum",
+   "fehler_im_nachbau": [
+    "Zwei freistehende Vierkanttürme mit Spalt dazwischen, echt ist es ein einziger 23 m breiter Block.",
+    "Unterbau ziegelbraun mit roten Eckstreifen und großen Spitzbogenfenstern; echt graubeiger Bruchstein, Nord- und Südseite ohne ein einziges Fenster.",
+    "Es fehlen die Dreiecksgiebel und Fialen am Übergang zum Achteck und das Glockenhaus mit Giebel zwischen den Türmen.",
+    "Gesims zwischen den Achteckgeschossen kaum sichtbar, Bogenblenden und Eckdienste fehlen.",
+    "Umgang am Nordturm ist ein dunkelbrauner Kasten mit Fenstern statt offener, blaugrauer Galerie.",
+    "Westportal mit Wimperg und Uhr am Südturm fehlen.",
+    "Schiff mit cremeweißen Pfeilern und fast schwarzem Dach."
+   ],
+   "korrektur": "Beide Sockeltürme durch einen Block 23x9 m bis 27 m ersetzen, graubeige, nur im Westen 4x2 kleine Fenster und das Mittelportal. Darüber Dreiecksgiebel bis 33 m, Eckfialen, Mittelbau mit First bei 38,7 m. Achtecke rötlich mit Eckdiensten und breitem Gesims bei 37 m, oben Bogenblenden; Helme nach Profil.",
+   "hinweis": "Kräftiges Rot am oberen Nordturm stammt vermutlich von der Reparatur nach dem Brand 2005, für 1926 beide Türme gleich färben. Laserscan nennt 65,4 m als Spitze, belegt sind 62 und 56,5 m.",
+   "merkmal": "Zwei ungleiche Helme auf einem geschlossenen Steinblock: links Nadel mit Galerie, rechts offene Laterne.",
+   "sicherheit": {
+    "form": "gesehen",
+    "profil": "abgeleitet",
+    "hoehen": "geschätzt",
+    "farben": "geschätzt"
+   }
+  },
+  {
+   "name": "St. Jacobi",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Göttingen,_St._Jacobi,_Turm,_2021.jpg",
+    "https://commons.wikimedia.org/wiki/File:Jakobikirchhof_4,_Jakobikirche_Göttingen_20180119_001.jpg"
+   ],
+   "material": {
+    "turm": "Sandstein, stark gemischt aus grauen, schwarzbraunen und rötlichen Quadern",
+    "schiff": "Pfeiler rötlicher Sandstein, Wandflächen heute hell verputzt"
+   },
+   "farben": {
+    "turm": [
+     0.46,
+     0.4,
+     0.38
+    ],
+    "turm_rot": [
+     0.6,
+     0.46,
+     0.42
+    ],
+    "turm_dunkel": [
+     0.28,
+     0.26,
+     0.27
+    ],
+    "pfeiler": [
+     0.62,
+     0.46,
+     0.42
+    ],
+    "wand_1926_steinsichtig": [
+     0.58,
+     0.47,
+     0.41
+    ],
+    "putz_heute": [
+     0.87,
+     0.8,
+     0.75
+    ],
+    "dach": [
+     0.7,
+     0.4,
+     0.31
+    ],
+    "fachwerkring_gefach": [
+     0.88,
+     0.85,
+     0.76
+    ],
+    "fachwerkring_holz": [
+     0.3,
+     0.16,
+     0.16
+    ],
+    "haube_2021": [
+     0.33,
+     0.31,
+     0.34
+    ],
+    "haube_patina": [
+     0.6,
+     0.79,
+     0.71
+    ]
+   },
+   "turm": {
+    "W_m": 9.7,
+    "gliederung": [
+     {
+      "von": 0,
+      "bis": "ca. 28",
+      "was": "Westfront: gewölbte Vorhalle mit großem Spitzbogen, eigenem Giebel und Rosette; darüber ein sehr hohes Westfenster in hellem Giebelfeld; links und rechts je ein schmaleres Spitzbogenfenster. Mächtige Pfeiler mit Fialen."
+     },
+     {
+      "von": 28,
+      "bis": 37.2,
+      "was": "Achteck ohne Fenster, dunkel, davor steile Giebel mit Krabben auf allen Seiten und Eckfialen"
+     },
+     {
+      "von": 37.2,
+      "bis": 37.6,
+      "was": "Gurtgesims mit Bogenfries"
+     },
+     {
+      "von": 37.6,
+      "bis": 47.8,
+      "was": "1. Fenstergeschoss: je Seite 1 hohes Spitzbogenfenster mit Schallläden, Maßwerk oben, krabbenbesetzter Kielbogen"
+     },
+     {
+      "von": 47.8,
+      "bis": 48.7,
+      "was": "weit ausladendes Schräggesims (ca. 0,8 m vor), an jeder Ecke ein waagerechter Wasserspeier"
+     },
+     {
+      "von": 48.7,
+      "bis": 57.9,
+      "was": "2. Fenstergeschoss, gleich aufgebaut, etwas schmaler"
+     },
+     {
+      "von": 57.9,
+      "bis": 58.3,
+      "was": "Abschlussgesims, wieder Wasserspeier"
+     },
+     {
+      "von": 58.3,
+      "bis": 61.5,
+      "was": "Fachwerkring: je Seite 2 Felder breit und 4 Felder hoch, nur Ständer und Riegel, keine Streben, keine großen Fenster"
+     }
+    ],
+    "uhr": "keine gesehen",
+    "helmprofil_ab_abschlussgesims": [
+     [
+      0.43,
+      0
+     ],
+     [
+      0.43,
+      0.35
+     ],
+     [
+      0.5,
+      0.37
+     ],
+     [
+      0.43,
+      0.49
+     ],
+     [
+      0.39,
+      0.65
+     ],
+     [
+      0.27,
+      0.79
+     ],
+     [
+      0.19,
+      0.85
+     ],
+     [
+      0.089,
+      0.91
+     ],
+     [
+      0.087,
+      1.13
+     ],
+     [
+      0.098,
+      1.14
+     ],
+     [
+      0.08,
+      1.19
+     ],
+     [
+      0.04,
+      1.25
+     ],
+     [
+      0.01,
+      1.27
+     ]
+    ],
+    "kugel_h": 1.35,
+    "fahne_h": 1.7,
+    "laterne": "schmal, geschlossen wirkend mit Spitzbogenöffnungen",
+    "traufe_laserscan_m": 61.5,
+    "spitze_laserscan_m": 71.0
+   },
+   "schiff": "Seitenschiffe mit dicht stehenden, fialenbekrönten Strebepfeilern (auf der gesehenen Nordseite etwa 6), quergestellten Giebeln zum Turm hin und rotem Ziegeldach",
+   "umfeld": "offener Kirchhof zur Weender Straße, einzelne Laubbäume",
+   "fehler_im_nachbau": [
+    "Drei Fensterreihen übereinander, echt sind es nur zwei.",
+    "Kein ausladendes Gesims mit Wasserspeiern zwischen den Geschossen, der Turm wirkt wie ein glatter Schornstein.",
+    "Haube und Fachwerkring zu hoch: Ring 5,5 m statt 3,3 m, Haube 8,3 m statt 5,3 m.",
+    "Am Ring Streben und große Fenster, echt ein reines Gitter 2x4 je Seite.",
+    "Unten fehlen Vorhalle, steile Giebel, Fialen; das Westfenster ist zu klein.",
+    "Turmfarbe einheitlich braun, Schiffpfeiler fast weiß, Schiffdach fast schwarz."
+   ],
+   "korrektur": "Gesimse auf 37,4 / 48,3 / 58,1 m setzen, das mittlere 0,8 m auskragen lassen und mit 8 Wasserspeiern bestücken. Nur zwei Fensterreihen. Ring und Haube nach Profil. Am Fuß Vorhalle, Westfenster und Giebel mit Fialen ergänzen.",
+   "hinweis": "Haube ist auf dem Foto von 2021 dunkelbraun mit letzten grünen Resten, auf dem älteren Luftbild der Vorrecherche grün. Für 1926 nicht belegt; Grün ist als Wiedererkennung vertretbar.",
+   "merkmal": "Sehr schlanker dunkler Achteckturm mit hellem Fachwerkring direkt unter der runden Haube.",
+   "sicherheit": {
+    "form": "gesehen",
+    "profil": "gesehen",
+    "hoehen": "abgeleitet",
+    "farben": "geschätzt"
+   }
+  },
+  {
+   "name": "St. Albani",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:StAlbani_Goettingen.jpg"
+   ],
+   "material": {
+    "turm": "graubeiger Bruchstein, Eckquader und Fenstergewände rotbrauner Sandstein",
+    "schiff": "gleich, Pfeiler mit rotbraunen Quadern"
+   },
+   "farben": {
+    "bruchstein": [
+     0.56,
+     0.51,
+     0.44
+    ],
+    "quader": [
+     0.5,
+     0.39,
+     0.36
+    ],
+    "dach": [
+     0.52,
+     0.35,
+     0.27
+    ],
+    "haube": [
+     0.34,
+     0.38,
+     0.4
+    ],
+    "gesims": [
+     0.45,
+     0.32,
+     0.3
+    ],
+    "kugel": [
+     0.85,
+     0.68,
+     0.3
+    ]
+   },
+   "turm": {
+    "grundriss_m": "10,7 (N-S) x 8,4 (O-W), nicht quadratisch",
+    "traufe_laserscan_m": 28.8,
+    "spitze_laserscan_m": 39.5,
+    "gliederung": [
+     {
+      "von": 0,
+      "bis": "ca. 22",
+      "was": "geschlossen, steckt zwischen Schiffdach und Westgiebeln"
+     },
+     {
+      "von": "ca. 22",
+      "bis": 22.4,
+      "was": "schmales Gurtgesims"
+     },
+     {
+      "von": 22.4,
+      "bis": 28.3,
+      "was": "Glockengeschoss: Ostseite 2 Spitzbogenfenster, Nordseite 1; zweibahnig, Maßwerkkreis, Schallläden. Nordseite hat unter dem Gurt nochmals 1 hohes Fenster in derselben Achse."
+     },
+     {
+      "von": 28.3,
+      "bis": 28.8,
+      "was": "rotbraunes Traufgesims"
+     }
+    ],
+    "uhr": "auf Nord- und Ostseite keine; Süd und West nicht gesehen",
+    "helmprofil": [
+     [
+      0.51,
+      0
+     ],
+     [
+      0.47,
+      0.05
+     ],
+     [
+      0.43,
+      0.12
+     ],
+     [
+      0.4,
+      0.22
+     ],
+     [
+      0.36,
+      0.33
+     ],
+     [
+      0.29,
+      0.45
+     ],
+     [
+      0.19,
+      0.56
+     ],
+     [
+      0.1,
+      0.64
+     ],
+     [
+      0.065,
+      0.65
+     ],
+     [
+      0.065,
+      0.8
+     ],
+     [
+      0.09,
+      0.81
+     ],
+     [
+      0.06,
+      0.86
+     ],
+     [
+      0.01,
+      0.92
+     ]
+    ],
+    "helm_grundform": "VIERSEITIG mit 4 Graten, nicht achteckig; r gilt je Seite anteilig",
+    "laterne": "vierseitig, je Seite eine Rundbogenöffnung, kleine geschweifte Haube",
+    "kugel_h": 1.03
+   },
+   "schiff": "Nordseite: 5 Spitzbogenfenster zwischen 5 zweistufigen Strebepfeilern; Chor niedriger, 3 Fenster auf der Nordseite plus Fünfachtelschluss. Trauf 12,3, First 21,7 m.",
+   "umfeld": "Rasen und Büsche um den Chor, niedrige Bruchsteinmauer mit einzelnen Pfeilern, alte Laubbäume; keine leere Pflasterfläche",
+   "fenster": "mäßig breit, Spitzbogen, Gewände aus rotbraunen Quadern im Wechsel lang/kurz",
+   "fehler_im_nachbau": [
+    "Haube ist achteckig, echt vierseitig mit durchlaufenden Graten.",
+    "Zifferblätter auf allen vier Seiten, auf zwei geprüften Seiten ist keins.",
+    "Turm hellgelb und ohne rotbraune Eckquader; Pfeiler fast weiß und viel zu dicht.",
+    "Schiffdach fast schwarz statt braunrot.",
+    "Kirche steht auf einer kahlen Pflasterfläche statt auf grünem Kirchhof mit Mauer und Bäumen.",
+    "Turm quadratisch 9,2 m statt 10,7 x 8,4 m."
+   ],
+   "korrektur": "Haube als 4-seitige Glocke nach Profil auf 10,7 x 8,4 m. Uhren im Norden und Osten weg, Ostseite 2 Schallfenster. Graubeiger Stein mit rotbraunen Eckquadern und Gewänden, Pfeilerabstand etwa 5 m, rund um den Chor Rasen, Mauer, Bäume.",
+   "merkmal": "Klobiger Turm mit dicker vierseitiger Schieferglocke und winziger Laterne.",
+   "sicherheit": {
+    "form": "gesehen",
+    "profil": "abgeleitet",
+    "hoehen": "abgeleitet",
+    "farben": "geschätzt"
+   }
+  },
+  {
+   "name": "St. Nikolai (Universitätskirche)",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:StNikolai_Goettingen.jpg",
+    "https://commons.wikimedia.org/wiki/File:Goettingen_Nikolaikirche_01.jpg"
+   ],
+   "material": {
+    "schiff_chor": "sauber geschichteter Sandstein, warm beigebraun, einzelne rötliche Blöcke; Pfeiler gleiches Material",
+    "westbau": "glatter heller Putz (laut Vorrecherche, hier nicht gesehen)"
+   },
+   "farben": {
+    "stein": [
+     0.64,
+     0.56,
+     0.48
+    ],
+    "pfeiler": [
+     0.6,
+     0.52,
+     0.45
+    ],
+    "dach": [
+     0.74,
+     0.45,
+     0.34
+    ],
+    "sakristei_dach": [
+     0.42,
+     0.43,
+     0.44
+    ],
+    "putz_westbau": [
+     0.9,
+     0.85,
+     0.76
+    ]
+   },
+   "turm": null,
+   "gliederung": "Südseite des Schiffs: 3 hohe Spitzbogenfenster zwischen 4 Strebepfeilern, im westlichsten Fensterfeld darunter eine Tür. Durchlaufendes Sohlbankgesims in etwa 3 m Höhe. Chor schmaler, Dreiseitschluss mit je 1 breiten Maßwerkfenster und Eckpfeilern.",
+   "anbau": "Im Winkel zwischen Schiff und Chor (Süd) eine niedrige vieleckige Sakristei mit steilem dunklem Schieferdach, 3 schmale Spitzbogenfenster, Tür mit 3-4 Stufen.",
+   "dach": "zwei Walmdächer hintereinander, Schiff Traufe 11,9 und First 20,7 m, Chor First 17,3 m, Kugel auf der Chorspitze",
+   "umfeld": "enger gepflasterter Platz mit jungen Laubbäumen; auf der Lithografie Steinpoller mit Ketten",
+   "laserscan": "Westbau ist das Teil um x=-21, 5,6 x 15,5 m; Schiff x=-12, Chor x=-1",
+   "fehler_im_nachbau": [
+    "Code setzt kputz=True mit Creme für die ganze Kirche, echt ist nur der Westbau verputzt.",
+    "Sakristei mit Schieferdach fehlt als Form.",
+    "Pfeiler heller als die Wand."
+   ],
+   "korrektur": "kputz nur auf das Westteil anwenden, Schiff und Chor als beigebraune Sandsteinquader. Südseite 3 Fenster und 4 Pfeiler, Sakristei mit dunklem Schieferdach setzen.",
+   "merkmal": "Turmlose Sandsteinkirche mit zwei Walmdächern und kleiner Schieferhaube im Winkel.",
+   "sicherheit": {
+    "form": "gesehen",
+    "nachbau": "abgeleitet (kein Testbild, nur Code)",
+    "farben": "geschätzt"
+   }
+  },
+  {
+   "name": "St. Marien mit Torturm",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Groner-Tor-Straße_30,_Marienkirche_20180115_001.jpg"
+   ],
+   "material": {
+    "turm": "heller Putz mit durchgehenden roten Sandsteinstreifen an den Ecken",
+    "schiff": "graubeiger Bruchstein"
+   },
+   "farben": {
+    "putz": [
+     0.76,
+     0.69,
+     0.66
+    ],
+    "eckstreifen": [
+     0.5,
+     0.36,
+     0.35
+    ],
+    "schiefer": [
+     0.34,
+     0.37,
+     0.43
+    ],
+    "laterne_blei": [
+     0.42,
+     0.48,
+     0.53
+    ],
+    "schiff": [
+     0.58,
+     0.52,
+     0.48
+    ],
+    "dach": [
+     0.62,
+     0.36,
+     0.3
+    ],
+    "gold": [
+     0.88,
+     0.68,
+     0.22
+    ]
+   },
+   "turm": {
+    "grundriss_m": "5,8 x 4,5",
+    "traufe_laserscan_m": 20.2,
+    "spitze_laserscan_m": 31.0,
+    "gliederung": [
+     {
+      "von": 0,
+      "bis": "ca. 13,5",
+      "was": "Putzschaft über der Durchfahrt, kleine Spitzbogenfenster"
+     },
+     {
+      "von": "ca. 13,5",
+      "bis": 13.8,
+      "was": "Gurtgesims"
+     },
+     {
+      "von": 13.8,
+      "bis": 20.2,
+      "was": "Putzgeschoss: eine Seite großes zweibahniges Maßwerkfenster, Nachbarseite kleines Fenster mit Schallläden"
+     },
+     {
+      "von": 20.2,
+      "bis": 21.7,
+      "was": "geschweifter Schieferfuß, weit ausladend"
+     },
+     {
+      "von": 21.7,
+      "bis": 25.6,
+      "was": "verschiefertes, senkrechtes Uhrgeschoss"
+     },
+     {
+      "von": 25.6,
+      "bis": 28.4,
+      "was": "steiles, leicht geschweiftes Zeltdach"
+     },
+     {
+      "von": 28.4,
+      "bis": 29.7,
+      "was": "offene Laterne mit Glocke"
+     },
+     {
+      "von": 29.7,
+      "bis": 31,
+      "was": "gerippte Bleihaube"
+     }
+    ],
+    "uhr": "weißes Zifferblatt mit schwarzen Zahlen, etwa 1,2 m, auf beiden gesehenen Seiten mittig im Uhrgeschoss",
+    "helmprofil": [
+     [
+      0.6,
+      0
+     ],
+     [
+      0.47,
+      0.14
+     ],
+     [
+      0.4,
+      0.26
+     ],
+     [
+      0.39,
+      0.93
+     ],
+     [
+      0.42,
+      0.94
+     ],
+     [
+      0.33,
+      1.1
+     ],
+     [
+      0.14,
+      1.41
+     ],
+     [
+      0.14,
+      1.62
+     ],
+     [
+      0.17,
+      1.63
+     ],
+     [
+      0.13,
+      1.76
+     ],
+     [
+      0.02,
+      1.87
+     ]
+    ],
+    "bekroenung": "goldene Kugel bei h=2.1, goldene Krone, Fahne und Kreuz bis h=2.7"
+   },
+   "schiff": "hoher geschlossener Westgiebel aus Bruchstein mit Steinkreuz, 1 zweibahniges Spitzbogenfenster rechts der Mitte, links ein winziges Rundbogenfenster, oben 2 Schlitze; Dach links tiefer gezogen (Seitenschiff). First 26,1 m.",
+   "umfeld": "Ordenshaus mit rotem Ziegeldach stößt direkt an den Turm; kleiner Holzgang verbindet Kirche und Turm",
+   "fehler_im_nachbau": [
+    "Ecken rot-weiß gestreift wie eine Zuckerstange, echt ist es ein durchgehender roter Sandsteinstreifen von etwa 0,6 m Breite.",
+    "Turm zu niedrig: Schaft 17,5 m statt 20,2 m, Haubenspitze 27 m statt 31 m.",
+    "Schiffwand gelb mit cremeweißen Pfeilern, echt graubeige.",
+    "Glasflächen der Spitzbogenfenster sind nur dunkle Keile."
+   ],
+   "korrektur": "Eckquader als geschlossenes rotes Band modellieren. Turmhöhen auf 20,2 / 25,6 / 28,4 / 31,0 m setzen und goldene Bekrönung aufsetzen. Schiff graubeige, Westgiebel fast geschlossen.",
+   "merkmal": "Heller Torturm mit rotem Eckband, dunklem Schieferkasten und weißen Uhren.",
+   "sicherheit": {
+    "form": "gesehen",
+    "profil": "abgeleitet",
+    "hoehen": "abgeleitet",
+    "durchfahrt": "nicht gesehen",
+    "farben": "geschätzt"
+   }
+  },
+  {
+   "name": "St. Michael (Kurze Straße)",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Kurze_Straße_13,_Kirche_Göttingen_20180112_002.jpg"
+   ],
+   "material": {
+    "front": "brauner Bruchstein, alle Gliederungen heller rötlichbeiger Werkstein"
+   },
+   "farben": {
+    "bruchstein": [
+     0.52,
+     0.45,
+     0.39
+    ],
+    "werkstein": [
+     0.68,
+     0.58,
+     0.52
+    ],
+    "haube": [
+     0.36,
+     0.35,
+     0.36
+    ],
+    "kupfer": [
+     0.47,
+     0.6,
+     0.52
+    ],
+    "gesims_vermoost": [
+     0.33,
+     0.33,
+     0.26
+    ]
+   },
+   "front": {
+    "seite": "Ost, zur Kurzen Straße",
+    "breite_m": 13.2,
+    "geschosse": 2,
+    "achsen": {
+     "EG": [
+      "F",
+      "T",
+      "F"
+     ],
+     "OG": [
+      "F",
+      "F",
+      "F"
+     ]
+    },
+    "EG": "hohe Rechteckfenster mit glattem Werksteinrahmen; Mitte Portal mit Segmentgiebel und 3 Stufen",
+    "OG": "kleinere Rechteckfenster, jedes mit eigenem Dreiecksgiebel",
+    "kanten": "Eckquader im Wechsel lang/kurz",
+    "hauptgesims_m": 12.7,
+    "keine": "keine Spitzbögen, keine Strebepfeiler"
+   },
+   "turm": {
+    "W_m": 4.7,
+    "gliederung": [
+     {
+      "von": 12.7,
+      "bis": 16.5,
+      "was": "Sockelgeschoss mit rundem Fenster in reich profiliertem Quadratrahmen, je 1 Pilaster; links und rechts große geschwungene Volutenanläufe bis zur Frontkante; außen je ein Obelisk"
+     },
+     {
+      "von": 16.5,
+      "bis": 17,
+      "was": "kräftiges Gesims"
+     },
+     {
+      "von": 17,
+      "bis": 21.7,
+      "was": "Glockengeschoss: je Seite 1 hohes Rundbogenfenster mit Schallläden, Eckpilaster, Schlussstein; Uhr mit goldenen Ziffern auf der gesehenen Südseite"
+     },
+     {
+      "von": 21.7,
+      "bis": 23,
+      "was": "flacher Dreiecksgiebel auf jeder Seite, Kreuzchen obenauf"
+     }
+    ],
+    "helmprofil": [
+     [
+      0.56,
+      0
+     ],
+     [
+      0.5,
+      0.1
+     ],
+     [
+      0.46,
+      0.24
+     ],
+     [
+      0.36,
+      0.42
+     ],
+     [
+      0.2,
+      0.56
+     ],
+     [
+      0.15,
+      0.57
+     ],
+     [
+      0.15,
+      0.9
+     ],
+     [
+      0.19,
+      0.92
+     ],
+     [
+      0.13,
+      1.1
+     ],
+     [
+      0.03,
+      1.25
+     ]
+    ],
+    "helm": "vierseitige Schieferhaube, darauf achteckige Kupferlaterne, ovale Öffnung und Kreuz",
+    "traufe_laserscan_m": 21.7,
+    "spitze_laserscan_m": 31.3
+   },
+   "umfeld": "steht in der Häuserzeile, links ein verputztes Haus, rechts etwas zurückgesetzt das niedrige Pfarrhaus",
+   "fehler_im_nachbau": [
+    "Straßenfront ist eine leere gelbe Feldsteinwand mit weißen Streifen: kein Portal, kein einziges Fenster.",
+    "Behandlung als gotische Kirche mit Strebepfeilern und Spitzbogenfenster, echt neubarocke Palastfront.",
+    "Volutengiebel, Obelisken, Rundfenster, Gesimse und Dreiecksgiebel fehlen.",
+    "Turm zu niedrig: Spitze 27,4 m statt 31,3 m im Laserscan."
+   ],
+   "korrektur": "Eigene Funktion statt art=kirche: 3 Achsen x 2 Geschosse Rechteckfenster mit Giebelchen, Mittelportal, Gesims bei 12,7 m, Voluten, dann Turm mit Rundfenster und Rundbogenöffnung. Bronzefigur rechts weglassen (1980er).",
+   "hinweis": "Vorrecherche nennt 27 m Gesamthöhe, der Laserscan 31,3 m bis zur Spitze. Ich würde den Scan nehmen.",
+   "merkmal": "Barocker Schwunggiebel mit Obelisken und Turm mitten in der Häuserreihe.",
+   "sicherheit": {
+    "form": "gesehen",
+    "profil": "geschätzt",
+    "hoehen": "abgeleitet",
+    "farben": "geschätzt"
+   }
+  }
+ ],
+ "haeuser": [
+  {
+   "name": "Junkernschänke",
+   "adresse": "Barfüßerstr. 5 / Ecke Jüdenstr.",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Göttingen_asv2022-06_img41_Junkernschänke.jpg",
+    "https://commons.wikimedia.org/wiki/File:Barfüßerstraße_5,_Ansicht_Jüdenstraße_Göttingen_20180119_001.jpg",
+    "https://commons.wikimedia.org/wiki/File:Barfüßerstraße_6_Göttingen_20180119_002.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003Aca",
+    "teile": {
+     "4d548d": "Haupthaus, Süd 10,4 m, Ost 23,9 m",
+     "874858": "Portalbau links, Süd 3,6 m"
+    },
+    "traufe_m": 10.0,
+    "first_m": 17.3
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Barfüßerstr. (Süd)",
+     "abschnitte": [
+      {
+       "was": "Portalbau",
+       "breite_m": 3.6,
+       "achsen": 2,
+       "EG": [
+        "T",
+        "T"
+       ],
+       "1OG": [
+        "F",
+        "F"
+       ],
+       "2OG": [
+        "f",
+        "f"
+       ],
+       "streben_2OG": "V",
+       "streben_1OG": "keine"
+      },
+      {
+       "was": "Haupthaus",
+       "breite_m": 10.4,
+       "achsen": 8,
+       "achsmass_m": 1.36,
+       "EG": [
+        "F",
+        "F",
+        "F",
+        "0",
+        "P",
+        "F",
+        "P",
+        "0"
+       ],
+       "1OG": [
+        "0",
+        "F",
+        "F",
+        "0",
+        "F",
+        "0",
+        "F",
+        "0"
+       ],
+       "2OG": [
+        "F",
+        "0",
+        "F",
+        "0",
+        "F",
+        "0",
+        "F",
+        "0"
+       ],
+       "streben_2OG": "Lambda",
+       "streben_1OG": "keine; Achse 1 mit Mittelriegel"
+      }
+     ],
+     "eckerker": {
+      "geschoss": "1OG",
+      "achsen_haupthaus": [
+       4,
+       8
+      ],
+      "breite_m": 5.5,
+      "fenster": 2,
+      "vor_m": 0.6
+     }
+    },
+    {
+     "strasse": "Jüdenstr. (Ost)",
+     "abschnitte": [
+      {
+       "was": "Vorderhaus ab Ecke",
+       "breite_m": 12.0,
+       "achsen": 9,
+       "EG": [
+        "P",
+        "F",
+        "P",
+        "F",
+        "P",
+        "t",
+        "F",
+        "F",
+        "K"
+       ],
+       "1OG": [
+        "0",
+        "F",
+        "0",
+        "F",
+        "0",
+        "F",
+        "F",
+        "F",
+        "0"
+       ],
+       "2OG": [
+        "0",
+        "F",
+        "0",
+        "F",
+        "0",
+        "F",
+        "0",
+        "F",
+        "0"
+       ],
+       "streben_2OG": "Lambda"
+      },
+      {
+       "was": "Hinterhaus",
+       "breite_m": 11.9,
+       "achsen": 7,
+       "achsmass_m": 1.7,
+       "EG": [
+        "F",
+        "F",
+        "F",
+        "F",
+        "F",
+        "t",
+        "F"
+       ],
+       "1OG": [
+        "F",
+        "F",
+        "F",
+        "F",
+        "F",
+        "F",
+        "F"
+       ],
+       "2OG": [
+        "F",
+        "F",
+        "F",
+        "F",
+        "F",
+        "F",
+        "F"
+       ],
+       "streben_1OG": "keine",
+       "streben_2OG": "V"
+      }
+     ],
+     "eckerker": {
+      "geschoss": "1OG",
+      "achsen_vorderhaus": [
+       1,
+       6
+      ],
+      "breite_m": 6.5,
+      "fenster": 3
+     }
+    }
+   ],
+   "eg": "Fachwerk rot mit weißen Feldern auf niedrigem Steinsockel, Fenster mit breiten roten Rahmen und Bleiverglasung; unter dem Erker bemalte Putzfelder",
+   "fenster": "hochrechteckig, zweiflügelig, 2x3 bis 2x4 Scheiben, im 2. OG kleiner",
+   "tor": "Spitzbogen mit blaugrauem Rahmen, darunter zweiflügelige blaugraue Tür, im Bogenfeld zwei Fischblasen mit Glas; ca. 2,4 m breit, 3,4 m hoch",
+   "schmuck": {
+    "wo": "NUR am Eckerker und unter ihm",
+    "schwelle_oben": "türkisblaue Ranke auf der Schwelle über dem Erker, darunter grüner Rankenfries",
+    "staender": "je Ständer Ranken und eine stehende Figur",
+    "bruestung": "rotes Band mit 3 Reihen weißer Rauten",
+    "fuss": "Schiffskehlen (gerundete, gekehlte Füllhölzer), dazwischen runde Bildnismedaillons",
+    "eckstaender": "unten Figurenpaar in Bunt",
+    "rosetten": "keine"
+   },
+   "knaggen": "unter dem 2. OG und unter der Traufe an jedem Ständer; an der Traufe lang und geschwungen, 0,9 m",
+   "vorkragung_m": {
+    "1OG": 0,
+    "1OG_erker": 0.6,
+    "2OG": 0.45,
+    "traufe": 0.7
+   },
+   "dach": "hohes Satteldach, zur Ecke abgewalmt, keine Gauben",
+   "farben": {
+    "holz": [
+     0.46,
+     0.17,
+     0.16
+    ],
+    "gefach": [
+     0.87,
+     0.83,
+     0.78
+    ],
+    "schmuckgrund": [
+     0.13,
+     0.42,
+     0.46
+    ],
+    "akzent": [
+     0.8,
+     0.62,
+     0.3
+    ],
+    "rahmen": [
+     0.66,
+     0.32,
+     0.28
+    ],
+    "portal": [
+     0.48,
+     0.55,
+     0.58
+    ],
+    "dach": [
+     0.74,
+     0.42,
+     0.33
+    ]
+   },
+   "merkmal": "Bunt geschnitzter Kasten-Erker, der um die Ecke läuft, am sonst schlichten roten Haus",
+   "fehler_im_nachbau": [
+    "Fächerrosetten und Schnitzbänder über die ganze Jüdenstraßen-Seite, echt dort nur rote Hölzer mit V-Streben und weißen Feldern.",
+    "Eckerker fehlt völlig.",
+    "Erdgeschoss glatt verputzt, echt Fachwerk.",
+    "Portalbau mit Spitzbogentor (eigenes Teil 874858) bekommt Zufallsstil.",
+    "Weiße Fensterrahmen statt roter; Vorkragung kaum zu sehen; Haustüren schwarz statt blaugrau."
+   ],
+   "korrektur": "rosette und Schnitzband auf 0, Brüstungen im 2. OG mit Fußstreben. Eckerker als breiten Kasten 5,5 x 6,5 m um die Ecke bauen, nur dort Bildhölzer. Tor auf den 3,6 m breiten Portalbau setzen und beide Teile gleich färben.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "breiten_teile": "abgeleitet",
+    "vorkragung": "geschätzt",
+    "farbe_1926": "unbekannt, Fassung von 1992"
+   }
+  },
+  {
+   "name": "Bornemannsches Haus",
+   "adresse": "Barfüßerstr. 12",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Barfüßerstraße_12_Göttingen_20180119_005.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003AtY",
+    "front": "Nord 10,7 m",
+    "traufe_m": 9.2,
+    "first_m": 18.3
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Barfüßerstr. (Nord)",
+     "breite_m": 10.7,
+     "achsen": 8,
+     "achsmass_m": 1.34,
+     "EG": [
+      "T",
+      "T",
+      "T",
+      "t",
+      "L",
+      "L",
+      "L",
+      "t"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "K",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "K",
+      "F",
+      "F",
+      "f",
+      "f",
+      "F",
+      "F",
+      "K"
+     ],
+     "bruestung_1OG": [
+      "keine",
+      "keine",
+      "Schraeg",
+      "keine",
+      "keine",
+      "Raute",
+      "Raute",
+      "Raute"
+     ],
+     "bruestung_2OG": [
+      "Schraeg",
+      "keine",
+      "keine",
+      "Raute",
+      "Raute",
+      "keine",
+      "keine",
+      "Schraeg"
+     ],
+     "erker": {
+      "geschoss": "nur 1OG",
+      "achsen": [
+       6,
+       8
+      ],
+      "vor_m": 0.5,
+      "form": "breiter Kasten, oben bündig mit dem 2. OG"
+     }
+    }
+   ],
+   "eg": "dunkles Holz. Achsen 1-3 Rundbogentor (heute Schaufenster) mit gedrehtem Kerbrand, Achse 4 Haustür zweiflügelig, Achse 5 schmales Schaufenster, 6-7 großes Schaufenster, 8 Ladentür",
+   "fenster": "hochrechteckig, zweiflügelig mit Kämpfer, 2x4 Scheiben; Achse 4-5 oben niedriger",
+   "schmuck": {
+    "rautenband": "helle Rauten unter dem Erker und unter Achse 4-5 oben",
+    "schiffskehlen": "an beiden Obergeschoss-Schwellen, je Achse eine",
+    "knaggen_ende": "kleine goldene Halbrosette unter jeder Knagge",
+    "inschrift": "goldene Fraktur auf dunklem Grund, einmal über dem Tor, einmal über der Haustür (Neufassung von 1910)",
+    "zackenband": "hängende Bogenkante über Achse 4-5",
+    "rosetten_in_bruestung": "keine"
+   },
+   "vorkragung_m": {
+    "1OG": 0,
+    "1OG_erker": 0.5,
+    "2OG": 0.45
+   },
+   "dach": "steiles Ziegeldach, dunkel; Dachflächenfenster heutig, weglassen",
+   "farben": {
+    "holz": [
+     0.2,
+     0.17,
+     0.17
+    ],
+    "gefach": [
+     0.9,
+     0.88,
+     0.84
+    ],
+    "schmuckgrund": [
+     0.17,
+     0.15,
+     0.16
+    ],
+    "akzent": [
+     0.82,
+     0.62,
+     0.25
+    ],
+    "rahmen": [
+     0.72,
+     0.3,
+     0.32
+    ],
+    "dach": [
+     0.36,
+     0.26,
+     0.23
+    ]
+   },
+   "merkmal": "Fast schwarzes Holz mit roten Fenstern, hellen Rauten und goldenen Fächern unter den Knaggen",
+   "fehler_im_nachbau": [
+    "Code setzt Rosetten und Schnitzfelder in jede zweite Brüstung.",
+    "Erker als schmaler Holzturm über 2 Geschosse an zufälliger Stelle; echt 3 Achsen breit, nur 1. OG, ganz rechts.",
+    "Tor wahlweise links oder rechts statt links über 3 Achsen, EG verputzt statt Holz-Ladenfront."
+   ],
+   "korrektur": "Erker auf Achse 6-8 im 1. OG begrenzen, Rautenband nur an den genannten Achsen, Rundbogentor Achse 1-3. Endfelder 1 und 8 oben fensterlos mit Strebe.",
+   "hinweis": "Die Vorrecherche nannte den Erker zweigeschossig; auf dem Foto ist er nur eingeschossig.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "nachbau": "abgeleitet (nur Code)",
+    "meter": "geschätzt"
+   }
+  },
+  {
+   "name": "Ratsapotheke",
+   "adresse": "Weender Str. 30 / Ecke Barfüßerstr.",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Weender_Straße_30_Göttingen_20180115_004.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003AEd",
+    "teile": {
+     "bace88": "West 13,0 m, Nord 10,3 m",
+     "866580": "Nord 4,7 m"
+    },
+    "traufe_m": 9.8,
+    "first_m": 16.2
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Weender Str. (West)",
+     "breite_m": 13.0,
+     "achsen": 5,
+     "achsmass_m": 2.6,
+     "EG": [
+      "L",
+      "t",
+      "L",
+      "0",
+      "t"
+     ],
+     "1OG": [
+      "0",
+      "F",
+      "F",
+      "0",
+      "F"
+     ],
+     "2OG": [
+      "0",
+      "F",
+      "F",
+      "F",
+      "0"
+     ],
+     "streben": "keine"
+    },
+    {
+     "strasse": "Barfüßerstr. (Nord)",
+     "breite_m": 15.0,
+     "achsen": 10,
+     "achsmass_m": 1.5,
+     "reihenfolge": "von links; Ecke zur Weender Str. ist rechts",
+     "EG": [
+      "F",
+      "F",
+      "0",
+      "F",
+      "F",
+      "F",
+      "0",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "0",
+      "0",
+      "F",
+      "0",
+      "F",
+      "F",
+      "0",
+      "0",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "0",
+      "F",
+      "F",
+      "0",
+      "0",
+      "F",
+      "0",
+      "F"
+     ],
+     "streben": "keine",
+     "sicherheit": "Fensterzahl gezählt (EG 7, 1. OG 5, 2. OG 6), Zuordnung zu den hinteren Achsen geschätzt"
+    }
+   ],
+   "eg": "Fachwerk weiß/braun bis zum dunklen Sockel; Türpfosten mit gedrehtem Tauband; Kastenrahmen um die Schaufenster",
+   "fenster": "hochrechteckig, DUNKELGRÜNE Rahmen, 2x3 bis 2x4 Scheiben, 1. OG mit Rautenverglasung",
+   "schmuck": {
+    "fuellbretter": "zwischen allen Knaggen schräge bemalte Bretter, abwechselnd rotbraun und blaugrau mit goldgelben Ranken; zweimal übereinander: unter dem 2. OG und unter der Traufe",
+    "knaggen": "an jedem Ständer, mit goldenen Kehlen; an der Ecke dreifach gebündelt",
+    "wappen": "farbiges Relief in Achse 5 zwischen Tür und 1. OG",
+    "schrift": "altdeutsche Wandschrift Raths-Apotheke im weißen Feld Achse 1 unter dem 1. OG",
+    "rosetten": "keine"
+   },
+   "vorkragung_m": {
+    "1OG": 0,
+    "2OG": 0.4,
+    "traufe": 0.5
+   },
+   "dach": "Walmdach über Eck, rotbraune Ziegel, 2 Schleppgauben mit roten Seiten zur Weender Str.",
+   "farben": {
+    "holz": [
+     0.3,
+     0.22,
+     0.21
+    ],
+    "gefach": [
+     0.9,
+     0.89,
+     0.87
+    ],
+    "schmuckgrund": [
+     0.36,
+     0.2,
+     0.16
+    ],
+    "schmuckgrund2": [
+     0.26,
+     0.31,
+     0.33
+    ],
+    "akzent": [
+     0.76,
+     0.56,
+     0.24
+    ],
+    "rahmen": [
+     0.17,
+     0.27,
+     0.26
+    ],
+    "dach": [
+     0.56,
+     0.33,
+     0.25
+    ]
+   },
+   "merkmal": "Zwei umlaufende Reihen bemalter Bretter mit Goldranken unter den Überständen",
+   "fehler_im_nachbau": [
+    "Bemalte Füllbretter fehlen, das Hauptmerkmal.",
+    "Fußstreben an jedem Ständer (typ spaet), echt keine einzige Strebe.",
+    "Weiße statt dunkelgrüner Rahmen; Fenster gleichmäßig statt mit großen leeren Feldern.",
+    "Nordteil 866580 bekommt Zufallsstil.",
+    "Vorkragung an der Ecke auf 0,07 m gekappt."
+   ],
+   "korrektur": "Streben aus, Achsen wie angegeben, unter beiden Überständen schräge Bretter abwechselnd rot/blaugrau mit Goldmuster. Dunkelgrüne Rahmen, Wappen über die rechte Tür.",
+   "sicherheit": {
+    "west": "gesehen",
+    "nord": "gesehen/geschätzt",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  },
+  {
+   "name": "Schrödersches Haus",
+   "adresse": "Weender Str. 62",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Weender_Strasse_62_in_Goettingen_(2).jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003CkK",
+    "front": "West 11,1 m",
+    "traufe_m": 11.6,
+    "first_m": 21.3
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Weender Str. (West)",
+     "breite_m": 11.1,
+     "achsen": 8,
+     "achsmass_m": 1.39,
+     "EG": [
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "T",
+      "T",
+      "T"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "K",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "K"
+     ],
+     "bruestung_2OG": [
+      "Schraeg",
+      "Raute",
+      "Raute",
+      "Schraeg",
+      "Schraeg",
+      "Raute",
+      "Raute",
+      "Schraeg"
+     ],
+     "bruestung_1OG": [
+      "Raute",
+      "Raute",
+      "Raute",
+      "Raute",
+      "Raute",
+      "Schnitzfeld",
+      "Schnitzfeld",
+      "Schnitzfeld"
+     ],
+     "erker": {
+      "geschoss": "nur 1OG",
+      "achsen": [
+       1,
+       3
+      ],
+      "fenster": 3,
+      "vor_m": 0.55,
+      "form": "breiter Kasten auf großer Schiffskehle, oben bündig mit dem 2. OG"
+     }
+    }
+   ],
+   "eg": "Holz-Ladenfront: unter dem Erker 2 Öffnungen, dann 2 Schaufenster mit Schriftbrett A. Schröder, rechts das Tor",
+   "tor": "Achsen 6-8, breiter Spitzbogen (etwa 3,6 m breit, 4,3 m hoch, Spitze reicht bis an die Fenster des 1. OG), mehrfach profiliert; im Bogenfeld 2 grüne Rautenglas-Zwickel und geschnitztes Mittelfeld; darunter 2 Öffnungen mit Mittelpfosten",
+   "fenster": "weiße Rahmen, hochrechteckig; 1. OG sehr schmal und hoch mit Kämpfer",
+   "schmuck": {
+    "wo": "1. OG und Zone über dem Tor",
+    "art": "bunte Flachschnitzerei: grüne Ranken auf dunklem Grund mit rosa und ockerfarbenen Figuren; an jedem Erkerständer eine Figur, rechts neben dem Tor drei Figuren übereinander",
+    "schwelle_2OG": "am Erker grün-rosa Rankenband, sonst Medaillonköpfe an den Balkenköpfen und Schiffskehlen",
+    "traufe": "dunkles Kehlgesims mit rotem und goldgelbem Strich",
+    "rosetten": "keine"
+   },
+   "vorkragung_m": {
+    "1OG": 0,
+    "1OG_erker": 0.55,
+    "2OG": 0.45
+   },
+   "dach": "sehr steil, orangerot; breite Schleppgaube links ist vermutlich jünger, für 1926 weglassen",
+   "farben": {
+    "holz": [
+     0.36,
+     0.3,
+     0.29
+    ],
+    "gefach": [
+     0.92,
+     0.91,
+     0.89
+    ],
+    "schmuckgrund": [
+     0.34,
+     0.4,
+     0.26
+    ],
+    "akzent": [
+     0.76,
+     0.55,
+     0.48
+    ],
+    "rahmen": [
+     0.93,
+     0.93,
+     0.91
+    ],
+    "dach": [
+     0.8,
+     0.45,
+     0.33
+    ]
+   },
+   "merkmal": "Riesiges Spitzbogentor rechts, umrahmt von bunten Schnitzfiguren",
+   "fehler_im_nachbau": [
+    "Fächerrosetten in allen Brüstungen, echt weiße Rautenbänder und wenige Streben.",
+    "Tor ist klein und steht links beim Erker, echt rechts über 3 Achsen bis unter das 1. OG.",
+    "EG verputzt mit 4 Wohnhausfenstern statt Holz-Ladenfront.",
+    "Erker als schmaler Turm über 2 Geschosse, echt 3 Achsen breit und nur 1. OG.",
+    "Bunte Schnitzfläche über dem Tor fehlt."
+   ],
+   "korrektur": "Tor rechts auf Achse 6-8, 3,6 m breit. Erker links auf Achse 1-3 nur im 1. OG. Rosetten durch Rautenband ersetzen und um Tor und Erkerständer grün-rosa Schnitztextur legen.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "meter": "geschätzt"
+   }
+  },
+  {
+   "name": "Buchhandlung Deuerlich",
+   "adresse": "Weender Str. 33 / Ecke Prinzenstr.",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Weender_Straße_33_Göttingen_20180119_002.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003CvG",
+    "front": "Nord 17,3 m, Ost 13,8 m",
+    "traufe_m": 15.1,
+    "first_m": 17.6,
+    "warnung": "Traufe 15,1 m ist vermutlich der Mansardknick, die echte Traufe liegt nach Foto bei etwa 11 m"
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Prinzenstr. (Nord)",
+     "breite_m": 17.3,
+     "achsen": 7,
+     "gruppen": [
+      2,
+      3,
+      2
+     ],
+     "EG": [
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "sicherheit": "6 Achsen gezählt, linker Rand abgeschnitten; 7 aus der Symmetrie gefolgert"
+    },
+    {
+     "strasse": "Weender Str. (Ost)",
+     "breite_m": 13.8,
+     "achsen": 5,
+     "EG": [
+      "L",
+      "L",
+      "t",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "sicherheit": "geschätzt, nicht gesehen"
+    }
+   ],
+   "eg": "große Rundbogenfenster mit profilierter Einfassung, eine je Achse, Bruchsteinsockel ca. 1 m",
+   "fenster": "hohe schlanke Rechtecke 1,1 x 1,9 m mit dunkelbeigem Holzrahmen",
+   "schmuck": {
+    "traufe": "Holzgesims mit Zahnschnitt",
+    "sonst": "keiner"
+   },
+   "vorkragung_m": {
+    "1OG": 0,
+    "2OG": 0
+   },
+   "dach": "rotes Mansarddach, je Gruppe 1 stehende Gaube mit Dreiecksgiebel (Achse 2, 4, 6), Wangen aus roten Ziegeln",
+   "farben": {
+    "putz_1926": [
+     0.8,
+     0.77,
+     0.7
+    ],
+    "holz_heute": [
+     0.6,
+     0.57,
+     0.51
+    ],
+    "gefach_heute": [
+     0.8,
+     0.78,
+     0.74
+    ],
+    "rahmen": [
+     0.48,
+     0.43,
+     0.36
+    ],
+    "sockel": [
+     0.42,
+     0.38,
+     0.35
+    ],
+    "dach": [
+     0.6,
+     0.26,
+     0.24
+    ]
+   },
+   "merkmal": "Lange Reihe hoher Rundbogenfenster im EG unter rotem Mansarddach",
+   "fehler_im_nachbau": [
+    "EG bekommt normale Ladenfront statt Rundbogenreihe.",
+    "Generator setzt bei Typ klassik breitere, regelmäßige Achsen ohne 2-3-2-Gruppen, Gauben sind zufällig."
+   ],
+   "korrektur": "EG mit 7 Rundbogenfenstern, Achsen in Gruppen 2-3-2, 3 Giebelgauben. Für 1926 glatt verputzt lassen, das Fachwerk wurde erst 1974 freigelegt.",
+   "sicherheit": {
+    "prinzenstr": "gesehen",
+    "weender_front": "nicht gesehen",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  },
+  {
+   "name": "Rote Straße 14, östliches Haus",
+   "adresse": "Rote Str. 14",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Rote_Straße_14_Ostteil_Göttingen_20180112_002.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003BPJ",
+    "teil": "80b4a0",
+    "front": "Süd 17,6 m",
+    "traufe_m": 11.2,
+    "first_m": 19.9
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Rote Str. (Süd)",
+     "breite_m": 17.6,
+     "achsen": 9,
+     "achsmass_m": 1.95,
+     "EG": [
+      "T",
+      "T",
+      "L",
+      "L",
+      "t",
+      "L",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "streben": "keine"
+    }
+   ],
+   "eg": "Durchfahrt mit geradem Sturz links (Achse 1-2), dann dunkelgrüne Holz-Ladenfront mit weinroten Pfosten; Ladentür in Achse 5, je 1 Schaufenster über 2 Achsen",
+   "fenster": "dicht an dicht, ca. 1,3 x 1,8 m, DUNKELGRÜNE Rahmen, 2x4 Scheiben",
+   "schmuck": {
+    "schwellen": "über EG und 1. OG fast schwarze, dicht profilierte Schwelle mit Zahnschnitt und Reihe goldener Perlen",
+    "knaggen": "an jedem Ständer kurze Volutenknagge, dazwischen geschnitzte Füllhölzer",
+    "bruestung": "glatte weiße Rechtecke, KEIN Schmuck"
+   },
+   "vorkragung_m": {
+    "1OG": 0.3,
+    "2OG": 0.3,
+    "traufe": 0.35
+   },
+   "dach": "rot, 3 kleine Giebelgauben: zwei dicht nebeneinander über Achse 3-4, eine über Achse 7",
+   "farben": {
+    "holz": [
+     0.31,
+     0.3,
+     0.29
+    ],
+    "schwelle": [
+     0.12,
+     0.11,
+     0.13
+    ],
+    "gefach": [
+     0.9,
+     0.9,
+     0.87
+    ],
+    "schmuckgrund": [
+     0.12,
+     0.11,
+     0.13
+    ],
+    "akzent": [
+     0.76,
+     0.6,
+     0.28
+    ],
+    "rahmen": [
+     0.17,
+     0.28,
+     0.26
+    ],
+    "laden": [
+     0.13,
+     0.24,
+     0.17
+    ],
+    "laden_pfosten": [
+     0.36,
+     0.13,
+     0.15
+    ],
+    "dach": [
+     0.66,
+     0.32,
+     0.28
+    ]
+   },
+   "merkmal": "Lückenlose Reihe von 9 grünen Fenstern über zwei schwarzen, perlenbesetzten Balken",
+   "fehler_im_nachbau": [
+    "schmuck=1 setzt Schnitzfelder und Rosetten in die Brüstungen, echt sind alle 18 glatt weiß.",
+    "Endachsen werden fensterlos mit Streben erzeugt, echt hat jede der 9 Achsen ein Fenster.",
+    "Durchfahrt links fehlt, Rahmen weiß statt grün."
+   ],
+   "korrektur": "9 Achsen durchgehend befenstern, Brüstungen glatt weiß. Schmuck allein in die beiden Schwellen legen, dort schwarz mit Goldperlen. Durchfahrt Achse 1-2.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  },
+  {
+   "name": "Rote Straße 14, westliches Haus",
+   "adresse": "Rote Str. 14 (West)",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Rote_Straße_14_Ostteil_Göttingen_20180112_002.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003Bj7",
+    "teil": "8c4052",
+    "front": "Süd 5,6 m",
+    "traufe_m": 12.6,
+    "warnung": "Koordinate in haeuser.json trifft das Osthaus, dadurch bekommt dieses Haus keinen eigenen Stil"
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Rote Str. (Süd)",
+     "breite_m": 5.6,
+     "achsen": 3,
+     "EG": [
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "?",
+      "?",
+      "F"
+     ],
+     "2OG": [
+      "?",
+      "?",
+      "F"
+     ],
+     "streben": "keine",
+     "sicherheit": "nur die rechte Achse gesehen"
+    }
+   ],
+   "eg": "blauer Laden mit cremefarbenem Rahmen",
+   "fenster": "weiße Rahmen, 2x4 Scheiben",
+   "schmuck": {
+    "knaggen": "lang, blauschwarz, mit goldener Blüte und Ranke bemalt"
+   },
+   "vorkragung_m": {
+    "1OG": 0,
+    "2OG": 0.35,
+    "traufe": 0.45
+   },
+   "dach": "rote Ziegel",
+   "farben": {
+    "holz": [
+     0.16,
+     0.25,
+     0.31
+    ],
+    "gefach": [
+     0.91,
+     0.88,
+     0.82
+    ],
+    "schmuckgrund": [
+     0.16,
+     0.25,
+     0.31
+    ],
+    "akzent": [
+     0.8,
+     0.62,
+     0.4
+    ],
+    "rahmen": [
+     0.93,
+     0.93,
+     0.9
+    ]
+   },
+   "merkmal": "Blauschwarzes Holz mit Goldblüten auf den Knaggen",
+   "fehler_im_nachbau": [
+    "Bekommt durch die falsche Koordinate einen Zufallsstil."
+   ],
+   "korrektur": "Stil direkt auf Gebäude 003Bj7 setzen, 3 Achsen, blaues Holz.",
+   "sicherheit": {
+    "zuordnung": "abgeleitet",
+    "rechte_achse": "gesehen",
+    "rest": "geschätzt"
+   }
+  },
+  {
+   "name": "Johannisstraße 27",
+   "adresse": "Johannisstr. 27",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Johannisstraße_27_Göttingen_20180115_001.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003Aqd",
+    "teil": "6193db",
+    "front": "Süd 7,5 m",
+    "traufe_m": 12.6,
+    "first_m": 16.0,
+    "zuordnung": "mit OSM-Hausnummer geprüft, stimmt"
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Johannisstr. (Süd)",
+     "breite_m": 7.5,
+     "achsen": 5,
+     "achsmass_m": 1.5,
+     "EG": [
+      "T",
+      "T",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "f",
+      "f",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "streben": "keine"
+    }
+   ],
+   "eg": "Fachwerk rot auf niedrigem Bruchsteinsockel; rechts vom Tor 4 schmale Ladenfenster über 3 Achsen (heutig, für 1926 vertretbar)",
+   "tor": "Achsen 1-2, ca. 2,8 m breit und 3,1 m hoch, Rundbogen mit ganz leichter Spitze, zweiflügeliges hellbraunes Brettertor, breiter Bogen mit hellem Profilstrich",
+   "fenster": "quadratisch wirkend, graue Rahmen, 2x(2x4) Scheiben; über dem Tor niedriger und höher sitzend",
+   "schmuck": {
+    "knaggen": "lang und schlicht unter 2. OG und Traufe, dazwischen schräge helle Bretter unter der Traufe",
+    "sonst": "keiner",
+    "tafel": "weiße Gedenktafel Hoffmann von Fallersleben unter dem 4. Fenster des 2. OG"
+   },
+   "vorkragung_m": {
+    "1OG": 0,
+    "2OG": 0.4,
+    "traufe": 0.5
+   },
+   "dach": "rotes Steildach; breite Dreiergaube ist nachträglich, für 1926 weglassen",
+   "farben": {
+    "holz": [
+     0.5,
+     0.15,
+     0.14
+    ],
+    "gefach": [
+     0.9,
+     0.86,
+     0.79
+    ],
+    "schmuckgrund": [
+     0.5,
+     0.15,
+     0.14
+    ],
+    "akzent": [
+     0.8,
+     0.66,
+     0.52
+    ],
+    "rahmen": [
+     0.55,
+     0.53,
+     0.51
+    ],
+    "tor": [
+     0.52,
+     0.39,
+     0.32
+    ],
+    "dach": [
+     0.72,
+     0.42,
+     0.33
+    ]
+   },
+   "merkmal": "Kräftig rotes Haus mit riesigem hellbraunem Rundbogentor über zwei Fünftel der Front",
+   "fehler_im_nachbau": [
+    "Typ spaet zeichnet Fußstreben an jedem Ständer, echt keine.",
+    "Jede dritte Achse fensterlos, echt alle 5 mit Fenster.",
+    "Torseite zufällig, echt immer links; EG verputzt.",
+    "Vorkragung auf zwei Geschosse verteilt."
+   ],
+   "korrektur": "5 Achsen, Tor links über Achse 1-2, darüber zwei niedrige Fenster. Keine Streben, ein kräftiger Überstand unter dem 2. OG, graue Rahmen.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "nachbau": "abgeleitet (nur Code)",
+    "farbe_1926": "unbekannt, Fassung von 1983/84"
+   }
+  },
+  {
+   "name": "Gasthaus Schwarzer Bär",
+   "adresse": "Kurze Str. 12",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Kurze_Straße_12_Göttingen_20180112_002.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003zxQ",
+    "front": "Ost 13,6 m",
+    "traufe_m": 8.6,
+    "first_m": 16.0
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Kurze Str. (Ost)",
+     "breite_m": 13.6,
+     "achsen": 10,
+     "achsmass_m": 1.36,
+     "EG": [
+      "t",
+      "t",
+      "P",
+      "f",
+      "T",
+      "T",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "1OG": [
+      "f",
+      "f",
+      "0",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "0"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "0",
+      "F",
+      "F",
+      "F",
+      "K"
+     ],
+     "streben": "nur Endfeld Achse 10 oben",
+     "erker": {
+      "geschoss": "nur 1OG",
+      "achsen": [
+       7,
+       10
+      ],
+      "fenster": 3,
+      "vor_m": 0.3,
+      "form": "flacher, breiter Kasten; 3 breitere Fenster über 4 Achsen verteilt, links schmales helles Feld"
+     }
+    }
+   ],
+   "eg": "Fachwerk; Rundbogenportal Achse 5-6 mit goldenen Perlen im Rahmen und Schrift im Bogenfeld; rechts 4 Fenster mit dunklen Klappläden; links Nebeneingang Achse 1-2",
+   "fenster": "OLIVGELBE Rahmen, 2x3 Scheiben; am Erker Butzenscheiben, teils grün",
+   "schmuck": {
+    "fuellhoelzer_traufe": "Karo- und Dreieckmuster, abwechselnd rot-weiß und grün-weiß, eins je Achse",
+    "fuellhoelzer_2OG": "helle Ranken, abwechselnd auf rotem und dunkelgrünem Grund (Achse 1-6)",
+    "erker_oben": "Zahnschnitt und ovale Buckel in Braun-Ocker",
+    "knaggen": "Voluten an jedem Ständer",
+    "ausleger": "Schild an Eisenarm über dem Portal",
+    "rosetten": "keine"
+   },
+   "vorkragung_m": {
+    "1OG": 0,
+    "1OG_erker": 0.3,
+    "2OG": 0.35,
+    "traufe": 0.4
+   },
+   "dach": "rote Ziegel; Zwerchhaus über Achse 5-7: 3 Fenster, darunter V-Streben, steiler Giebel mit winziger Luke, eigene Vorkragung",
+   "farben": {
+    "holz": [
+     0.25,
+     0.19,
+     0.19
+    ],
+    "gefach": [
+     0.91,
+     0.89,
+     0.86
+    ],
+    "schmuckgrund": [
+     0.52,
+     0.17,
+     0.15
+    ],
+    "schmuckgrund2": [
+     0.23,
+     0.29,
+     0.2
+    ],
+    "akzent": [
+     0.9,
+     0.86,
+     0.76
+    ],
+    "rahmen": [
+     0.62,
+     0.63,
+     0.42
+    ],
+    "laden": [
+     0.19,
+     0.19,
+     0.17
+    ],
+    "dach": [
+     0.62,
+     0.38,
+     0.32
+    ]
+   },
+   "merkmal": "Spitzer Zwerchgiebel links der Mitte über rot und grün gemusterten Balkenköpfen",
+   "fehler_im_nachbau": [
+    "Gemusterte Füllhölzer fehlen.",
+    "Fußstreben an allen Ständern, echt praktisch keine.",
+    "Erker schmal und an Zufallsstelle, echt flach über Achse 7-10.",
+    "Portal am Rand statt in Achse 5-6.",
+    "Weiße statt olivgelber Rahmen."
+   ],
+   "korrektur": "Portal Achse 5-6, flacher Erker 7-10, Zwerchhaus genau über 5-7. Zwei Reihen bunter Füllhölzer zwischen den Knaggen, olivgelbe Rahmen.",
+   "hinweis": "Um 1900 laut Vorrecherche einfarbig gefasst; Buntheit für 1926 also Spielentscheidung.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "eg_achse_1_2": "halb verdeckt, unsicher",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  },
+  {
+   "name": "Lichtenberghaus",
+   "adresse": "Gotmarstr. 1 / Ecke Prinzenstr.",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Gotmarstraße_1_Göttingen_20180115_001.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003C9T",
+    "teile": {
+     "439434": "Ostfront Gotmarstr. 17,1 m",
+     "864776": "Nordfront Prinzenstr. 19,2 m",
+     "864771": "Eckschräge Nordost 3,7 m",
+     "864774": "Anbau Süd"
+    },
+    "traufe_m": 13.6,
+    "first_m": 18.7
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Gotmarstr. (Ost)",
+     "breite_m": 17.1,
+     "achsen": 7,
+     "achsmass_m": 2.44,
+     "EG": [
+      "F",
+      "F",
+      "F",
+      "t",
+      "F",
+      "F",
+      "F"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ]
+    },
+    {
+     "strasse": "Eckschräge (Nordost)",
+     "breite_m": 3.7,
+     "achsen": 1,
+     "EG": [
+      "t"
+     ],
+     "1OG": [
+      "B"
+     ],
+     "2OG": [
+      "B"
+     ]
+    },
+    {
+     "strasse": "Prinzenstr. (Nord)",
+     "breite_m": 19.2,
+     "achsen": 7,
+     "achsmass_m": 2.74,
+     "EG": [
+      "F",
+      "F",
+      "F",
+      "L",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "laden": "2 große Sprossenfenster über Achse 4-7"
+    }
+   ],
+   "eg": "wie oben, auf rötlichem Steinsockel ca. 1 m; Haustür Ost mit flachem Bogen und 4 Stufen",
+   "fenster": "hoch 1,1 x 2,0 m, 2x3 Scheiben, graulila Rahmen; EG und 1. OG mit Flachbogen, 2. OG gerade",
+   "ecke": "EG doppelflügelige Glastür im Rundbogen mit Fächeroberlicht und 3 Stufen; 1. und 2. OG je ein schwarzer Eisenbalkon mit Schuppengitter über die ganze Schräge; 2. OG Balkontür wieder mit Rundbogen; ganz oben flacher Dreiecksgiebel",
+   "schmuck": {
+    "gurte": "graulila Gesims über EG und 1. OG",
+    "traufe": "sehr hohes gekehltes Gesims, ca. 0,9 m hoch, 0,7 m vor"
+   },
+   "vorkragung_m": {
+    "1OG": 0,
+    "2OG": 0
+   },
+   "dach": "flach geneigt, von unten nicht zu sehen, keine Gauben",
+   "farben": {
+    "holz": [
+     0.66,
+     0.78,
+     0.75
+    ],
+    "gefach": [
+     0.86,
+     0.84,
+     0.86
+    ],
+    "schmuckgrund": [
+     0.62,
+     0.6,
+     0.66
+    ],
+    "akzent": [
+     0.12,
+     0.13,
+     0.14
+    ],
+    "rahmen": [
+     0.64,
+     0.62,
+     0.68
+    ],
+    "sockel": [
+     0.5,
+     0.4,
+     0.38
+    ],
+    "einfarbig_1926": [
+     0.78,
+     0.8,
+     0.78
+    ]
+   },
+   "merkmal": "Abgeschrägte Ecke mit zwei übereinanderliegenden Eisenbalkonen und Dreiecksgiebel",
+   "fehler_im_nachbau": [
+    "Nur die 3,7 m breite Eckschräge bekommt den Stil, beide langen Fronten sind Zufallshäuser.",
+    "Balkon steht nur in einem Geschoss, echt in zweien.",
+    "Rundbogentür, Eckgiebel und das hohe Traufgesims fehlen."
+   ],
+   "korrektur": "Stil auf alle Teile von 003C9T übertragen, 7+1+7 Achsen, keine Gauben. An der Schräge zwei Balkone, Rundbogentüren und Giebel; Fachwerk nur ganz zart oder für 1926 einfarbig verputzt.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "teile": "abgeleitet",
+    "verputzt_1926": "geschätzt"
+   }
+  },
+  {
+   "name": "Weender Straße 47",
+   "adresse": "Weender Str. 47",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Weender_Straße_47_Göttingen_20180119_001.jpg"
+   ],
+   "laserscan": {
+    "front": "Ost 9,5 m",
+    "traufe_m": 10.1,
+    "first_m": 16.3
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Weender Str. (Ost)",
+     "breite_m": 9.5,
+     "achsen": 7,
+     "achsmass_m": 1.36,
+     "EG": [
+      "L",
+      "L",
+      "L",
+      "t",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "K",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "K"
+     ],
+     "bruestung_1OG": [
+      "Schraeg",
+      "X",
+      "X",
+      "X",
+      "X",
+      "X",
+      "Lambda"
+     ],
+     "bruestung_2OG": [
+      "Schraeg",
+      "X",
+      "X",
+      "X",
+      "X",
+      "X",
+      "Schraeg"
+     ]
+    }
+   ],
+   "eg": "heute roter Steinladen mit 3 Öffnungen, sicher nach 1926; ersetzen durch Holz-Ladenfront",
+   "fenster": "weiße Rahmen, 2x4 Scheiben, ca. 0,95 x 1,3 m, oben direkt unter dem Balken",
+   "schmuck": {
+    "fuellhoelzer": "über jedem Geschoss rund abgefast, abwechselnd dunkelrot und olivgrün",
+    "rosetten": "keine"
+   },
+   "vorkragung_m": {
+    "1OG": 0.15,
+    "2OG": 0.15,
+    "traufe": 0.35
+   },
+   "dach": "rote Ziegel, keine Gauben",
+   "farben": {
+    "holz": [
+     0.29,
+     0.21,
+     0.23
+    ],
+    "gefach": [
+     0.92,
+     0.91,
+     0.89
+    ],
+    "schmuckgrund": [
+     0.42,
+     0.14,
+     0.15
+    ],
+    "schmuckgrund2": [
+     0.42,
+     0.4,
+     0.3
+    ],
+    "akzent": [
+     0.42,
+     0.14,
+     0.15
+    ],
+    "rahmen": [
+     0.95,
+     0.95,
+     0.94
+    ],
+    "dach": [
+     0.72,
+     0.42,
+     0.35
+    ]
+   },
+   "merkmal": "Zwei durchlaufende Reihen Andreaskreuze",
+   "fehler_im_nachbau": [
+    "Endachsen im 1. OG fensterlos, echt 7 Fenster; nur oben sind die Enden geschlossen.",
+    "Rot-grüne Füllhölzer fehlen.",
+    "Holz zu rot, echt dunkles Violettbraun."
+   ],
+   "korrektur": "1. OG 7, 2. OG 5 Fenster plus 2 Strebenfelder. Je Achse ein farbiges Füllholz im Wechsel. Der Typ kreuz passt sonst.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  },
+  {
+   "name": "Weender Straße 49",
+   "adresse": "Weender Str. 49",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Weender_Straße_49_Göttingen_20180119_001.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003zSc",
+    "front": "Ost 12,8 m",
+    "traufe_m": 15.5,
+    "warnung": "15,5 m ist vermutlich der Mansardknick; Hauptgesims nach Foto bei etwa 12 m"
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Weender Str. (Ost)",
+     "breite_m": 12.8,
+     "achsen": 3,
+     "achsmass_m": 4.25,
+     "EG": [
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "D",
+      "D",
+      "D"
+     ],
+     "2OG": [
+      "D",
+      "D",
+      "D"
+     ]
+    }
+   ],
+   "eg": "Läden, heute verändert; Holz-Schaufenster zwischen Steinpfeilern einsetzen",
+   "fenster": "1. OG: je Achse zwei Rundbogenfenster mit Mittelsäule unter großem Rundbogen, im Bogenfeld runde Rosette. 2. OG: je Achse zwei Rechteckfenster unter Segmentbogen. Dunkle Rahmen.",
+   "schmuck": {
+    "pfeiler": "zwischen den Achsen und an den Enden gebänderte Sandsteinpfeiler über beide Obergeschosse",
+    "gesims": "kräftiges Steingesims über EG und unter dem Dach"
+   },
+   "vorkragung_m": {},
+   "dach": "steiles Schiefer-Mansarddach; mittig (Achse 2) Steingaube mit 2 Rundbogenfenstern, Dreiecksgiebel und Schneckenvoluten; seitlich freie rote Ziegelbrandwand",
+   "farben": {
+    "holz": [
+     0.48,
+     0.43,
+     0.39
+    ],
+    "gefach": [
+     0.53,
+     0.29,
+     0.25
+    ],
+    "schmuckgrund": [
+     0.48,
+     0.43,
+     0.39
+    ],
+    "akzent": [
+     0.33,
+     0.38,
+     0.42
+    ],
+    "rahmen": [
+     0.13,
+     0.13,
+     0.13
+    ],
+    "dach": [
+     0.36,
+     0.41,
+     0.45
+    ],
+    "brandwand": [
+     0.66,
+     0.33,
+     0.26
+    ]
+   },
+   "merkmal": "Drei große Rundbögen mit Zwillingsfenstern in rotem Backstein unter Schieferdach",
+   "fehler_im_nachbau": [
+    "Generator setzt Einzelfenster im 1,75-m-Raster (ca. 7 Achsen), echt nur 3 breite Achsen mit Doppelfenstern.",
+    "Rundbögen, gebänderte Pfeiler und Mittelgaube fehlen.",
+    "Rahmen hell statt schwarz."
+   ],
+   "korrektur": "3 Achsen mit gekuppelten Fenstern, 1. OG Rundbogen, 2. OG Segmentbogen, dazwischen Bänderpfeiler. Schiefer-Mansarde mit Mittelgaube.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  },
+  {
+   "name": "Weender Straße 27",
+   "adresse": "Weender Str. 27",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Weender_Straße_27_Göttingen_20180119_001.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003Dje",
+    "front": "Ost 11,8 m",
+    "traufe_m": 18.4,
+    "dach": "Flachdach im Scan"
+   },
+   "geschosse": 4,
+   "seiten": [
+    {
+     "strasse": "Weender Str. (Ost)",
+     "breite_m": 11.8,
+     "achsen": 5,
+     "achsmass_m": 2.36,
+     "EG": [
+      "L",
+      "L",
+      "t",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "B",
+      "B",
+      "F"
+     ],
+     "3OG": [
+      "F",
+      "F",
+      "B",
+      "B",
+      "F"
+     ],
+     "erker": {
+      "achsen": [
+       3,
+       4
+      ],
+      "geschosse": "1OG geschlossen, 2OG offene Loggia mit 2 Säulen, 3OG Balkon mit Steinbrüstung",
+      "vor_m": 1.1,
+      "fuss": "2 mächtige Volutenkonsolen über dem Eingang"
+     }
+    }
+   ],
+   "eg": "Laden mit Eisensäulen links, Eingang unter dem Erker, schmaler Laden rechts",
+   "fenster": "1. OG Rundbogen, 2. OG Rechteck mit Dreiecksgiebel, 3. OG Flachbogen mit Schlussstein; weiße Rahmen",
+   "schmuck": {
+    "flaechen": "EG und 1. OG ganz cremefarbener Stein; roter Klinker NUR im 2. und 3. OG zwischen den Steinrahmen",
+    "traufe": "schweres Konsolgesims",
+    "giebel": "schmaler Ziergiebel mittig über Achse 3-4, 1 Fenster, Voluten und Dreiecksaufsatz"
+   },
+   "vorkragung_m": {},
+   "dach": "flach hinter dem Gesims, Schiefer",
+   "farben": {
+    "holz": [
+     0.8,
+     0.71,
+     0.57
+    ],
+    "gefach": [
+     0.6,
+     0.26,
+     0.24
+    ],
+    "schmuckgrund": [
+     0.8,
+     0.71,
+     0.57
+    ],
+    "akzent": [
+     0.6,
+     0.26,
+     0.24
+    ],
+    "rahmen": [
+     0.94,
+     0.94,
+     0.92
+    ],
+    "dach": [
+     0.33,
+     0.35,
+     0.38
+    ]
+   },
+   "merkmal": "Säulenloggia auf dicken Konsolen mitten in einer rot-cremefarbenen Prunkfassade",
+   "fehler_im_nachbau": [
+    "Kleiner Holzerker statt zweiachsiger Steinerker mit Loggia und Balkon.",
+    "Rot auf der ganzen Wand, echt erst ab dem 2. OG.",
+    "Ziergiebel und drei verschiedene Fensterformen fehlen."
+   ],
+   "korrektur": "Fünf Achsen, Fensterform je Geschoss wechseln, Klinker nur in den oberen zwei Geschossen. Steinerker auf Achse 3-4 mit Konsolen, Loggia, Balkon, darüber Ziergiebel.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  },
+  {
+   "name": "Barfüßerstraße 6",
+   "adresse": "Barfüßerstr. 6",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Barfüßerstraße_6_Göttingen_20180119_002.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003Cvi",
+    "front": "Süd 4,5 m",
+    "traufe_m": 10.9,
+    "first_m": 15.3
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Barfüßerstr. (Süd)",
+     "breite_m": 4.5,
+     "achsen": 3,
+     "achsmass_m": 1.5,
+     "EG": [
+      "t",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F"
+     ],
+     "bruestung_1OG": [
+      "Schraeg",
+      "keine",
+      "Schraeg"
+     ],
+     "bruestung_2OG": [
+      "Schraeg",
+      "keine",
+      "Schraeg"
+     ]
+    }
+   ],
+   "eg": "kleine Holz-Ladenfront, Tür links (braun, 2 Stufen), 2 Schaufenster, rot-weiß gestreifte Markise über die ganze Breite",
+   "fenster": "fast raumbreit zwischen den Ständern, BLAUGRÜNE Rahmen, 1. OG 2x3, 2. OG 2x2 Scheiben",
+   "schmuck": {
+    "sonst": "fast keiner, helle Füllhölzer zwischen den Balkenköpfen"
+   },
+   "vorkragung_m": {
+    "1OG": 0.1,
+    "2OG": 0.15,
+    "traufe": 0.2
+   },
+   "dach": "Traufdach, mittig schmales Zwerchhäuschen (1 Achse) mit blaugrünem Fenster, V-Streben und Giebel; daneben kleine Schleppgauben",
+   "farben": {
+    "holz": [
+     0.6,
+     0.23,
+     0.21
+    ],
+    "gefach": [
+     0.93,
+     0.91,
+     0.87
+    ],
+    "schmuckgrund": [
+     0.6,
+     0.23,
+     0.21
+    ],
+    "akzent": [
+     0.9,
+     0.86,
+     0.78
+    ],
+    "rahmen": [
+     0.2,
+     0.38,
+     0.42
+    ],
+    "dach": [
+     0.4,
+     0.33,
+     0.31
+    ]
+   },
+   "merkmal": "Schmales rotes Haus mit blaugrünen Fenstern und Mützen-Giebel",
+   "fehler_im_nachbau": [
+    "Weiße Rahmen statt blaugrüner.",
+    "Zwerchhaus und Tür nach Zufall."
+   ],
+   "korrektur": "3 Achsen, Tür Achse 1, Markise rot-weiß, Zwerchhaus mittig auf Achse 2. Rot etwas heller als die Junkernschänke nebenan.",
+   "sicherheit": {
+    "achsen": "gesehen",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  },
+  {
+   "name": "Barfüßerstraße 16/17",
+   "adresse": "Barfüßerstr. 16/17",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Barfüßerstraße_16-17_Göttingen_20180119_001.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003AtP",
+    "warnung": "876 m² großer Flachdachblock, 15,2 m hoch; das Eckhaus ist nur seine Nordostecke (Schräge Nordost ist im Grundriss da). Nach Süden schließen moderne Fachwerk-Imitationen an, 1926 standen dort andere Häuser."
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Seitenstraße (Ost)",
+     "achsen": 4,
+     "EG": [
+      "t",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "breite_m": 10
+    },
+    {
+     "strasse": "Eckschräge (Nordost)",
+     "achsen": 1,
+     "EG": [
+      "L"
+     ],
+     "1OG": [
+      "B"
+     ],
+     "2OG": [
+      "B"
+     ],
+     "breite_m": 3.2
+    },
+    {
+     "strasse": "Barfüßerstr. (Nord)",
+     "achsen": 8,
+     "EG": [
+      "t",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "breite_m": 17,
+     "sicherheit": "3 Achsen sicher, rund 5 weitere stark verkürzt gesehen"
+    }
+   ],
+   "eg": "graubeiger Putz mit waagerechten Fugen, große Schaufenster",
+   "fenster": "hoch, weiß, 2x4 Scheiben mit Kämpfer, nur schmale Sohlbank",
+   "schmuck": {
+    "streifen": "Fenster sitzen in hellen senkrechten Bahnen, dazwischen flache pfirsichfarbene Lisenen über beide Obergeschosse",
+    "traufe": "weißes Gesims mit Klötzchenreihe",
+    "balkone": "zwei breite Balkone auf Steinkonsolen an der Schräge, Eisengitter mit Kreuzen und goldenen Scheiben"
+   },
+   "vorkragung_m": {},
+   "dach": "rotes Mansarddach, an der Ecke dreiseitig abgewalmt; Ostseite 3 stehende Gauben; Nordseite weiter hinten ein Dreiecksgiebel",
+   "hoehe_soll_m": {
+    "traufe": 10.5,
+    "mansardknick": 13.5,
+    "first": 15
+   },
+   "farben": {
+    "putz": [
+     0.86,
+     0.7,
+     0.53
+    ],
+    "gefach": [
+     0.9,
+     0.85,
+     0.8
+    ],
+    "schmuckgrund": [
+     0.68,
+     0.65,
+     0.62
+    ],
+    "akzent": [
+     0.93,
+     0.92,
+     0.88
+    ],
+    "rahmen": [
+     0.95,
+     0.95,
+     0.94
+    ],
+    "dach": [
+     0.6,
+     0.32,
+     0.26
+    ]
+   },
+   "merkmal": "Pfirsichfarbene Ecke mit zwei breiten Balkonen übereinander",
+   "fehler_im_nachbau": [
+    "Grundriss ist ein moderner Großblock mit Flachdach; der Stil landet auf irgendeinem Teil davon.",
+    "Nur ein Balkon an der Front statt zwei an der Eckschräge.",
+    "Pfirsichstreifen und Mansarddach fehlen."
+   ],
+   "korrektur": "Eckhaus von Hand als eigenen Körper setzen: 10 m Ost, 3,2 m Schräge, 17 m Nord, Traufe 10,5 m, Mansarddach. Restblock wie gehabt in Altbauzeile auflösen.",
+   "sicherheit": {
+    "ecke_und_ost": "gesehen",
+    "nord": "gesehen/geschätzt",
+    "hoehen": "geschätzt",
+    "grundriss": "abgeleitet"
+   }
+  },
+  {
+   "name": "Barfüßerstraße 18",
+   "adresse": "Barfüßerstr. 18",
+   "quelle": [
+    "https://commons.wikimedia.org/wiki/File:Barfüßerstraße_17-18_Göttingen_20180119_001.jpg"
+   ],
+   "laserscan": {
+    "gebaeude": "003CRf",
+    "teile": {
+     "866044": "Eckhaus, Nord 9,1 m, West 13,5 m",
+     "ad8ee0": "Südflügel, West 22,6 m",
+     "866043": "Anbau Ost",
+     "866046": "weiteres Teil"
+    },
+    "traufe_m": 10.4,
+    "first_m": 14.9
+   },
+   "geschosse": 3,
+   "seiten": [
+    {
+     "strasse": "Barfüßerstr. (Nord)",
+     "breite_m": 9.1,
+     "achsen": 7,
+     "EG": [
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "0"
+     ],
+     "bruestung": "V",
+     "sicherheit": "Fensterzahl 7 und 6 gezählt"
+    },
+    {
+     "strasse": "Giebel (West)",
+     "breite_m": 13.5,
+     "achsen": 7,
+     "EG": [
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "0",
+      "0",
+      "K",
+      "0",
+      "F",
+      "0"
+     ],
+     "giebel": "1 Zwillingsfenster in der Mitte, sonst Ständer und Riegel",
+     "streben": "im 2. OG Achse 4 ein Ständer mit vier Streben (Mann-Figur); in den Endachsen lange Schrägstreben"
+    },
+    {
+     "strasse": "Südflügel (West)",
+     "breite_m": 22.6,
+     "achsen": 13,
+     "EG": [
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L"
+     ],
+     "1OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "2OG": [
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F",
+      "F"
+     ],
+     "sicherheit": "je 8 Achsen gesehen, Rest abgeschnitten"
+    }
+   ],
+   "eg": "heute offene Glasfront mit Vordach (nach 1926). Für 1926 geschlossenes EG mit Holzläden unter der Fachwerkschwelle setzen.",
+   "fenster": "hoch, helle Rahmen mit dunkelgrauer Einfassung, 2x4 Scheiben; 1. OG lückenlose Reihe",
+   "schmuck": {
+    "schwelle": "Nordseite profilierte Schwelle zwischen 1. und 2. OG",
+    "sonst": "keiner"
+   },
+   "vorkragung_m": {
+    "nord_2OG": 0.2,
+    "giebel": 0
+   },
+   "dach": "roter Ziegel, Vollgiebel nach Westen mit geschweiftem Ansatz; Südflügel mit Traufdach und dichter Reihe kleiner Schleppgauben (5 gesehen)",
+   "farben": {
+    "holz": [
+     0.4,
+     0.42,
+     0.38
+    ],
+    "gefach": [
+     0.86,
+     0.84,
+     0.82
+    ],
+    "schmuckgrund": [
+     0.4,
+     0.42,
+     0.38
+    ],
+    "akzent": [
+     0.24,
+     0.26,
+     0.25
+    ],
+    "rahmen": [
+     0.82,
+     0.82,
+     0.79
+    ],
+    "dach": [
+     0.7,
+     0.38,
+     0.28
+    ]
+   },
+   "merkmal": "Großer graugrüner Fachwerkgiebel über durchgehendem Fensterband",
+   "fehler_im_nachbau": [
+    "Nur eins von 4 Gebäudeteilen bekommt den Stil.",
+    "Giebelfront wird nicht gesondert behandelt: Mann-Figur und leere Felder im 2. OG fehlen.",
+    "Fenster in jeder zweiten Achse (typ raster), echt im 1. OG lückenlos."
+   ],
+   "korrektur": "Stil auf alle Teile von 003CRf. 1. OG Fensterband ohne Lücke, im Westgiebel 2. OG nur 2 Fenster und Strebenfigur, Südflügel mit Gaubenreihe.",
+   "sicherheit": {
+    "nord_und_giebel": "gesehen",
+    "suedfluegel": "gesehen/geschätzt",
+    "eg_1926": "geschätzt",
+    "nachbau": "abgeleitet (nur Code)"
+   }
+  }
+ ]
+}

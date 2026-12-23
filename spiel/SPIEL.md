@@ -1,0 +1,27 @@
+# Aufbau des Spiels
+
+| Datei | Aufgabe |
+|---|---|
+| `start.tscn` | Startszene, enthält nur `welt.gd` |
+| `welt.gd` | Setzt Karte, Spieler, Passanten und Anzeige zusammen, wertet Tasten aus |
+| `spieler.gd` | Laufen, Springen, Kamera, Bewegung der Spielfigur |
+| `passanten.gd` | Wer wo läuft, Anzahl in `GEHER` (Tag) und `FREI` (Nacht) |
+
+## So baut man etwas dazu
+
+- Neue Funktion: eigene Datei in `spiel/`, in `welt.gd` in `_ready()` anhängen.
+- Text für den Spieler: `zeigen("Text", sekunden)` in `welt.gd`.
+- Etwas an einen Ort setzen:
+
+```gdscript
+var p := karte.platz_vor("Junkernschänke")
+karte.laden(p)
+await get_tree().physics_frame
+p.y = karte.boden(p.x, p.z)
+```
+
+- Auf Tag und Nacht reagieren: Signal `karte.zeit_gewechselt(name, nacht)`.
+
+## Tasten
+
+WASD laufen, Shift rennen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, F3 FPS, Esc Maus.

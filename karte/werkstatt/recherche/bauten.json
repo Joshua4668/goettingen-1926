@@ -1,0 +1,163 @@
+[
+{"name":"St. Johannis","typ":"kirche","adresse":"Johanniskirchhof / Markt","lat":51.53306,"lon":9.93381,"stand_1926":true,"baujahr":"1300-1348, Türme 2. Hälfte 14. Jh.","material":"sandstein","wandfarbe":[0.60,0.45,0.38],"dachfarbe":[0.66,0.31,0.21],"hoehe_m":62,
+"tuerme":[
+{"position":"Nordturm (höher)","hoehe_m":62,"form":"Gesamthöhe belegt, Abschnitte vom Foto geschätzt: 0-27 m gemeinsamer rechteckiger Westblock aus hellem Kalkbruchstein mit wenigen schmalen Fenstern; 27-37 m unteres Achteckgeschoss aus rötlichem Sandstein mit hohen Spitzbogenfenstern; 37-45,5 m oberes Achteckgeschoss, je Seite ein Spitzbogenfenster; 45,5-49 m umlaufender, auskragender dunkler Umgang mit Brüstung (Türmerwohnung); 49-53 m geschweiftes Achteckdach; darauf kleiner Absatz und schlanke Nadelspitze bis 62 m mit Kugel und Wetterfahne","helm_material":"dunkle Deckung, Material nicht belegt (Schiefer oder Blei)","helm_farbe":[0.25,0.28,0.31]},
+{"position":"Südturm (niedriger)","hoehe_m":56.5,"form":"Gesamthöhe belegt, Abschnitte vom Foto geschätzt: 0-27 m gemeinsamer Westblock; 27-39 m unteres Achteck; 39-47,5 m oberes Achteck mit Spitzbogenfenstern; KEIN Umgang; 47,5-50,5 m flache, geschweifte Achteckhaube; 50,5-56,5 m schlanke offene Laterne mit kleiner Spitze und Kugel","helm_material":"dunkle Deckung, Material nicht belegt","helm_farbe":[0.25,0.28,0.31]}],
+"merkmale":["zwei ungleiche achteckige Türme auf rechteckigem Westblock","Mittelbau zwischen den Türmen mit Maßwerkgiebel und Kreuzblume","kleine Fialen an den Ecken der Türme","Westportal spitzbogig unter steilem Wimperg mit Kreuzblume, zweiflügelige Holztür","Nordportal rundbogig mit Zackenbogen, romanisch","Südportal spitzbogig","Strebepfeiler am Schiff","hohe Spitzbogenfenster mit Maßwerk (seit 1895)","hohes rotes Ziegeldach","Chor niedriger als das Schiff, Fünfachtelschluss"],
+"besonderheit":"Am Nordturm sitzt die Türmerwohnung, 238 Stufen hoch. Der letzte Türmer starb 1921, danach zogen Studenten ein: Um 1926 kann dort oben abends Licht brennen. Der Südturm trug die Stadtuhr mit Schlagglocke.",
+"hinweis":"Der Nordturmhelm brannte 2005 aus und wurde bis 2006 wiederaufgebaut; das Foto zeigt den neuen Helm. Kräftiges Rot am oberen Nordturm ist heutiger Zustand, für 1926 eher dunkler (Annahme).",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":5,"quelle_url":"https://de.wikipedia.org/wiki/St._Johannis_(Göttingen)","bild_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Johanniskirche.html"},
+
+{"name":"St. Jacobi","typ":"kirche","adresse":"Jacobikirchhof / Weender Straße","lat":51.53500,"lon":9.93556,"stand_1926":true,"baujahr":"1361-1433, Haube 1697","material":"sandstein","wandfarbe":[0.38,0.29,0.25],"dachfarbe":[0.76,0.38,0.28],"hoehe_m":72,
+"tuerme":[{"position":"mittig über dem Westteil des Schiffs","hoehe_m":72,"form":"Gesamthöhe belegt, Abschnitte vom Foto geschätzt: 0-20 m Westfront mit einem sehr hohen Spitzbogenfenster, seitlich halbe Giebel und fialenbesetzte Strebepfeiler; 20-41 m achteckiger Schaft, je Seite hohes Maßwerkfenster; Gesims mit Wasserspeiern; 41-54 m zweites Achteckgeschoss mit Spitzbogenfenstern; 54-59,5 m achteckiger, heller Fachwerkaufsatz; 59,5-68 m bauchige Haube; 68-72 m kleine Laterne mit Spitze, goldene Kugel und Fahne","helm_material":"Kupfer (vom Foto abgelesen)","helm_farbe":[0.60,0.79,0.71]}],
+"merkmale":["ein einzelner, sehr schlanker Turm","Sandstein am Turm fast schwarzbraun gealtert","heller Fachwerkring direkt unter der Haube","grüne Haube","quergestellte Giebel an den Seitenschiffjochen","Strebepfeiler mit Fialen","steinerne Wasserspeier, u. a. Drache und Geiziger (1890)","gewölbte Vorhalle vor dem Westportal (1880/81)","hohes Westfenster mit Maßwerk"],
+"besonderheit":"Höchstes Gebäude der Altstadt. Die grüne Haube auf hellem Fachwerk war 1697 nur als Übergangslösung gedacht und ist heute das Erkennungszeichen.",
+"hinweis":"Die hellen Putzflächen am Schiff stammen aus den 1990er Jahren. Für 1926 das Schiff steinsichtig bauen (Folgerung). Ob die Haube 1926 schon grün war, ist nicht belegt.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":5,"quelle_url":"https://de.wikipedia.org/wiki/St._Jacobi_(Göttingen)","bild_url":"https://commons.wikimedia.org/wiki/File:Goe_Jacobi_Church_from_above.jpg"},
+
+{"name":"St. Albani","typ":"kirche","adresse":"Albanikirchhof","lat":51.53369,"lon":9.94114,"stand_1926":true,"baujahr":"um 1400-1467, Haube 1726","material":"bruchstein","wandfarbe":[0.55,0.44,0.37],"dachfarbe":[0.64,0.33,0.24],"hoehe_m":null,
+"tuerme":[{"position":"Westen","hoehe_m":null,"form":"massiger quadratischer Turm, deutlich über dem First des Schiffs; Schallöffnungen im obersten Geschoss; darauf glockenförmige Haube mit kleiner Laterne und Spitze. Anteile vom Foto geschätzt: Schaft etwa 70 %, Haube etwa 20 %, Laterne etwa 10 %","helm_material":"Schiefer (vom Foto abgelesen)","helm_farbe":[0.34,0.37,0.42]}],
+"merkmale":["kubischer Turm mit dunkler Glockenhaube","Strebepfeiler ringsum","breite Spitzbogenfenster mit Fischblasenmaßwerk","niedriges, breites Schiff mit rotem Ziegeldach","Chor mit 5/8-Schluss","Strebepfeilergiebel am Westbau mit Krabben und Kreuzblumen","Sakristei an der Nordseite des Chors","niedrige Mauer zum Kirchhof, Bäume"],
+"besonderheit":"Der Chor steht fast am Wall. 1762 beschädigte die Explosion eines Pulverturms die Kirche.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":4,"quelle_url":"https://de.wikipedia.org/wiki/St._Albani_(Göttingen)"},
+
+{"name":"St. Nikolai (Universitätskirche)","typ":"kirche","adresse":"Nikolaikirchhof","lat":51.53139,"lon":9.93400,"stand_1926":true,"baujahr":"Ende 13. bis Mitte 14. Jh., Westbau 1781","material":"sandstein","wandfarbe":[0.62,0.50,0.40],"dachfarbe":[0.74,0.38,0.26],"hoehe_m":null,"tuerme":[],
+"merkmale":["turmlos","Westfront von 1781 hell verputzt, glatt, mit wenigen kleinen Rechteckfenstern","Schiff und Chor steinsichtig aus rötlichem Wesersandstein","Strebepfeiler","hohe Spitzbogenfenster mit Maßwerk","polygonaler Chor (fünf Seiten des Achtecks)","niedrige polygonale Sakristei mit dunklem Dach an der Südseite","spitzbogiger Seiteneingang im Norden mit Laubwerk","abgewalmtes rotes Ziegeldach"],
+"besonderheit":"Die Doppeltürme fehlen seit dem Einsturz von 1777; der glatte Putzbau im Westen steht seitdem hart neben dem gotischen Stein. Seit 1822 Kirche der Universität.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":4,"quelle_url":"https://de.wikipedia.org/wiki/St._Nikolai_(Göttingen)"},
+
+{"name":"St. Marien mit Torturm","typ":"kirche","adresse":"Groner-Tor-Straße 30 / Neustadt","lat":51.53250,"lon":9.92972,"stand_1926":true,"baujahr":"um 1290-1510, Torturm vor 1319, aufgestockt 1440","material":"bruchstein","wandfarbe":[0.62,0.55,0.44],"dachfarbe":[0.78,0.37,0.24],"hoehe_m":26,
+"tuerme":[{"position":"Westen, zwischen Kirche und Kommende, über der Durchfahrt","hoehe_m":26,"form":"alle Höhen vom Foto geschätzt: 0-16,5 m quadratischer, hell verputzter Schaft mit roten Sandsteinkanten, unten Tordurchfahrt, oben kleine Spitzbogenfenster; breite Traufe; 16,5-21 m eingerücktes, verschiefertes Geschoss mit weißem Zifferblatt; 21-23 m Zeltdach; 23-26 m offene Laterne mit Glockenhäubchen; darüber vergoldete Kugel und Fahne","helm_material":"Schiefer (vom Foto abgelesen)","helm_farbe":[0.29,0.32,0.37]}],
+"merkmale":["Kirchturm ist zugleich Torturm mit Durchfahrt zur Straße Neustadt","weiße Zifferblätter auf dunklem Schiefer","rote Eckquader auf hellem Putz","hoher Westgiebel aus Bruchstein mit zwei Schlitzen und Steinkreuz","Westfenster mit Fischblasenmaßwerk","polygonaler Chor, 1887-1890 neu errichtet","Strebepfeiler"],
+"besonderheit":"Man geht unter dem Kirchturm hindurch. Kirche, Torturm und Ordenshaus bilden eine durchgehende Front.",
+"hinweis":"Heller Putz am Turmschaft ist heutiger Zustand, für 1926 nicht belegt.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":4,"quelle_url":"https://de.wikipedia.org/wiki/St._Marien_(Göttingen)","bild_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Marien_Kirche.html"},
+
+{"name":"Deutschordenskommende (Südflügel)","typ":"oeffentlich","adresse":"Groner-Tor-Straße 30a","lat":51.53250,"lon":9.92950,"stand_1926":true,"baujahr":"1318","material":"bruchstein","wandfarbe":[0.66,0.57,0.41],"dachfarbe":[0.80,0.37,0.24],"hoehe_m":null,"tuerme":[],
+"merkmale":["langer zweigeschossiger Bruchsteinbau, westlich an den Torturm angebaut","spitzbogiges Tor zur Straße mit genagelter brauner Holztür, Rautenmuster","Rechteckfenster mit hellen Sprossen und dunklem Rahmen in gleichmäßiger Reihe","steiles, durchgehendes rotes Ziegeldach","Westkopf mit großem Rundbogen und ovaler Öffnung","Hofseite mit überdachter Holztreppe"],
+"besonderheit":"Ordenshaus der Deutschritter, im 19. Jahrhundert in Privatbesitz. Am Straßentor hängt eine Inschrifttafel.",
+"hinweis":"Schleppgauben und Durchgang im Westkopf können jünger sein (Umbau 1980-1983). Lage ist aus der Kirchenkoordinate abgeleitet.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":3,"quelle_url":"https://de.wikipedia.org/wiki/St._Marien_(Göttingen)","bild_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Marienkirche%20(1).JPG"},
+
+{"name":"Paulinerkirche (Universitätsbibliothek)","typ":"kirche","adresse":"Papendiek 14","lat":51.53378,"lon":9.93203,"stand_1926":true,"baujahr":"1304, Umbau 1808-1812","material":"bruchstein","wandfarbe":[0.64,0.56,0.46],"dachfarbe":[0.62,0.32,0.23],"hoehe_m":null,"tuerme":[],
+"merkmale":["turmlos, seit dem 19. Jh. auch ohne Dachreiter","langer Hallenbau, innen rund 52 m","dichte Reihe von Strebepfeilern mit kleinen Giebeln und Blendbögen","hohe Spitzbogenfenster ohne Maßwerk","zusätzliche untere Fensterreihe aus dem Bibliotheksumbau","Hof an der Südseite"],
+"besonderheit":"1926 war die Kirche keine Kirche: Eine eingezogene Decke teilte sie, oben lag der Büchersaal der Universität. Sie passt also als Lesesaal mit Licht hinter hohen Fenstern.",
+"hinweis":"1944 schwer getroffen und vereinfacht wiederaufgebaut; heutige Fotos sind nur bedingt brauchbar. Material und Farben geschätzt.",
+"bild_angesehen":false,"farbe_quelle":"schaetzung","wichtigkeit":4,"quelle_url":"https://de.wikipedia.org/wiki/Paulinerkirche_(Göttingen)"},
+
+{"name":"Reformierte Kirche","typ":"kirche","adresse":"Untere Karspüle 10A","lat":null,"lon":null,"stand_1926":true,"baujahr":"1752-1753","material":null,"wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],"merkmale":[],
+"besonderheit":"Schlichter Bau aus der Zeit kurz nach der Universitätsgründung. Einzelheiten des Äußeren waren in den gelesenen Quellen nicht beschrieben.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":3,"quelle_url":"https://de.wikipedia.org/wiki/Göttingen"},
+
+{"name":"St. Michael (katholisch)","typ":"kirche","adresse":"Kurze Straße 14A","lat":51.53097,"lon":9.93557,"stand_1926":true,"baujahr":"1787-1789, Straßenfront und Turm 1892/93","material":"bruchstein","wandfarbe":[0.52,0.47,0.37],"dachfarbe":[0.70,0.36,0.25],"hoehe_m":27,
+"tuerme":[{"position":"mittig über der Straßenfront","hoehe_m":27,"form":"Gesamthöhe belegt, Abschnitte vom Foto geschätzt: 0-10,5 m zweigeschossige Front; 10,5-15 m Sockelgeschoss mit ovalem Fenster, seitlich geschwungene Anläufe; 15-21 m quadratisches Glockengeschoss mit Eckpilastern, je Seite eine Rundbogenöffnung, Uhr und kleiner Dreiecksgiebel; 21-24,5 m gewölbte dunkle Haube; 24,5-27 m kleine Laterne mit grüner Kupferhaube und Kreuz","helm_material":"Schiefer, Laterne Kupfer (vom Foto abgelesen)","helm_farbe":[0.27,0.28,0.30]}],
+"merkmale":["steht in der Häuserzeile, Front direkt an der Straße","drei Achsen, zwei Geschosse","dunkler Bruchstein, helle Werksteinkanten und Fensterrahmen","kleine Dreiecksgiebel über den oberen Fenstern","mittiges Portal mit Segmentbogen","kräftiges Hauptgesims","Obelisken auf den Ecken des geschwungenen Giebels","ovales Fenster im Turmsockel","Uhr am Turm"],
+"besonderheit":"Die katholische Kirche musste 1789 wie ein Wohnhaus aussehen; erst 1892/93 bekam sie die barock geschwungene Front mit Turm. Genau so stand sie 1926.",
+"hinweis":"Weglassen: Bronzefigur des Michael (1980er) und die länglichen Fenster der 1950er Jahre.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":4,"quelle_url":"https://de.wikipedia.org/wiki/St._Michael_(Göttingen)","bild_url":"https://www.raymond-faure.com/Niedersachsen_Kirchen/G%C3%B6ttingen_Kirche_St-Michael.html"},
+
+{"name":"Synagoge","typ":"synagoge","adresse":"Obere-Masch-Straße 13, zwischen Oberer und Unterer Masch","lat":51.53639,"lon":9.93111,"stand_1926":true,"baujahr":"1869-1872, Erweiterung 1895","material":"backstein","wandfarbe":[0.66,0.55,0.42],"dachfarbe":[0.55,0.32,0.24],"hoehe_m":20,
+"tuerme":[{"position":"zwei gleiche Türme an der Ostseite zur Oberen Masch","hoehe_m":20,"form":"Höhe laut Quelle knapp 20 m; quadratischer Schaft mit Gesimsen, oben kleine Rundbogenöffnungen, darauf steiler, spitzer Helm mit Bekrönung (vom Foto abgelesen)","helm_material":null,"helm_farbe":[0.35,0.32,0.31]}],
+"merkmale":["Grundriss in T-Form, West-Ost gerichtet","Westflügel: zweigeschossiges Gemeindehaus, etwa 14 m breit, 11 m hoch, 7 m tief, schlichte Front","Betsaal über 25 m lang, 12 m breit, 10 m hoch","Querbau im Osten, etwa 19 x 8 m, von 1895","großes Rundfenster mit Davidstern im Osten","oben große Rundbogenfenster mit je zwei Bahnen, unten Paare kleiner Rundbogenfenster","Rundbogenfries unter der Traufe","flache Wandpfeiler, waagerechte dunkle Bänder im Mauerwerk","rotes Pfannendach (im Foto s/w)","niedrige Einfriedung, Straßenbäume"],
+"besonderheit":"Gotteshaus der jüdischen Gemeinde Göttingens, nach der Erweiterung von 1895 mit rund 450 Plätzen. 1926 war es in regulärer Nutzung; am 9./10. November 1938 wurde es in Brand gesetzt und zerstört. Heute erinnert ein Mahnmal am selben Ort.",
+"hinweis":"Backstein und Farben sind aus Schwarzweißbildern (u. a. 1909) gedeutet, nicht belegt. Vorschlag: als normales, gepflegtes Gebäude zeigen.",
+"bild_angesehen":true,"farbe_quelle":"schaetzung","wichtigkeit":5,"quelle_url":"https://library.oapen.org/bitstream/20.500.12657/32527/1/610323.pdf","bild_url":"https://commons.wikimedia.org/wiki/File:Göttingen,_Synagoge.jpg"},
+
+{"name":"Aula der Universität","typ":"universitaet","adresse":"Wilhelmsplatz 1","lat":null,"lon":null,"stand_1926":true,"baujahr":"1837","material":"putz","wandfarbe":[0.87,0.80,0.68],"dachfarbe":[0.40,0.38,0.37],"hoehe_m":null,"tuerme":[],
+"merkmale":["Mittelbau mit fünf Achsen und drei Geschossen, seitlich niedrigere zweigeschossige Flügel","kannelierte flache Wandpfeiler zwischen den oberen Fenstern","breiter Dreiecksgiebel mit dichtem Figurenrelief","Palmetten-Aufsatz auf Giebelspitze und Ecken","lateinische Inschrift unter dem Giebel: Name Wilhelms IV. und Jahr MDCCCXXXVII","mittiges dunkles Portal im glatten, gequaderten Erdgeschoss","Mittelbau grauer Stein, Flügel cremefarben","Laternen und beschnittene Hecken vor dem Portal"],
+"besonderheit":"Das Giebelrelief von Ernst von Bandel zeigt die vier Fakultäten um einen geflügelten Genius. Im selben Haus lag der Karzer, das Studentengefängnis.",
+"hinweis":"Dachfarbe geschätzt.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":5,"quelle_url":"https://www.uni-goettingen.de/de/document/download/33e5b069e696dc989e6144e439c32910.pdf/Broschüre_Aula_DE_20042023_Web.pdf","bild_url":"https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=Göttingen+Aula+Wilhelmsplatz"},
+
+{"name":"Karzer","typ":"universitaet","adresse":"im Aulagebäude, Wilhelmsplatz 1","lat":null,"lon":null,"stand_1926":true,"baujahr":"1837","material":null,"wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],
+"merkmale":["kein eigenes Gebäude","1837 zwölf Zellen, ab 1900 noch vier"],
+"besonderheit":"Arrestzellen für Studenten im Aulagebäude. Als Idee fürs Spiel: ein vergittertes Fenster (Lage nicht belegt).",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":2,"quelle_url":"https://www.uni-goettingen.de/de/document/download/33e5b069e696dc989e6144e439c32910.pdf/Broschüre_Aula_DE_20042023_Web.pdf"},
+
+{"name":"Auditorium am Weender Tor","typ":"universitaet","adresse":"Weender Landstraße 2, direkt vor dem Wall","lat":null,"lon":null,"stand_1926":true,"baujahr":"1862-1865","material":"sandstein","wandfarbe":[0.62,0.58,0.50],"dachfarbe":[0.40,0.38,0.37],"hoehe_m":null,"tuerme":[],
+"merkmale":["Dreiflügelbau mit kurzen Seitenflügeln","Rundbogenfenster","vorspringende Mittel- und Eckbauten mit Dreiecksgiebeln","Freitreppe","Eingang mit drei Bögen, darüber vier Standbilder","neun runde Medaillons mit Büsten unter den Fenstern","Farbzonen: Sockel Kalkstein und roter Sandstein, Erdgeschoss rot gefleckter Sandstein, oben grauer Tuff, helle Fensterrahmen","unverputzter Stein"],
+"besonderheit":"Beim Bau verschwand das Stadttor mit den Löwenpfeilern. Die vier Figuren zeigen Münchhausen, Georg II., Herzog Julius und Leibniz.",
+"hinweis":"Farben aus der Textbeschreibung umgesetzt, Dachfarbe geschätzt.",
+"bild_angesehen":false,"farbe_quelle":"text","wichtigkeit":4,"quelle_url":"https://www.uni-goettingen.de/de/document/download/599bca356963cbd3121d2d9822dd48fc.pdf/Broschuere_Auditorium_010218_Web.pdf"},
+
+{"name":"Universitäts-Reitstall","typ":"universitaet","adresse":"Weender Straße 75, Ecke Reitstallstraße","lat":51.53650,"lon":9.93436,"stand_1926":true,"baujahr":"1734-1736","material":"bruchstein","wandfarbe":[0.68,0.61,0.50],"dachfarbe":[0.62,0.32,0.23],"hoehe_m":16.5,"tuerme":[],
+"merkmale":["breiter eingeschossiger Barockbau unter riesigem Walmdach","Front: vier Rechteckfenster, Portal, vier Rechteckfenster","leicht vortretender Mittelteil mit Dreiecksgiebel","großes Rundbogenportal","Giebelrelief: britisches Königswappen","lateinische Inschrifttafel unter dem Giebel, Jahr 1735","Eckquader und Fensterrahmen aus Sandstein","im Dach vier stehende Gauben, darüber drei kleine Rundgauben","rückwärts zweigeschossiger Stallflügel an der Reitstallstraße","dahinter offene Reitbahn, etwa 64 x 44 m, hohe Mauer, bis zum Leinekanal"],
+"besonderheit":"Reithalle der Universität mit stützenfreiem Innenraum von 15,10 x 44,20 m. 1968 abgerissen, nur das Portal ist auf dem Zentralcampus erhalten: für Göttinger ein starker Aha-Moment.",
+"hinweis":"Traufe etwa 7 m und First etwa 16,5 m habe ich aus der Bauzeichnung von 1746 (Maßstab in Fuß) errechnet. Die klassizistische Königsloge am Kanal stand nur bis 1910. Farben geschätzt.",
+"bild_angesehen":true,"farbe_quelle":"schaetzung","wichtigkeit":5,"quelle_url":"https://de.wikipedia.org/wiki/Universitätsreitstall_(Göttingen)","bild_url":"https://commons.wikimedia.org/wiki/File:Universitätsreitstall_Göttingen_-_Bauzeichnung.jpg"},
+
+{"name":"Accouchierhaus","typ":"universitaet","adresse":"Kurze-Geismar-Straße 1","lat":null,"lon":null,"stand_1926":true,"baujahr":"1785-1790","material":"bruchstein","wandfarbe":[0.68,0.57,0.46],"dachfarbe":[0.68,0.33,0.24],"hoehe_m":null,"tuerme":[],
+"merkmale":["drei Geschosse","Grundriss wie ein H, vortretende Seitenflügel","mittiger Dreiecksgiebel mit rundem Fenster","Durchfahrt für Kutschen im Mittelteil","Seitenfront mit Stufen und Rundbogenfenstern übereinander","Bruchstein mit hellen Eckquadern","fensterlose Stirnseiten der Seitenflügel","Walmdach mit Schornsteinen und Gauben","kleine Dachlaterne über dem Lichtschacht","Vorgarten mit Zaun"],
+"besonderheit":"Entbindungsklinik der Universität; nach deren Auszug 1896 Seminargebäude der Universität. 1926 also Studenten statt Hebammen.",
+"hinweis":"Formen und Farben von einem kolorierten Stich (Besemann, frühes 19. Jh.), nicht vom Foto.",
+"bild_angesehen":true,"farbe_quelle":"schaetzung","wichtigkeit":4,"quelle_url":"https://www.uni-goettingen.de/de/document/download/e5474389855bf493c5a98f3af3c66fb2.pdf/Broschuere_Accouchierhaus_220620.pdf","bild_url":"https://commons.wikimedia.org/wiki/File:Goettingen_Accouchierhaus_01.jpg"},
+
+{"name":"Hospital St. Crucis (Kapelle)","typ":"kirche","adresse":"Platz des Accouchierhauses, Kurze-Geismar-Straße 1","lat":null,"lon":null,"stand_1926":false,"baujahr":"gotisch","material":null,"wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],"merkmale":["kleiner Saal mit polygonalem Ostschluss"],
+"besonderheit":"Kapelle und Armenhospital wurden ab 1783 für das Accouchierhaus abgebrochen. Nicht bauen.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":1,"quelle_url":"https://www.uni-goettingen.de/de/document/download/e5474389855bf493c5a98f3af3c66fb2.pdf/Broschuere_Accouchierhaus_220620.pdf"},
+
+{"name":"Stadttheater (heute Deutsches Theater)","typ":"oeffentlich","adresse":"Theaterplatz","lat":null,"lon":null,"stand_1926":true,"baujahr":"1888-1889","material":"sandstein","wandfarbe":[0.68,0.63,0.53],"dachfarbe":[0.40,0.39,0.38],"hoehe_m":null,"tuerme":[],
+"merkmale":["Neorenaissance","vortretender Mittelteil mit drei Rundbogenöffnungen unten","darüber drei hohe Fenster zwischen Säulen","breiter Dreiecksgiebel mit Figurenrelief","aufrechte Figur auf der Giebelspitze","Nischen mit Musenfiguren seitlich","kräftiges Gesims","steht frei im Grünen am Wall","mehrarmiger gusseiserner Laternenkandelaber in der Platzmitte (Alter nicht belegt)"],
+"besonderheit":"Repräsentativer Kopfbau der Theaterstraße, entworfen vom Hofbaumeister Gerhard Schnitger. Den Namen Deutsches Theater trägt das Haus erst später (Jahr nicht geprüft).",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":4,"quelle_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Deutsches_Theater.html"},
+
+{"name":"Gymnasium (heute Max-Planck-Gymnasium)","typ":"schule","adresse":"beim Theaterplatz (Lage prüfen)","lat":null,"lon":null,"stand_1926":true,"baujahr":"1884","material":"bruchstein","wandfarbe":[0.56,0.51,0.43],"dachfarbe":[0.36,0.36,0.36],"hoehe_m":null,"tuerme":[],
+"merkmale":["drei Geschosse, Neorenaissance","vortretender Mittelteil, oben dichte Reihe von Rundbogenfenstern","Portal mit Säulen, Gebälk und Segmentgiebel","grob gemustertes Mauerwerk mit hellen Eckquadern","Fenster mit flachen Bögen und Sprossen","breites Konsolgesims, flaches Dach"],
+"besonderheit":"Großer Schulbau in Nachbarschaft des Theaters. Den Namen Max Planck trug er 1926 nicht (Planck lebte noch); damaliger Schulname nicht geprüft.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":2,"quelle_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Bauwerke.html"},
+
+{"name":"Michaelishaus (London-Schänke)","typ":"universitaet","adresse":"Prinzenstraße 21","lat":51.53458,"lon":9.93250,"stand_1926":true,"baujahr":"1735-1737","material":"putz","wandfarbe":[0.88,0.78,0.72],"dachfarbe":[0.64,0.33,0.24],"hoehe_m":null,"tuerme":[],
+"merkmale":["elf Fensterachsen","zwei Geschosse, Mittelteil eins höher","flacher Dreiecksgiebel über der Mitte","verputztes Fachwerk auf hohem Natursteinsockel","zweiläufige Freitreppe mit Schmiedegeländer","Walmdach"],
+"besonderheit":"Früher Universitätsbau, anfangs London-Schänke genannt.",
+"hinweis":"Wandfarbe geschätzt, Baukörper aus Text.",
+"bild_angesehen":false,"farbe_quelle":"schaetzung","wichtigkeit":3,"quelle_url":"https://de.wikipedia.org/wiki/Michaelishaus_(Göttingen)"},
+
+{"name":"Städtisches Museum / Hardenberger Hof","typ":"oeffentlich","adresse":"Ritterplan 7","lat":51.53597,"lon":9.93692,"stand_1926":true,"baujahr":"1592, Umbau zum Museum 1897","material":null,"wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],
+"merkmale":["Adelshof der Renaissance","großes Zwerchhaus mit Giebel","Dachgauben aus dem Umbau","angebaute Kapelle an der westlichen Schmalseite"],
+"besonderheit":"Einziger erhaltener Adelshof der Renaissance in der Stadt; Stadtmuseum seit November 1897.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":3,"quelle_url":"https://de.wikipedia.org/wiki/Städtisches_Museum_Göttingen"},
+
+{"name":"Alte Post und Remise (Posthof)","typ":"oeffentlich","adresse":"Jüdenstraße 39 / Ecke Ritterplan","lat":null,"lon":null,"stand_1926":true,"baujahr":"1739, Remise 3. Viertel 18. Jh.","material":"fachwerk","wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],
+"merkmale":["Posthalterhaus dreigeschossig, oberes Geschoss kragt vor","Remise zweigeschossig, lang gestreckt, Fachwerk","Kutschentore an der Remise (naheliegend, nicht belegt)"],
+"besonderheit":"Frühere kurhannoversche Post mit Kutschenremise. Das Museum nutzte Alte Post und Remise in den 1920er Jahren.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":2,"quelle_url":"https://de.wikipedia.org/wiki/Städtisches_Museum_Göttingen"},
+
+{"name":"Bismarckhäuschen","typ":"befestigung","adresse":"am Wall, Bürgerstraße 27a","lat":51.52989,"lon":9.93156,"stand_1926":true,"baujahr":"1447","material":null,"wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[{"position":"der ganze Bau","hoehe_m":null,"form":"niedriger vieleckiger Wehrturm mit steilem Dach (Dach Ende 18. Jh. erneuert)","helm_material":null,"helm_farbe":null}],
+"merkmale":["vieleckiger Turmstumpf am Wall","Dach ohne Gauben (die kamen erst 1985/86)"],
+"besonderheit":"Alter Wallturm, in dem Bismarck als Student wohnte. 1926 gehörte er einem Lebensmittelgroßhandel; Gedenkstätte wurde er erst 1932, das umgebende Lagerhaus kam 1933-1935.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":4,"quelle_url":"https://de.wikipedia.org/wiki/Bismarckhäuschen"},
+
+{"name":"Stadtmauer mit Mauerturm","typ":"befestigung","adresse":"Turmstraße; weiteres Stück Lange-Geismar-Straße 44","lat":null,"lon":null,"stand_1926":true,"baujahr":"mittelalterlich, Ende 13. Jh.","material":"bruchstein","wandfarbe":[0.64,0.58,0.48],"dachfarbe":[0.62,0.33,0.24],"hoehe_m":null,"tuerme":[],
+"merkmale":["Mauerturm in der Turmstraße","anschließendes Mauerstück"],
+"besonderheit":"Reste der inneren Stadtmauer. Der äußere Wall ist seit dem 18. Jahrhundert ein Spazierweg rund um die Altstadt.",
+"hinweis":"Material und Farbe geschätzt.",
+"bild_angesehen":false,"farbe_quelle":"schaetzung","wichtigkeit":3,"quelle_url":"https://de.wikipedia.org/wiki/Göttingen"},
+
+{"name":"Ernst-August-Hospital","typ":"oeffentlich","adresse":"Goethe-Allee (1926: Allee)","lat":null,"lon":null,"stand_1926":true,"baujahr":"1850","material":"putz","wandfarbe":[0.90,0.85,0.68],"dachfarbe":null,"hoehe_m":null,"tuerme":[],
+"merkmale":["lange Front, drei Geschosse über hohem Sockel aus dunkelgrauen Quadern","hohes Portal mit gerader Verdachung und wenigen Stufen","dunkle Steinrahmen um jedes Fenster","breites Gurtgesims und Konsolgesims"],
+"besonderheit":"Früheres Krankenhaus, das eine ganze Straßenseite der Allee prägt. Nutzung 1926 nicht geprüft.",
+"bild_angesehen":true,"farbe_quelle":"foto","wichtigkeit":3,"quelle_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Goetheallee.html","bild_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Goethe_Allee%20(18).JPG"},
+
+{"name":"Alter Fechtboden","typ":"universitaet","adresse":"Goethe-Allee (1926: Allee)","lat":null,"lon":null,"stand_1926":true,"baujahr":"1740-1742","material":"fachwerk","wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],
+"merkmale":["großer zweigeschossiger Fachwerkbau"],
+"besonderheit":"Fechthaus der frühen Universität, Anfang der 1970er Jahre abgerissen.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":2,"quelle_url":"https://de.wikipedia.org/wiki/Goethe-Allee_(Göttingen)"},
+
+{"name":"Neue Anatomie","typ":"universitaet","adresse":"Westende der Allee, Richtung Bahnhof","lat":null,"lon":null,"stand_1926":true,"baujahr":"1827-1829","material":null,"wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],
+"merkmale":["klassizistischer Universitätsbau"],
+"besonderheit":"Entwurf von Justus Heinrich Müller; im April 1945 durch eine Bombe zerstört.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":2,"quelle_url":"https://de.wikipedia.org/wiki/Goethe-Allee_(Göttingen)"},
+
+{"name":"Amts- und Gefangenenhaus","typ":"oeffentlich","adresse":"Obere-Masch-Straße, gegenüber der Synagoge","lat":null,"lon":null,"stand_1926":true,"baujahr":"1836","material":null,"wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],"merkmale":[],
+"besonderheit":"Lag der Synagoge direkt gegenüber. Aussehen nicht geprüft.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":2,"quelle_url":"https://de.wikipedia.org/wiki/Alte_Synagoge_(Göttingen)"},
+
+{"name":"Obergericht","typ":"oeffentlich","adresse":"im Bereich der Goethe-Allee (1926: Allee)","lat":null,"lon":null,"stand_1926":true,"baujahr":"1854-1856","material":null,"wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],"merkmale":[],
+"besonderheit":"Gerichtsbau des 19. Jahrhunderts nahe der Allee. Aussehen nicht geprüft.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":2,"quelle_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Goetheallee.html"},
+
+{"name":"Albanischule","typ":"schule","adresse":"Albanikirchhof (Lage prüfen)","lat":null,"lon":null,"stand_1926":true,"baujahr":"1879","material":"sandstein","wandfarbe":null,"dachfarbe":null,"hoehe_m":null,"tuerme":[],
+"merkmale":["Werksteinbau der Gründerzeit"],
+"besonderheit":"Schulhaus der Gründerzeit im Osten der Altstadt.",
+"bild_angesehen":false,"farbe_quelle":null,"wichtigkeit":2,"quelle_url":"https://www.raymond-faure.com/Goettingen/Goettingen_Bauwerke.html"}
+]

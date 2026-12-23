@@ -1,0 +1,46 @@
+name: Prüfung
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regeln:
+    name: Regeln
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Karte und STAND.md prüfen
+        env:
+          AUTOR: ${{ github.event.pull_request.user.login }}
+          BASIS: ${{ github.event.pull_request.base.sha }}
+        run: |
+          D="$(git diff --name-only "$(git merge-base "$BASIS" HEAD)" HEAD)"
+          echo "$D"
+          F=0
+          if [ "$AUTOR" != "Joshua4668" ] && echo "$D" | grep -E '^(karte/|werkzeuge/|\.github/|\.claude/|CLAUDE\.md$)'; then
+            echo "::error::Diese Dateien darf nur Joshua ändern. Wünsche an die Karte bitte als Issue mit dem Label karte."; F=1
+          fi
+          if ! echo "$D" | grep -qx 'STAND.md'; then
+            echo "::error::STAND.md wurde nicht aktualisiert. Bitte unter Zuletzt passiert eintragen, was sich geändert hat."; F=1
+          fi
+          exit $F
+  spiel:
+    name: Spiel startet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot 4.8 holen
+        run: |
+          curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          echo "GODOT=/tmp/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Importieren und starten
+        run: bash werkzeuge/pruefen.sh

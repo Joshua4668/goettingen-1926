@@ -1,0 +1,532 @@
+{
+ "Altes Rathaus": {
+  "stehen": [
+   60,
+   14
+  ],
+  "fassade": [
+   46,
+   -6
+  ]
+ },
+ "Auditorium": {
+  "stehen": [
+   -5,
+   -585
+  ],
+  "fassade": [
+   17.2,
+   -579.7
+  ]
+ },
+ "Aula": {
+  "stehen": [
+   267.9,
+   -96.3
+  ],
+  "fassade": [
+   258.3,
+   -118.3
+  ]
+ },
+ "Barfüßerstraße 10": {
+  "stehen": [
+   109.2,
+   -55.0
+  ],
+  "fassade": [
+   114.4,
+   -62.2
+  ]
+ },
+ "Barfüßerstraße 13": {
+  "stehen": [
+   125.0,
+   -61.0
+  ],
+  "fassade": [
+   133.5,
+   -58.2
+  ]
+ },
+ "Barfüßerstraße 16/17": {
+  "stehen": [
+   155.8,
+   -72.7
+  ],
+  "fassade": [
+   164.4,
+   -70.4
+  ]
+ },
+ "Barfüßerstraße 18": {
+  "stehen": [
+   182.9,
+   -60.3
+  ],
+  "fassade": [
+   189.9,
+   -54.9
+  ]
+ },
+ "Barfüßerstraße 2": {
+  "stehen": [
+   202.9,
+   -90.7
+  ],
+  "fassade": [
+   207.3,
+   -98.5
+  ]
+ },
+ "Barfüßerstraße 6": {
+  "stehen": [
+   155.4,
+   -71.4
+  ],
+  "fassade": [
+   159.8,
+   -79.2
+  ]
+ },
+ "Bornemannsches Haus": {
+  "stehen": [
+   131.5,
+   -63.4
+  ],
+  "fassade": [
+   126.7,
+   -55.9
+  ]
+ },
+ "Buchhandlung Deuerlich": {
+  "stehen": [
+   42.2,
+   -174.4
+  ],
+  "fassade": [
+   48.5,
+   -180.6
+  ]
+ },
+ "Denkmal am Wilhelmsplatz": {
+  "stehen": [
+   269.9,
+   -75.9
+  ],
+  "fassade": [
+   271,
+   -87
+  ]
+ },
+ "Deutsches Theater": {
+  "stehen": [
+   424,
+   -369
+  ],
+  "fassade": [
+   416.7,
+   -386.6
+  ]
+ },
+ "Gasthaus Schwarzer Bär": {
+  "stehen": [
+   98.0,
+   169.7
+  ],
+  "fassade": [
+   95.1,
+   178.1
+  ]
+ },
+ "Gotmarstraße 3": {
+  "stehen": [
+   -19.8,
+   -132.7
+  ],
+  "fassade": [
+   -25.0,
+   -125.5
+  ]
+ },
+ "Gänseliesel": {
+  "stehen": [
+   70,
+   -1
+  ],
+  "fassade": [
+   63.5,
+   7.2
+  ]
+ },
+ "Hardenberger Hof": {
+  "stehen": [
+   200.7,
+   -329.9
+  ],
+  "fassade": [
+   193,
+   -342.8
+  ]
+ },
+ "Johannisstraße 27": {
+  "stehen": [
+   -112.3,
+   7.5
+  ],
+  "fassade": [
+   -119.0,
+   1.7
+  ]
+ },
+ "Johannisstraße 33": {
+  "stehen": [
+   -184.8,
+   2.8
+  ],
+  "fassade": [
+   -177.3,
+   -2.0
+  ]
+ },
+ "Junkernschänke": {
+  "stehen": [
+   174.8,
+   -105.1
+  ],
+  "fassade": [
+   171.5,
+   -96.9
+  ]
+ },
+ "Jüdenstraße 19": {
+  "stehen": [
+   163.6,
+   -154.6
+  ],
+  "fassade": [
+   170.5,
+   -149.0
+  ]
+ },
+ "Lange-Geismar-Straße 14": {
+  "stehen": [
+   355.8,
+   65.2
+  ],
+  "fassade": [
+   346.9,
+   65.0
+  ]
+ },
+ "Lichtenberghaus": {
+  "stehen": [
+   -32.1,
+   -168.2
+  ],
+  "fassade": [
+   -38.7,
+   -162.2
+  ]
+ },
+ "Michaelishaus": {
+  "stehen": [
+   -126.8,
+   -159.5
+  ],
+  "fassade": [
+   -124.8,
+   -174.4
+  ]
+ },
+ "Paulinerkirche": {
+  "stehen": [
+   -148.4,
+   -53.0
+  ],
+  "fassade": [
+   -147,
+   -78
+  ]
+ },
+ "Ratsapotheke": {
+  "stehen": [
+   92.7,
+   -48.5
+  ],
+  "fassade": [
+   99.1,
+   -42.3
+  ]
+ },
+ "Reitstall": {
+  "stehen": [
+   25.7,
+   -415.4
+  ],
+  "fassade": [
+   8,
+   -402
+  ]
+ },
+ "Rote Straße 10": {
+  "stehen": [
+   223.0,
+   -9.4
+  ],
+  "fassade": [
+   226.6,
+   -17.6
+  ]
+ },
+ "Rote Straße 14, westliches Haus": {
+  "stehen": [
+   165.5,
+   13.3
+  ],
+  "fassade": [
+   156.9,
+   10.9
+  ]
+ },
+ "Rote Straße 14, östliches Haus": {
+  "stehen": [
+   163.2,
+   14.3
+  ],
+  "fassade": [
+   167.7,
+   6.6
+  ]
+ },
+ "Rote Straße 25": {
+  "stehen": [
+   144.5,
+   21.2
+  ],
+  "fassade": [
+   139.4,
+   28.5
+  ]
+ },
+ "Rote Straße 28/28a": {
+  "stehen": [
+   170.7,
+   11.7
+  ],
+  "fassade": [
+   166.2,
+   19.3
+  ]
+ },
+ "Rote Straße 5": {
+  "stehen": [
+   285.1,
+   -31.1
+  ],
+  "fassade": [
+   277.0,
+   -34.9
+  ]
+ },
+ "Rote Straße 9": {
+  "stehen": [
+   243.6,
+   -19.2
+  ],
+  "fassade": [
+   235.0,
+   -21.5
+  ]
+ },
+ "Schrödersches Haus": {
+  "stehen": [
+   52.4,
+   -266.5
+  ],
+  "fassade": [
+   56.8,
+   -274.3
+  ]
+ },
+ "St. Albani": {
+  "stehen": [
+   445.2,
+   -50.0
+  ],
+  "fassade": [
+   464,
+   -86
+  ]
+ },
+ "St. Jacobi": {
+  "stehen": [
+   51.7,
+   -256.8
+  ],
+  "fassade": [
+   89,
+   -234
+  ]
+ },
+ "St. Johannis": {
+  "stehen": [
+   -70.5,
+   -49.2
+  ],
+  "fassade": [
+   -51,
+   -16
+  ]
+ },
+ "St. Marien": {
+  "stehen": [
+   -298.0,
+   60.2
+  ],
+  "fassade": [
+   -308,
+   39
+  ]
+ },
+ "St. Michael": {
+  "stehen": [
+   116,
+   215
+  ],
+  "fassade": [
+   104,
+   212
+  ]
+ },
+ "Synagoge": {
+  "stehen": [
+   -200.3,
+   -375.6
+  ],
+  "fassade": [
+   -221,
+   -377
+  ]
+ },
+ "Weender Straße 13": {
+  "stehen": [
+   34.3,
+   -22.1
+  ],
+  "fassade": [
+   28.3,
+   -28.7
+  ]
+ },
+ "Weender Straße 20": {
+  "stehen": [
+   81.7,
+   17.7
+  ],
+  "fassade": [
+   87.0,
+   10.6
+  ]
+ },
+ "Weender Straße 21": {
+  "stehen": [
+   68.1,
+   -122.4
+  ],
+  "fassade": [
+   63.2,
+   -115.0
+  ]
+ },
+ "Weender Straße 22": {
+  "stehen": [
+   80.6,
+   -5.2
+  ],
+  "fassade": [
+   86.5,
+   1.4
+  ]
+ },
+ "Weender Straße 27": {
+  "stehen": [
+   66.3,
+   -145.7
+  ],
+  "fassade": [
+   60.2,
+   -152.2
+  ]
+ },
+ "Weender Straße 29": {
+  "stehen": [
+   65.5,
+   -154.3
+  ],
+  "fassade": [
+   59.3,
+   -160.7
+  ]
+ },
+ "Weender Straße 36": {
+  "stehen": [
+   76.4,
+   -92.9
+  ],
+  "fassade": [
+   82.6,
+   -86.5
+  ]
+ },
+ "Weender Straße 42": {
+  "stehen": [
+   73.5,
+   -122.1
+  ],
+  "fassade": [
+   79.7,
+   -115.7
+  ]
+ },
+ "Weender Straße 45": {
+  "stehen": [
+   55.7,
+   -230.1
+  ],
+  "fassade": [
+   49.1,
+   -236.1
+  ]
+ },
+ "Weender Straße 47": {
+  "stehen": [
+   54.9,
+   -237.7
+  ],
+  "fassade": [
+   48.1,
+   -243.5
+  ]
+ },
+ "Weender Straße 51": {
+  "stehen": [
+   49.4,
+   -264.7
+  ],
+  "fassade": [
+   42.6,
+   -270.5
+  ]
+ },
+ "Weender Straße 78 / Ecke Jüdenstraße": {
+  "stehen": [
+   57.7,
+   -357.7
+  ],
+  "fassade": [
+   64.1,
+   -351.5
+  ]
+ }
+}

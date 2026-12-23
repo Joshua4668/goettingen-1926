@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "ask": ["Edit(/karte/**)"]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git fetch -q origin 2>/dev/null; echo 'Letzte Änderungen auf GitHub:'; git log origin/main --date=format:'%d.%m. %H:%M' --pretty='%ad %an: %s' -10 2>/dev/null; echo; git status -sb | head -8; echo; echo 'Jetzt STAND.md lesen (Regel 1 in CLAUDE.md).'"
+          }
+        ]
+      }
+    ]
+  }
+}
