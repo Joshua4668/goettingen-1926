@@ -191,5 +191,8 @@ for i in sorted(range(len(KET)),key=lambda i:LOS[i]):
             for r_ in(1,-1): q=c+u_*r_*.42; f_=-u_*r_; STEH.append([str(DK.choice(ERW)),q[0],q[1],math.atan2(f_[0],-f_[1])])
             break
 runde=lambda k_,wall_=False:[[round(float(x),2),(steg_z(x,y) if wall_ else None) or gz(x,y),round(float(-y),2)] for x,y in k_]
-json.dump(dict(draussen=[i for i,q in enumerate(DRIN) if not q],ketten=[runde(k_,q_.startswith('weg') and NAMSTR[int(q_[3:].split('/')[0])][0] in stadtwall.NAMEN) for k_,q_ in zip(KET,KN)],anschluss=ANS,stehende=[[a,round(float(x),2),gz(x,y),round(float(-y),2),round(float(r_),2)] for a,x,y,r_ in STEH]),open(OUT+'/wege.json','w')); print('Wege',len(KET),round(sum(len(k_) for k_ in KET)*3),'m, mit Anschluss',sum(bool(a[0]) or bool(a[1]) for a in ANS),'stehend',len(STEH))
+def ordnen(ketten,ans,drin):
+    """Gehwege außerhalb der Grenze getrennt ablegen, dort läuft nur, wer nicht der Spieler ist. Die Nummern zählen weiter: erst alle inneren, dann alle äußeren."""
+    o=[i for i,q in enumerate(drin) if q]; a=[i for i,q in enumerate(drin) if not q]; nr={i:n for n,i in enumerate(o+a)}; um=lambda i:[[[nr[j],e] for j,e in q] for q in ans[i]]; return dict(ketten=[ketten[i] for i in o],anschluss=[um(i) for i in o],draussen=dict(ketten=[ketten[i] for i in a],anschluss=[um(i) for i in a]))
+json.dump(dict(**ordnen([runde(k_,q_.startswith('weg') and NAMSTR[int(q_[3:].split('/')[0])][0] in stadtwall.NAMEN) for k_,q_ in zip(KET,KN)],ANS,DRIN),stehende=[[a,round(float(x),2),gz(x,y),round(float(-y),2),round(float(r_),2)] for a,x,y,r_ in STEH]),open(OUT+'/wege.json','w')); print('Wege',len(KET),round(sum(len(k_) for k_ in KET)*3),'m, mit Anschluss',sum(bool(a[0]) or bool(a[1]) for a in ANS),'stehend',len(STEH))
 print('Deko',sum(DZ.values()),dict(DZ),dict(SZENE))

@@ -2,6 +2,7 @@
 # Wie in deko_streuen.py: keine stadtweiten Zufallsfolgen, jeder Platz hat eine eigene Folge rng(Schlüssel).
 WD=collections.Counter(); VOLL=collections.defaultdict(list); HT_=STRtree([Point(h[:2]).buffer(h[2]) for h in HINDER]) if HINDER else None
 for p in BAUMP: VOLL[(int(p[0]//6),int(p[1]//6))].append((p[0],p[1],.8))
+for p in((-121.6,461.5),(-129.4,476.6),(81,547),(153,564),(217,566)): [VOLL[(int((p[0]+x)//6),int((p[1]+y)//6))].append((p[0]+x,p[1]+y,2.2)) for x,y in((0,0),(3,0),(-3,0),(0,3),(0,-3))]   # Durchlässe freihalten
 for p in gut: VOLL[(int(p[0]//6),int(p[1]//6))].append((p[0],p[1],.6))
 _stufen=unary_union([t['l'].buffer(1.9) for t in TREPPEN]); _mauer=unary_union([LineString(m['p']) for m in MAUERN]); shapely.prepare(_stufen); shapely.prepare(_mauer)
 _kanal=(wasser>.25); KANAL=unary_union([LineString(g) for t,g,i in W if t.get('waterway')=='canal' and len(g)>1])
@@ -12,6 +13,8 @@ def frei(p,r,haus=None,strasse=True,merken=True):
     p=(float(p[0]),float(p[1])); q=Point(p)
     if not im_ausschnitt(*p) or haus_ab(p,(haus or r)+.1)<(haus or r) or _stufen.distance(q)<r*.7 or _mauer.distance(q)<min(r,1.2): return False
     if strasse and any(m_(stm,(p[0]+r*x,p[1]+r*y))>0 for x,y in((0,0),(1,0),(-1,0),(0,1),(0,-1))): return False
+    z_=hz(np.array([p[0],p[0]+.6,p[0]-.6,p[0],p[0]]),np.array([p[1],p[1],p[1],p[1]+.6,p[1]-.6]))
+    if z_.max()-z_.min()>1.15: return False   # Kante, dort stünde alles schief
     if any(m_(_kanal,(p[0]+r*x,p[1]+r*y)) for x,y in((0,0),(1,0),(-1,0),(0,1),(0,-1))) or MARKT.contains(q): return False
     if HT_ is not None and len(HT_.query(q.buffer(r),predicate='intersects')): return False
     a,b=int(p[0]//6),int(p[1]//6)
@@ -36,7 +39,7 @@ def quader(mat,m,d,l,b,z0,z1,col,kol=False,k=None):
 def zaun(typ,L,kol=1.2,ok=lambda p:True,s=1.,seite=1):
     """Zaun, Hecke oder Geländer aus 2 m langen Stücken entlang einer Linie, der Höhe nach geführt und ohne Lücken"""
     if L.length<1.2: return 0
-    n=max(1,int(round(L.length/2.))); Q=np.array([L.interpolate(q,normalized=True).coords[0][:2] for q in np.linspace(0,1,n+1)]); z=hz(Q[:,0],Q[:,1]); nass=[bool(m_(_kanal,q)) for q in Q]; gut_=[bool(ok((Q[i]+Q[i+1])/2)) and im_ausschnitt(*Q[i]) and not nass[i] and not nass[i+1] for i in range(n)]; g=0
+    n=max(1,int(round(L.length/2.))); Q=np.array([L.interpolate(q,normalized=True).coords[0][:2] for q in np.linspace(0,1,n+1)]); z=hz(Q[:,0],Q[:,1]); nass=[bool(m_(_kanal,q)) for q in Q]; mz=hz((Q[1:,0]+Q[:-1,0])/2,(Q[1:,1]+Q[:-1,1])/2); eben=[abs(mz[i]-(z[i]+z[i+1])/2)<.42 and _mauer.distance(Point((Q[i]+Q[i+1])/2))>.9 for i in range(n)]; gut_=[bool(ok((Q[i]+Q[i+1])/2)) and im_ausschnitt(*Q[i]) and not nass[i] and not nass[i+1] and eben[i] for i in range(n)]; g=0
     for i in range(n):
         if not gut_[i]: continue
         a,b=np.array([*Q[i],z[i]]),np.array([*Q[i+1],z[i+1]]); X=(b-a)/2; h=np.linalg.norm(X[:2])
@@ -82,7 +85,7 @@ for si,s in enumerate(WALL):
                 i=min(n-1,max(0,u+ver)); p=s.p[i]+s.n[i]*sg*o_; h=haus_ab(p,7)
                 if not bruch(i,3) and h>1.9 and not fehlt and frei(p,.8): break
             else: continue
-            g=min(1.62,.32*h+.35)*r.uniform(.86,1.08); stelle('linde',p,r.uniform(0,360),g,np.full(3,r.uniform(.86,1.10)),r.uniform(.92,1.12)); stamm_kol(p,.34*g)
+            g=min(1.62,.32*h+.35)*r.uniform(.86,1.08); stelle('linde',p,r.uniform(0,360),g,np.full(3,r.uniform(.86,1.10)),r.uniform(.92,1.12),z=float(hz([p[0]],[p[1]])[0])-.10); stamm_kol(p,.34*g)
     for u in range(9,n-10,18):
         r=rng(f'bank{si}_{u}'); sg=1 if (u//18)%2 else -1; p=s.p[u]+s.n[u]*sg*2.55
         if bruch(u,4): continue

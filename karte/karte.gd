@@ -18,6 +18,10 @@ func _ready() -> void:
 	stadt.set_script(load("res://karte/skripte/stadt.gd"))
 	add_child(stadt)
 	stadt.sofort(START, 130.0)
+	var umland := Node3D.new()
+	umland.set_script(load("res://karte/skripte/umland.gd"))
+	umland.stadt = stadt
+	add_child(umland)
 	var markt := (load("res://karte/stadt/markt.glb") as PackedScene).instantiate()
 	add_child(markt)
 	markt.position = Vector3(47.3, 0.05, 5.2)

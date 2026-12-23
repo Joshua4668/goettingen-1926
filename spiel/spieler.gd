@@ -50,7 +50,7 @@ func _ready() -> void:
 	kamera = Camera3D.new()
 	kamera.fov = 68.0
 	kamera.near = 0.06
-	kamera.far = 400.0
+	kamera.far = 6000.0  # bis zum Hainberg, siehe karte/skripte/umland.gd
 	arm.add_child(kamera)
 	kamera.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
