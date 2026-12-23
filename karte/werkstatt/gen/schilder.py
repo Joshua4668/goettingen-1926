@@ -1,7 +1,7 @@
 import json,re,numpy as np,cv2,math
 from PIL import Image,ImageDraw,ImageFont
-g=json.load(open('/home/claude/recherche/grafiken.json')); S=4096; A=Image.new('RGB',(S,S),(120,110,95)); D=ImageDraw.Draw(A); IX={}
-F=lambda k,s:ImageFont.truetype(f'/home/claude/fonts/{k}.ttf',s)
+g=json.load(open('../recherche/grafiken.json')); S=4096; A=Image.new('RGB',(S,S),(120,110,95)); D=ImageDraw.Draw(A); IX={}
+F=lambda k,s:ImageFont.truetype(f'../fonts/{k}.ttf',s)
 C=lambda c:tuple(int(v) for v in c)
 def text(t,k,cx,cy,w,h,fill,dr=D,kontur=None):
     s=int(h*1.3)

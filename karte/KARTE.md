@@ -24,7 +24,8 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 - `stadt/module.glb`: Bauteile, `stadt/markt.glb`: Rathaus, Brunnen, Marktstände
 - `stadt/stadt.json`: Kachelliste, Straßen, Grenze. `stadt/wege.json`: Gehwege. `stadt/orte.json`: bekannte Orte
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `karte.gd`: Licht und Himmel in `ZEITEN`
-- `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`
+- `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
+  nur ansehen, was sich ändern würde: `bash karte/werkstatt/bauen.sh alles probe`. Braucht Python 3.13, den Rest holt das Skript selbst
 
 ## Malstil
 Abgeleitet aus Bildern und Vorträgen zu Sea of Thieves, nichts daraus übernommen: krumme,
