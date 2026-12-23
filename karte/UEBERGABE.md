@@ -1,12 +1,11 @@
 # Übergabe: Wall, Altstadtrand und Umland
 
-Stand 23.12.2026, Branch `joshua/karte-aussenbezirke`. Für die Session, die hier weitermacht. Wie die Karte gebaut wird, steht in
+Stand 24.12.2026, entstanden auf dem Branch `joshua/karte-aussenbezirke`. Für die Session, die hier weitermacht. Wie die Karte gebaut wird, steht in
 `karte/KARTE.md` (Abschnitt „Wall, Rand und Umland“), die Regeln in `CLAUDE.md`. Diese Datei löschen, sobald alles unten erledigt ist.
 
 ## Wo wir stehen
 
-Fertig, neu gebaut, geprüft und gepusht. `main` ist bis `d0fa9c6` eingearbeitet (Fassaden, Balken, Wände, Rennen mit zweimal W). **Noch nicht in `main`:**
-Das entscheidet Joshua, ein Pull Request ist noch nicht offen.
+Fertig, neu gebaut, geprüft und auf Joshuas Wunsch in `main` übernommen.
 
 - Wall als Spazierweg mit Lindenallee, Bänken, Laternen, Mauern, Brücken, Tunnelportalen und Gärten.
 - Am äußeren Fuß ist Schluss: Zäune, Hecken, Straßensperren, dahinter eine unsichtbare Wand.
