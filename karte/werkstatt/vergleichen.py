@@ -109,9 +109,10 @@ def main():
         paare += [(p, stadt.parent / 'umland' / p.name) for p in sorted((gen / 'umland_out').iterdir())]
         plan = [{k['n']: k['m'] for k in lesen(p)['kacheln']} for p in (aus / 'stadt.json', stadt / 'stadt.json')]
         innen = stadt.parent / 'innen'; paare += [(p, innen / p.name) for p in sorted((aus / 'innen').iterdir())]   # begehbare Häuser
-        for i, p in enumerate((aus / 'innen' / 'haeuser.json', innen / 'haeuser.json')): plan[i].update({n: h['m'] for n, h in lesen(p).items()} if p.exists() else {})
+        for i, p in enumerate((aus / 'innen' / 'haeuser.json', innen / 'haeuser.json')): plan[i].update({n: [[f'{t} in Raum {r}', k] for t, k, *r in h['m']] for n, h in lesen(p).items()} if p.exists() else {})
         for p in sorted(p for e in ('*.glb', '*.bin') for p in (stadt / 'kacheln').glob(e) if not (aus / 'kacheln' / p.name).exists()):
             print(f'  {p.name}: gibt es im Neubau nicht mehr, bitte von Hand löschen')
+        for p in sorted(p for e in ('D*.glb', 'D*.bin') for p in innen.glob(e) if not (aus / 'innen' / p.name).exists()): print(f'  innen/{p.name}: Haus ist nicht mehr begehbar, bitte von Hand löschen')
     bytegleich = gerundet = 0; anders = []
     for neu, alt in paare:
         if not alt.exists(): anders.append((neu, alt, ['neu'])); continue

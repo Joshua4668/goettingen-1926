@@ -36,16 +36,23 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 
 ## Begehbare Häuser
 
-Bisher ein Probehaus, Kornmarkt Ecke Rote Straße. Die Liste steht in `BEGEHBAR` in `werkstatt/geo_in/innen.py`, danach die Kacheln neu bauen.
+ANZAHL Häuser im Umkreis von 200 m um das Gänseliesel. Die Liste steht in `werkstatt/geo_in/begehbar.json`, danach die Kacheln neu bauen. Hat ein
+Gebäude mehrere Teile, hängt die Nummer des Teils am Namen.
 
-- **Werkstatt:** `innen.py` legt je Geschoss Flur, Treppe und vier Räume fest, schneidet Haustüren und Fenster in Wand und Kollision, verteilt die Möbel und
-  rechnet einen Laufweg durch alle Räume aus. Steht im Protokoll „NICHT ERREICHBAR“, ist ein Raum zugestellt. Fenster, hinter denen eine Innenwand liegt,
-  bleiben gemalt. Die Möbel entstehen in `gen/innenmod.py`.
-- **Spiel:** `skripte/innen.gd` lädt ein Haus ab 36 m Abstand und tauscht dabei gemalte Scheiben gegen klare (`shader/scheibe.gdshader`), das Türblatt gegen
-  eines zum Öffnen und schneidet Gauben unter dem Dach ab. Zimmerlampen leuchten nur auf Render-Ebene 2, sonst schienen sie durch die Wand auf die Straße.
-- **Prüfung:** `Godot --headless --fixed-fps 60 --path . res://tests/innen.tscn` geht durch jede Haustür, alle Räume und alle Treppen, läuft auch bei `pruefen.sh lauf` mit.
-- **Leistung:** Ein Haus kostet 3 bis 6 FPS und 200 bis 450 Zeichenaufrufe (RTX 4070 Laptop, 1080p). Bevor viele Häuser dazukommen, die Möbel je Haus
-  zu wenigen Netzen zusammenfassen.
+- **Werkstatt:** `innen.py` sucht je Haus einen Grundriss: entweder Flur mit Treppe hinter der Haustür oder vorn Laden und Stuben über die ganze Breite,
+  dahinter Treppe und Zimmer. Danach schneidet es Haustüren und Fenster in Wand und Kollision, stellt Möbel auf und rechnet einen Laufweg durch alle Räume aus.
+  Passt etwas nicht, versucht es bis zu drei andere Grundrisse. Hilft das nicht, bleibt das Haus zu und im Protokoll steht „UNGEEIGNET“ mit dem Grund.
+  Fenster, hinter denen eine Innenwand liegt, bleiben gemalt.
+- **Möbel:** wenige und schlichte, viel freier Boden (`gen/innenmod.py`): Bett (zwei nebeneinander sind ein Doppelbett), Schrank, Kommode, Tisch, Stuhl, Sofa, Herd,
+  Wanduhr, drei Bilder, Lampe und Vorhang. Tapete, Stoff- und Holzfarbe und die Anordnung wechseln je Haus.
+- **Spiel:** `skripte/innen.gd` lädt ein Haus ab 30 m Abstand unsichtbar, einen Raum je Bild. Gezeichnet wird nur, was man sehen kann: von der Straße Räume, in die
+  man durch ein Fenster schaut, das näher als 18 m ist, im Haus das eigene Stockwerk und die Treppe. Genau dort beginnt die gemalte Scheibe klar zu werden
+  (`KLAR` in `innen.gd` und `gemalt_ab` in `shader/scheibe.gdshader` müssen gleich sein), deshalb springt nichts ins Bild. Schaufenster gehen genauso.
+  Gauben und Schornsteine schneidet das Spiel erst unter dem Dach ab, wenn man das Haus betritt. Zimmerlampen leuchten nur auf Render-Ebene 2, sonst schienen
+  sie durch die Wand auf die Straße. Möbel werfen keine Schatten.
+- **Prüfung:** `tests/innen.gd` geht in jedem Haus durch jede Haustür, alle Räume und alle Treppen, läuft auch bei `pruefen.sh lauf` mit (dort in sechs Teilen
+  nebeneinander). Ein einzelnes Haus: `Godot --headless --fixed-fps 60 --path . res://tests/innen.tscn -- DENILD5500003DjQn10`.
+- **Leistung:** LEISTUNG
 
 ## Wall, Rand und Umland
 

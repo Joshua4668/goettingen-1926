@@ -205,7 +205,7 @@ func _blick() -> void:
 						continue
 					var hin := auge - Vector3(f[0], f[1], f[2])
 					var weit := hin.length()
-					var vorn := hin.x * f[3] + hin.z * f[4]
+					var vorn: float = hin.x * f[3] + hin.z * f[4]
 					if weit < KLAR + 0.8 and vorn > 0.0:
 						huelle = true
 						if vorn > FLACH * weit:

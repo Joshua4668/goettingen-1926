@@ -1,8 +1,8 @@
 extends Node
 ## Geht in jedes begehbare Haus: Haustür öffnen, durch alle Räume und alle Treppen hoch bis unters Dach.
 ## Der Weg kommt aus der Werkstatt (karte/innen/haeuser.json). Meldet, wo der Spieler hängen bleibt.
-
-const HOECHSTENS := 40
+## Mit zwei Zahlen dahinter läuft nur ein Teil der Häuser, zum Beispiel "-- 0 6" für den ersten von sechs Teilen.
+## Mit dem Namen eines Hauses läuft nur dieses.
 
 
 func _ready() -> void:
@@ -13,7 +13,12 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	var haeuser: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karte/innen/haeuser.json"))
 	var gut := 0
-	var namen := haeuser.keys().slice(0, HOECHSTENS)
+	var wahl := OS.get_cmdline_user_args()
+	var namen := haeuser.keys()
+	if wahl.size() == 2:
+		namen = range(int(wahl[0]), namen.size(), int(wahl[1])).map(func(i: int) -> String: return namen[i])
+	elif wahl.size() == 1:
+		namen = [wahl[0]]
 	for n in namen:
 		var weg: Array = haeuser[n].weg
 		var a := Vector3(weg[0][0], 0.0, weg[0][2])

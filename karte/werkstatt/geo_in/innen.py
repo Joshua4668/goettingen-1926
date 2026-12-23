@@ -24,8 +24,8 @@ def um_tueren(F,u0,z0,u1,z1,b):
     g=LineString([(min(u0,u1),0),(max(u0,u1),0)]).difference(unary_union([box(p,-1,q,1) for p,q in t])); return [(l.bounds[0],l.bounds[2]) for l in getattr(g,'geoms',[g]) if l.length>.1]
 
 class Haus:
-    def __init__(s,T,F):
-        s.T,s.F=T,F; s.o,s.e1,s.e2=F.o.copy(),F.d.copy(),-F.n.copy(); s.netz=collections.defaultdict(list); s.kol=[]; s.teile=collections.defaultdict(list); s.r=rng(T['nr']+'innen'); s.raeume=[]; s.lampen=[]; s.tueren=[]; s.scheiben=[]; s.g=-1   # g: Nummer des Raums, zu dem neue Bauteile gehören, -1 Treppe
+    def __init__(s,T,F,anlauf=0):
+        s.T,s.F,s.anlauf=T,F,anlauf; s.o,s.e1,s.e2=F.o.copy(),F.d.copy(),-F.n.copy(); s.netz=collections.defaultdict(list); s.kol=[]; s.teile=collections.defaultdict(list); s.r=rng(T['nr']+'innen'+(str(anlauf) if anlauf else '')); s.raeume=[]; s.lampen=[]; s.tueren=[]; s.scheiben=[]; s.g=-1   # g: Nummer des Raums, zu dem neue Bauteile gehören, -1 Treppe
     def w(s,p):
         p=np.asarray(p,float).reshape(-1,3); return s.o+p[:,:1]*s.e1+p[:,1:2]*s.e2+p[:,2:]*UP
     def v(s,p): p=np.asarray(p,float).reshape(-1,3); return p[:,:1]*s.e1+p[:,1:2]*s.e2+p[:,2:]*UP
@@ -60,9 +60,11 @@ def teilung(lo,hi,sperren,gross,sonst=True):
     n=max(1,math.ceil((hi-lo)/gross-.05)); q=[luecke(lo+(hi-lo)*i/n,lo+(hi-lo)*i/n-.8,lo+(hi-lo)*i/n+.8,sperren,sonst=sonst) for i in range(1,n)]; return [x for x in q if x is not None]
 class Plan:
     """Räume eines Hauses. vorn: Türen und Fenster in Front und Rückwand (a von, a bis, in der Front?), seite: links und rechts (b von, b bis, rechts?)"""
-    def __init__(s,W,D,oeff,zf,dachhoehe,r):
-        s.W,s.D,s.zf,s.dh,s.r=W,D,zf,dachhoehe,r; s.vorn=[(o['a']-o['hb'],o['a']+o['hb'],o['b']<D/2,o['typ']) for o in oeff if abs(o['n'][1])>.9]; s.seite=[(o['b']-o['hb'],o['b']+o['hb'],o['a']>W/2) for o in oeff if abs(o['n'][0])>.9]
+    def __init__(s,W,D,I,oeff,zf,dachhoehe,r):
+        s.W,s.D,s.I,s.zf,s.dh,s.r=W,D,I,zf,dachhoehe,r; s.vorn=[(o['a']-o['hb'],o['a']+o['hb'],o['b']<D/2,o['typ']) for o in oeff if abs(o['n'][1])>.9]; s.seite=[(o['b']-o['hb'],o['b']+o['hb'],o['a']>W/2) for o in oeff if abs(o['n'][0])>.9]
         s.ad=next(o['a'] for o in oeff if o['typ']=='tuer' and o['haupt']); s.laden=any(o['typ']=='auslage' for o in oeff); s.A0=DICKE-HALB   # A0: die Flurwand fällt mit der Außenwand zusammen
+        quer=lambda i,p,q:(lambda b:(b[i],b[i+2]) if len(b) and b[2]>b[0]-1 else (9e9,-9e9))(I.intersection(LineString([p,q])).bounds)   # schiefe Außenwände: wie weit reicht das Haus innen in dieser Tiefe und an dieser Stelle?
+        s.ya=np.arange(DICKE+.02,D-DICKE,.1); s.xr=np.nan_to_num(np.array([quer(0,(-1,b),(W+1,b)) for b in s.ya]),nan=0); s.xa=np.arange(DICKE+.02,W-DICKE,.1); s.yr=np.nan_to_num(np.array([quer(1,(a,-1),(a,D+1)) for a in s.xa]),nan=0)
         s.platz=sum(dachhoehe(a,b)-zf[-1]>1.95 for a in np.arange(.6,W-.5,.4) for b in np.arange(.6,D-.5,.4))*.16>7   # lohnt sich der Dachboden?
     def kopffrei(s,x0,x1,bs):
         """Reicht die Höhe unterm Dach für den letzten Treppenlauf? Gibt die Seite des Austritts zurück (False rechts, True links) oder None"""
@@ -71,14 +73,27 @@ class Plan:
         for sp in(False,True):
             re_=x0+HALB+wf/2 if sp else x1-HALB-wf/2
             if all(s.dh(re_+e,b)-z>1.93 for e in(-.3,.3) for b,z in((bs-.75,z1),(bs-.3,z1),(bs,z1),((bs+bp)/2,(m+z1)/2),(bp+.4,m))): return sp
+    def links(s,b0,b1): return float(s.xr[(s.ya>b0-.1)&(s.ya<b1+.1),0].max(initial=DICKE))-HALB
+    def rechts(s,b0,b1): return float(s.xr[(s.ya>b0-.1)&(s.ya<b1+.1),1].min(initial=s.W-DICKE))+HALB
+    def hinten(s,x0,x1): return float(s.yr[(s.xa>x0-.1)&(s.xa<x1+.1),1].min(initial=s.D-DICKE))+DICKE
     def lauf(s,lo,x0,x1,ziel):
         """Tiefe, in der die Treppe beginnt: hinter ihr bleibt entweder ein Raumstreifen oder sie steht an der Rückwand"""
-        ende=s.D-DICKE-LAUF
+        D=s.hinten(x0,x1); ende=D-DICKE-LAUF
         if ende<lo-.001: return None
-        k=[b for b in np.arange(lo,ende,.05) if s.D-DICKE-(b+LAUF)>=1.35]+[ende]; g=[(abs(b-ziel)+(0 if q is not None else 9),b,q) for b in k for q in[s.kopffrei(x0,x1,b)]]; _,b,q=min(g,key=lambda x:x[0]); return b,q
-    def seiten(s,x0,x1,y0,be):
+        k=[b for b in np.arange(lo,ende,.05) if D-DICKE-(b+LAUF)>=1.45]+[ende]; g=[(abs(b-ziel)+(0 if q is not None else 9),b,q) for b in k for q in[s.kopffrei(x0,x1,b)]]; _,b,q=min(g,key=lambda x:x[0]); return b,q
+    def stelle(s,links,rechts,x0,x1,y0,lo,ziel):
+        """Treppe an diese Stelle legen. links, rechts: liegen dort Zimmer? Sonst steht sie an der Außenwand, auch an einer schiefen"""
+        b1=min(ziel+LAUF,s.D-DICKE)
+        for _ in range(2):
+            if not links: x0=s.links(y0,b1); x1=max(x1,x0+2.42) if rechts else x1
+            if not rechts: x1=s.rechts(y0,b1); x0=min(x0,x1-2.42) if links else x0
+            l=s.lauf(lo,x0,x1,ziel) if x1-x0>=2.36 else None
+            if l is None or b1>=l[0]+LAUF-.05: break
+            b1=l[0]+LAUF
+        return l and dict(x0=x0,x1=x1,bs=l[0],sp=l[1],be=l[0]+LAUF,streif=s.hinten(x0,x1)-DICKE-l[0]-LAUF>1.3,da=[q for q,z in(('L',links),('R',rechts)) if z])
+    def seiten(s,x0,x1,y0,be,da,streif):
         """Räume links und rechts der Treppe ab der Tiefe y0"""
-        W,D,h=s.W,s.D,HALB; Z={}; Tn=[]; da=[q for q in'LR' if (x0>s.A0+.01 if q=='L' else x1<W-s.A0-.01)]; streif=D-DICKE-be>1.2; innen_={}
+        W,D,h=s.W,s.D,HALB; Z={}; Tn=[]; innen_={}; l_,r_x=(x0+h if 'L' in da else 0),(x1-h if 'R' in da else W)
         if len(da)==2 and s.r.random()<.5: da=da[::-1]
         for i,q in enumerate(da):
             fen=[(a,b) for a,b,g in s.seite if g==(q=='R')]; lo,hi=(DICKE,x0-h) if q=='L' else (x1+h,W-DICKE); sp=teilung(lo,hi,[v[:2] for v in s.vorn],6.4); kan=[lo]+sp+[hi]; kan=kan[::-1] if q=='L' else kan
@@ -89,7 +104,7 @@ class Plan:
             for r_,(b0,b1) in enumerate(reihe):
                 for c_,(a,e) in enumerate(zip(kan,kan[1:])):
                     p,u=min(a,e),max(a,e); p=0 if p<=DICKE+.01 else p if p in(lo,hi) else p+h; u=W if u>=W-DICKE-.01 else u if u in(lo,hi) else u-h; g=RE(p,b0,u,b1)
-                    if i==0 and c_==0 and streif and b1-max(b0,be+2*h)>1.0: x_=x0 if q=='L' else x1; g=unary_union([g,RE(x0+h,max(b0,be+2*h),x1-h,b1),RE(x_-h-.01,max(b0,be+2*h),x_+h+.01,b1)])
+                    if i==0 and c_==0 and streif and b1-max(b0,be+2*h)>1.0: x_=x0 if q=='L' else x1; g=unary_union([g,RE(l_,max(b0,be+2*h),r_x,b1),RE(x_-h-.01,max(b0,be+2*h),x_+h+.01,b1)])
                     Z[f'{q}{c_}{r_}']=g
                     if c_: Tn.append((f'{q}{c_-1}{r_}',f'{q}{c_}{r_}',(a,b1-1.0 if r_==0 and y0==0 and len(reihe)>1 else b0+1.0 if b0>0 else (b0+b1)/2),0))
                 if r_: Tn.append((f'{q}0{r_-1}',f'{q}0{r_}',((x0-h-.82) if q=='L' else (x1+h+.82),b0-h),1))
@@ -106,11 +121,11 @@ class Plan:
                 k.append((abs((x0+x1)/2-ad)*.4+2*abs(x1-x0-2.42)+sum(1.5*(.6+e-p) for q in(x0,x1) if q not in(A0,W-A0) for p,e,*_ in s.vorn if p-.10<q<e+.10),x0,x1))
         aus=None
         for c,x0,x1 in sorted(k)[:12]:
-            l=s.lauf(1.9,x0,x1,D/2-LAUF/2-.15)
-            if l and (aus is None or c+(l[1] is None)*3<aus[0]): aus=(c+(l[1] is None)*3,x0,x1,*l)
+            t=s.stelle(x0>A0+.01,x1<W-A0-.01,x0,x1,0,1.9,D/2-LAUF/2-.15)
+            if t and t['x0']<ad-.55 and t['x1']>ad+.55 and (aus is None or c+(t['sp'] is None)*3<aus[0]): aus=(c+(t['sp'] is None)*3,t)
         if aus is None: return None
         def bauen():
-            c,x0,x1,bs,sp=aus; be=bs+LAUF; Z,Tn=s.seiten(x0,x1,0,be); bt=min(1.3,bs-.6); Z['flur']=RE(x0+h,0,x1-h,be if D-DICKE-be>1.2 else D); Tn=[('flur',q+'00',(x0 if q=='L' else x1,bt),0) for q in'LR' if q+'00' in Z]+Tn; return dict(x0=x0+h,x1=x1-h,bs=bs,be=be,sp=bool(sp),dach=sp is not None),[(Z,Tn)]*(len(s.zf)-1)
+            t=aus[1]; x0,x1,bs,be,da=(t[q] for q in('x0','x1','bs','be','da')); Z,Tn=s.seiten(x0,x1,0,be,da,t['streif']); bt=min(1.3,bs-.6); Z['flur']=RE(x0+h,0,x1-h,be); Tn=[('flur',q+'00',(x0 if q=='L' else x1,bt),0) for q in'LR' if q+'00' in Z]+Tn; return dict(x0=x0+h,x1=x1-h,bs=bs,be=be,sp=bool(t['sp']),dach=t['sp'] is not None),[(Z,Tn)]*(len(s.zf)-1)
         return aus[0],bauen
     def laden_vorn(s):
         """Vorn Räume über die ganze Breite (unten der Laden), dahinter Treppe und Zimmer"""
@@ -120,13 +135,13 @@ class Plan:
         for c,x0,x1 in k:
             rest=max(x0-A0,W-A0-x1)
             if rest<1.96: continue
-            l=s.lauf(yv+h+1.12,x0,x1,yv+h+1.12); c+=s.r.random()*.5+.3*sum(1 for a,e,g in s.seite if (x0==A0 and not g or x1==W-A0 and g) and e>yv)
-            if l and (aus is None or c+(l[1] is None)*3<aus[0]): aus=(c+(l[1] is None)*3,x0,x1,*l)
+            t=s.stelle(x0>A0+.01,x1<W-A0-.01,x0,x1,yv+h,yv+h+1.12,yv+h+1.12); c+=s.r.random()*.5+.3*sum(1 for a,e,g in s.seite if (x0==A0 and not g or x1==W-A0 and g) and e>yv)
+            if t and (aus is None or c+(t['sp'] is None)*3<aus[0]): aus=(c+(t['sp'] is None)*3,t)
         if aus is None: return None
         def bauen():
-            c,x0,x1,bs,sp=aus; be=bs+LAUF; Z0,T0=s.seiten(x0,x1,yv+h,be); T0=[('flur',next(k for k in(q+'00',) if k in Z0),(x0 if q=='L' else x1,yv+h+.58),0) for q in'LR' if q+'00' in Z0]+T0; ge=[]
+            t_=aus[1]; x0,x1,bs,be,da,sp=(t_[q] for q in('x0','x1','bs','be','da','sp')); Z0,T0=s.seiten(x0,x1,yv+h,be,da,t_['streif']); T0=[('flur',next(k for k in(q+'00',) if k in Z0),(x0 if q=='L' else x1,yv+h+.58),0) for q in'LR' if q+'00' in Z0]+T0; ge=[]
             for i in range(len(s.zf)-1):
-                Z,Tn=dict(Z0),list(T0); Z['flur']=RE(x0+h,yv+h,x1-h,be if D-DICKE-be>1.2 else D); v=teilung(DICKE,W-DICKE,[q[:2] for q in s.vorn if q[2]],10. if i==0 and s.laden else 6.4,sonst=i>0); kan=[0]+v+[W]
+                Z,Tn=dict(Z0),list(T0); Z['flur']=RE(x0+h,yv+h,x1-h,be); v=teilung(DICKE,W-DICKE,[q[:2] for q in s.vorn if q[2]],10. if i==0 and s.laden else 6.4,sonst=i>0); kan=[0]+v+[W]
                 for j,(a,e) in enumerate(zip(kan,kan[1:])):
                     Z[f'V{j}']=RE(a+(h if j else 0),0,e-(h if j<len(v) else 0),yv-h)
                     if j: Tn.append((f'V{j-1}',f'V{j}',(a,yv-1.05),0))
@@ -135,10 +150,10 @@ class Plan:
                 _,j,x=min(t); Tn.insert(0,('flur',f'V{j}',(x,yv),1)); ge.append((Z,Tn))
             return dict(x0=x0+h,x1=x1-h,bs=bs,be=be,sp=bool(sp),dach=sp is not None),ge
         return aus[0]+(-2 if s.laden else .4),bauen
-    def bauen(s):
+    def bauen(s,anlauf):
         k=[q for q in(s.flur_vorn(),s.laden_vorn()) if q]
         if not k: raise Ungeeignet('kein Platz für Flur und Treppe')
-        return min(k,key=lambda q:q[0])[1]()
+        return sorted(k,key=lambda q:q[0])[anlauf%len(k)][1]()
 
 def rollen(rs,i,r):
     """Wozu die Räume eines Geschosses dienen: vorn Laden oder Stube, hinten die Küche, der Rest Schlafzimmer und Kammern"""
@@ -150,11 +165,37 @@ def rollen(rs,i,r):
         for j,R in enumerate(l): R['art']='laden' if i==0 and R['schau'] and R['vorn'] else q[min(j,3)]
 
 def haus_innen(T,offen,spaet):
+    """Bis zu vier Anläufe mit anderem Grundriss, bis jede Tür passt und jeder Raum erreichbar ist. Sonst bleibt das Haus zu."""
+    laengen=lambda D:{k:{t:len(l) for t,l in v.items()} for k,v in D.items()}; ks,ki,kk,ko,st=laengen(S),laengen(INS),laengen({0:KOL})[0],len(INNENRAUM),dict(stat)
+    for anlauf in range(4):
+        try:
+            _innen(T,offen,spaet,anlauf); f=INNENRAUM[-1].fehlt
+            if not f: return
+            grund=f'Raum nicht erreichbar {f[:3]}'
+        except Ungeeignet as e: grund=str(e)
+        for D,alt in((S,ks),(INS,ki)):
+            for k in list(D):
+                if k not in alt: del D[k]; continue
+                for t in list(D[k]):
+                    if t not in alt[k]: del D[k][t]
+                    else: del D[k][t][alt[k][t]:]
+        for k in list(KOL):
+            if k not in kk: del KOL[k]
+            else: del KOL[k][kk[k]:]
+        del INNENRAUM[ko:]; stat.clear(); stat.update(st)
+        if anlauf==0 and not grund.startswith(('Tür','Raum','Haustür')): break
+    print('UNGEEIGNET',T['nr'],grund)
+    for F,typ,u,z,b,h,c,y,t in offen: ins(F.k,typ,F.d*b,-F.n,UP*h,F.p(u,z,y,z+.05),lin(c))
+    for art,*a in spaet:
+        if art=='flaeche': flaeche(*a[:5],*a[5])
+        else: kollision(*a)
+
+def _innen(T,offen,spaet,anlauf):
     global DH
     tuer=[r for r in offen if r[1]=='tuer']
     if not tuer: raise Ungeeignet('keine einfache Haustür')
     laenge=lambda F:max((a[5].bounds[2] for a in spaet if a[0]=='flaeche' and a[2] is F.o),default=0)
-    F0=max((r[0] for r in tuer),key=lambda F:laenge(F)-(20 if F.strd>12 else 0)); H=Haus(T,F0); grund=lambda:max(teile(Polygon([H.l((*p,0))[:2] for p in T['fp'].exterior.coords]).buffer(0).simplify(.05)),key=lambda q:q.area); fp=grund(); H.o=H.w((*fp.bounds[:2],0))[0]; fp=grund(); _,_,W,D=fp.bounds; H.innen=I=fp.buffer(-DICKE,join_style=2)
+    F0=max((r[0] for r in tuer),key=lambda F:laenge(F)-(20 if F.strd>12 else 0)); H=Haus(T,F0,anlauf); grund=lambda:max(teile(Polygon([H.l((*p,0))[:2] for p in T['fp'].exterior.coords]).buffer(0).simplify(.05)),key=lambda q:q.area); fp=grund(); H.o=H.w((*fp.bounds[:2],0))[0]; fp=grund(); _,_,W,D=fp.bounds; H.innen=I=fp.buffer(-DICKE,join_style=2)
     if I.geom_type!='Polygon' or min(W,D)<6.3: raise Ungeeignet('zu schmal')
     # ---------- Höhen: Fußboden je Geschoss, Decke darunter 26 cm tiefer
     g=np.concatenate([shapely.get_coordinates(shapely.line_interpolate_point(fp.exterior,np.linspace(0,1,60),normalized=True)),np.array(fp.buffer(-1).exterior.coords)]); m=H.w(np.c_[g,np.zeros(len(g))]); zf=[max(.15,float((hz(m[:,0],m[:,1])-H.o[2]).max())+.03)]+[z+.06 for z in F0.Z]
@@ -169,9 +210,10 @@ def haus_innen(T,offen,spaet):
         p=H.l(F.o+F.d*u+UP*z); n=np.array([F.n@H.e1,F.n@H.e2]); hb,z0,z1,rahm,schei=OEFF[typ]; z0,z1=z0*h,z1*h; oeff.append(dict(i=i,F=F,typ=typ,u=u,z=z,breite=b,h_=h,c=c,y=y,a=p[0],b=p[1],n=n,hb=hb*b,z0=p[2]+z0,z1=p[2]+z1,fz0=z+z0,fz1=z+z1,haupt=typ=='tuer' and F is F0,rahm=rahm,schei=schei,auf=False))
     erste=min((o for o in oeff if o['haupt']),key=lambda o:abs(o['a']-W/2))
     for o in oeff: o['haupt']=o is erste
-    tr,plan=Plan(W,D,oeff,zf,dachhoehe,H.r).bauen(); H.treppe=tr; loch=RE(tr['x0'],tr['bs'],tr['x1'],tr['be']); oben=len(zf)-1 if tr['dach'] else len(zf)-2; ng=len(zf)-2; H.oben=oben
+    tr,plan=Plan(W,D,I,oeff,zf,dachhoehe,H.r).bauen(anlauf); H.treppe=tr; loch=RE(tr['x0'],tr['bs'],tr['x1'],tr['be']); oben=len(zf)-1 if tr['dach'] else len(zf)-2; ng=len(zf)-2; H.oben=oben
+    if not I.buffer(.03).contains(RE(tr['x0'],tr['bs']-.8,tr['x1'],tr['be'])): raise Ungeeignet('Raum für die Treppe fehlt, Wand zu schief')
+    H.oben=oben   # oben: oberstes Geschoss, zu dem die Treppe führt
     if oben<1: raise Ungeeignet('nur Erdgeschoss')
-    #   # oben: oberstes Geschoss, zu dem die Treppe führt
     zd=[z-.26 for z in zf[1:]]; H.dach=[]; H.zug=[]   # Gauben, Zwerchhaus und Schornstein: innen.gd schneidet ab, was unter die Dachhaut reicht. Der Schornstein geht innen als Mauer weiter
     k0=kach(*T['fp'].centroid.coords[0])
     for k,v in INS.items() if tr['dach'] else ():
@@ -212,7 +254,7 @@ def haus_innen(T,offen,spaet):
                 if o['auf'] or o['n']@m>-.95: continue
                 e=np.array([o['a'],o['b']])-p; s_=e@t; ab_=-(e@m); tu=o['typ']=='tuer'
                 if not .02<ab_<.8 or s_-o['hb']<.05 or s_+o['hb']>L-.05 or not(-.35<z0-o['z0']<.62 if tu else o['z0']>z0-.2) or o['z1']>(hoch if not dg else dachhoehe(*(p+t*s_))-.05): continue
-                if tu and (R['i']>0 or o['z1']-z0<1.88): continue
+                if tu and (R['i']>0 or o['z1']-z0<1.84): continue
                 if R['name']=='flur' and not RE(tr['x0'],0,tr['x1'],tr['bs']-(.4 if tu else 0)).buffer(.05).contains(Point(p+t*s_)): continue   # am Treppenlauf bleibt das Fenster zu
                 if any(b_.intersects(box(s_-o['hb'],o['z0'],s_+o['hb'],o['z1'])) for b_ in K['loecher']): continue
                 o['auf']=True; o['raum']=R; o['kante']=K; o['s']=s_; K['loecher'].append(box(s_-o['hb'],max(o['z0'],z0-.05) if tu else o['z0'],s_+o['hb'],o['z1'])); (K['tueren'] if tu else K['fenster']).append((s_-o['hb'],s_+o['hb'],o['z0']-z0,o)); R['blick'].append((o['F'],o))
@@ -442,7 +484,6 @@ def wege(H,loch,zf,oben):
             while w[-1]!=start: w.append(v[w[-1]])
             l_=LineString([P_[c] for c in w[::-1]]+([P_[z]+[0,.001]] if len(w)<2 else [])).simplify(.05); H.weg+=[(x,y,zf[i]) for x,y in l_.coords]; start=z
         if i<oben: zp=(zf[i]+zf[i+1])/2; H.weg+=[(li,t['bs']-.45,zf[i]),(li,bp+.45,zp),(re_,bp+.45,zp),(re_,t['bs']-.45,zf[i+1])]; ort=np.array([re_,t['bs']-.45])
-    if H.fehlt: print('NICHT ERREICHBAR',H.T['nr'],H.fehlt)
 
 def innen_schreiben():
     """Je Haus eine .glb (Wände, Böden, Kollision) und eine .bin (Möbel nach Räumen), dazu haeuser.json. Alles bekommt denselben Verzug wie die Fassaden."""
