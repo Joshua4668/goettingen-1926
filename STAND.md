@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Fassaden prüfen und reparieren (Session A) | `joshua/fassaden-pruefung` |
+| | | |
 
 ## Zuletzt passiert
 
