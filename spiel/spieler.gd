@@ -3,6 +3,8 @@ extends CharacterBody3D
 
 const GEHEN := 2.6
 const RENNEN := 6.0
+## Höchstens so viele Millisekunden zwischen zwei Mal W, damit die Figur rennt
+const DOPPELT := 300
 const SPRUNG := 4.6
 const MAUS := 0.0022
 const ABSTAND := 3.4
@@ -17,6 +19,8 @@ var start := Vector3.ZERO
 var abstand := ABSTAND
 var schritt := 0.0
 var nur_schatten := false
+var rennt := false
+var letztes_w := -DOPPELT
 var schwerkraft: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -68,7 +72,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			abstand = minf(6.0, abstand + 0.3)
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_V:
+		if event.physical_keycode == KEY_W:
+			var jetzt := Time.get_ticks_msec()
+			rennt = jetzt - letztes_w < DOPPELT
+			letztes_w = jetzt
+		elif event.physical_keycode == KEY_V:
 			ego = not ego
 		elif event.physical_keycode == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -81,7 +89,10 @@ func _achse(minus: Key, plus: Key) -> float:
 func _physics_process(delta: float) -> void:
 	var eingabe := Vector3(_achse(KEY_A, KEY_D), 0.0, _achse(KEY_W, KEY_S))
 	var richtung := eingabe.normalized().rotated(Vector3.UP, kopf.rotation.y)
-	var tempo := RENNEN if Input.is_physical_key_pressed(KEY_SHIFT) else GEHEN
+	# Gerannt wird, bis W losgelassen wird
+	if not Input.is_physical_key_pressed(KEY_W):
+		rennt = false
+	var tempo := RENNEN if rennt else GEHEN
 	var ziel := richtung * tempo
 	var zug := 12.0 if is_on_floor() else 3.0
 	velocity.x = lerpf(velocity.x, ziel.x, 1.0 - exp(-zug * delta))

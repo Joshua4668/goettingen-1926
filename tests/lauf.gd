@@ -15,7 +15,6 @@ func _ready() -> void:
 	seed(1926)
 	ketten.shuffle()
 	var gut := 0
-	_taste(KEY_SHIFT, true)
 	for n in WEGE:
 		var weg: Array = ketten[n]
 		var a := Vector3(weg[0][0], 0.0, weg[0][2])
@@ -24,6 +23,9 @@ func _ready() -> void:
 		await get_tree().physics_frame
 		s.global_position = Vector3(a.x, welt.karte.boden(a.x, a.z) + 0.3, a.z)
 		s.velocity = Vector3.ZERO
+		# Zweimal W: rennen
+		_taste(KEY_W, true)
+		_taste(KEY_W, false)
 		_taste(KEY_W, true)
 		var i := 1
 		var steht := 0

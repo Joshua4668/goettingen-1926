@@ -24,4 +24,4 @@ p.y = karte.boden(p.x, p.z)
 
 ## Tasten
 
-WASD laufen, Shift rennen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, F3 FPS, Esc Maus.
+WASD laufen, zweimal schnell W (und halten) rennen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, F3 FPS, Esc Maus.
