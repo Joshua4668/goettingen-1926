@@ -1,0 +1,272 @@
+[
+{
+"name": "01_mittelwall_laengs",
+"von": [
+-441,
+128
+],
+"nach": [
+-420,
+165
+]
+},
+{
+"name": "02_mittelwall_aussen",
+"von": [
+-441,
+128
+],
+"nach": [
+-480,
+140
+],
+"ziel": 0
+},
+{
+"name": "03_mittelwall_innen",
+"von": [
+-441,
+128
+],
+"nach": [
+-400,
+110
+],
+"ziel": 0
+},
+{
+"name": "04_bahnhofswall_laengs",
+"von": [
+-335,
+-370
+],
+"nach": [
+-300,
+-398
+]
+},
+{
+"name": "05_bahnhofswall_aussen",
+"von": [
+-335,
+-370
+],
+"nach": [
+-370,
+-400
+],
+"ziel": 0
+},
+{
+"name": "06_honigwall_aussen",
+"von": [
+184,
+-573
+],
+"nach": [
+190,
+-615
+],
+"ziel": 0
+},
+{
+"name": "07_honigwall_laengs",
+"von": [
+359,
+-425
+],
+"nach": [
+375,
+-385
+]
+},
+{
+"name": "08_albaniwall_aussen",
+"von": [
+491,
+31
+],
+"nach": [
+520,
+60
+],
+"ziel": 0
+},
+{
+"name": "09_albaniwall_laengs",
+"von": [
+373,
+269
+],
+"nach": [
+372,
+220
+]
+},
+{
+"name": "10_bismarckwall_laengs",
+"von": [
+-224,
+307
+],
+"nach": [
+-190,
+325
+]
+},
+{
+"name": "11_weender_tor_nord",
+"von": [
+5,
+-545
+],
+"nach": [
+-10,
+-600
+]
+},
+{
+"name": "12_geismartor_sued",
+"von": [
+318,
+345
+],
+"nach": [
+330,
+400
+]
+},
+{
+"name": "13_groner_tor_west",
+"von": [
+-440,
+8
+],
+"nach": [
+-490,
+-10
+]
+},
+{
+"name": "14_allee_bahnhof",
+"von": [
+-420,
+-205
+],
+"nach": [
+-470,
+-215
+]
+},
+{
+"name": "15_albaniplatz_ost",
+"von": [
+480,
+-150
+],
+"nach": [
+540,
+-140
+]
+},
+{
+"name": "16_gauss_weber_park",
+"von": [
+217,
+335
+],
+"nach": [
+217,
+380
+]
+},
+{
+"name": "17_wohngasse_west",
+"von": [
+-400,
+-40
+],
+"nach": [
+-400,
+-100
+]
+},
+{
+"name": "18_turmstrasse",
+"von": [
+20,
+275
+],
+"nach": [
+80,
+272
+]
+},
+{
+"name": "19_wendenstrasse",
+"von": [
+-60,
+-430
+],
+"nach": [
+-100,
+-440
+]
+},
+{
+"name": "20_innen_am_nordwall",
+"von": [
+150,
+-520
+],
+"nach": [
+120,
+-500
+]
+},
+{
+"name": "30_luft_sued",
+"von": [
+60,
+620
+],
+"nach": [
+60,
+300
+],
+"frei": true,
+"auge": 130,
+"ziel": 0,
+"umkreis": 900
+},
+{
+"name": "31_luft_west",
+"von": [
+-700,
+0
+],
+"nach": [
+-300,
+-20
+],
+"frei": true,
+"auge": 110,
+"ziel": 0,
+"umkreis": 900
+},
+{
+"name": "32_luft_ost",
+"von": [
+760,
+-60
+],
+"nach": [
+400,
+-60
+],
+"frei": true,
+"auge": 120,
+"ziel": 0,
+"umkreis": 900
+}
+]
