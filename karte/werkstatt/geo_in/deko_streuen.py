@@ -1,6 +1,7 @@
 # Straßenleben: Gruppen, Szenen, Zunftzeichen, Leinen, Rauch, Tiere (Regeln: recherche/deko.json)
-import zlib
-DK=np.random.default_rng(1926); DZ=collections.Counter(); LETZT=collections.defaultdict(list)
+# Zufall örtlich halten: Jede Fassade, jeder Baum, jeder Platz und jeder Gehweg hat eine eigene Folge DK=rng(Schlüssel).
+# Keine stadtweiten Folgen, Zähler oder Obergrenzen, sonst verschiebt eine Änderung an einem Haus das Straßenleben überall.
+DZ=collections.Counter(); LETZT=collections.defaultdict(list)
 def fern(typ,p,m):   # gleiche Vorlage nicht zweimal in m Metern
     if any(abs(p[0]-q[0])<m and abs(p[1]-q[1])<m and math.hypot(p[0]-q[0],p[1]-q[1])<m for q in LETZT[typ]): return False
     LETZT[typ].append((float(p[0]),float(p[1]))); return True
@@ -22,7 +23,7 @@ def kasten_kol(p,d,n,b,t,h):
     z=boden_(p); q=[np.array([*(p[:2]+d[:2]*sx*b/2+n[:2]*sy*t/2),0]) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]
     for i in range(4): a_,b_=q[i],q[(i+1)%4]; u_,o_=UP*(z-.2),UP*(z+h); KOL[kach(p[0],p[1])].append(np.array([a_+u_,b_+u_,b_+o_,a_+u_,b_+o_,a_+o_]))
 BAUMP=[]; 
-for k_ in list(INS): BAUMP+=[a[9:12] for a in INS[k_]['baum']]
+for k_ in sorted(INS): BAUMP+=[a[9:12] for a in INS[k_]['baum']]
 BT=STRtree([Point(p[:2]) for p in BAUMP]) if BAUMP else None
 def baumfrei(p,r): return BT is None or len(BT.query(Point(p[:2]).buffer(r)))==0
 # (typ, x, y, rot, z)   breite, höhe vor Schaufenster ok
@@ -47,28 +48,33 @@ GW={ # vor Wohnhäusern und in Gassen
  'leiter':(2.0,0,[('leiter',0,.06,0,0),('eimer',.55,.40,0,0),('kisten',-.80,.42,9,0)]),
  'karre':(3.0,0,[('bollerwagen',-.25,.62,14,0),('saecke',.95,.34,-9,0)]),
  'kannen':(2.0,0,[('milchkannen',-.1,.42,0,0),('eimer',.60,.34,0,0)])}
-KATZ=0
 def gruppe(F,u,name,G,sp,extra=True):
-    global KATZ
     b,_,T=G[name]; s=float(DK.uniform(.94,1.06))
     for t,x,y,rot,z in T: leg(t,F.p(u+sp*x*s,0,y),F.d,F.n,sp*rot+float(DK.normal(0,2.5)),s if z==0 else s,z=z*s if z else None)
-    if extra and KATZ<110 and DK.random()<.14: KATZ+=1; leg('katze_rot' if DK.random()<.5 else 'katze_grau',F.p(u-sp*(b/2+.15),0,.45),F.d,F.n,float(DK.uniform(-60,60)))
+    if extra and DK.random()<.08: leg('katze_rot' if DK.random()<.5 else 'katze_grau',F.p(u-sp*(b/2+.15),0,.45),F.d,F.n,float(DK.uniform(-60,60)))
 ZUNFT=['z_brezel','z_stiefel','z_schluessel','z_buch','z_traube','z_schere','z_uhr','z_schild','z_schild']; ZS={'Bäck':'z_brezel','Schuh':'z_stiefel','Buch':'z_buch','Wein':'z_traube','Uhr':'z_uhr','Schneid':'z_schere','Tuch':'z_schere','Eisen':'z_schluessel','Schloss':'z_schluessel','Hut':'z_schild'}
 SZENE=collections.Counter()
 WEITSTR={'Weender Straße','Groner Straße','Barfüßerstraße','Rote Straße','Lange-Geismar-Straße','Kurze Straße','Johannisstraße','Prinzenstraße','Nikolaistraße','Theaterstraße','Neustadt','Papendiek','Jüdenstraße','Düstere Straße','Gotmarstraße','Paulinerstraße','Burgstraße'}
+# Feste Abschnitte von 80 m je Straße, höchstens eine Szene im vorderen Teil, die Art wechselt reihum. Ein bloßer
+# Mindestabstand würde wie Dominosteine wirken: Fällt eine Szene weg, rücken alle folgenden nach.
+ABSCHN={}; BELEGT=set()
+for n_ in sorted(WEITSTR):
+    q=[c for a,l in NAMSTR if a==n_ for c in l.coords]
+    if q: q=np.array(q)[:,:2]; e=np.ptp(q,axis=0); a=int(e[1]>e[0]); ABSCHN[n_]=(a,float(q[:,a].min()),80*e[a]/math.hypot(*e),zlib.crc32(n_.encode())%4)
 def szene(F,u,tf):
     m=F.p(u,0); n_=F.sn
-    if tf<8.2 or n_ not in WEITSTR or not baumfrei(F.p(u,0,2.6),3.0) or any(not fern('szene',m,48) for _ in (0,)): return
-    w_=['baecker','kohle','umzug','buch'][SZENE['alle']%4]; SZENE['alle']+=1; SZENE[w_]+=1; p=lambda x,y:F.p(u+x,0,y)
+    if n_ not in ABSCHN: return
+    a,x0,L,v=ABSCHN[n_]; nr,rest=divmod((float(m[a])-x0)/L,1)
+    if rest>.6 or (n_,nr) in BELEGT or tf<8.2 or not baumfrei(F.p(u,0,2.6),3.0) or not fern('szene',m,20): return
+    BELEGT.add((n_,nr)); w_=['baecker','kohle','umzug','buch'][int(nr+v)%4]; SZENE['alle']+=1; SZENE[w_]+=1; p=lambda x,y:F.p(u+x,0,y)
     if w_=='baecker': leg('baeckerkarren',p(-.6,2.35),F.d,F.n,6); leg('klapptafel',p(1.6,2.3),F.d,F.n,-14); leg('brotkorb',p(.55,2.35),F.d,F.n,12); person('arbeiter',p(-1.7,1.75),-F.d*0+F.n*.3+F.d); person('dame',p(-.75,1.45),F.n); kasten_kol(p(-.6,2.35),F.d,F.n,1.3,.9,1.3)
     if w_=='kohle': leg('pritschenwagen',p(0,2.95),F.d,F.n,2); leg('kohlensaecke',p(-.55,3.05),F.d,F.n,-6,z=.94); leg('kohlensaecke',p(.45,2.85),F.d,F.n,12,z=.94); leg('kohlenhaufen',p(-1.9,.60),F.d,F.n); leg('schaufel',p(-1.35,.08),F.d,F.n); person('arbeiter',p(-1.2,1.25),-F.d-F.n*.4); kasten_kol(p(0,2.95),F.d,F.n,2.9,1.7,1.4)
     if w_=='umzug': leg('leiterwagen',p(.2,2.7),F.d,F.n,-4); leg('truhe',p(.6,2.7),F.d,F.n,4,z=.81); leg('koffer',p(-.4,2.68),F.d,F.n,70,z=.81); leg('truhe',p(-1.6,.42),F.d,F.n,5); leg('buecherstapel',p(-1.7,.42),F.d,F.n,20,z=.56); leg('koffer',p(1.2,.36),F.d,F.n,-8); leg('stuhl',p(-2.5,.55),F.d,F.n,24); person('student',p(-.7,1.3),F.d*.6+F.n); kasten_kol(p(.2,2.7),F.d,F.n,2.6,1.3,1.5)
     if w_=='buch': leg('bollerwagen',p(.4,2.3),F.d,F.n,10); leg('buecherstapel',p(.4,2.3),F.d,F.n,25,z=.36); leg('klapptafel',p(-1.2,2.3),F.d,F.n,12); person('bart',p(.3,1.35),F.n)
 FASS=[x for x in WFR+WFP if x[1]>2.6]; FASS.sort(key=lambda x:(round(float(x[0].o[0]),2),round(float(x[0].o[1]),2)))
-FAH=0; BRIEF=0; LEI=0
 for F,w,he,ge in FASS:
     if MARKT.buffer(1).contains(Point(F.p(w/2,0,1)[:2])) and False: continue
-    haupt=F.sn in HAUPT; mitte=F.p(w/2,0); tf=freiraum(mitte,F.n); la=F.laden; kn=F.kn; q0=.12; tu=sorted(getattr(F,'tueren',[])); sch=getattr(F,'schau',[]); fe=getattr(F,'fen',[])
+    haupt=F.sn in HAUPT; mitte=F.p(w/2,0); DK=rng(f"deko{F.st_['id']}{mitte[0]:.1f}{mitte[1]:.1f}"); tf=freiraum(mitte,F.n); la=F.laden; kn=F.kn; q0=.12; tu=sorted(getattr(F,'tueren',[])); sch=getattr(F,'schau',[]); fe=getattr(F,'fen',[])
     sperr=[(u-b/2-.45,u+b/2+.45) for u,b in tu]; frei_=lambda a,b:a>.25 and b<w-.2 and not any(a<y and b>x for x,y in sperr)
     # Gruppen am Boden
     if tf>3.0 and F.strd>2.0:
@@ -92,22 +98,24 @@ for F,w,he,ge in FASS:
     for u,b in tu:
         if b>2.2:
             for s in(-1,1): leg('prellstein',F.p(u+s*(b/2-.05),0,.16),F.d,F.n,0 if s>0 else 180)
-    if haupt and BRIEF<22 and tf>5 and DK.random()<.05 and frei_(w-.75,w-.25) and fern('brief',mitte,130): BRIEF+=1; F.modul('briefkasten',w-.5,max(zg(w-.5),0))
+    if haupt and tf>5 and DK.random()<.05 and frei_(w-.75,w-.25) and fern('brief',mitte,130): F.modul('briefkasten',w-.5,max(zg(w-.5),0))
     if la and he>5 and DK.random()<(.62 if haupt else .45) and fern('zunft',mitte,8.5):
         s=st_=str(F.st_.get('schild') or ''); z_=next((v for k_,v in ZS.items() if k_.lower() in s.lower()),ZUNFT[int(DK.integers(9))]); u=.45 if DK.random()<.5 else w-.45; zz=ge-.10; F.modul('zunftarm',u,zz,y=.02); F.modul(z_,u,zz,1.35,1.35,(BUNT[int(DK.integers(5))] if z_=='z_schild' else (1,1,1)),y=.02+.86,t=1.35); DZ['zunft']+=1
-    if haupt and he>7 and w>5 and FAH<26 and DK.random()<.08 and fern('fahne',mitte,48): FAH+=1; F.modul(['fahne_stadt','fahne_a','fahne_b','fahne_c'][FAH%4],w*.5,ge+.35,y=.03); DZ['fahne']+=1
+    if haupt and he>7 and w>5 and DK.random()<.07 and fern('fahne',mitte,48): F.modul(['fahne_stadt','fahne_a','fahne_b','fahne_c'][int(DK.integers(4))],w*.5,ge+.35,y=.03); DZ['fahne']+=1
     if not la and he>6 and DK.random()<.035: ob_=[x for x in getattr(F,'ofen',[]) if x[1]>3]; ob_ and F.modul('bettzeug',*ob_[int(DK.integers(len(ob_)))],y=.06)
     # über Kopf
     if he>6 and tf<15.5:
         c=F.p(w/2,0); g=c+F.n*tf; k_=(c+g)/2
-        if not haupt and 2.6<tf<9.0 and LEI<110 and fern('leine',k_,11) and DK.random()<.85:
-            zz=float(DK.uniform(4.3,min(6.2,he-.6))); LEI+=1; X=F.n*(tf-.1); ins(kach(k_[0],k_[1]),'leine',X,np.cross(UP,F.n),UP*1.05,np.array([k_[0],k_[1],F.o[2]+zz]),(1,1,1)); DZ['leine']+=1
+        if not haupt and 2.6<tf<9.0 and fern('leine',k_,11) and DK.random()<.85:
+            zz=float(DK.uniform(4.3,min(6.2,he-.6))); X=F.n*(tf-.1); ins(kach(k_[0],k_[1]),'leine',X,np.cross(UP,F.n),UP*1.05,np.array([k_[0],k_[1],F.o[2]+zz]),(1,1,1)); DZ['leine']+=1
         elif haupt and 7<tf<15 and fern('draht',k_,24): X=F.n*(tf-.1); ins(kach(k_[0],k_[1]),'draht',X,np.cross(UP,F.n),UP*.55,np.array([k_[0],k_[1],F.o[2]+min(he-.4,8.2)]),(1,1,1)); DZ['draht']+=1
 # Rauch aus Schornsteinen, Laub und Wirbel unter Bäumen
-for k_ in list(INS):
+for k_ in sorted(INS):
+    DK=rng(f'rauch{k_}')
     for a in INS[k_]['schornstein']:
         if DK.random()<.14 and fern('rauch',a[9:12],16): ins(k_,'rauch',(1,0,0),(0,1,0),UP,a[9:12]+UP*np.linalg.norm(a[6:9])*2.15,(1,1,1)); DZ['rauch']+=1
 for p in BAUMP:
+    DK=rng(f'laub{p[0]:.1f}{p[1]:.1f}')
     if DK.random()<.22: a=DK.uniform(0,6.28); leg('laubhaufen',p+np.array([math.cos(a),math.sin(a),0])*.95,np.array([1.,0,0]),np.array([0,1.,0]),float(DK.uniform(0,360)),float(DK.uniform(.8,1.4)))
     if DK.random()<.10 and fern('wirbel',p,30): ins(kach(p[0],p[1]),'wirbel',(1,0,0),(0,1,0),UP,np.array([p[0]+1.5,p[1],boden_(p)+.1]),(1,1,1)); DZ['wirbel']+=1
 # Plätze: Tauben, Pumpen, Marktschirme, Fahrradständer
@@ -118,11 +126,13 @@ def nahbei(c,r,abst,n=60):
         a=DK.uniform(0,6.28); q=r*math.sqrt(DK.uniform(0,1)); x,y=c[0]+q*math.cos(a),c[1]+q*math.sin(a)
         if frei_p(x,y,abst) and baumfrei((x,y),1.6): return np.array([x,y,0.])
 for nm,c in PLATZ.items():
+    DK=rng('platz'+nm)
     for i in range(3):
         p=nahbei(c,16,3.0); p is not None and leg('tauben',p,E1,E2,float(DK.uniform(0,360)))
     if nm not in('Wilhelmsplatz','Theaterplatz'):
         p=nahbei(c,18,2.2)
         if p is not None: leg('pumpe',p,E1,E2,float(DK.uniform(0,360)),z=None); kasten_kol(p,E1,E2,.7,.7,1.6); leg('milchkannen',p+np.array([1.1,.4,0]),E1,E2,30); leg('eimer',p+np.array([-.7,.5,0]),E1,E2)
+DK=rng('markt')
 for i in range(3): p=nahbei((52,-8),24,4); p is not None and leg('tauben',p,E1,E2,float(DK.uniform(0,360)))
 MS=[]
 for i in range(40):
@@ -133,26 +143,27 @@ for i in range(40):
     person('marktfrau',p-nx*.55+dx*.35,nx); person(['dame','sommer','herr'][len(MS)%3],p+nx*1.85-dx*.2,-nx); len(MS)%2 and person('maedchen',p+nx*1.95+dx*.45,-nx); HINDER.append((float(p[0]),float(p[1]),2.2))
 def raeder(c,d,n,m):
     leg('fahrradstaender',c,d,n); [leg('rad',c+d*x+n*.35,d,n,90+float(DK.uniform(-4,4))) for x in (-1.,-.5,0,.5,1.)[:m]]
+DK=rng('raeder')
 raeder(np.array([274.6,113.2,0]),np.array([.916,.402,0]),np.array([.402,-.916,0]),4)
 raeder(np.array([14.0,596.0,0]),np.array([.227,-.974,0]),np.array([-.974,-.227,0]),5)
 # Hüpfkästen und Hühner in Nebenstraßen
-nb_=[(n_,l) for n_,l in NAMSTR if n_ not in HAUPT and n_ not in WEITSTR and l.length>12]; DK.shuffle(nb_)
+nb_=[(n_,l) for n_,l in NAMSTR if n_ not in HAUPT and n_ not in WEITSTR and l.length>12]; DK=rng('nebenstrassen'); DK.shuffle(nb_)
 for i,(n_,l) in enumerate(nb_[:60]):
-    p=l.interpolate(l.length*float(DK.uniform(.25,.75))); p=np.array([p.x,p.y,0.])
+    DK=rng(f'neben{i}'); p=l.interpolate(l.length*float(DK.uniform(.25,.75))); p=np.array([p.x,p.y,0.])
     if not ALT.contains(Point(p[:2])) or not frei_p(p[0],p[1],1.8): continue
     if i%3==0 and fern('huepf',p,90): leg('huepfkaesten',p,E1,E2,float(DK.uniform(0,360)),z=.03)
     elif i%3==1 and fern('huhn',p,70): leg('huehner',p,E1,E2,float(DK.uniform(0,360)))
     elif fern('taubeg',p,60): leg('tauben',p,E1,E2,float(DK.uniform(0,360)))
 # Vogelschwärme um Türme und Markt
 for nm,x_,y_,z_,n_ in(('Johannis',-51,16,44,11),('Jacobi',89,234,50,9),('Albani',464,86,34,8),('Marien',-308,-39,20,6),('Markt',55,-5,26,9),('Wilhelmsplatz',262,108,20,7)):
-    zb_=float(hz([x_],[y_])[0]); [ins(kach(x_,y_),'vogel',(1,0,0),(0,1,0),UP,np.array([x_,y_,zb_+z_]),(float(DK.random()),float(DK.uniform(.28,.75)),float(DK.random()))) for _ in range(n_)]
+    DK=rng('vogel'+nm); zb_=float(hz([x_],[y_])[0]); [ins(kach(x_,y_),'vogel',(1,0,0),(0,1,0),UP,np.array([x_,y_,zb_+z_]),(float(DK.random()),float(DK.uniform(.28,.75)),float(DK.random()))) for _ in range(n_)]
 # Gehwege für Passanten
-KET=[]; HIN=[np.array(q) for q in HINDER]; HT=STRtree([Point(q[:2]) for q in HIN]) if HIN else None
+KET=[]; KN=[]; HIN=[np.array(q) for q in HINDER]; HT=STRtree([Point(q[:2]) for q in HIN]) if HIN else None
 def gut_(x,y): return frei_p(x,y,.62) and baumfrei((x,y),.95) and (HT is None or not any(HIN[j][2]>math.hypot(HIN[j][0]-x,HIN[j][1]-y) for j in HT.query(Point(x,y).buffer(3)))) and not (MARKT.contains(Point(x,y)) and x<49)
-for n_,l in NAMSTR:
+for i_,(n_,l) in enumerate(NAMSTR):
     if l.length<14 or not ALT.buffer(20).intersects(l): continue
     for sg in(-1,1):
-        K_=[]; fl=lambda:(len(K_)>=4 and KET.append(np.array(K_)))
+        K_=[]; n0=len(KET); fl=lambda:(len(K_)>=4 and (KN.append(f'weg{i_}/{sg}/{len(KET)-n0}'),KET.append(np.array(K_))))
         for t_ in np.arange(1.5,l.length-1,3.):
             p=l.interpolate(t_); q=l.interpolate(min(t_+1,l.length)); d_=np.array([q.x-p.x,q.y-p.y]); d_/=max(np.hypot(*d_),1e-6); v_=np.array([-d_[1],d_[0],0])*sg; w_=freiraum(np.array([p.x,p.y,0.]),v_,9.,.0); o_=min(max(w_-1.95,.45),4.2) if w_<8.9 else 2.2+.5*sg; x,y=p.x+v_[0]*o_,p.y+v_[1]*o_
             if gut_(x,y) and (not K_ or math.hypot(K_[-1][0]-x,K_[-1][1]-y)<6.5): K_.append((x,y))
@@ -168,9 +179,10 @@ for i in range(len(KET)):
         p=KET[i][0 if e_==0 else -1]; z2.append([[EN[j][0],EN[j][1]] for j in ET.query(Point(p).buffer(9.5)) if EN[j][0]!=i and math.hypot(*(EN[j][2]-p))<9.5 and not any(TEILE[m_]['fp'].distance(LineString([p,EN[j][2]]))<.4 for m_ in TF.query(LineString([p,EN[j][2]]).buffer(.4)))][:6])
     ANS.append(z2)
 gz=lambda x,y:round(float(hz([x],[y])[0]),2); STEH=list(PERS); ERW=['herr','bart','arbeiter','student','dame','marktfrau','sommer']
-for i in DK.permutation(len(KET))[:400]:
-    k_=KET[i]; j=int(DK.integers(1,len(k_)-1)); m_=k_[j]; u_=k_[j+1]-k_[j-1]; u_/=np.hypot(*u_)+1e-6
-    if sum(1 for _ in STEH)>190: break
+ZUF=[rng(k_) for k_ in KN]; LOS=[float(z_.random()) for z_ in ZUF]
+for i in sorted(range(len(KET)),key=lambda i:LOS[i]):
+    if LOS[i]>.08: break   # Anteil der Gehwege, an denen jemand plaudert
+    DK=ZUF[i]; k_=KET[i]; j=int(DK.integers(1,len(k_)-1)); m_=k_[j]; u_=k_[j+1]-k_[j-1]; u_/=np.hypot(*u_)+1e-6
     if not fern('plausch',m_,32): continue
     v_=np.array([-u_[1],u_[0]])
     for s in(1,-1):

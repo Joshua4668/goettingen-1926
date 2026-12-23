@@ -259,7 +259,7 @@ johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_r
 for T in TEILE:
     if 'gang' in T:
         stat['Durchgang']+=1; v,ix=ear(T['fp']); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])>0; ix[f]=ix[f][:,::-1]; tri(kach(*T['fp'].centroid.coords[0]),'holz',np.c_[v,np.full(len(v),T['gang'])][ix.ravel()],-UP,v[ix.ravel()]/1.6,lin((.45,.36,.28)))
-print('Sonderfronten',{k:v for k,v in FERTIG.items() if isinstance(k,str)}); print(dict(stat)); print('Häuser',time.time()-t0,dict(FAS),{t:sum(len(v[t]) for v in INS.values()) for t in dict.fromkeys(q for v in INS.values() for q in v)})   # v[t] legt leere Einträge an: feste Reihenfolge statt Menge, sonst sortiert jeder Neubau anders
+print('Sonderfronten',{k:v for k,v in FERTIG.items() if isinstance(k,str)}); print(dict(stat)); print('Häuser',time.time()-t0,dict(FAS),{t:sum(len(v.get(t,())) for v in INS.values()) for t in sorted({q for v in INS.values() for q in v})})   # v.get statt v[t]: v[t] legt leere Einträge an und ändert so die Reihenfolge in allen Kacheln
 # ---------- Boden 2 m: Farbkanal r=Garten, g=Platten, b=Wasser
 bx=BODEN.bounds; X=np.arange(math.floor(bx[0]/K)*K,math.ceil(bx[2]/K)*K+1,2.);Y=np.arange(math.floor(bx[1]/K)*K,math.ceil(bx[3]/K)*K+1,2.); XX,YY=np.meshgrid(X,Y,indexing='ij'); ZZ=hz(XX,YY); sh=XX.shape
 org=(X[0],Y[0]); ras=lambda:np.zeros((sh[0]*2,sh[1]*2),np.uint8); px=lambda g:np.round((np.asarray(g)[:,::-1]-[org[1],org[0]])*1.0).astype(np.int32)
