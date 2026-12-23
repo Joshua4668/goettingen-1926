@@ -6,7 +6,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Fassaden prüfen und reparieren (Session A) | `joshua/fassaden-pruefung` |
 | Joshua | Stadtwall, Altstadtrand, Vorstadt und Horizont | `joshua/karte-aussenbezirke` |
 
 ## Zuletzt passiert
@@ -50,7 +49,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
      - Der Durchhang der Firste (`DHG`) ist entfernt: Er bog nur die Firstziegel und riss Walmdächer auf. Wer ihn zurückwill, muss ihn für alle Flächen eines Dachs gemeinsam rechnen.
 - **Aussehen, Session B** (nur `karte/shader`, `karte/material`, `materialien.gd`, kein Neubau): Farbverlauf in Balken, der an jedem Stück neu anfängt
   (vermutlich Vertexfarbe im Modell, im Shader nach Weltposition rechnen). Danach Wände lebendiger: Sockel, Regenstreifen, Textur je Haus versetzen, Putzvarianten.
-- Kacheln baut immer nur ein Branch zur Zeit neu, sonst gibt es Konflikte in den `.glb`-Dateien. `joshua/karte-aussenbezirke` enthält `joshua/fassaden-pruefung` (Stand 323be35) schon.
+- Kacheln baut immer nur ein Branch zur Zeit neu, sonst gibt es Konflikte in den `.glb`-Dateien. `joshua/karte-aussenbezirke` enthält `joshua/fassaden-pruefung` (Stand 510acb1) schon.
   Kommt es beim Zusammenführen doch zu Konflikten in `karte/stadt` oder `karte/umland`: eine Seite nehmen und danach einmal `bash karte/werkstatt/bauen.sh` laufen lassen.
 
 ## Bekannte Fehler
