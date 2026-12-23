@@ -29,19 +29,47 @@ func _ready() -> void:
 
 
 func _gehen(welt: Node3D, s: CharacterBody3D, n: String, weg: Array) -> bool:
+	if not await _haustuer(welt, s, n, Vector2(weg[2][0], weg[2][2])):
+		return false
+	var i := await _laufen(s, weg)
+	var ziel: Array = weg[mini(i, weg.size() - 1)]
+	if i < weg.size() or absf(s.global_position.y - float(ziel[1])) > 0.3 or not welt.spieler.drinnen:
+		print("Hängt in ", n, " an Punkt ", i, " von ", weg.size(), ": ", s.global_position.snapped(Vector3.ONE * 0.01), " Ziel ", ziel)
+		return false
+	# Jede Haustür einzeln: hält zu auf, lässt offen hinein und wieder hinaus
+	for t in welt.karte.innen.haeuser[n].tueren:
+		var ort := Vector2(t.ort[0], t.ort[2])
+		var aus := Vector2(t.aus[0], t.aus[1])
+		if welt.karte.tuer(Vector3(t.ort[0], t.ort[1], t.ort[2])) == "auf":
+			welt.karte.tuer_bewegen(Vector3(t.ort[0], t.ort[1], t.ort[2]))
+		var a := ort + aus * 1.6
+		s.global_position = Vector3(a.x, welt.karte.boden(a.x, a.y) + 0.1, a.y)
+		s.velocity = Vector3.ZERO
+		if not await _haustuer(welt, s, n, ort - aus * 0.9):
+			return false
+		for halt: Array in [[ort - aus * 0.9, true], [ort + aus * 1.6, false]]:
+			var q: Vector2 = halt[0]
+			await _laufen(s, [[], [q.x, 0.0, q.y]])
+			await get_tree().process_frame
+			if welt.karte.drinnen(s.global_position) != halt[1]:
+				print("Durch diese Haustür kommt man nicht ", "hinein" if halt[1] else "hinaus", ": ", n, " bei ", s.global_position.snapped(Vector3.ONE * 0.01))
+				return false
+	return true
+
+
+## Läuft gegen die geschlossene Tür, dann öffnen mit E
+func _haustuer(welt: Node3D, s: CharacterBody3D, n: String, ziel: Vector2) -> bool:
 	for i in 10:
 		await get_tree().physics_frame
-	# Die geschlossene Tür muss aufhalten, dann mit E öffnen
 	_taste(KEY_W, true)
-	var tuer := Vector2(weg[2][0], weg[2][2])
-	for i in 90:
-		_drehen(s, tuer)
+	for i in 70:
+		_drehen(s, ziel)
 		await get_tree().physics_frame
 	_taste(KEY_W, false)
-	if welt.karte.tuer(s.global_position) != "zu" or welt.karte.drinnen(s.global_position):
-		print("Haustür fehlt oder hält nicht auf: ", n, " bei ", s.global_position)
-		return false
 	await get_tree().process_frame
+	if welt.karte.tuer(s.global_position) != "zu" or welt.karte.drinnen(s.global_position):
+		print("Haustür fehlt oder hält nicht auf: ", n, " bei ", s.global_position.snapped(Vector3.ONE * 0.01))
+		return false
 	_taste(KEY_E, true)
 	_taste(KEY_E, false)
 	for i in 5:
@@ -49,25 +77,26 @@ func _gehen(welt: Node3D, s: CharacterBody3D, n: String, weg: Array) -> bool:
 	if welt.karte.tuer(s.global_position) != "auf":
 		print("Haustür geht nicht auf: ", n)
 		return false
+	return true
+
+
+## Läuft den Weg ab dem zweiten Punkt ab und gibt zurück, wie weit es ging.
+func _laufen(s: CharacterBody3D, weg: Array) -> int:
 	_taste(KEY_W, true)
 	var i := 1
 	var steht := 0
 	var alt := s.global_position
 	while i < weg.size() and steht < 45:
 		await get_tree().physics_frame
-		var r := Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z)
-		if r.length() < 0.12:
+		if Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z).length() < 0.12:
 			i += 1
 			continue
 		_drehen(s, Vector2(weg[i][0], weg[i][2]))
 		steht = steht + 1 if alt.distance_to(s.global_position) < 0.008 else 0
 		alt = s.global_position
 	_taste(KEY_W, false)
-	var hoch := s.global_position.y - float(weg[mini(i, weg.size() - 1)][1])
-	if i < weg.size() or absf(hoch) > 0.3 or not welt.karte.drinnen(s.global_position):
-		print("Hängt in ", n, " an Punkt ", i, " von ", weg.size(), ": ", s.global_position.snapped(Vector3.ONE * 0.01), " Ziel ", weg[mini(i, weg.size() - 1)])
-		return false
-	return true
+	await get_tree().process_frame
+	return i
 
 
 func _drehen(s: CharacterBody3D, ziel: Vector2) -> void:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Baut die Karte aus der Werkstatt neu und legt das Ergebnis in karte/stadt ab. Nur für Joshua.
+# Baut die Karte aus der Werkstatt neu und legt das Ergebnis in karte/stadt, karte/umland und karte/innen ab. Nur für Joshua.
 # Läuft unter Windows (Git Bash) und Linux, braucht Python 3.13 mit 64 Bit.
 # Aufruf: bash karte/werkstatt/bauen.sh [alles|module|kacheln] [probe]
 #   probe: karte/stadt nicht anfassen, nur zeigen, was sich ändern würde
@@ -28,6 +28,7 @@ mkdir -p "$H/gen/tex" "$H/geo_in" "$H/recherche" "$H/fonts"; rm -f "$H/gen/stadt
 for o in gen geo_in recherche fonts; do cp "$W/$o"/*.* "$H/$o/"; done; cp "$R"/karte/material/*.png "$H/gen/tex/"
 bau() { echo "$3 bauen ..."; (cd "$H/$1" && "$PY" "$2" > bau.log 2>&1) || { tail -20 "$H/$1/bau.log"; echo "FEHLER, ganzes Protokoll: $H/$1/bau.log"; exit 1; }; }
 if [ "$WAS" != kacheln ]; then bau gen module.py "Bauteile und Markt"; fi
+bau gen innenmod.py "Möbel und Türen"   # immer: die Kacheln brauchen die Maße der Möbel
 if [ "$WAS" != module ]; then bau geo_in bauen.py "Kacheln"; fi
 "$PY" "$W/vergleichen.py" "$H/gen" "$R/karte/stadt" "$WAS" $WIE
 if [ -z "$WIE" ]; then echo "Fertig. Jetzt: KARTE_ERLAUBT=1 bash werkzeuge/pruefen.sh"; fi

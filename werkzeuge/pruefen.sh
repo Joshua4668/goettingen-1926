@@ -4,7 +4,8 @@
 set -u; cd "$(dirname "$0")/.."; . werkzeuge/godot_finden.sh; F=0
 L="$(mktemp)"; "$GODOT" --headless --path . --import >"$L" 2>&1; "$GODOT" --headless --path . --quit-after 240 >>"$L" 2>&1
 if grep -E "SCRIPT ERROR|SHADER ERROR|Parse Error|Failed loading|Failed to load" -A3 "$L"; then echo "FEHLER: Spiel hat Fehler, siehe oben."; F=1; else echo "ok: Spiel startet ohne Fehler"; fi
-if [ "${1:-}" = lauf ]; then timeout 900 "$GODOT" --headless --path . res://tests/lauf.tscn 2>&1 | grep -E "Lauftest|Hängt|SCRIPT ERROR" ; [ "${PIPESTATUS[0]}" = 0 ] || F=1; fi
+if [ "${1:-}" = lauf ]; then timeout 900 "$GODOT" --headless --path . res://tests/lauf.tscn 2>&1 | grep -E "Lauftest|Hängt|SCRIPT ERROR" ; [ "${PIPESTATUS[0]}" = 0 ] || F=1
+  timeout 300 "$GODOT" --headless --fixed-fps 60 --path . res://tests/innen.tscn 2>&1 | grep -E "Haus|Hängt|SCRIPT ERROR"; [ "${PIPESTATUS[0]}" = 0 ] || F=1; fi
 if git rev-parse -q --verify origin/main >/dev/null 2>&1; then
   B="$(git merge-base HEAD origin/main)"; K="$( (git diff --name-only "$B" -- karte; git ls-files -o --exclude-standard -- karte) | sort -u)"
   if [ -n "$K" ]; then echo "ACHTUNG: Dateien der Karte geändert. Das darf nur Joshua:"; echo "$K" | head -10; [ "${KARTE_ERLAUBT:-}" = 1 ] || F=1; else echo "ok: Karte unverändert"; fi

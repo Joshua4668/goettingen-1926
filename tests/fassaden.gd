@@ -19,12 +19,12 @@ const E_FUELL := 8
 ## Bauteile, die Öffnungen in der Wand schließen
 const FUELLER := ["fenster", "fensterstein", "tuer", "laden", "auslage", "portal", "rundfenster",
 	"bogentuer", "hoftor", "reittor", "gotik", "kellerfenster", "torblatt_rund", "torblatt_spitz",
-	"erker", "zwerch", "gaube", "rosette"]
+	"erker", "zwerch", "gaube", "rosette", "scheibe", "fensterrahmen", "tuerrahmen", "tuerblatt"]
 ## Bauteile, die an einer Wand hängen müssen
 const AN_WAND := ["fenster", "fensterstein", "tuer", "laden", "auslage", "portal", "kellerfenster",
 	"wandlampe", "ausleger", "zunftarm", "markise", "tafel", "aushang", "rundfenster", "bogentuer",
 	"putzloch", "rosette", "erker", "z_schild", "z_brezel", "z_buch", "z_schere", "z_schluessel",
-	"z_stiefel", "z_traube", "z_uhr"]
+	"z_stiefel", "z_traube", "z_uhr", "fensterrahmen", "tuerrahmen"]
 ## Schilder, die von der Wand abstehen
 const AUSLEGER := ["ausleger", "zunftarm", "markise", "z_schild", "z_brezel", "z_buch", "z_schere",
 	"z_schluessel", "z_stiefel", "z_traube", "z_uhr"]
@@ -129,13 +129,14 @@ func _einsammeln(pfad: String) -> bool:
 
 ## Begrenzungsquader jedes Bauteils aus module.glb
 func _kisten_lesen() -> void:
-	var szene := (load("res://karte/stadt/module.glb") as PackedScene).instantiate()
-	for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
-		var n := String(mi.name)
-		var teil := n.left(n.rfind("_"))
-		var b := mi.mesh.get_aabb()
-		kisten[teil] = kisten[teil].merge(b) if kisten.has(teil) else b
-	szene.free()
+	for datei in ["res://karte/stadt/module.glb", "res://karte/innen/module.glb"]:
+		var szene := (load(datei) as PackedScene).instantiate()
+		for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
+			var n := String(mi.name)
+			var teil := n.left(n.rfind("_"))
+			var b := mi.mesh.get_aabb()
+			kisten[teil] = kisten[teil].merge(b) if kisten.has(teil) else b
+		szene.free()
 
 
 func _koerper(ebene: int, flaechen: PackedVector3Array, beidseitig: bool, mat := "") -> void:
@@ -202,6 +203,7 @@ func _kachel_laden(k: Dictionary) -> Array:
 	var fueller := PackedVector3Array()
 	var datei := FileAccess.open(kachelordner + "%s.bin" % k.n, FileAccess.READ)
 	var teile: Array = []
+	var tueren := PackedVector3Array()
 	for eintrag in k.m:
 		var typ: String = eintrag[0]
 		var puffer := datei.get_buffer(int(eintrag[1]) * 64).to_float32_array()
@@ -218,9 +220,12 @@ func _kachel_laden(k: Dictionary) -> Array:
 			)
 			if typ in FUELLER or (typ == "stein" and _ist_block(tf, kisten[typ])):
 				_quader(fueller, tf, kisten[typ])
+			if typ == "tuerblatt":  # Haustüren begehbarer Häuser sind zu, bis der Spieler sie öffnet (innen.gd)
+				_quader(tueren, tf, kisten[typ])
 			if typ in AN_WAND:
 				teile.append([typ, tf])
 	_koerper(E_FUELL, fueller, true, k.n + ":bauteile")
+	_koerper(E_KOL, tueren, true, k.n + ":haustueren")
 	_teile_merken(teile)
 	return _schilder_trennen(f[1])
 

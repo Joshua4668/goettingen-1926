@@ -11,6 +11,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **23.12.2026, Joshua:** Erstes begehbares Haus: Kornmarkt Ecke Rote Straße, mit E durch die Haustür. Laden, Wohnungen, Treppen bis unters Dach, alles möbliert, Fenster zum Hinaus-
+  und Hineinschauen. Drinnen gilt die Ego-Ansicht. (`karte/innen`, `karte/skripte/innen.gd`, `spiel/welt.gd`, `spiel/spieler.gd`)
 - **23.12.2026, Joshua:** Der Wall ist jetzt ein richtiger Spazierweg mit Lindenallee, Bänken, Mauern, Brücken und Gärten. Am äußeren Fuß ist Schluss (Zäune, Hecken,
   Straßensperren), dahinter sieht man die weitere Stadt bis zu den Bergen. Plätze am Altstadtrand sind belebter. (`karte/`, `spiel/spieler.gd`, `spiel/passanten.gd`, `tests/grenze.gd`)
 - **23.12.2026, Joshua:** Rennen geht jetzt mit zweimal schnell W, beim zweiten Mal gedrückt halten. Shift hat keine Funktion mehr. (`spiel/spieler.gd`, `tests/lauf.gd`)
@@ -32,6 +34,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Als Nächstes
 
+- **Begehbare Häuser:** Das Probehaus steht. Wenn es gefällt: rund 700 Häuser in der Altstadt sind geeignet. Vorher Möbel je Haus zu wenigen Netzen zusammenfassen (FPS)
+  und warten, bis `joshua/karte-aussenbezirke` in `main` ist, denn dafür werden alle Kacheln neu gebaut. (`karte/KARTE.md`, Abschnitt „Begehbare Häuser“)
 - Spielziel festlegen: Was macht man in der Stadt?
 - FPS mit F3 messen und hier eintragen, mit Grafikkarte dazu. Bisher: Startplatz in 1080p ohne VSync 104 bis 106 FPS (RTX 4070 Laptop, Joshua).
   Mit Wall und Umland an 7 Stellen 101 bis 134 FPS. Auf Akku nur 21 bis 28, also am Netzteil messen. Endstand am Netz fehlt noch.

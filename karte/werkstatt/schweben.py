@@ -51,7 +51,8 @@ def duenn(P, h):
 def bauteile(ordner):
     """Grobe Tastpunkte je Bauteil, alle Werkstoffe zusammen"""
     T = collections.defaultdict(list)
-    for name, D in netze(Path(ordner) / 'module.glb').items(): T[name.rsplit('_', 1)[0]].append(D)
+    for p in (Path(ordner) / 'module.glb', Path(ordner).parent / 'innen' / 'module.glb'):   # innen: Fenster und Türen begehbarer Häuser
+        for name, D in (netze(p) if p.exists() else {}).items(): T[name.rsplit('_', 1)[0]].append(D)
     aus = {}
     for t, D in T.items():
         aus[t] = duenn(punkte(np.concatenate(D), .25), .12)

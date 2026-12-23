@@ -89,14 +89,18 @@ def haus_innen(T,offen,spaet):
     farben=dict(flur=('paneel',[(.80,.74,.60),(.70,.76,.66)]),laden=('paneel',[(.88,.80,.62)]),stube=('streifen',[(.62,.70,.56),(.80,.68,.52),(.60,.66,.72)]),wohnzimmer=('muster',[(.60,.24,.20),(.28,.42,.38)]),schlafzimmer=('muster',[(.78,.70,.72),(.70,.76,.78)]),kinderzimmer=('streifen',[(.86,.80,.62)]),
       studierstube=('streifen',[(.52,.58,.46)]),schlafkammer=('streifen',[(.80,.74,.70)]),kueche=('sockel',[(.90,.87,.76),(.82,.88,.84)]),waschkueche=('sockel',[(.86,.88,.86)]),lager=('sockel',[(.84,.80,.72)]),dachkammer=('sockel',[(.88,.84,.74)]),boden=('sockel',[(.80,.75,.66)]))
     for R in H.raeume:
-        stil,f=farben[R['art']]; col=f[int(H.r.integers(len(f)))]; ds=TAPETE[stil]*64; Q=shapely.geometry.polygon.orient(R['Q'],1); c=np.array(Q.exterior.coords); R['kanten']=[]; z0=R['z0']; dg=R['z1'] is None; oben=zf[R['i']+1] if R['name']=='flur' else None if dg else R['z1']+.02
+        stil,f=farben[R['art']]; col=f[int(H.r.integers(len(f)))]; ds=TAPETE[stil]*64; Q=shapely.geometry.polygon.orient(R['Q'],1); c=np.array(Q.exterior.coords); R['kanten']=[]; z0=R['z0']; dg=R['z1'] is None; oben=None if dg else R['z1']+.02
         for p,q in zip(c,c[1:]):
             L=float(np.hypot(*(q-p))); t=(q-p)/max(L,1e-9); m=np.array([-t[1],t[0]])
             if L<.02: continue
             K=dict(p=p,t=t,m=m,L=L,loecher=[],fenster=[],tueren=[]); R['kanten'].append(K)
             if dg:
                 x=np.linspace(0,L,max(2,int(L/.25)+1)); z=np.array([max(dachhoehe(*(p+t*s_)),z0-.2)+.12 for s_ in x]); w_=Polygon([(0,z0-.05),(L,z0-.05)]+list(zip(x[::-1],z[::-1]))).buffer(0)
-            else: w_=box(0,z0-.02,L,oben)
+            else:
+                w_=box(0,z0-.02,L,oben)
+                if R['name']=='flur':   # nur am Treppenloch bis zum nächsten Fußboden, sonst sticht die Kante oben durch die Dielen
+                    l_=LineString([p,q]).intersection(loch.buffer(.02)); u_=[float((np.array(x)-p)@t) for x in getattr(l_,'coords',())]
+                    if len(u_)>1 and max(u_)-min(u_)>.1: w_=w_.union(box(min(u_),z0-.02,max(u_),zf[R['i']+1]))
             for o in oeff:
                 if o['auf'] or o['n']@m>-.95: continue
                 e=np.array([o['a'],o['b']])-p; s_=e@t; ab_=-(e@m)
@@ -299,7 +303,7 @@ def einrichten(H,zf):
             for p,q,zs,o in K['fenster']:
                 e,h=q-p,o['z1']-o['z0']; T_=lambda typ,c,dy=0.:H.teil(typ,-np.array([*K['t'],0])*e,-np.array([*K['m'],0]),(0,0,h),o['innen']-np.array([*K['m'],0])*dy,c)
                 if a in('stube','wohnzimmer','schlafzimmer','studierstube','kinderzimmer'): T_('gardine',vor)
-                elif a not in('laden','lager'): T_('halbgardine',(.95,.93,.88),.02)
+                elif a in('kueche','waschkueche','dachkammer'): H.teil('halbgardine',-np.array([*K['t'],0])*e,-np.array([*K['m'],0]),(0,0,h*.78),o['innen']-np.array([*K['m'],0])*.02,(.95,.93,.88))
                 if r.random()<.45 and a!='lager': H.teil('blumentopf',(1,0,0),(0,1,0),(0,0,1),o['innen']+np.array([*K['t'],0])*r.uniform(-.2,.2)-np.array([*K['m'],0])*.08)
         # Licht: Deckenlampe, im Dach am First
         g=max(teile(Q.difference(RE(H.treppe['x0']-.1,H.treppe['bs'],H.treppe['x1']+.1,H.treppe['be']))),key=lambda q:q.area) if R['name'] in('flur','boden') else Q; c=g.centroid if g.contains(g.centroid) else g.representative_point(); zl=R['z1'] if not dg else min(DH(c.x,c.y),z0+3.0)

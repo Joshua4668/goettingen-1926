@@ -13,6 +13,9 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 | `karte.orte()` | Namen der 53 bekannten Orte |
 | `karte.platz_vor("Aula")` | Punkt auf der Straße davor |
 | `karte.fassade("Aula")` | Punkt an der Hauswand |
+| `karte.drinnen(punkt)` | Steht der Punkt in einem begehbaren Haus? |
+| `karte.tuer(punkt)` | Haustür in Reichweite: `"auf"`, `"zu"` oder leer |
+| `karte.tuer_bewegen(punkt)` | Öffnet oder schließt diese Haustür |
 | `karte.zeit_setzen(0..2)` | Vormittag, Abendsonne, Nacht |
 | `karte.zeit_name()`, `karte.ist_nacht()` | aktuelle Tageszeit |
 | Signal `karte.zeit_gewechselt(name, nacht)` | bei jedem Wechsel |
@@ -23,12 +26,26 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 - `stadt/kacheln`: 229 Kacheln zu 80 m. `.glb` enthält Wände, Dächer, Boden und Kollision, `.bin` die Lage der Bauteile.
 - `stadt/module.glb`: Bauteile, `stadt/markt.glb`: Rathaus, Brunnen, Marktstände
 - `stadt/stadt.json`: Kachelliste, Straßen, Grenze. `stadt/wege.json`: Gehwege. `stadt/orte.json`: bekannte Orte
+- `innen/`: begehbare Häuser, je Haus eine `.glb` (Räume, Treppen, Kollision) und eine `.bin` (Lage der Möbel), dazu `haeuser.json`. `module.glb`: Möbel, Türen, Fensterrahmen
 - `umland/`: die Stadt hinter der Grenze, nur zum Ansehen und ohne Kollision. `nah.glb` ist die einfache Fassung jeder Kachel und zu sehen,
   solange die echte nicht geladen ist, `fern.glb` reicht bis zum Horizont. Dazu Bäume in `baum.glb` und `baeume.json`
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
   nur ansehen, was sich ändern würde: `bash karte/werkstatt/bauen.sh alles probe`. Braucht Python 3.13, den Rest holt das Skript selbst.
   Nur einen Ausschnitt bauen (zum Testen, landet nicht in `stadt`): `AUSSCHNITT=x0,y0,x1,y1` vor `python bauen.py` in `geo_in`, y zählt nach Norden
+
+## Begehbare Häuser
+
+Bisher ein Probehaus, Kornmarkt Ecke Rote Straße. Die Liste steht in `BEGEHBAR` in `werkstatt/geo_in/innen.py`, danach die Kacheln neu bauen.
+
+- **Werkstatt:** `innen.py` legt je Geschoss Flur, Treppe und vier Räume fest, schneidet Haustüren und Fenster in Wand und Kollision, verteilt die Möbel und
+  rechnet einen Laufweg durch alle Räume aus. Steht im Protokoll „NICHT ERREICHBAR“, ist ein Raum zugestellt. Fenster, hinter denen eine Innenwand liegt,
+  bleiben gemalt. Die Möbel entstehen in `gen/innenmod.py`.
+- **Spiel:** `skripte/innen.gd` lädt ein Haus ab 36 m Abstand und tauscht dabei gemalte Scheiben gegen klare (`shader/scheibe.gdshader`), das Türblatt gegen
+  eines zum Öffnen und schneidet Gauben unter dem Dach ab. Zimmerlampen leuchten nur auf Render-Ebene 2, sonst schienen sie durch die Wand auf die Straße.
+- **Prüfung:** `Godot --headless --fixed-fps 60 --path . res://tests/innen.tscn` geht durch jede Haustür, alle Räume und alle Treppen, läuft auch bei `pruefen.sh lauf` mit.
+- **Leistung:** Ein Haus kostet 3 bis 6 FPS und 200 bis 450 Zeichenaufrufe (RTX 4070 Laptop, 1080p). Bevor viele Häuser dazukommen, die Möbel je Haus
+  zu wenigen Netzen zusammenfassen.
 
 ## Wall, Rand und Umland
 

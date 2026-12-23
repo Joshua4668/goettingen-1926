@@ -18,6 +18,8 @@ var stadt: Node3D
 var haeuser := {}
 var da := {}
 var wartend := {}
+## Laufende Zuschnitte: [Nummer, was danach zu tun ist]
+var auftraege := []
 var takt := 0.0
 var abend := 0.0
 
@@ -29,6 +31,11 @@ func _ready() -> void:
 		for q in haeuser[n].umriss:
 			u.append(Vector2(q[0], q[1]))
 		haeuser[n].umriss = u
+
+
+func _exit_tree() -> void:
+	for a in auftraege:
+		WorkerThreadPool.wait_for_task_completion(a[0])
 
 
 func _abstand(h: Dictionary, p: Vector3) -> float:
@@ -51,6 +58,10 @@ func sofort(p: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	_tueren_drehen(delta)
+	if not auftraege.is_empty() and WorkerThreadPool.is_task_completed(auftraege[0][0]):
+		var a: Array = auftraege.pop_front()
+		WorkerThreadPool.wait_for_task_completion(a[0])
+		a[1].call()
 	for n in wartend.keys():
 		if ResourceLoader.load_threaded_get_status(PFAD + n + ".glb") == ResourceLoader.THREAD_LOAD_LOADED:
 			wartend.erase(n)
@@ -79,6 +90,8 @@ func _einbauen(n: String, szene: PackedScene) -> void:
 	add_child(w)
 	for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | EBENE
+		# Dachschalung und Decken zeigen nach unten, sollen die Sonne von oben aber trotzdem abhalten
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	for form: CollisionShape3D in w.find_children("*", "CollisionShape3D", true, false):
 		(form.shape as ConcavePolygonShape3D).backface_collision = true
 	var haus := {"wurzel": w, "tueren": [], "lichter": [], "versteckt": []}
@@ -115,14 +128,18 @@ func _ausbauen(n: String) -> void:
 	da.erase(n)
 
 
+## Lage aus den geladenen Daten, denn ein MultiMesh zurückzulesen bremst und geht ohne Bildschirm gar nicht
+func _lage(puffer: PackedFloat32Array, i: int) -> Transform3D:
+	var p := puffer.slice(i * 16, i * 16 + 12)
+	return Transform3D(
+		Vector3(p[0], p[4], p[8]), Vector3(p[1], p[5], p[9]), Vector3(p[2], p[6], p[10]), Vector3(p[3], p[7], p[11])
+	)
+
+
 ## Nimmt ein Bauteil aus der Kachel heraus und gibt seine Lage zurück.
 func _herausnehmen(kachel: String, typ: String, i: int, haus: Dictionary) -> Transform3D:
 	var mm: MultiMesh = stadt.bauteile[kachel][typ].mm
-	# aus den geladenen Daten, denn ein MultiMesh zurückzulesen bremst und geht ohne Bildschirm gar nicht
-	var p: PackedFloat32Array = stadt.bauteile[kachel][typ].puffer.slice(i * 16, i * 16 + 12)
-	var lage := Transform3D(
-		Vector3(p[0], p[4], p[8]), Vector3(p[1], p[5], p[9]), Vector3(p[2], p[6], p[10]), Vector3(p[3], p[7], p[11])
-	)
+	var lage := _lage(stadt.bauteile[kachel][typ].puffer, i)
 	haus.versteckt.append([mm, i, lage])
 	mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), lage.origin))
 	return lage
@@ -187,18 +204,29 @@ func _dachaufbau(d: Dictionary, kachel: String, haus: Dictionary) -> void:
 			i = j
 	if i < 0:
 		return
-	var lage := _herausnehmen(kachel, d.typ, i, haus)
+	var lage := _lage(puffer, i)
 	var n := Vector3(d.n[0], d.n[1], d.n[2])
 	# Ebene 12 cm unter der Dachhaut, in den Maßen des Bauteils
 	var eben := Plane(lage.basis.transposed() * n, 0.0)
 	var laenge := eben.normal.length()
 	eben = Plane(eben.normal / laenge, (float(d.s) * -1.0 - 0.12) / laenge)
 	var vorn := -INF if d.typ == "schornstein" else 0.22 / lage.basis.z.length()
+	# Das Schneiden dauert einige Millisekunden, deshalb nebenher. Bis dahin bleibt das ganze Bauteil stehen.
+	var fertig := []
+	var auftrag := WorkerThreadPool.add_task(func(): fertig.append(_schneiden(stadt.teile[d.typ], eben, vorn)))
+	auftraege.append([auftrag, _dachaufbau_tauschen.bind(fertig, kachel, d.typ, i, haus)])
+
+
+func _dachaufbau_tauschen(fertig: Array, kachel: String, typ: String, i: int, haus: Dictionary) -> void:
+	if not is_instance_valid(haus.wurzel) or haus.wurzel.is_queued_for_deletion() or not stadt.bauteile.has(kachel):
+		return
+	var puffer: PackedFloat32Array = stadt.bauteile[kachel][typ].puffer
 	var farbe := Color(puffer[i * 16 + 12], puffer[i * 16 + 13], puffer[i * 16 + 14])
+	var lage := _herausnehmen(kachel, typ, i, haus)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = _schneiden(stadt.teile[d.typ], eben, vorn)
+	mm.mesh = fertig[0]
 	mm.instance_count = 1
 	mm.set_instance_transform(0, lage)
 	mm.set_instance_color(0, farbe)
