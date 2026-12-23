@@ -1,0 +1,11 @@
+# Pakete für bauen.sh. Versionen fest, weil andere Versionen Dreiecke anders teilen. bpy 5.3.1 braucht Python 3.13.
+bpy==5.3.1
+numpy==2.5.5
+scipy==1.18.1
+shapely==2.2.0
+opencv-python-headless==5.1.0.95
+mapbox-earcut==2.1.0
+tifffile==2026.12.12
+imagecodecs==2026.11.11
+pillow==13.0.0
+pyproj==3.8.0

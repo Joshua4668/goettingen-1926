@@ -1,4 +1,4 @@
-import numpy as np, bpy, math
+import numpy as np, bpy, math, os
 D2=math.pi/180
 TILE=dict(pflaster=2.2,bruchstein=2.6,sandstein=2.4,platten=2.6,putz=3.2,holz=1.6,ziegel=1.6,schiefer=1.3,neutral=1.5,glas=2,blatt=1,wasser=2,metall=1,bronze=1,schilder=1,stoff=1.5,licht=1,stein=2.0,stoffhell=1.5,backstein=1.5,schnitz=1.0,saum=1,schauglas=1,bleiglas=1,glasklar=1,laub=1,tuch=1,pholz=1.6,pmetall=1.5,rauch=1,dampf=1,wirbel=1)
 def T(x=0,y=0,z=0,rz=0,rx=0,ry=0,s=1):
@@ -112,7 +112,7 @@ class Geo:
                 if any(o[0]<mx<o[1] and o[2]<mz<o[3] for o in ops): continue
                 F.append([(a,y,c),(b,y,c),(b,y,d),(a,y,d)])
         if F: s.add(mat,F,None,col)
-        rm=rmat or mat; rc=rcol or col
+        rm=rmat or mat; rc=rcol or col   # dep=0: nur die Wandfläche, ohne Laibungen
         for o in ops:
             a,b,c,d=o[:4]; k=o[4] if len(o)>4 else None; Y=y+dep
             if not k: pts=[(a,c),(a,d),(b,d),(b,c)]
@@ -124,10 +124,10 @@ class Geo:
                     h=.82*w; f=lambda q:np.sqrt(max(0,1-(1-q)**2)); arc=[(a+w*q,d-h+h*(f(2*q) if q<=.5 else f(2-2*q))) for q in t]
                 pts=[(a,c),*arc,(b,c)]
                 for (ax,az),(bx,bz) in zip(arc,arc[1:]): s.add(mat,[[(ax,y,az),(bx,y,bz),(bx,y,d),(ax,y,d)]],None,col)
-            pts=pts+[pts[0]]
+            pts=pts+[pts[0]] if dep else []
             for (ax,az),(bx,bz) in zip(pts,pts[1:]):
                 if abs(ax-bx)+abs(az-bz)<1e-6: continue
-                s.add(rm,[[(ax,y,az),(ax,Y,az),(bx,Y,bz),(bx,y,bz)][::-1]],None,rc)
+                s.add(rm,[[(ax,y,az),(ax,Y,az),(bx,Y,bz),(bx,y,bz)]],None,rc)
     def roof(s,A,B,C,D,mat='ziegel',sag=.12,col=(1,1,1),row=.33,rough=.02):
         A,B,C,D=[np.asarray(p,float) for p in(A,B,C,D)]; L=np.linalg.norm((C+D-A-B)/2); W=max(np.linalg.norm(B-A),np.linalg.norm(C-D)); n=max(2,int(round(L/row))); m=max(2,int(W/.8))
         N=np.cross(B-A,(D+C)/2-(A+B)/2); N/=np.linalg.norm(N); 
@@ -146,7 +146,9 @@ class Geo:
               np.stack([np.stack([ua[:-1],0*ua[1:]+v0],1),np.stack([ua[1:],0*ua[1:]+v0],1),np.stack([ub[1:],0*ua[1:]+v1],1),np.stack([ub[:-1],0*ua[1:]+v1],1)],1) if np.cross(B-A,D+C-A-B)[2]>0 else
               np.stack([np.stack([ua[:-1],0*ua[1:]+v0],1),np.stack([ub[:-1],0*ua[1:]+v1],1),np.stack([ub[1:],0*ua[1:]+v1],1),np.stack([ua[1:],0*ua[1:]+v0],1)],1),c)
             f=np.stack([lw[:-1],lw[1:],lo[1:],lo[:-1]],1); s.add(mat,f if np.cross(B-A,D+C-A-B)[2]>0 else f[:,::-1],np.full((m,4,2),.03),(.55,.45,.4))
-        q=.06+sag*1.15; s.add('holz',[[A-N*q,D-N*q,C-N*q,B-N*q] if np.cross(B-A,D+C-A-B)[2]>0 else [A-N*q,B-N*q,C-N*q,D-N*q]],None,(.25,.17,.12))
+        q=.06+sag*1.15; auf=np.cross(B-A,D+C-A-B)[2]>0; s.add('holz',[[A-N*q,D-N*q,C-N*q,B-N*q] if auf else [A-N*q,B-N*q,C-N*q,D-N*q]],None,(.25,.17,.12))
+        lw=P(0,0,J[0]); lu=A+(B-A)*sg[:,None]-N*q   # Stirnbretter an Traufe und Seiten, sonst sieht man zwischen Ziegeln und Unterseite durch
+        R=[*np.stack([lu[:-1],lu[1:],lw[1:],lw[:-1]],1),np.array([B-N*q,C-N*q,C,B]),np.array([D-N*q,A-N*q,A,D])]; s.add('holz',[r if auf else r[::-1] for r in R],None,(.25,.17,.12))
 STEIN=[.88,.95,.82]
 MATS={}
 def material(name):
@@ -157,11 +159,11 @@ def material(name):
     vc=nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name='Col'
     texn=dict(stoff='neutral',stoffhell='neutral',blatt=None,glas=None,wasser=None,metall='neutral',bronze='neutral',licht=None,**{k:None for k in('saum','schauglas','bleiglas','glasklar','laub','tuch','pholz','pmetall','rauch','dampf','wirbel','vogel')}).get(name,name)
     if texn:
-        t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f'/home/claude/gen/tex/{texn}.png',check_existing=True)
+        t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(os.path.abspath(f'tex/{texn}.png'),check_existing=True)
         mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1
         nt.links.new(t.outputs[0],mx.inputs[6]); nt.links.new(vc.outputs[0],mx.inputs[7]); nt.links.new(mx.outputs[2],b.inputs['Base Color'])
         if texn!='schilder':
-            n=nt.nodes.new('ShaderNodeTexImage'); n.image=bpy.data.images.load(f'/home/claude/gen/tex/{texn}_n.png',check_existing=True); n.image.colorspace_settings.name='Non-Color'
+            n=nt.nodes.new('ShaderNodeTexImage'); n.image=bpy.data.images.load(os.path.abspath(f'tex/{texn}_n.png'),check_existing=True); n.image.colorspace_settings.name='Non-Color'
             nm=nt.nodes.new('ShaderNodeNormalMap'); nm.inputs[0].default_value=.8; nt.links.new(n.outputs[0],nm.inputs[1]); nt.links.new(nm.outputs[0],b.inputs['Normal'])
     else: nt.links.new(vc.outputs[0],b.inputs['Base Color'])
     if name=='licht': b.inputs['Emission Color'].default_value=(1,.55,.20,1); b.inputs['Emission Strength'].default_value=.9

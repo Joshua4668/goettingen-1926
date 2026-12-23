@@ -1,4 +1,4 @@
-import bpy,numpy as np; bpy.ops.wm.read_factory_settings(use_empty=True)
+import bpy,os,numpy as np; bpy.ops.wm.read_factory_settings(use_empty=True)
 import geo; geo.STEIN=[1,1,1]
 import stadt; from stadt import *; G=stadt.G; EN=(.93,.90,.82)
 def export(path):
@@ -7,7 +7,7 @@ def export(path):
         for n in [n for n in nt.nodes if n.type not in('BSDF_PRINCIPLED','OUTPUT_MATERIAL')]: nt.nodes.remove(n)
     for o in bpy.data.objects:
         if o.type=='MESH' and o.data.color_attributes: o.data.color_attributes.active_color=o.data.color_attributes['Col']
-    bpy.ops.export_scene.gltf(filepath=path,export_format='GLB',export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(path),export_format='GLB',export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_yup=True)
 def einheit(b,h): G.push(np.diag([1/b,1,1/h,1.]))
 def balken(n,mat):
     G.g=n; e=.10; r_=np.random.default_rng(4 if mat=='holz' else 8); X=[-.5,-.31,-.05,.22,.5] if mat=='holz' else [-.5,0,.5]; J=r_.uniform(-.035,.035,(len(X),2)); J[0]=J[-1]=0
@@ -157,8 +157,8 @@ for n,mt in(('balken','holz'),('stein','stein')):
     G.g=n+'_fern'; G.add(mt,[[(-.5,-1,-.5),(.5,-1,-.5),(.5,-1,.5),(-.5,-1,.5)]],None,(1,1,1) if mt=='holz' else (1,1,1)); G.add(mt,[[(-.5,0,.5),(-.5,-1,.5),(.5,-1,.5),(.5,0,.5)],[(-.5,0,-.5),(.5,0,-.5),(.5,-1,-.5),(-.5,-1,-.5)]],None,(.85,.85,.85))
 G.g='schnitz_fern'; G.add('schnitz',[[(-.5,-1,-.5),(.5,-1,-.5),(.5,-1,.5),(-.5,-1,.5)]],[[(0,1),(1,1),(1,.5),(0,.5)]],(1,1,1))
 G.g='baum_fern'; G.tube('holz',[(0,0,0),(-.05,.05,3.6),(0,0,5.3)],[.34,.2,.12],5,k); krone(12,.80,6)
-exec(open('/home/claude/gen/deko.py').read()); exec(open('/home/claude/gen/grossmod.py').read())
-O=build(G); print({o.name:len(o.data.polygons) for o in O}); export('/home/claude/gen/stadt_module.glb')
+exec(open('deko.py').read()); exec(open('grossmod.py').read())
+O=build(G); print({o.name:len(o.data.polygons) for o in O}); export('stadt_module.glb')
 # --- Marktplatz
 bpy.ops.wm.read_factory_settings(use_empty=True); geo.STEIN=[.88,.95,.82]; geo.MATS.clear(); G.d.clear(); sk=1.12
 haus0=stadt.haus; stadt.BAENKE=(); stadt.boden=lambda:None; stadt.johannis=lambda *a:None; stadt.haus=lambda *a,**k:None; stadt.gehweg=lambda *a:None
@@ -176,8 +176,11 @@ O=build(G)
 K=Geo(); K.g='kollision'
 def kb(x0,x1,y0,y1,z0,z1): K.box('neutral',((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),(abs(x1-x0),abs(y1-y0),z1-z0),.001)
 K.push(T(-2+2*sk,0,0,s=sk))
-kb(-20,16,0,14,0,22); kb(-15.5,12.5,-3.2,0,0,2.25); kb(-6.4,12.5,-3.4,-3.0,2.25,3.3); kb(-15.5,-13,-3.4,-3.0,2.25,3.3); kb(-13,-6.4,-3.4,-3.0,2.2,3.2)
-for x in(-12.95,-9.45,-6.45): kb(x-.26,x+.26,-3.7,-3.0,2.2,6.9)
+kb(-20,16,0,14,0,22); kb(-15.5,12.5,-3.2,0,0,2.25); kb(-6.4,12.5,-3.4,-3.0,2.25,3.3); kb(-15.5,-13,-3.4,-3.0,2.25,3.3); kb(-13,-6.4,-3.4,-2.8,2.2,3.2)
+for x in(-12.95,-9.45,-6.45): kb(x-.26,x+.26,-3.77,-3.0,0,6.9)
+# Laube: Pfeiler zwischen den Bögen und Seitenwände, der Durchgang auf der Rampe bleibt frei
+for a,b in((-13,-12.55),(-9.75,-9.15),(-8,-7.85),(-6.75,-6.4)): kb(a,b,-3.4,-2.8,2.2,6.9)
+for x0,x1,yy in((-13,-12.5,((-.7,0),(-3.3,-2.5))),(-6.9,-6.4,((-.8,0),(-3.3,-2.6)))): [kb(x0,x1,a,b,2.2,6.9) for a,b in yy]
 for sg,x0 in((1,12.5),(-1,-15.5)):
     a,b=x0,x0+sg*4.68; f=[(a,-3.2,2.25),(b,-3.2,0),(b,0,0),(a,0,2.25)]; K.add('neutral',[f if sg>0 else f[::-1]]); kb(min(a,b),max(a,b),-3.25,-2.85,0,1.6); kb(min(b,b+sg*.9),max(b,b+sg*.9),-3.45,-2.6,0,2.2)
 K.pop(); K.push(T(-2,-14.5*sk,0)); kk=1/math.cos(22.5*D2); K.lathe('neutral',[(4.35*kk,0),(3.05*kk,.99),(2.70*kk,.99),(2.70*kk,2.0),(.5,2.0),(.5,7)],n=8,rot=22.5)
@@ -187,4 +190,4 @@ for x,y,rz,w,d in((13,-14.5,-60,2.9,1.5),(14.2,-20.6,-85,2.9,1.5),(8.2,-22.5,24,
 q=build(K)[0]; q.name='kollision-colonly'; q.data.materials.clear()
 while q.data.color_attributes: q.data.color_attributes.remove(q.data.color_attributes[0])
 O=[]
-export('/home/claude/gen/stadt_markt.glb'); print('markt',sum(len(o.data.polygons) for o in O))
+export('stadt_markt.glb'); print('markt',sum(len(o.data.polygons) for o in O))

@@ -1,14 +1,33 @@
 #!/usr/bin/env bash
 # Baut die Karte aus der Werkstatt neu und legt das Ergebnis in karte/stadt ab. Nur für Joshua.
-# Läuft unter Linux (auch im Arbeitsbereich von Claude), Dauer rund 5 Minuten.
-# Aufruf: bash karte/werkstatt/bauen.sh [alles|module|kacheln]
+# Läuft unter Windows (Git Bash) und Linux, braucht Python 3.13 mit 64 Bit.
+# Aufruf: bash karte/werkstatt/bauen.sh [alles|module|kacheln] [probe]
+#   probe: karte/stadt nicht anfassen, nur zeigen, was sich ändern würde
+# Übernommen werden nur Dateien, die sich wirklich ändern, nicht die mit bloßen Rundungsunterschieden (vergleichen.py).
+# Gebaut wird außerhalb des Projekts, damit OneDrive die Pakete nicht hochlädt und die Pfade unter Windows
+# kurz bleiben. Anderer Ort: WERKSTATT_BAU=/pfad, anderes Python: PYTHON=/pfad/zu/python
 set -euo pipefail
-W="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$W/../.." && pwd)"; H=/home/claude; WAS="${1:-alles}"
-python3 -c "import bpy, shapely, cv2, mapbox_earcut, tifffile, PIL" 2>/dev/null || pip install -q --break-system-packages bpy shapely opencv-python-headless mapbox-earcut tifffile pillow pyproj scipy numpy
-mkdir -p $H/gen/tex $H/geo_in $H/recherche $H/fonts $H/gen/stadt_out/kacheln
-cp "$W"/gen/* $H/gen/; cp "$W"/geo_in/* $H/geo_in/; cp "$W"/recherche/* $H/recherche/; cp "$W"/fonts/* $H/fonts/; cp "$R"/karte/material/*.png $H/gen/tex/
-if [ "$WAS" != kacheln ]; then (cd $H/gen && python3 module.py > modul.log 2>&1) || { tail -20 $H/gen/modul.log; exit 1; }
-  cp $H/gen/stadt_module.glb "$R/karte/stadt/module.glb"; cp $H/gen/stadt_markt.glb "$R/karte/stadt/markt.glb"; fi
-if [ "$WAS" != module ]; then (cd $H/geo_in && python3 bauen.py > bau.log 2>&1) || { tail -20 $H/geo_in/bau.log; exit 1; }
-  cp $H/gen/stadt_out/kacheln/* "$R/karte/stadt/kacheln/"; cp $H/gen/stadt_out/stadt.json $H/gen/stadt_out/wege.json "$R/karte/stadt/"; fi
-echo "Fertig. Jetzt: bash werkzeuge/pruefen.sh"
+W="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$W/../.." && pwd)"; H="${WERKSTATT_BAU:-$HOME/.cache/goettingen-1926}"; WAS="${1:-alles}"; WIE="${2:-}"
+case "$WAS" in alles|module|kacheln) ;; *) echo "Unbekannt: $WAS. Möglich: alles, module, kacheln"; exit 2;; esac
+case "$WIE" in ''|probe) ;; *) echo "Unbekannt: $WIE. Möglich: probe"; exit 2;; esac
+export PYTHONUTF8=1   # sonst liest Python unter Windows Umlaute in Skripten und JSON falsch
+
+# Python 3.13 suchen: "python3" ist unter Windows oft nur der Store-Platzhalter, MSYS2-Python kann die Pakete nicht laden
+passt() { "$@" -c "import sys,sysconfig; sys.exit(not(sys.version_info[:2]==(3,13) and sys.maxsize>2**32 and 'mingw' not in sysconfig.get_platform()))" >/dev/null 2>&1; }
+V="$H/venv"; PY="$V/bin/python"; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY="$V/Scripts/python.exe";; esac
+mkdir -p "$H"
+if ! passt "$PY"; then
+  if [ -n "${PYTHON:-}" ]; then P=("$PYTHON"); else for P in "py -3.13" python3.13 python3 python; do read -ra P <<<"$P"; passt "${P[@]}" && break; done; fi
+  passt "${P[@]}" || { echo "Python 3.13 (64 Bit) nicht gefunden. Pfad angeben: PYTHON=/pfad/zu/python bash $0"; exit 2; }
+  "${P[@]}" -m venv "$V"
+fi
+if ! cmp -s "$W/pakete.txt" "$V/pakete.txt"; then echo "Pakete installieren, einmalig einige Minuten ..."
+  "$PY" -m pip install -q --disable-pip-version-check --only-binary :all: -r "$W/pakete.txt"; cp "$W/pakete.txt" "$V/pakete.txt"; fi
+
+mkdir -p "$H/gen/tex" "$H/geo_in" "$H/recherche" "$H/fonts"; rm -f "$H/gen/stadt_module.glb" "$H/gen/stadt_markt.glb"
+for o in gen geo_in recherche fonts; do cp "$W/$o"/*.* "$H/$o/"; done; cp "$R"/karte/material/*.png "$H/gen/tex/"
+bau() { echo "$3 bauen ..."; (cd "$H/$1" && "$PY" "$2" > bau.log 2>&1) || { tail -20 "$H/$1/bau.log"; echo "FEHLER, ganzes Protokoll: $H/$1/bau.log"; exit 1; }; }
+if [ "$WAS" != kacheln ]; then bau gen module.py "Bauteile und Markt"; fi
+if [ "$WAS" != module ]; then bau geo_in bauen.py "Kacheln"; fi
+"$PY" "$W/vergleichen.py" "$H/gen" "$R/karte/stadt" "$WAS" $WIE
+if [ -z "$WIE" ]; then echo "Fertig. Jetzt: KARTE_ERLAUBT=1 bash werkzeuge/pruefen.sh"; fi
