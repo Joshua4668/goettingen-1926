@@ -24,6 +24,9 @@ Diese Datei gilt für jedes Claude. Sprache in Code, Texten und Commits: Deutsch
 - Braucht dein Mensch eine Änderung an der Karte, lege ein Issue mit dem Label `karte` an:
   `gh issue create --label karte --title "..." --body "Wo, was, warum"`. Sag ihm, dass Joshua entscheidet.
 - GitHub lässt Änderungen an geschützten Dateien ohne Joshuas Zustimmung nicht in `main`.
+- **Arbeitest du für Joshua:** Kartenänderungen in eigenen Branches (`joshua/karte-thema`) halten, mit
+  `KARTE_ERLAUBT=1 bash werkzeuge/pruefen.sh lauf` prüfen und in `STAND.md` dazuschreiben, was sich an der
+  Karte für das Spiel ändert (neue Orte, andere Funktionen). Seine Pull Requests übernimmt er selbst.
 
 ## Ablauf, immer in dieser Reihenfolge
 
