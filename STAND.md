@@ -11,6 +11,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **23.12.2026, Joshua:** Häuser sind jetzt dicht: fehlende Giebel, Wände und Dachunterseiten ergänzt, Wände stehen am Hang im Boden. Man läuft nicht mehr durch St. Michael,
+  Schuppen oder die Rathaus-Laube, auf niedrige Schuppendächer kann man springen. Verdeckte Schilder sind weg. (`karte/stadt`, `karte/werkstatt`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Fassadenprüfung schaut jetzt mit den Augen des Spielers: nur von Orten, die man zu Fuß erreicht. Neu gefunden: 23 Stellen, an denen man in ein Haus
   hineinlaufen kann, z. B. St. Johannis. Im Spiel ändert sich noch nichts. (`werkzeuge/fassaden.sh`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Straßenleben neu verteilt: Karren, Bänke, Schilder, Tiere und stehende Leute sind in der ganzen Stadt woanders, Katzen gibt es jetzt auch im Osten.
@@ -26,19 +28,23 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 ## Als Nächstes
 
 - Spielziel festlegen: Was macht man in der Stadt?
-- FPS mit F3 messen und hier eintragen, mit Grafikkarte dazu.
+- FPS mit F3 messen und hier eintragen, mit Grafikkarte dazu. Bisher: Startplatz in 1080p ohne VSync 104 bis 106 FPS (RTX 4070 Laptop, Joshua).
 - **Fassaden, Session A** (Werkstatt, braucht Neubau): 1. Erledigt: `bash werkzeuge/fassaden.sh` prüft die Stadt in 2 Minuten, Innenstadt zuerst. Gut zu wissen:
-     - Wichtig sind `loch` (vor allem ab 4 Treffern), `luecke`, `schild`, `schwebt` und `steckt`. `dach` und `spalt` sind nur Stichproben, meist offene Dachüberstände und Hausecken.
-     - Bild einer Stelle: den Wert `foto` aus der Liste an `foto.sh` geben. Bei „Man kommt ins Haus hinein“ (23 Stellen) und „Man läuft durch ein niedriges Dach“ (19 Stellen, meist Schuppen am Hang) steht unter `weg`, wie man hinkommt.
+     - Wichtig sind `loch` (vor allem ab 4 Treffern), `luecke`, `schild`, `schwebt` und `steckt`. `dach` und `spalt` sind nur Stichproben, meist Dachkanten, die man kaum sieht.
+     - Bild einer Stelle: den Wert `foto` aus der Liste an `foto.sh` geben. Bei „Man kommt ins Haus hinein“ und „Man läuft durch ein niedriges Dach“ steht unter `weg`, wie man hinkommt.
      - Einzelne Fehler können durchrutschen: Im Test fand die Prüfung 40 von 48 absichtlich entfernten Wandstücken und 43 von 48 Stellen ohne Kollision.
   2. Erledigt: `bash karte/werkstatt/bauen.sh` läuft unter Windows und ergibt dieselbe Stadt, der Neubau dauert 3 bis 4 Minuten, beim ersten Mal kommen die Pakete dazu (1,2 GB in `~/.cache/goettingen-1926`). Gut zu wissen:
      - Erst `bauen.sh kacheln probe`: zeigt, welche Kacheln sich ändern, ohne `karte/stadt` anzufassen. Ohne `probe` werden nur echte Änderungen übernommen, keine Rundung.
      - Der Neubau bleibt örtlich: Ein Haus umgestaltet ändert 4 Dateien, ein Haus abgerissen 5 (vorher rund 200). Damit das so bleibt, in `geo_in/deko_streuen.py`
        keine stadtweiten Zufallsfolgen, Zähler oder Obergrenzen einbauen, sondern `DK=rng(Schlüssel)` je Fassade, Platz oder Gehweg.
      - Unter Linux ist das neue `bauen.sh` noch nicht ausprobiert.
-  3. Reparieren, nach jedem Schritt `fassaden.sh`. Ausgangswerte Innenstadt: 860 Löcher (217 davon ab 4 Treffern), 73 Lücken, 86 Schilder, 9 schwebend, 10 steckend, außerhalb 70, 43, 1, 0, 0.
-  Zuerst die gemeinsamen Ursachen: Hausecken schließen nicht (man sieht den Himmel durch), Dachüberstände haben keine Unterseite. Dann Kollision für ganze Hauswände statt nur unter 2 m und bis 6 m (`geo_in/fas2.py` Z. 353),
-  Rathaus-Laube auf der Rampe schließen (`gen/module.py`, Kollision), Schilder gegen Nachbarwände prüfen, Löcher schließen. Die Wandscheibe bei -470, 262 steht außerhalb des Spielfelds und stört nicht.
+  3. Erledigt: Fassaden repariert. Innenstadt vorher und jetzt, mit demselben Test gemessen: Löcher 840 → 166 (ab 4 Treffern 220 → 15), Lücken 53 → 4, Schilder 86 → 27,
+  schwebend 9 → 0, steckend 10 → 5. Außerhalb: Löcher 64 → 13, Lücken 41 → 0, Schilder 1 → 0. Das sind die neuen Ausgangswerte. Gut zu wissen:
+     - Die 4 Lücken sind Fehlalarme: Man steht unter dem Portal von St. Johannis (-56, -8) und zwischen Strebepfeilern (462, -80), nicht im Haus.
+     - Die 15 Löcher ab 4 Treffern sind fast nur Dachkanten eng stehender Schuppen, z. B. (88, -522). Offene Häuser sind keine mehr dabei, zwei schmale Schlitze bleiben: (422, -250) und neben dem Tor von St. Marien (-307, 42).
+     - Von den 27 Schildern hängen 19 frei, man sieht sie nur von keinem erreichbaren Platz aus. 8 sitzen dicht hinter einer anderen Wand, z. B. (170, -83).
+     - Wände, die in den Daten fehlen, ergänzt `fehlende()` in `geo_in/fas2.py`. Neue Vorbauten in `geo_in/marken.py` brauchen eine eigene Kollision (`sockel()`), sonst läuft man hindurch.
+     - Der Durchhang der Firste (`DHG`) ist entfernt: Er bog nur die Firstziegel und riss Walmdächer auf. Wer ihn zurückwill, muss ihn für alle Flächen eines Dachs gemeinsam rechnen.
 - **Aussehen, Session B** (nur `karte/shader`, `karte/material`, `materialien.gd`, kein Neubau): Farbverlauf in Balken, der an jedem Stück neu anfängt
   (vermutlich Vertexfarbe im Modell, im Shader nach Weltposition rechnen). Danach Wände lebendiger: Sockel, Regenstreifen, Textur je Haus versetzen, Putzvarianten.
 - Nur Session A baut Kacheln neu, sonst Konflikte in den `.glb`-Dateien.
