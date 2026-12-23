@@ -71,7 +71,7 @@ def szene(F,u,tf):
     if w_=='kohle': leg('pritschenwagen',p(0,2.95),F.d,F.n,2); leg('kohlensaecke',p(-.55,3.05),F.d,F.n,-6,z=.94); leg('kohlensaecke',p(.45,2.85),F.d,F.n,12,z=.94); leg('kohlenhaufen',p(-1.9,.60),F.d,F.n); leg('schaufel',p(-1.35,.08),F.d,F.n); person('arbeiter',p(-1.2,1.25),-F.d-F.n*.4); kasten_kol(p(0,2.95),F.d,F.n,2.9,1.7,1.4)
     if w_=='umzug': leg('leiterwagen',p(.2,2.7),F.d,F.n,-4); leg('truhe',p(.6,2.7),F.d,F.n,4,z=.81); leg('koffer',p(-.4,2.68),F.d,F.n,70,z=.81); leg('truhe',p(-1.6,.42),F.d,F.n,5); leg('buecherstapel',p(-1.7,.42),F.d,F.n,20,z=.56); leg('koffer',p(1.2,.36),F.d,F.n,-8); leg('stuhl',p(-2.5,.55),F.d,F.n,24); person('student',p(-.7,1.3),F.d*.6+F.n); kasten_kol(p(.2,2.7),F.d,F.n,2.6,1.3,1.5)
     if w_=='buch': leg('bollerwagen',p(.4,2.3),F.d,F.n,10); leg('buecherstapel',p(.4,2.3),F.d,F.n,25,z=.36); leg('klapptafel',p(-1.2,2.3),F.d,F.n,12); person('bart',p(.3,1.35),F.n)
-FASS=[x for x in WFR+WFP if x[1]>2.6]; FASS.sort(key=lambda x:(round(float(x[0].o[0]),2),round(float(x[0].o[1]),2)))
+FASS=[x for x in WFR+WFP if x[1]>2.6 and GRENZE.contains(Point(x[0].p(x[1]/2,0,1)[:2]))]; FASS.sort(key=lambda x:(round(float(x[0].o[0]),2),round(float(x[0].o[1]),2)))
 for F,w,he,ge in FASS:
     if MARKT.buffer(1).contains(Point(F.p(w/2,0,1)[:2])) and False: continue
     haupt=F.sn in HAUPT; mitte=F.p(w/2,0); DK=rng(f"deko{F.st_['id']}{mitte[0]:.1f}{mitte[1]:.1f}"); tf=freiraum(mitte,F.n); la=F.laden; kn=F.kn; q0=.12; tu=sorted(getattr(F,'tueren',[])); sch=getattr(F,'schau',[]); fe=getattr(F,'fen',[])
@@ -159,24 +159,24 @@ for nm,x_,y_,z_,n_ in(('Johannis',-51,16,44,11),('Jacobi',89,234,50,9),('Albani'
     DK=rng('vogel'+nm); zb_=float(hz([x_],[y_])[0]); [ins(kach(x_,y_),'vogel',(1,0,0),(0,1,0),UP,np.array([x_,y_,zb_+z_]),(float(DK.random()),float(DK.uniform(.28,.75)),float(DK.random()))) for _ in range(n_)]
 # Gehwege für Passanten
 KET=[]; KN=[]; HIN=[np.array(q) for q in HINDER]; HT=STRtree([Point(q[:2]) for q in HIN]) if HIN else None
-def gut_(x,y): return frei_p(x,y,.62) and baumfrei((x,y),.95) and (HT is None or not any(HIN[j][2]>math.hypot(HIN[j][0]-x,HIN[j][1]-y) for j in HT.query(Point(x,y).buffer(3)))) and not (MARKT.contains(Point(x,y)) and x<49)
+def gut_(x,y): return frei_p(x,y,.62) and baumfrei((x,y),.95) and GRENZE.exterior.distance(Point(x,y))>1.3 and (HT is None or not any(HIN[j][2]>math.hypot(HIN[j][0]-x,HIN[j][1]-y) for j in HT.query(Point(x,y).buffer(3)))) and not (MARKT.contains(Point(x,y)) and x<49)
 for i_,(n_,l) in enumerate(NAMSTR):
-    if l.length<14 or not ALT.buffer(20).intersects(l): continue
+    if l.length<14 or not ALT.buffer(90).intersects(l): continue
     for sg in(-1,1):
         K_=[]; n0=len(KET); fl=lambda:(len(K_)>=4 and (KN.append(f'weg{i_}/{sg}/{len(KET)-n0}'),KET.append(np.array(K_))))
         for t_ in np.arange(1.5,l.length-1,3.):
-            p=l.interpolate(t_); q=l.interpolate(min(t_+1,l.length)); d_=np.array([q.x-p.x,q.y-p.y]); d_/=max(np.hypot(*d_),1e-6); v_=np.array([-d_[1],d_[0],0])*sg; w_=freiraum(np.array([p.x,p.y,0.]),v_,9.,.0); o_=min(max(w_-1.95,.45),4.2) if w_<8.9 else 2.2+.5*sg; x,y=p.x+v_[0]*o_,p.y+v_[1]*o_
+            p=l.interpolate(t_); q=l.interpolate(min(t_+1,l.length)); d_=np.array([q.x-p.x,q.y-p.y]); d_/=max(np.hypot(*d_),1e-6); v_=np.array([-d_[1],d_[0],0])*sg; w_=freiraum(np.array([p.x,p.y,0.]),v_,9.,.0); o_=min(max(w_-1.95,.45),4.2) if w_<8.9 else 2.2+.5*sg; o_=.95 if n_ in stadtwall.NAMEN else o_; x,y=p.x+v_[0]*o_,p.y+v_[1]*o_
             if gut_(x,y) and (not K_ or math.hypot(K_[-1][0]-x,K_[-1][1]-y)<6.5): K_.append((x,y))
             else:
                 fl(); K_=[(x,y)] if gut_(x,y) else []
         fl()
 for i,k_ in enumerate(KET):
     if len(k_)>4: g_=k_.copy(); g_[1:-1]=(k_[:-2]+k_[1:-1]*2+k_[2:])/4; KET[i]=np.array([b if gut_(*b) else a for a,b in zip(k_,g_)])
-EN=[(i,e_,KET[i][0 if e_==0 else -1]) for i in range(len(KET)) for e_ in(0,1)]; ET=STRtree([Point(e[2]) for e in EN]); ANS=[]
+EN=[(i,e_,KET[i][0 if e_==0 else -1]) for i in range(len(KET)) for e_ in(0,1)]; ET=STRtree([Point(e[2]) for e in EN]); ANS=[]; DRIN=[bool(GRENZE.contains(Point(k_[0]))) for k_ in KET]   # innerhalb oder außerhalb der Grenze, niemand wechselt
 for i in range(len(KET)):
     z2=[]
     for e_ in(0,1):
-        p=KET[i][0 if e_==0 else -1]; z2.append([[EN[j][0],EN[j][1]] for j in ET.query(Point(p).buffer(9.5)) if EN[j][0]!=i and math.hypot(*(EN[j][2]-p))<9.5 and not any(TEILE[m_]['fp'].distance(LineString([p,EN[j][2]]))<.4 for m_ in TF.query(LineString([p,EN[j][2]]).buffer(.4)))][:6])
+        p=KET[i][0 if e_==0 else -1]; z2.append([[EN[j][0],EN[j][1]] for j in ET.query(Point(p).buffer(9.5)) if EN[j][0]!=i and DRIN[EN[j][0]]==DRIN[i] and math.hypot(*(EN[j][2]-p))<9.5 and not any(TEILE[m_]['fp'].distance(LineString([p,EN[j][2]]))<.4 for m_ in TF.query(LineString([p,EN[j][2]]).buffer(.4)))][:6])
     ANS.append(z2)
 gz=lambda x,y:round(float(hz([x],[y])[0]),2); STEH=list(PERS); ERW=['herr','bart','arbeiter','student','dame','marktfrau','sommer']
 ZUF=[rng(k_) for k_ in KN]; LOS=[float(z_.random()) for z_ in ZUF]
@@ -190,6 +190,6 @@ for i in sorted(range(len(KET)),key=lambda i:LOS[i]):
         if gut_(*(c+u_*.5)) and gut_(*(c-u_*.5)):
             for r_ in(1,-1): q=c+u_*r_*.42; f_=-u_*r_; STEH.append([str(DK.choice(ERW)),q[0],q[1],math.atan2(f_[0],-f_[1])])
             break
-runde=lambda k_:[[round(float(x),2),gz(x,y),round(float(-y),2)] for x,y in k_]
-json.dump(dict(ketten=[runde(k_) for k_ in KET],anschluss=ANS,stehende=[[a,round(float(x),2),gz(x,y),round(float(-y),2),round(float(r_),2)] for a,x,y,r_ in STEH]),open(OUT+'/wege.json','w')); print('Wege',len(KET),round(sum(len(k_) for k_ in KET)*3),'m, mit Anschluss',sum(bool(a[0]) or bool(a[1]) for a in ANS),'stehend',len(STEH))
+runde=lambda k_,wall_=False:[[round(float(x),2),(steg_z(x,y) if wall_ else None) or gz(x,y),round(float(-y),2)] for x,y in k_]
+json.dump(dict(draussen=[i for i,q in enumerate(DRIN) if not q],ketten=[runde(k_,q_.startswith('weg') and NAMSTR[int(q_[3:].split('/')[0])][0] in stadtwall.NAMEN) for k_,q_ in zip(KET,KN)],anschluss=ANS,stehende=[[a,round(float(x),2),gz(x,y),round(float(-y),2),round(float(r_),2)] for a,x,y,r_ in STEH]),open(OUT+'/wege.json','w')); print('Wege',len(KET),round(sum(len(k_) for k_ in KET)*3),'m, mit Anschluss',sum(bool(a[0]) or bool(a[1]) for a in ANS),'stehend',len(STEH))
 print('Deko',sum(DZ.values()),dict(DZ),dict(SZENE))

@@ -1,7 +1,7 @@
 # ================= Verzug: alles leicht schief, bauchig, durchhängend =================
 def _maske():
     g=[k for k in KIR]+[name[n] for n in('Universitätsaula','Auditorium','Deutsches Theater','Accouchierhaus') if n in name]+[rh]; m=ras(); [cv2.fillPoly(m,[px(q.exterior.coords)],255) for f in g for q in teile(f.buffer(3))]
-    [cv2.fillPoly(m,[px(q.buffer(2).exterior.coords)],160) for q in(REIT,SYN)]; a=ras(); [cv2.fillPoly(a,[px(q.exterior.coords)],255) for q in teile(INNEN.buffer(-8))]; return (1-.88*cv2.GaussianBlur(m.astype(np.float32)/255,(0,0),2.))*np.clip(cv2.GaussianBlur(a.astype(np.float32)/255,(0,0),4.)*2-1,0,1)
+    [cv2.fillPoly(m,[px(q.buffer(2).exterior.coords)],160) for q in(REIT,SYN)]; a=ras(); [cv2.fillPoly(a,[px(q.exterior.coords)],255) for q in teile(ALT.buffer(14))]; return (1-.88*cv2.GaussianBlur(m.astype(np.float32)/255,(0,0),2.))*np.clip(cv2.GaussianBlur(a.astype(np.float32)/255,(0,0),4.)*2-1,0,1)
 MSK=_maske()
 def _sm(x,y):
     i=np.clip(x-org[0],0,MSK.shape[0]-1.01); j=np.clip(y-org[1],0,MSK.shape[1]-1.01); a=i.astype(int); b=j.astype(int); u=i-a; v=j-b

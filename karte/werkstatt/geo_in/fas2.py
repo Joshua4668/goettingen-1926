@@ -9,7 +9,7 @@ TYPEN=dict(spaet=.09,renais=.08,kreuz=.12,raster=.15,verputzt=.19,klassik=.13,kl
 DACHF=[(1,1,1),(.92,.84,.82),(1,.90,.82),(.95,.86,.84),(.80,.73,.70),(.74,.64,.56),(.86,.80,.70)]
 def stil(T,nachb):
     r=rng(T['id']); a=T['fp'].area; oeff=T['fn'].startswith('31001_3') and T['fn']!='31001_3041'; art='kirche' if T['kirche'] else 'fach'
-    tp=dict(TYPEN)
+    tp=dict(TYPEN_AUSSEN if T.get('aussen') else TYPEN)
     if a<70: tp.update(klein=.35,backstein=.02,stuck=.01)
     if oeff and a>120: tp=dict(klassik=.7,stuck=.2,backstein=.1)
     elif a>420: tp=dict(klassik=.35,stuck=.25,backstein=.2,verputzt=.2)
@@ -319,7 +319,7 @@ def wand(T,ring,st):
     if offen: T['gang']=zb+3.4; Q=max(teile(Q.intersection(box(-1,3.4,w+1,99))),key=lambda q:q.area,default=None)
     if Q is None: return
     ms=Point(m+n[:2]*3.0); nah=TN.query_nearest(ms); dist=NAMSTR[nah[0]][1].distance(ms); sicht=LineString([m+n[:2]*.6,m+n[:2]*5.5]); frei=not any(shapely.intersects(FP[j],sicht) for j in TF.query(sicht) if FP[j] is not T['fp'])
-    front=dist<11 and frei and cov<1 and w>2.6 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
+    front=dist<(24 if T.get('aussen') else 11) and frei and cov<1 and w>2.6 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
     mat=st['mat'] if st.get('mat') else 'bruchstein' if st['art']=='kirche' and not st.get('kputz') else 'backstein' if st['typ']=='backstein' and not st['klein'] else ('holz' if st['klein'] and st['brett'] else 'putz'); col=lin(st.get('kf',(1,.96,.9))) if mat=='bruchstein' else lin((.60,.49,.38)) if mat=='holz' else lin(np.clip(np.array(st.get('ziegelf',(1,.97,.94))),0,1)) if mat=='backstein' else lin((1,.96,.90)) if mat=='klinker' and st['typ']=='backstein' else lin(st['inf'])
     ob,he,ge,ng,hg,Z=geschosse(Q,st); H_=Q.bounds[3]; ends=(0,0)
     F.soll=soll_seite(st,F,w) if st.get('soll') and cov<1 and Q.bounds[1]<1 and he>7 else None

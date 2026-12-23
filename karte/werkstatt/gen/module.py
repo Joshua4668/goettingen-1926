@@ -158,6 +158,7 @@ for n,mt in(('balken','holz'),('stein','stein')):
 G.g='schnitz_fern'; G.add('schnitz',[[(-.5,-1,-.5),(.5,-1,-.5),(.5,-1,.5),(-.5,-1,.5)]],[[(0,1),(1,1),(1,.5),(0,.5)]],(1,1,1))
 G.g='baum_fern'; G.tube('holz',[(0,0,0),(-.05,.05,3.6),(0,0,5.3)],[.34,.2,.12],5,k); krone(12,.80,6)
 exec(open('deko.py').read()); exec(open('grossmod.py').read())
+exec(open('wallmod.py').read())
 O=build(G); print({o.name:len(o.data.polygons) for o in O}); export('stadt_module.glb')
 # --- Marktplatz
 bpy.ops.wm.read_factory_settings(use_empty=True); geo.STEIN=[.88,.95,.82]; geo.MATS.clear(); G.d.clear(); sk=1.12
