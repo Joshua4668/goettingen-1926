@@ -72,7 +72,11 @@ func _anzeige() -> void:
 func _process(delta: float) -> void:
 	var p := spieler.global_position
 	var am_brunnen := Vector2(p.x - Karte.BRUNNEN.x, p.z - Karte.BRUNNEN.z).length() < 3.9 and p.y > 0.55
-	if am_brunnen:
+	spieler.drinnen = karte.drinnen(p)
+	var tuer := karte.tuer(p)
+	if tuer != "":
+		hinweis.text = "E  Tür schließen" if tuer == "auf" else "E  Tür öffnen"
+	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
 		hinweis.text = "WASD laufen   2x W rennen   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Maus frei"
@@ -93,5 +97,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		karte.zeit_setzen(karte.zeit + 1)
 	elif event.physical_keycode == KEY_F3:
 		fps.visible = not fps.visible
+	elif event.physical_keycode == KEY_E and hinweis.text.begins_with("E  Tür"):
+		karte.tuer_bewegen(spieler.global_position)
 	elif event.physical_keycode == KEY_E and hinweis.text.begins_with("E "):
 		zeigen("Erwischt! Der Magistrat verlangt zehn Reichsmark Strafe.", 5.0)

@@ -7,6 +7,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 | Wer | Was | Branch |
 |---|---|---|
 | Joshua | Stadtwall, Altstadtrand, Vorstadt und Horizont. Fertig, wartet auf `main`, Offenes in `karte/UEBERGABE.md` | `joshua/karte-aussenbezirke` |
+| Joshua | Begehbare Häuser mit Möbeln, Treppen und klaren Fenstern. Bisher ein Probehaus, Kornmarkt Ecke Rote Straße. Ändert nur Kachel `k_1_-1` | `joshua/haeuser-innen` |
 
 ## Zuletzt passiert
 

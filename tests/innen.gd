@@ -1,0 +1,81 @@
+extends Node
+## Geht in jedes begehbare Haus: Haustür öffnen, durch alle Räume und alle Treppen hoch bis unters Dach.
+## Der Weg kommt aus der Werkstatt (karte/innen/haeuser.json). Meldet, wo der Spieler hängen bleibt.
+
+const HOECHSTENS := 40
+
+
+func _ready() -> void:
+	var welt: Node3D = load("res://spiel/start.tscn").instantiate()
+	add_child(welt)
+	var s: CharacterBody3D = welt.spieler
+	for i in 20:
+		await get_tree().physics_frame
+	var haeuser: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karte/innen/haeuser.json"))
+	var gut := 0
+	var namen := haeuser.keys().slice(0, HOECHSTENS)
+	for n in namen:
+		var weg: Array = haeuser[n].weg
+		var a := Vector3(weg[0][0], 0.0, weg[0][2])
+		welt.karte.laden(a, 100.0)
+		for i in 3:
+			await get_tree().physics_frame
+		s.global_position = Vector3(a.x, welt.karte.boden(a.x, a.z) + 0.1, a.z)
+		s.velocity = Vector3.ZERO
+		if await _gehen(welt, s, n, weg):
+			gut += 1
+	print("Haustest: %d von %d Häusern" % [gut, namen.size()])
+	get_tree().quit(0 if gut == namen.size() else 1)
+
+
+func _gehen(welt: Node3D, s: CharacterBody3D, n: String, weg: Array) -> bool:
+	for i in 10:
+		await get_tree().physics_frame
+	# Die geschlossene Tür muss aufhalten, dann mit E öffnen
+	_taste(KEY_W, true)
+	var tuer := Vector2(weg[2][0], weg[2][2])
+	for i in 90:
+		_drehen(s, tuer)
+		await get_tree().physics_frame
+	_taste(KEY_W, false)
+	if welt.karte.tuer(s.global_position) != "zu" or welt.karte.drinnen(s.global_position):
+		print("Haustür fehlt oder hält nicht auf: ", n, " bei ", s.global_position)
+		return false
+	await get_tree().process_frame
+	_taste(KEY_E, true)
+	_taste(KEY_E, false)
+	for i in 5:
+		await get_tree().physics_frame
+	if welt.karte.tuer(s.global_position) != "auf":
+		print("Haustür geht nicht auf: ", n)
+		return false
+	_taste(KEY_W, true)
+	var i := 1
+	var steht := 0
+	var alt := s.global_position
+	while i < weg.size() and steht < 45:
+		await get_tree().physics_frame
+		var r := Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z)
+		if r.length() < 0.12:
+			i += 1
+			continue
+		_drehen(s, Vector2(weg[i][0], weg[i][2]))
+		steht = steht + 1 if alt.distance_to(s.global_position) < 0.008 else 0
+		alt = s.global_position
+	_taste(KEY_W, false)
+	var hoch := s.global_position.y - float(weg[mini(i, weg.size() - 1)][1])
+	if i < weg.size() or absf(hoch) > 0.3 or not welt.karte.drinnen(s.global_position):
+		print("Hängt in ", n, " an Punkt ", i, " von ", weg.size(), ": ", s.global_position.snapped(Vector3.ONE * 0.01), " Ziel ", weg[mini(i, weg.size() - 1)])
+		return false
+	return true
+
+
+func _drehen(s: CharacterBody3D, ziel: Vector2) -> void:
+	s.kopf.rotation.y = atan2(s.global_position.x - ziel.x, s.global_position.z - ziel.y)
+
+
+func _taste(k: Key, an: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	e.pressed = an
+	Input.parse_input_event(e)

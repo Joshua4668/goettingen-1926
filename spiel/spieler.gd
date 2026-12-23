@@ -15,6 +15,8 @@ var kopf: Node3D
 var arm: SpringArm3D
 var kamera: Camera3D
 var ego := false
+## Im Haus ist es für die Verfolgerkamera zu eng, dort gilt immer die Ego-Ansicht
+var drinnen := false
 var start := Vector3.ZERO
 var abstand := ABSTAND
 var schritt := 0.0
@@ -108,7 +110,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 
 	# Die Figur schaut nach +Z, deshalb atan2(x, z)
-	if ego:
+	if ego or drinnen:
 		figur.rotation.y = kopf.rotation.y + PI
 	elif richtung.length() > 0.1:
 		figur.rotation.y = lerp_angle(figur.rotation.y, atan2(richtung.x, richtung.z), 1.0 - exp(-10.0 * delta))
@@ -117,9 +119,9 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var k := 1.0 - exp(-9.0 * delta)
-	arm.spring_length = lerpf(arm.spring_length, 0.0 if ego else abstand, k)
-	arm.position.x = lerpf(arm.position.x, 0.0 if ego else 0.45, k)
-	if ego and arm.spring_length < 0.02:
+	arm.spring_length = lerpf(arm.spring_length, 0.0 if ego or drinnen else abstand, k)
+	arm.position.x = lerpf(arm.position.x, 0.0 if ego or drinnen else 0.45, k)
+	if (ego or drinnen) and arm.spring_length < 0.02:
 		arm.spring_length = 0.0
 	var verstecken := arm.get_hit_length() < 0.7
 	if verstecken != nur_schatten:

@@ -54,6 +54,7 @@ def bekannt():
         if T['id'] in B: T['st']={**T['st'],**{k:v for k,v in B[T['id']].items() if k!='klein' or T['fp'].area>25}}
     print('bekannte Häuser',len(B)); return B
 FERTIG=collections.Counter(); WFR=[]; WFP=[]; SCHILDLETZT=collections.defaultdict(list)
+OFFEN=SPAET=None   # nur bei begehbaren Häusern Listen, siehe innen.py: Türen und Fenster, Wände und Kollision
 class Fas:
     def __init__(s,k,o,d,n): s.k,s.o,s.d,s.n=k,o,d,n; s.st=[]; s.bel=[]; s.tueren=[]; s.schau=[]; s.fen=[]; s.ofen=[]
     def off(s,z): return sum(a for q,a in s.st if z>q)
@@ -61,11 +62,13 @@ class Fas:
     def balken(s,u0,z0,u1,z1,b,t,c,typ='balken',y=0):
         v=s.d*(u1-u0)+UP*(z1-z0); L=np.linalg.norm(v)
         if L<.08: return
+        if OFFEN and (q:=um_tueren(s,u0,z0,u1,z1,b)) is not None: [s.balken(p,z0,e,z1,b,t,c,typ,y) for p,e in q]; return
         x=v/L; q=np.cross(x,-s.n); ins(s.k,typ,v,-s.n*t,q*b,s.p((u0+u1)/2,(z0+z1)/2,y),lin(c))
     def modul(s,typ,u,z,b=1,h=1,c=(1,1,1),y=0,t=1):
         if z<2.2 and typ in('tuer','portal','bogentuer','hoftor','reittor','torblatt_rund','torblatt_spitz'): s.tueren.append((u,1.1*b if typ=='tuer' else 2.9*b))
         elif typ=='auslage': s.schau.append((u,b))
         elif typ in('fenster','fensterstein'): (s.fen.append(u) if z<1.4 else s.ofen.append((u,z)))
+        if OFFEN is not None and typ in('tuer','fenster'): OFFEN.append((s,typ,u,z,b,h,c,y,t)); return
         ins(s.k,typ,s.d*b,-s.n*t,UP*h,s.p(u,z,y,z+.05),lin(c))
     def versperrt(s,u,tief,z):
         """Steht bis tief Meter vor dieser Stelle der Wand ein anderes Haus, das bis zur Höhe z reicht?"""
@@ -292,6 +295,7 @@ def durchgang(a,b,fp):
         if shapely.intersects(l,g) and not any(fp.buffer(.3).contains(Point(l.coords[i])) for i in(0,-1)) and l.intersection(fp).length>2.5: return True
     return False
 def flaeche(k,o,d,n,Q,mat,col,y=0,oben=None):
+    if SPAET is not None: SPAET.append(('flaeche',k,o,d,n,Q,(mat,col,y,oben))); return
     if oben is not None:
         b=Q.bounds
         if len(b) and b[3]>oben-.62 and b[1]<oben-.7: flaeche(k,o,d,n,Q.intersection(box(-99,-99,999,oben-.6)),mat,col,y,None); flaeche(k,o,d,n,Q.intersection(box(-99,oben-.6,999,999)),mat,col,y,-oben); return
@@ -347,6 +351,7 @@ def dreiecke(q):
     """Polygon in Dreiecke zerlegen, alle gegen den Uhrzeigersinn"""
     v,ix=ear(q); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; return v,ix.ravel()
 def kollision(k,o,d,Q):
+    if SPAET is not None: SPAET.append(('kollision',k,o,d,Q)); return
     x0,z0,x1,_=Q.bounds
     for q in teile(unary_union([Q,box(x0,z0-.3,x1,z0+.02)]) if z0<0 else Q): v,ix=dreiecke(q); KOL[k].append((o+v[:,:1]*d+v[:,1:2]*UP)[ix])
 def rest(k,o,d,n,teile_,mat,col):
@@ -388,7 +393,7 @@ def wand(T,ring,st):
     if Q is None: return
     ms=Point(m+n[:2]*3.0); nah=TN.query_nearest(ms); dist=NAMSTR[nah[0]][1].distance(ms); sicht=LineString([m+n[:2]*.6,m+n[:2]*5.5]); frei=not any(shapely.intersects(FP[j],sicht) for j in TF.query(sicht) if FP[j] is not T['fp'])
     front=dist<(24 if T.get('aussen') else 11) and frei and cov<1 and Q.bounds[1]<2 and w>2.6 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
-    ob,he,ge,ng,hg,Z=geschosse(Q,st); H_=Q.bounds[3]; ends=(0,0)
+    ob,he,ge,ng,hg,Z=geschosse(Q,st); H_=Q.bounds[3]; ends=(0,0); F.Z=list(Z)
     F.soll=soll_seite(st,F,w) if st.get('soll') and cov<1 and Q.bounds[1]<1 and he>7 else None
     if F.soll and st['art']=='fach' and H_-he<.8:
         v=st['soll']['vor']; F.st=[(Z[i-1],min(v.get(i,0),.42)) for i in(1,2) if v.get(i,0)>.02 and i<=ng]
