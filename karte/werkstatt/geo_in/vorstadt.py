@@ -25,7 +25,7 @@ def neubau(fp): return any(NEUBAU[j].intersection(fp).area>.5*fp.area for j in T
 WEG={'DENILD5500003BBC','DENILD5500003Bdc'}   # Bismarckhäuschen (kommt als eigenes Modell), Betonzylinder in der Friedrichstraße
 def vorsatz(q,ps):
     """Schmaler Streifen vor einem großen Haus, in den Daten ein eigener Teil, in Wirklichkeit dessen Fassade: kein Schuppen"""
-    return q.area<.5*q.length and any(o['fp'] is not q and o['fp'].area>50 and o['fp'].distance(q)<.4 for o in ps)
+    return q.area<.5*q.length and q.length>12 and any(o['fp'] is not q and o['fp'].area>50 and o['fp'].distance(q)<.4 for o in ps)
 BISM_P=np.array([-181.6,-337.])
 # Straßen draußen: schmaler als heute, ohne Parkplätze und Zufahrten
 def strassen_1926(STR):

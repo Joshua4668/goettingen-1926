@@ -111,15 +111,14 @@ def portal(p,n,b,h,zs,B,H_,tor=None,tief=1.4):
     p=np.array([p[0],p[1],zs],float); n=np.array([n[0],n[1],0.]); n/=np.linalg.norm(n); d=np.cross(UP,n); k=kach(p[0],p[1]); O=bogen_(b,h)
     if not im_ausschnitt(p[0],p[1]): return
     flaeche(k,p,d,n,box(-B/2,-1.6,B/2,H_).difference(O),'bruchstein',lin(BS)); ring_=O.buffer(.30,join_style=2).difference(O).intersection(box(-B/2,-1.5,B/2,H_)); flaeche(k,p,d,n,ring_,'stein',lin(DP),.05); v=lambda x,z,y:p+d*x+UP*z+n*y
-    KOL[k].append(np.array([v(-B/2,-1.6,0),v(B/2,-1.6,0),v(B/2,H_,0),v(-B/2,-1.6,0),v(B/2,H_,0),v(-B/2,H_,0)]))   # Öffnung bleibt für den Spieler zu
     c=np.array(O.exterior.coords)[1:-1]
     for a,e in zip(c,c[1:]): viereck(k,'stein',[v(a[0],a[1],.05),v(a[0],a[1],-.55),v(e[0],e[1],-.55),v(e[0],e[1],.05)],(.62,.57,.50))
     viereck(k,'stein',[v(-b/2,-1.6,.05),v(-b/2,-1.6,-.55),v(-b/2,.1,-.55),v(-b/2,.1,.05)][::-1],(.62,.57,.50)); aus_=np.array(O.buffer(.30,join_style=2).exterior.coords)
     for a,e in zip(aus_,aus_[1:]): f=[v(a[0],a[1],0),v(e[0],e[1],0),v(e[0],e[1],.05),v(a[0],a[1],.05)]; viereck(k,'stein',f,DP); viereck(k,'stein',f[::-1],DP)
     flaeche(k,p,d,n,O.intersection(box(-9,-1.6,9,99)),'holz',lin((.045,.05,.05) if tor is None else tor),-.55)
     if tor is not None: [quader('metall',(v(0,0,-.50))[:2],d[:2],b,.05,zs+h*q,zs+h*q+.08,EIS,k=k) for q in(.22,.62)]
-    for x in(-1,1): f=[v(x*B/2,-1.6,0),v(x*B/2,-1.6,-tief),v(x*B/2,H_,-tief),v(x*B/2,H_,0)]; viereck(k,'bruchstein',f if x>0 else f[::-1],BS)
-    m=v(0,0,-tief/2+.06); quader('stein',m[:2],d[:2],B+.24,tief+.24,zs+H_-.02,zs+H_+.17,DP,k=k); q=[v(-B/2,-1.6,.05),v(B/2,-1.6,.05),v(B/2,H_,.05),v(-B/2,H_,.05)]; KOL[k].append(np.array([q[0],q[1],q[2],q[0],q[2],q[3]])); WD['portal_wall']+=1
+    for x in(-1,1): f=[v(x*B/2,-1.6,0),v(x*B/2,-1.6,-tief),v(x*B/2,H_,-tief),v(x*B/2,H_,0)]; viereck(k,'bruchstein',f if x>0 else f[::-1],BS); KOL[k].append(np.array([f[0],f[1],f[2],f[0],f[2],f[3]]))
+    m=v(0,0,-tief/2+.06); quader('stein',m[:2],d[:2],B+.24,tief+.24,zs+H_-.02,zs+H_+.17,DP,True,k=k); q=[v(-B/2,-1.6,.05),v(B/2,-1.6,.05),v(B/2,H_,.05),v(-B/2,H_,.05)]; KOL[k].append(np.array([q[0],q[1],q[2],q[0],q[2],q[3]])); WD['portal_wall']+=1
 def steg(s,a,b,breit,art):
     """Brücke im Zug des Wallwegs von Punkt a bis b"""
     a_,b_=max(a-3,0),min(b+3,len(s.p)-1); j=np.unique(np.r_[np.arange(a_,b_,2),b_]); mi=s.p[(a+b)//2]
