@@ -1,18 +1,19 @@
 extends Node3D
 ## Begehbare Häuser: lädt Räume und Möbel, sobald man in die Nähe kommt, dazu Haustüren, klare Scheiben und Lampen.
 ## Die Daten kommen aus der Werkstatt (karte/werkstatt/geo_in/innen.py) und liegen in karte/innen.
+## Gezeichnet wird nur, was man sehen kann: von außen die Räume hinter klaren Scheiben, im Haus das Stockwerk und die Treppe.
 
 const PFAD := "res://karte/innen/"
-const LADEN := 36.0
-const WEG := 48.0
+const LADEN := 30.0
+const WEG := 42.0
+## Ab diesem Abstand ist eine Scheibe ganz gemalt (gemalt_ab in scheibe.gdshader), dahinter muss nichts stehen
+const KLAR := 18.0
+## Flacher als in diesem Winkel (Sinus) sieht man durch ein Fenster nichts mehr vom Raum
+const FLACH := 0.08
 ## Ebene 2: nur was im Haus steht, damit die Zimmerlampen nicht durch die Wand auf die Straße leuchten
 const EBENE := 2
 const TUERWEITE := 1.9
 const OFFEN := deg_to_rad(88.0)
-const MIT_SCHATTEN := [
-	"schrank", "buffet", "regal", "ladenregal", "theke", "kachelofen", "herd", "bett", "ehebett", "sofa",
-	"sessel", "tisch", "rundtisch", "schreibtisch", "stuhl", "kommode", "truhe", "standuhr", "balken", "brett"
-]
 
 var stadt: Node3D
 var haeuser := {}
@@ -21,16 +22,30 @@ var wartend := {}
 ## Laufende Zuschnitte: [Nummer, was danach zu tun ist]
 var auftraege := []
 var takt := 0.0
+var blicktakt := 0.0
 var abend := 0.0
 
 
 func _ready() -> void:
 	haeuser = JSON.parse_string(FileAccess.get_file_as_string(PFAD + "haeuser.json"))
 	for n in haeuser:
+		var h: Dictionary = haeuser[n]
 		var u := PackedVector2Array()
-		for q in haeuser[n].umriss:
+		var mitte := Vector2.ZERO
+		for q in h.umriss:
 			u.append(Vector2(q[0], q[1]))
-		haeuser[n].umriss = u
+			mitte += u[-1] / h.umriss.size()
+		h.umriss = u
+		h.mitte = mitte
+		h.weite = 0.0
+		for q in u:
+			h.weite = maxf(h.weite, mitte.distance_to(q))
+		var kacheln := {}
+		for k in h.scheiben:
+			kacheln[k] = true
+		for t in h.tueren:
+			kacheln[t.kachel] = true
+		h.kacheln = kacheln.keys()
 
 
 func _exit_tree() -> void:
@@ -40,19 +55,30 @@ func _exit_tree() -> void:
 
 func _abstand(h: Dictionary, p: Vector3) -> float:
 	var hier := Vector2(p.x, p.z)
+	var d: float = hier.distance_to(h.mitte) - h.weite
+	if d > WEG:
+		return d
 	if Geometry2D.is_point_in_polygon(hier, h.umriss):
 		return 0.0
-	var d := INF
+	d = INF
 	for i in h.umriss.size():
 		var auf := Geometry2D.get_closest_point_to_segment(hier, h.umriss[i], h.umriss[(i + 1) % h.umriss.size()])
 		d = minf(d, hier.distance_to(auf))
 	return d
 
 
+## Stehen alle Kacheln, zu denen Fenster und Türen dieses Hauses gehören?
+func _kacheln_da(h: Dictionary) -> bool:
+	for k in h.kacheln:
+		if not stadt.bauteile.has(k):
+			return false
+	return true
+
+
 ## Lädt die Häuser rund um diesen Punkt sofort, ihre Kachel muss schon stehen.
 func sofort(p: Vector3) -> void:
 	for n in haeuser:
-		if not da.has(n) and stadt.bauteile.has(haeuser[n].tueren[0].kachel) and _abstand(haeuser[n], p) < LADEN:
+		if not da.has(n) and _abstand(haeuser[n], p) < LADEN and _kacheln_da(haeuser[n]):
 			_einbauen(n, load(PFAD + n + ".glb"))
 
 
@@ -62,6 +88,11 @@ func _process(delta: float) -> void:
 		var a: Array = auftraege.pop_front()
 		WorkerThreadPool.wait_for_task_completion(a[0])
 		a[1].call()
+	blicktakt -= delta
+	if blicktakt <= 0.0:
+		blicktakt = 0.06
+		_blick()
+	_vorbauen()
 	for n in wartend.keys():
 		if ResourceLoader.load_threaded_get_status(PFAD + n + ".glb") == ResourceLoader.THREAD_LOAD_LOADED:
 			wartend.erase(n)
@@ -74,49 +105,127 @@ func _process(delta: float) -> void:
 	for n in haeuser:
 		var d := _abstand(haeuser[n], stadt.spieler.global_position)
 		if da.has(n):
-			if d > WEG or not stadt.bauteile.has(haeuser[n].tueren[0].kachel):
+			if d > WEG or not _kacheln_da(haeuser[n]):
 				_ausbauen(n)
-		elif d < LADEN and not wartend.has(n) and stadt.bauteile.has(haeuser[n].tueren[0].kachel):
+		elif d < LADEN and not wartend.has(n) and _kacheln_da(haeuser[n]):
 			wartend[n] = true
 			ResourceLoader.load_threaded_request(PFAD + n + ".glb")
 
 
 func _einbauen(n: String, szene: PackedScene) -> void:
 	var h: Dictionary = haeuser[n]
-	if da.has(n) or not stadt.bauteile.has(h.tueren[0].kachel):
+	if da.has(n) or not _kacheln_da(h):
 		return
 	var w := szene.instantiate()
 	Materialien.anwenden(w)
 	add_child(w)
+	var haus := {
+		"wurzel": w, "huelle": [], "raeume": {}, "stuecke": {}, "tueren": [], "lichter": [], "versteckt": [],
+		"dach_fertig": h.dach.is_empty()
+	}
 	for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | EBENE
 		# Dachschalung und Decken zeigen nach unten, sollen die Sonne von oben aber trotzdem abhalten
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		mi.visible = false
+		haus.huelle.append(mi)
 	for form: CollisionShape3D in w.find_children("*", "CollisionShape3D", true, false):
 		(form.shape as ConcavePolygonShape3D).backface_collision = true
-	var haus := {"wurzel": w, "tueren": [], "lichter": [], "versteckt": []}
 	da[n] = haus
+	# Möbel nach Räumen, Raum -1 ist die Treppe. Aufgestellt wird später: ein Raum je Bild oder wenn man hineinsieht
 	var datei := FileAccess.open(PFAD + n + ".bin", FileAccess.READ)
 	for eintrag in h.m:
 		var anzahl := int(eintrag[1])
-		var mi: MultiMeshInstance3D = stadt.multimesh(w, eintrag[0], anzahl, datei.get_buffer(anzahl * 64).to_float32_array(), 0.0, 0.0)
-		mi.layers = 1 | EBENE
-		if eintrag[0] not in MIT_SCHATTEN:
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		haus.stuecke.get_or_add(int(eintrag[2]), []).append([eintrag[0], anzahl, datei.get_buffer(anzahl * 64).to_float32_array()])
 	_scheiben(h, haus)
 	for t in h.tueren:
 		_tuer(t, haus)
-	for d in h.dach:
-		_dachaufbau(d, h.tueren[0].kachel, haus)
+
+
+## Stellt einen Raum auf, noch unsichtbar
+func _raum(h: Dictionary, haus: Dictionary, nr: int) -> Node3D:
+	if haus.raeume.has(nr):
+		return haus.raeume[nr]
+	var raum := Node3D.new()
+	raum.visible = false
+	haus.wurzel.add_child(raum)
+	haus.raeume[nr] = raum
+	for s in haus.stuecke.get(nr, []):
+		var mi: MultiMeshInstance3D = stadt.multimesh(raum, s[0], s[1], s[2], 0.0, 0.0)
+		mi.layers = 1 | EBENE
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	haus.stuecke.erase(nr)
 	for l in h.lampen:
-		var licht := OmniLight3D.new()
-		licht.light_cull_mask = EBENE
-		licht.position = Vector3(l[0], l[1], l[2])
-		licht.omni_range = sqrt(l[4]) * 0.9 + 2.2
-		licht.light_specular = 0.2
-		w.add_child(licht)
-		haus.lichter.append(licht)
-	_lampen(haus)
+		if int(l[3]) == nr:
+			var licht := OmniLight3D.new()
+			licht.light_cull_mask = EBENE
+			licht.position = Vector3(l[0], l[1], l[2])
+			licht.omni_range = sqrt(l[4]) * 0.9 + 2.2
+			licht.light_specular = 0.2
+			raum.add_child(licht)
+			haus.lichter.append(licht)
+			_lampe(licht)
+	return raum
+
+
+## Ein Raum je Bild, damit beim Näherkommen nichts ruckelt
+func _vorbauen() -> void:
+	for n in da:
+		if not da[n].stuecke.is_empty():
+			_raum(haeuser[n], da[n], da[n].stuecke.keys()[0])
+			return
+
+
+## Welche Räume kann die Kamera sehen? Alles andere wird nicht gezeichnet.
+func _blick() -> void:
+	var kamera := get_viewport().get_camera_3d()
+	if kamera == null:
+		return
+	var auge := kamera.global_position
+	for n in da:
+		var h: Dictionary = haeuser[n]
+		var haus: Dictionary = da[n]
+		var im_haus := _im_haus(h, auge)
+		var offen := false
+		for t in haus.tueren:
+			offen = offen or t.offen or t.winkel > 0.01
+		var huelle := im_haus
+		var treppe := im_haus
+		for nr in h.raeume.size():
+			var r: Array = h.raeume[nr]
+			var i := int(r[0])
+			var sichtbar := false
+			if im_haus:
+				var oben: float = h.boden[i + 1] if i + 1 < h.boden.size() else INF
+				var rand := 3.0 if int(r[1]) == 1 else 0.0
+				sichtbar = auge.y > h.boden[i] - 0.3 - rand and auge.y < oben + 1.0 + rand
+			else:
+				for f in r[2]:
+					if int(f[5]) == 1 and not offen:
+						continue
+					var hin := auge - Vector3(f[0], f[1], f[2])
+					var weit := hin.length()
+					var vorn := hin.x * f[3] + hin.z * f[4]
+					if weit < KLAR + 0.8 and vorn > 0.0:
+						huelle = true
+						if vorn > FLACH * weit:
+							sichtbar = true
+							treppe = treppe or weit < 9.0 or int(r[1]) == 1
+							break
+			if sichtbar:
+				_raum(h, haus, nr).visible = true
+			elif haus.raeume.has(nr):
+				haus.raeume[nr].visible = false
+		if treppe:
+			_raum(h, haus, -1).visible = true
+		elif haus.raeume.has(-1):
+			haus.raeume[-1].visible = false
+		for mi in haus.huelle:
+			mi.visible = huelle
+		if im_haus and not haus.dach_fertig:
+			haus.dach_fertig = true
+			for d in h.dach:
+				_dachaufbau(d, h, haus)
 
 
 func _ausbauen(n: String) -> void:
@@ -147,21 +256,24 @@ func _herausnehmen(kachel: String, typ: String, i: int, haus: Dictionary) -> Tra
 
 ## Die gemalten Scheiben der Kachel gegen solche tauschen, die von nahem klar werden
 func _scheiben(h: Dictionary, haus: Dictionary) -> void:
-	var lagen: Array[Transform3D] = []
-	for kachel in h.scheiben:
-		for i in h.scheiben[kachel]:
-			lagen.append(_herausnehmen(kachel, "scheibe", int(i), haus))
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = stadt.teile["scheibe"]
-	mm.instance_count = lagen.size()
-	for i in lagen.size():
-		mm.set_instance_transform(i, lagen[i])
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.material_override = Materialien.hol("scheibe")
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	haus.wurzel.add_child(mi)
+	for art in ["scheibe", "schauscheibe"]:
+		var lagen: Array[Transform3D] = []
+		for kachel in h.scheiben:
+			for i in h.scheiben[kachel].get(art, []):
+				lagen.append(_herausnehmen(kachel, art, int(i), haus))
+		if lagen.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = stadt.teile[art]
+		mm.instance_count = lagen.size()
+		for i in lagen.size():
+			mm.set_instance_transform(i, lagen[i])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = Materialien.hol(art)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		haus.wurzel.add_child(mi)
 
 
 func _tuer(t: Dictionary, haus: Dictionary) -> void:
@@ -190,21 +302,24 @@ func _tuer(t: Dictionary, haus: Dictionary) -> void:
 
 
 ## Gauben, Zwerchhaus und Schornstein stecken von außen tief im Dach. Unter der Dachhaut wird abgeschnitten.
-func _dachaufbau(d: Dictionary, kachel: String, haus: Dictionary) -> void:
-	if not stadt.bauteile[kachel].has(d.typ):
-		return
+func _dachaufbau(d: Dictionary, h: Dictionary, haus: Dictionary) -> void:
 	var ort := Vector3(d.ort[0], d.ort[1], d.ort[2])
-	var puffer: PackedFloat32Array = stadt.bauteile[kachel][d.typ].puffer
+	var kachel := ""
 	var i := -1
 	var weite := 0.5
-	for j in puffer.size() / 16:
-		var o := Vector3(puffer[j * 16 + 3], puffer[j * 16 + 7], puffer[j * 16 + 11])
-		if o.distance_to(ort) < weite:
-			weite = o.distance_to(ort)
-			i = j
+	for k in h.kacheln:
+		if not stadt.bauteile[k].has(d.typ):
+			continue
+		var puffer: PackedFloat32Array = stadt.bauteile[k][d.typ].puffer
+		for j in puffer.size() / 16:
+			var o := Vector3(puffer[j * 16 + 3], puffer[j * 16 + 7], puffer[j * 16 + 11])
+			if o.distance_to(ort) < weite:
+				weite = o.distance_to(ort)
+				i = j
+				kachel = k
 	if i < 0:
 		return
-	var lage := _lage(puffer, i)
+	var lage := _lage(stadt.bauteile[kachel][d.typ].puffer, i)
 	var n := Vector3(d.n[0], d.n[1], d.n[2])
 	# Ebene 12 cm unter der Dachhaut, in den Maßen des Bauteils
 	var eben := Plane(lage.basis.transposed() * n, 0.0)
@@ -311,10 +426,13 @@ func tuer_bewegen(p: Vector3) -> void:
 	t.sperre.disabled = t.offen
 
 
+func _im_haus(h: Dictionary, p: Vector3) -> bool:
+	return p.y > h.unten - 0.4 and p.y < h.oben and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), h.umriss)
+
+
 func drinnen(p: Vector3) -> bool:
 	for n in da:
-		var h: Dictionary = haeuser[n]
-		if p.y > h.unten - 0.4 and p.y < h.oben and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), h.umriss):
+		if _im_haus(haeuser[n], p):
 			return true
 	return false
 
@@ -322,12 +440,12 @@ func drinnen(p: Vector3) -> bool:
 func abend_setzen(wert: float) -> void:
 	abend = wert
 	for n in da:
-		_lampen(da[n])
+		for l: OmniLight3D in da[n].lichter:
+			_lampe(l)
 
 
 ## Tagsüber ein schwaches Licht, das die Helligkeit aus den Fenstern im Raum verteilt, abends die Lampe
-func _lampen(haus: Dictionary) -> void:
-	for l: OmniLight3D in haus.lichter:
-		l.light_color = Color(1.0, 0.95, 0.86).lerp(Color(1.0, 0.72, 0.42), abend)
-		l.light_energy = lerpf(0.55, 1.5, abend)
-		l.omni_attenuation = lerpf(0.6, 1.1, abend)
+func _lampe(l: OmniLight3D) -> void:
+	l.light_color = Color(1.0, 0.95, 0.86).lerp(Color(1.0, 0.72, 0.42), abend)
+	l.light_energy = lerpf(0.55, 1.5, abend)
+	l.omni_attenuation = lerpf(0.6, 1.1, abend)

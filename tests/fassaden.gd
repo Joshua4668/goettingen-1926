@@ -19,12 +19,13 @@ const E_FUELL := 8
 ## Bauteile, die Öffnungen in der Wand schließen
 const FUELLER := ["fenster", "fensterstein", "tuer", "laden", "auslage", "portal", "rundfenster",
 	"bogentuer", "hoftor", "reittor", "gotik", "kellerfenster", "torblatt_rund", "torblatt_spitz",
-	"erker", "zwerch", "gaube", "rosette", "scheibe", "fensterrahmen", "tuerrahmen", "tuerblatt"]
+	"erker", "zwerch", "gaube", "rosette", "scheibe", "schauscheibe",
+	"fensterrahmen", "steinrahmen", "auslagerahmen", "tuerrahmen", "tuerblatt"]
 ## Bauteile, die an einer Wand hängen müssen
 const AN_WAND := ["fenster", "fensterstein", "tuer", "laden", "auslage", "portal", "kellerfenster",
 	"wandlampe", "ausleger", "zunftarm", "markise", "tafel", "aushang", "rundfenster", "bogentuer",
 	"putzloch", "rosette", "erker", "z_schild", "z_brezel", "z_buch", "z_schere", "z_schluessel",
-	"z_stiefel", "z_traube", "z_uhr", "fensterrahmen", "tuerrahmen"]
+	"z_stiefel", "z_traube", "z_uhr", "fensterrahmen", "steinrahmen", "auslagerahmen", "tuerrahmen"]
 ## Schilder, die von der Wand abstehen
 const AUSLEGER := ["ausleger", "zunftarm", "markise", "z_schild", "z_brezel", "z_buch", "z_schere",
 	"z_schluessel", "z_stiefel", "z_traube", "z_uhr"]

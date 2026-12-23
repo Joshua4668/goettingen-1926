@@ -266,7 +266,7 @@ for T in TEILE:
         for p,q in zip(w[0],np.roll(w[0],-1,0)): KANTEN[T['id']][tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))]+=1
 for i,T in enumerate(TEILE):
     if not im_ausschnitt(*T['fp'].centroid.coords[0]): continue
-    if T['id'] in BEGEHBAR: OFFEN,SPAET=[],[]
+    if T['nr'] in BEGEHBAR: OFFEN,SPAET=[],[]
     for w in waende_von(T): wand(T,w,T['st'])
     offen_,OFFEN,SPAET=(OFFEN,SPAET),None,None
     for w in T['roof']: dach(T,w,T['st'])

@@ -68,7 +68,7 @@ class Fas:
         if z<2.2 and typ in('tuer','portal','bogentuer','hoftor','reittor','torblatt_rund','torblatt_spitz'): s.tueren.append((u,1.1*b if typ=='tuer' else 2.9*b))
         elif typ=='auslage': s.schau.append((u,b))
         elif typ in('fenster','fensterstein'): (s.fen.append(u) if z<1.4 else s.ofen.append((u,z)))
-        if OFFEN is not None and typ in('tuer','fenster'): OFFEN.append((s,typ,u,z,b,h,c,y,t)); return
+        if OFFEN is not None and typ in('tuer','fenster','fensterstein','auslage'): OFFEN.append((s,typ,u,z,b,h,c,y,t)); return
         ins(s.k,typ,s.d*b,-s.n*t,UP*h,s.p(u,z,y,z+.05),lin(c))
     def versperrt(s,u,tief,z):
         """Steht bis tief Meter vor dieser Stelle der Wand ein anderes Haus, das bis zur Höhe z reicht?"""
