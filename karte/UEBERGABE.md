@@ -24,6 +24,28 @@ Das entscheidet Joshua, ein Pull Request ist noch nicht offen.
 | `werkzeuge/fassaden.sh` außerhalb | Löcher 13, sonst 0 |
 | Bildrate, 1080p, RTX 4070 Laptop | 101 bis 134 FPS an 7 Stellen, gemessen vor dem Einarbeiten der neuen Wandshader |
 
+## Zwischenstand 23.12.2026, abends (halbfertig)
+
+Die Skripte sind geändert, die Karte ist **noch nicht neu gebaut**. `karte/stadt` und `karte/umland` sind also unverändert, die Messwerte oben gelten weiter.
+
+| Thema | Stand |
+|---|---|
+| Bildrate | **Nicht gemessen**, der Laptop lief auf Akku |
+| Löcher 166 → 208 | Geklärt, siehe unten. Alle 332 gemeldeten Stellen sind fotografiert, aber noch **nicht** ausgewertet |
+| Schlitz (-307, 42) | Dem südlichen Seitenschiff von St. Marien fehlt die Westwand. Ergänzt in `marken.py`, ungebaut |
+| Schlitz (422, -250) | Echt: Unter der Wand von Haus 4290 klafft ein Dreieck über dem Dach des Schuppens 4292. **Noch nicht behoben** |
+| Handwagen | Kollision und `HINDER` über `wagen_kol()` in `deko_streuen.py`, ungebaut. Vorher standen 13 von 98 näher als 1 m an einem Gehweg |
+| Fass (440, -141) | `gefaelle()` in `deko_streuen.py`: am Hang einsinken, am steilen Hang weglassen, ungebaut. Regentonnen sind davon nicht erfasst |
+| Beule im Pflaster | Liegt bei (383, 113), rund 2 m hoch. `einebnen()` in `stadtwall.py`, ungebaut |
+| Naht im Himmel | Sonnenrichtung in `himmel.gdshader` neu gerechnet, nach Westen **noch nicht im Bild geprüft** |
+
+**Warum 208 statt 166:** Fast alles Zufall. Die Sehstrahlen waren nach der laufenden Nummer des Standpunkts versetzt. Neue Standpunkte am Wall haben damit
+alle Strahlen der Stadt verschoben. `tests/fassaden.gd` richtet sie jetzt nach dem Ort. Damit meldet der Stand von `main` 172 und 174 Löcher, dieser Branch
+178, 180 und 177 (`FASSADEN_SAAT` 0, 1, 2). Neue Vergleichswerte mit Saat 0: Innenstadt Löcher 178, Lücken 4, Schilder 26, steckend 5, außerhalb Löcher 15.
+
+**So geht es weiter:** Lochbilder ansehen, (422, -250) schließen, Teilbau und `bauen.sh kacheln probe`, Himmel nach Westen zu allen drei Tageszeiten ansehen,
+einmal neu bauen, alle Prüfungen aus der Tabelle oben wiederholen, Bildrate am Netzteil messen.
+
 ## Offen, wichtigstes zuerst
 
 1. **Bildrate am Netzteil nachmessen.** Die letzte Messung ergab 21 bis 28 FPS, aber auf Akku (Grafikkarte bei 975 von 3105 MHz, 21 W) und neben

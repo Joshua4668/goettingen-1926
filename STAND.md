@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Stadtwall, Altstadtrand, Vorstadt und Horizont. Fertig, wartet auf `main`, Offenes in `karte/UEBERGABE.md` | `joshua/karte-aussenbezirke` |
+| Joshua | Stadtwall, Altstadtrand, Vorstadt und Horizont. Nacharbeiten (Löcher, Handwagen, Himmel) halbfertig, Karte noch nicht neu gebaut, Stand in `karte/UEBERGABE.md` | `joshua/karte-aussenbezirke` |
 
 ## Zuletzt passiert
 

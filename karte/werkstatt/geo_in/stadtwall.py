@@ -123,6 +123,22 @@ def einschneiden(As, M, T):
     return aus
 
 
+# Hügel, die es nur im Geländemodell gibt: Unter abgerissenen modernen Blöcken ist der Boden dort nur geschätzt.
+# Rechtecke (x0, y0, x1, y1), die Westseite liegt unter Häusern und bleibt frei.
+HUEGEL = [(377, -117, 390, -106)]   # am Albaniwall, sonst 2 m hoher Pflasterbuckel vor der Haustür
+
+
+def einebnen(As):
+    """Boden in den Rechtecken HUEGEL glatt zwischen Nord-, Ost- und Südrand spannen"""
+    aus = As.copy()
+    for x0, y0, x1, y1 in HUEGEL:
+        z = aus[1500 - y1:1500 - y0, x0 + 800:x1 + 800].astype(float); fest = np.zeros(z.shape, bool); fest[0] = fest[-1] = fest[:, -1] = True
+        z[~fest] = z[fest].mean()
+        for _ in range(3000): p = np.pad(z, 1, mode='edge'); z = np.where(fest, z, (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4)
+        aus[1500 - y1:1500 - y0, x0 + 800:x1 + 800] = z
+    return aus
+
+
 def _fuss(As, s, sg):
     """Abstand der Krone zum Fuß der Böschung, sg 1 nach draußen, -1 nach innen"""
     o = np.arange(0, 26, .5); P = s.p[:, None] + s.n[:, None] * (sg * o)[None, :, None]; z = _probe(As, P[..., 0], P[..., 1]); w = np.full(len(s.p), 14.)

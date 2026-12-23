@@ -13,7 +13,7 @@ def dgm():
 H=pickle.load(open('haeuser.pkl','rb')); W=pickle.load(open('osm.pkl','rb'))
 A=dgm(); WALL,ALT=stadtwall.lesen(W,A)   # ALT: Altstadt innerhalb der Wallkrone
 As=stadtwall.gelaende(A,cv2.GaussianBlur(A,(0,0),2.0),WALL,W)
-MAUERN=stadtwall.mauern(A,WALL,W); TREPPEN=stadtwall.treppen(As,WALL,W,ALT); GRENZE=stadtwall.grenze(As,WALL,ALT); As=stadtwall.einschneiden(As,MAUERN,TREPPEN)
+MAUERN=stadtwall.mauern(A,WALL,W); TREPPEN=stadtwall.treppen(As,WALL,W,ALT); GRENZE=stadtwall.grenze(As,WALL,ALT); As=stadtwall.einebnen(stadtwall.einschneiden(As,MAUERN,TREPPEN))
 def hoehe(x,y):
     x=np.asarray(x,np.float32);y=np.asarray(y,np.float32); sh=x.shape
     c=(x+E0-564000-.5).reshape(-1,1).astype(np.float32); r=(5711000-(y+N0)-.5).reshape(-1,1).astype(np.float32)
