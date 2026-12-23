@@ -7,6 +7,9 @@ void vertex() {
 	float hoch = length(MODEL_MATRIX[1].xyz);
 	float z = fract(sin(dot(MODEL_MATRIX[3].xyz, vec3(12.99, 78.23, 37.72))) * 437.58);
 	UV.x = VERTEX.x * lang / (hoch * 2.0) + floor(z * 4.0) * 0.25;
+	// Normale für gestreckte MultiMesh-Instanzen richten, wie in balken.gdshader
+	mat3 m = mat3(MODEL_MATRIX);
+	NORMAL = normalize(inverse(transpose(m) * m) * NORMAL);
 }
 
 void fragment() {

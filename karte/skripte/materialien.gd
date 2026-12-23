@@ -10,11 +10,13 @@ const RAUHEIT := {
 const OHNE_BILD := ["blatt", "wasser", "licht"]
 const SCHILDER := ["schilder", "schilder2", "strschild"]
 const NEUTRAL := ["stoff", "stoffhell", "metall", "bronze"]
-## Wandartige Flächen: [Ruhe 0..1, Tiefe der Normalmap, Rauheit]
+## Wandartige Flächen: [Ruhe 0..1, Tiefe der Normalmap, Rauheit, Meter je Kachel (wie TILE in
+## der Werkstatt), Sockel 0..1, Wetterspuren 0..1]
 const WAND := {
-	"putz": [0.0, 0.7, 0.93], "backstein": [0.50, 0.8, 0.88], "klinker": [0.55, 0.7, 0.88],
-	"bruchstein": [0.45, 0.8, 0.88], "sandstein": [0.35, 0.8, 0.88],
-	"ziegel": [0.18, 0.9, 0.80], "schiefer": [0.25, 0.8, 0.70]
+	"putz": [0.0, 0.7, 0.93, 3.2, 1.0, 1.0], "backstein": [0.50, 0.8, 0.88, 1.5, 0.5, 0.6],
+	"klinker": [0.55, 0.7, 0.88, 1.5, 0.4, 0.5], "bruchstein": [0.45, 0.8, 0.88, 2.6, 0.3, 0.5],
+	"sandstein": [0.35, 0.8, 0.88, 2.4, 0.4, 0.8], "ziegel": [0.18, 0.9, 0.80, 1.6, 0.0, 0.0],
+	"schiefer": [0.25, 0.8, 0.70, 1.3, 0.0, 0.4]
 }
 
 static var _fertig := {}
@@ -32,6 +34,9 @@ static func hol(n: String) -> Material:
 		m.set_shader_parameter("ruhe", WAND[n][0])
 		m.set_shader_parameter("tiefe", WAND[n][1])
 		m.set_shader_parameter("rauheit", WAND[n][2])
+		m.set_shader_parameter("kachel", WAND[n][3])
+		m.set_shader_parameter("sockel", WAND[n][4])
+		m.set_shader_parameter("wetter", WAND[n][5])
 	else:
 		m = _besonders(n)
 	if m == null:

@@ -8,6 +8,13 @@ uniform float kantenstaerke = 0.6;
 varying vec2 quer;
 varying float zufall;
 
+// Godot dreht Normalen von MultiMesh-Instanzen nur mit der Matrix selbst. Bei langen, flachen
+// Balken kippen schräge Teilflächen dann fast in Längsrichtung, jedes Stück wird zum Verlauf
+// von dunkel nach hell. Vorab mit (MᵀM)⁻¹ ausgleichen ergibt die richtige Normale M⁻ᵀ·n.
+vec3 normale_richten(mat3 m, vec3 n) {
+	return normalize(inverse(transpose(m) * m) * n);
+}
+
 void vertex() {
 	vec3 s = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	vec3 o = MODEL_MATRIX[3].xyz;
@@ -15,6 +22,7 @@ void vertex() {
 	vec3 v = VERTEX * s;
 	UV = vec2(v.x, v.y + v.z) / groesse + vec2(zufall, zufall * 7.3);
 	quer = vec2(v.y, 0.5 * s.y);
+	NORMAL = normale_richten(mat3(MODEL_MATRIX), NORMAL);
 }
 
 void fragment() {

@@ -48,7 +48,7 @@ void sky() {
 		l = normalize(l + 0.0001) * vec2(0.25, 1.0);
 		float strich = textureLod(pinsel, vec2(q.x * 12.0, q.y * 5.0), 0.0).r;
 		f *= 0.97 + 0.06 * textureLod(pinsel, vec2(q.x * 3.0, q.y * 2.0), 0.0).r;               // gemalter Grund
-		f += sterne * step(0.9975, zufall(dot(floor(q * vec2(900.0, 225.0)), vec2(1.0, 57.0)))) * auf;
+		f += sterne * step(0.9975, zufall(floor(q.x * 900.0) + 311.0 * zufall(floor(q.y * 225.0)))) * auf;
 		f = mix(f, sf * 2.0, smoothstep(0.9994, 0.9996, mu));
 		vec4 w = wolken(q, l, strich, 18.0, 0.10, 0.13, 40.0);
 		f = mix(f, mix(w.rgb, dunst, 0.45), w.a);                 // ferne Reihe, im Dunst
