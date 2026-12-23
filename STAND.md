@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Stadtwall, Altstadtrand, Vorstadt und Horizont | `joshua/karte-aussenbezirke` |
+| Joshua | Stadtwall, Altstadtrand, Vorstadt und Horizont. Fertig, wartet auf `main`, Offenes in `karte/UEBERGABE.md` | `joshua/karte-aussenbezirke` |
 
 ## Zuletzt passiert
 
@@ -33,6 +33,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 - Spielziel festlegen: Was macht man in der Stadt?
 - FPS mit F3 messen und hier eintragen, mit Grafikkarte dazu. Bisher: Startplatz in 1080p ohne VSync 104 bis 106 FPS (RTX 4070 Laptop, Joshua).
+  Mit Wall und Umland an 7 Stellen 101 bis 134 FPS. Auf Akku nur 21 bis 28, also am Netzteil messen. Endstand am Netz fehlt noch.
 - **Fassaden, Session A** (Werkstatt, braucht Neubau): 1. Erledigt: `bash werkzeuge/fassaden.sh` prüft die Stadt in 2 Minuten, Innenstadt zuerst. Gut zu wissen:
      - Wichtig sind `loch` (vor allem ab 4 Treffern), `luecke`, `schild`, `schwebt` und `steckt`. `dach` und `spalt` sind nur Stichproben, meist Dachkanten, die man kaum sieht.
      - Bild einer Stelle: den Wert `foto` aus der Liste an `foto.sh` geben. Bei „Man kommt ins Haus hinein“ und „Man läuft durch ein niedriges Dach“ steht unter `weg`, wie man hinkommt.
