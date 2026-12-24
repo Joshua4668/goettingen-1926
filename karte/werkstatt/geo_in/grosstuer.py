@@ -79,7 +79,7 @@ def tueren_schneiden(P,*rest):
         if not nah.any(): continue
         neu=[]; V=np.concatenate([P,*R],2)
         for t in V[nah]:
-            kn=np.cross(t[1,:3]-t[0,:3],t[2,:3]-t[0,:3]); unten=.02 if abs(kn[2])>.7*np.linalg.norm(kn) else -.4   # Boden bleibt liegen, von der Wand auch keine Stolperkante
+            kn=np.cross(t[1,:3]-t[0,:3],t[2,:3]-t[0,:3]); unten=.06 if abs(kn[2])>.7*np.linalg.norm(kn) else -.4   # Boden bleibt liegen, von der Wand auch keine Stolperkante
             rest_=[list(t)]
             for a_,g,s in((a1,hb,1),(a1,-hb,-1),(a2,tief,1),(a2,-vor,-1),(UP,h_,1),(UP,unten,-1)):   # draußen vor jeder Ebene behalten, innen weiter teilen
                 innen=[]
@@ -96,6 +96,46 @@ def tueren_schneiden(P,*rest):
         for r in R: R2.append(V[...,j:j+r.shape[2]]); j+=r.shape[2]
         R=R2; stat['Großtür geschnitten']+=int(nah.sum())
     return [P.reshape(-1,3)]+[r.reshape(-1,r.shape[2]) for r in R]
+def innen_laden():
+    """Umrisse der fertigen Innenräume (karte/innen/gross/<name>.json) als Prismen aus Dreiecken: [(Punkte 3x2, unten, oben)] in Kartenkoordinaten"""
+    from shapely.geometry import Polygon
+    L=[]
+    for n_,o in GROSSORTE.items():
+        p=f'{GROSSINNEN}/{n_}.json'
+        if 'fremd' in GROSS[n_] or not os.path.exists(p): continue
+        q0=np.array([o['o'][0],-o['o'][2]]); a1=np.array([o['e1'][0],-o['e1'][1]]); a2=np.array([-a1[1],a1[0]]); zo=o['o'][1]
+        ein=[dict(ring=[(t['a']+s*(t['breite']/2+.25),b) for s,b in ((-1,0),(1,0),(1,1.8),(-1,1.8))],z0=t['z']-.1,z1=t['z']+t['hoehe']+.2) for t in o['tueren'][:1]]   # Durchgang hinter der Haustür
+        for u in json.load(open(p,encoding='utf8'))['umrisse']+ein:
+            for d in shapely.constrained_delaunay_triangles(Polygon(u['ring']).buffer(0)).geoms: w=np.array(d.exterior.coords)[:3]; w=q0+w[:,:1]*a1+w[:,1:]*a2; w=w if (w[1]-w[0])[0]*(w[2]-w[0])[1]-(w[1]-w[0])[1]*(w[2]-w[0])[0]>0 else w[::-1]; L.append((w,zo+u['z0'],zo+u['z1']))
+    print('Großbau: Prismen',len(L)); return L
+def innen_schneiden(P,*rest):
+    """Kollision der Stadt (alte Zwischenwände, Böden) aus dem Inneren der großen Gebäude entfernen. Nicht für Sichtbares: die Umrisse reichen stellenweise bis in die Fassade"""
+    global GROSSPRISMEN
+    if GROSSPRISMEN is None: GROSSPRISMEN=innen_laden()
+    P=np.asarray(P,float).reshape(-1,3,3); V=np.concatenate([P,*[np.asarray(r,float).reshape(len(P),3,-1) for r in rest]],2); br=[np.asarray(r).reshape(len(P)*3,-1).shape[1] for r in rest]
+    for w,z0,z1 in GROSSPRISMEN:
+        X=V[...,:3]; lo,hi=X.min(1),X.max(1); nah=(lo[:,0]<w[:,0].max())&(hi[:,0]>w[:,0].min())&(lo[:,1]<w[:,1].max())&(hi[:,1]>w[:,1].min())&(lo[:,2]<z1)&(hi[:,2]>z0)
+        if not nah.any(): continue
+        eb=[(np.array([w[(i+1)%3][1]-w[i][1],w[i][0]-w[(i+1)%3][0],0.])/np.hypot(*(w[(i+1)%3]-w[i])),w[i]) for i in range(3)]; eb=[(n,float(n[:2]@q)) for n,q in eb]+[(np.array([0,0,1.]),z1),(np.array([0,0,-1.]),-z0)]; neu=[]
+        for t in V[nah]:
+            rest_=[list(t)]; aus=[]
+            for n,g in eb:
+                innen=[]
+                for e in rest_:
+                    d=[v[:3]@n-g for v in e]; au,in_=[],[]
+                    for i in range(len(e)):
+                        j=(i+1)%len(e); (au if d[i]>=0 else in_).append(e[i])
+                        if (d[i]>=0)!=(d[j]>=0): v=e[i]+(e[j]-e[i])*(d[i]/(d[i]-d[j])); au.append(v); in_.append(v)
+                    if len(au)>2: aus.append(au)
+                    if len(in_)>2: innen.append(in_)
+                rest_=innen
+            if not rest_: neu.append(t); continue   # berührt das Innere nicht, ganz lassen
+            neu+=[np.stack([au[0],au[i],au[i+1]]) for au in aus for i in range(1,len(au)-1)]; stat['Im Großbau entfernt']+=1
+        V=np.concatenate([V[~nah]]+([np.array(neu)] if neu else [])); V=V[np.linalg.norm(np.cross(V[:,1,:3]-V[:,0,:3],V[:,2,:3]-V[:,0,:3]),axis=1)>1e-4]
+    R=[V[...,:3].reshape(-1,3)]; j=3
+    for b in br: R.append(V[...,j:j+b].reshape(-1,b)); j+=b
+    return R
+GROSSPRISMEN=None; GROSSINNEN=os.environ.get('GROSSINNEN',OUT+'/../innen/gross')
 def gross_schreiben(): os.makedirs(OUT+'/gross',exist_ok=True); json.dump(GROSSORTE,open(OUT+'/gross/orte.json','w',encoding='utf8'),ensure_ascii=False,indent=1); print('gross',len(GROSSORTE))
 def rand_weiten(grenze,flaechen):
     """Begehbare große Gebäude, die der unsichtbare Kartenrand schneidet (Auditorium, Theater), ganz in den Rand hineinnehmen. flaechen: Grundrisse aller Häuserteile"""

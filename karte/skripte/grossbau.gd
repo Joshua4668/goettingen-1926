@@ -31,7 +31,7 @@ func _ready() -> void:
 			continue
 		var h: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PFAD + n + ".json"))
 		var o: Dictionary = orte[n]
-		var rechts := Vector3(o.e1[0], 0.0, o.e1[1])
+		var rechts := Vector3(o.e1[0], 0.0, o.e1[1]).normalized()
 		h.lage = Transform3D(Basis(rechts, Vector3.UP, rechts.cross(Vector3.UP)), Vector3(o.o[0], o.o[1], o.o[2]))
 		h.umkehr = h.lage.affine_inverse()
 		h.ort = o

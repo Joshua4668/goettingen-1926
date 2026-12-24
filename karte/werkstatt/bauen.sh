@@ -30,6 +30,7 @@ bau() { echo "$3 bauen ..."; (cd "$H/$1" && "$PY" "$2" > bau.log 2>&1) || { tail
 export BAUTEILE="../gen/stadt_module.glb"; if [ "$WAS" = kacheln ]; then BAUTEILE="$R/karte/stadt/module.glb"; fi   # Maße der Bauteile für abstand.py
 if [ "$WAS" != kacheln ]; then bau gen module.py "Bauteile und Markt"; fi
 bau gen innenmod.py "Möbel und Türen"   # immer: die Kacheln brauchen die Maße der Möbel
+export GROSSINNEN="$R/karte/innen/gross"   # Umrisse der begehbaren großen Gebäude: dort entfallen alte Zwischenwände
 if [ "$WAS" != module ]; then bau geo_in bauen.py "Kacheln"; fi
 "$PY" "$W/vergleichen.py" "$H/gen" "$R/karte/stadt" "$WAS" $WIE
 if [ -z "$WIE" ]; then echo "Fertig. Jetzt: KARTE_ERLAUBT=1 bash werkzeuge/pruefen.sh"; fi

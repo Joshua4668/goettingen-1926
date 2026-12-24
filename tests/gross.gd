@@ -63,7 +63,7 @@ func _gehen(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary) -> bool:
 		t = gross.da[n].tueren[k]
 		if t.offen:
 			gross.tuer_bewegen(t.ort)
-		await _hin(welt, s, t.ort + t.aus * 2.4)
+		await _hin(welt, s, Vector3(weg[0][0], 0, weg[0][2]) if k == 0 else t.ort + t.aus * 2.4)
 		ok = ok and await _tuer_auf(welt, s, n, t, true)
 		for halt: Array in [[t.ort - t.aus * 1.6, true], [t.ort + t.aus * 2.4, false]]:
 			if ok:
@@ -140,6 +140,13 @@ func _aussen(welt: Node3D, s: CharacterBody3D, ordner: String, wahl: PackedStrin
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_jpg("%s/aussen_%s.jpg" % [ordner, n], 0.9)
 		print("Bild aussen ", n)
+		# Von schräg oben, vorn und hinten: Löcher in Dach und Wänden fallen hier auf
+		var mitte: Vector3 = tuer - hinaus * 16.0 + Vector3.UP * 5.0
+		for seite: float in [1.0, -1.0]:
+			k.look_at_from_position(mitte + hinaus * 34.0 * seite + rechts * 16.0 * seite + Vector3.UP * 34.0, mitte)
+			for i in 20:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_jpg("%s/oben%d_%s.jpg" % [ordner, 1 if seite > 0.0 else 2, n], 0.9)
 
 
 func _bilder(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary, ordner: String) -> void:
@@ -186,5 +193,5 @@ func _trifft(s: CharacterBody3D, h: Dictionary, gross: Node) -> String:
 	for i in s.get_slide_collision_count():
 		var k := s.get_slide_collision(i)
 		var wer: Node = k.get_collider()
-		aus += " | " + String(wer.get_path()).right(60) + " bei " + str(gross._innen(h, k.get_position()).snapped(Vector3.ONE * 0.01))
-	return aus
+		aus += " | " + String(wer.get_path()).right(60) + " bei " + str(gross._innen(h, k.get_position()).snapped(Vector3.ONE * 0.01)) + " n " + str(k.get_normal().snapped(Vector3.ONE * 0.01)) + " tiefe " + str(snappedf(k.get_depth(), 0.001))
+	return aus + " tempo " + str(s.velocity.snapped(Vector3.ONE * 0.01)) + " fest " + str(s.is_on_floor()) + str(s.is_on_wall()) + str(s.is_on_ceiling())

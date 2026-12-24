@@ -341,7 +341,7 @@ for k in sorted(set(S)|set(INS)):
     for mat,v in netz.items():
         if mat=='_boden': P,N,U,C,I=v; ms.append(('boden','boden',P,N,U,C,I)); nt+=len(I)//3; continue
         P,N,U,C=tueren_schneiden(*v) if len(v[0])%3==0 else v; a=np.round(np.c_[P,N,U,C],4); _,f,inv=np.unique(a,axis=0,return_index=True,return_inverse=True); ms.append((mat,mat,P[f],N[f],U[f],C[f],inv.ravel())); nt+=len(P)//3; NTM[mat]+=len(P)//3
-    if KOL[k]: P=tueren_schneiden(np.concatenate([np.asarray(q).reshape(-1,3) for q in KOL[k]]))[0]; _,f,inv=np.unique(np.round(P,3),axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); ms.append(('kollision-colonly',None,P[f],None,None,None,inv))
+    if KOL[k]: P=innen_schneiden(tueren_schneiden(np.concatenate([np.asarray(q).reshape(-1,3) for q in KOL[k]]))[0])[0]; _,f,inv=np.unique(np.round(P,3),axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); ms.append(('kollision-colonly',None,P[f],None,None,None,inv))
     n=f'k_{k[0]}_{k[1]}'; schreibe(f'{OUT}/kacheln/{n}.glb',ms); hd=[]; bl=b''
     for typ,a in verzogen(k).items():
         Mx=a[:,:9].reshape(-1,3,3).transpose(0,2,1); Mg=C4@Mx@C4.T; o=a[:,9:12]@C4.T; b=np.zeros((len(a),16),np.float32); b[:,[0,1,2,4,5,6,8,9,10]]=Mg.reshape(-1,9); b[:,[3,7,11]]=o; b[:,12:15]=a[:,12:15]; b[:,15]=1; hd.append([typ,len(a)]); bl+=b.tobytes(); ni[typ]+=len(a)

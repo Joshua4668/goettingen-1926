@@ -25,7 +25,7 @@ def wappen(p, n, i, g=.62):
 # ---------- Rathaushalle
 H.gruppe('halle', [(-14.6, -1, Z - 1, 7.9, 15.7, 7.55)], ['vorraum'], px=4096, tag=2.3); k0 = len(H.g.teile)
 OE = [('v', 0, dict(tuer(Z, T['breite'], T['hoehe'], .35), laibstoff='kalk', laib=(.90, .84, .70)))] + [('v', a, fr(4.05, 2.7)) for a in (-11.1, -5.6, 4.6)] + [('r', b, fr(4.05, 2.7, 1.9)) for b in (3.4, 7.8)]
-waende(RH, Z, ZH, (1, 1, 1), OE, 's_wand'); scheiben(RH, OE); H.g.teile[k0:] = [(s, P, F, fa, [[(u, v - Z + .05) for u, v in q] for q in uv] if s == 's_wand' else uv, w, d) for s, P, F, fa, uv, w, d in H.g.teile[k0:]]
+waende(RH, Z, ZH, (1, 1, 1), OE, 's_wand'); scheiben(RH, OE); H.g.teile[k0:] = [(s, P, F, fa, [[(u, v - Z - 3.6) for u, v in q] for q in uv] if s == 's_wand' else uv, w, d) for s, P, F, fa, uv, w, d in H.g.teile[k0:]]
 H.boden(ring4(RH), Z, 'kirchenboden', (.98, .90, .80)); H.decke(ring4(RH), ZH, 'holz', HE, [LOCH])
 for a in np.arange(-13.3, 7.3, 1.35): H.quader(a - .12, RH[1], ZH - .28, a + .12, 13.4 if -1. < a < 5. else RH[3], ZH - .002, 'holz', BR, unten=True)
 PF = (-10.9, -6.6, -2.2, 2.2); PB = (5.3, 10.2)
