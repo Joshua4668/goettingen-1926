@@ -139,7 +139,7 @@ def tafeln():
         for p in f[:1]:
             j=tr.query_nearest(Point(p))
             if not len(j) or seg[j[0]].distance(Point(p))>14: continue
-            F,w,he,ge=WFR[j[0]]; u=min(max((np.array(p)-F.o[:2])@F.d[:2],.8),w-.8); F.bild('schilder2',v['u'],u,ge+.42 if he>5 else 2.4,.86,.34,.17,(.80,.78,.74)); n+=1
+            F,w,he,ge=WFR[j[0]]; u=min(max((np.array(p)-F.o[:2])@F.d[:2],.8),w-.8); F.bild('schilder2',v['u'],u,ge+.42 if he>5 else 2.4,.86,.34,.17,(.80,.78,.74),'tafel'); n+=1
     print('Gedenktafeln',n)
 def synagoge(T):
     e=kante(T['fp'],T['ziel']); _,p,d,n,L=e; m=p+d*L/2; zb=float(hz([m[0]],[m[1]])[0]); F=Fas(kach(*m),np.r_[m,zb],np.r_[d,0],np.r_[n,0]); rot=math.atan2(d[1],d[0]); BS=(1,.94,.88); ST=(.93,.86,.74)
