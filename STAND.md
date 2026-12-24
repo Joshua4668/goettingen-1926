@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Begehbare Häuser rund um den Marktplatz: fertig gebaut und geprüft, wartet nur noch auf die Übernahme in `main` (`karte/`, `tests/`) | `joshua/haeuser-innen` |
+| – | gerade nichts | – |
 
 ## Zuletzt passiert
 
