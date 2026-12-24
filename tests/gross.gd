@@ -53,6 +53,7 @@ func _process(delta: float) -> void:
 
 func _hin(welt: Node3D, s: CharacterBody3D, p: Vector3, boden := true) -> void:
 	welt.karte.laden(p, 100.0)
+	s.global_position = Vector3(p.x, p.y + 3.0, p.z)   # gleich hin, sonst räumt die Stadt die neuen Kacheln wieder weg
 	for i in 3:
 		await get_tree().physics_frame
 	s.global_position = Vector3(p.x, welt.karte.boden(p.x, p.z) + 0.1 if boden else p.y + 0.05, p.z)

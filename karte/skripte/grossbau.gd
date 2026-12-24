@@ -49,6 +49,24 @@ func _ready() -> void:
 		for p in alle:
 			h.weite = maxf(h.weite, h.mitte.distance_to(p))
 		haeuser[n] = h
+		_riegeln(h)
+
+
+## Unsichtbare Sperre in jeder Haustür. Sie gilt, bis das Haus geladen ist: vorher ist dahinter noch kein Boden.
+func _riegeln(h: Dictionary) -> void:
+	var koerper := StaticBody3D.new()
+	koerper.name = "riegel"
+	koerper.transform = h.lage
+	add_child(koerper)
+	h.riegel = []
+	for t in h.tueren:
+		var form := BoxShape3D.new()
+		form.size = Vector3(t.w, t.h, 0.12)
+		var riegel := CollisionShape3D.new()
+		riegel.shape = form
+		riegel.position = Vector3(t.a, t.z + t.h * 0.5, -t.b)
+		koerper.add_child(riegel)
+		h.riegel.append(riegel)
 
 
 ## Weltpunkt in Hausmaßen: x = a (rechts), y = b (hinein), z = Höhe
@@ -166,6 +184,7 @@ func _einbauen(n: String) -> void:
 		(form.shape as ConcavePolygonShape3D).backface_collision = true
 	for i in h.tueren.size():
 		_tuer(h, haus, w, i)
+		h.riegel[i].disabled = true
 	_tuer_draussen(n)
 	_fremde_tuer(n, false)
 
@@ -276,6 +295,8 @@ func _ausbauen(n: String) -> void:
 			(v[0] as MultiMesh).set_instance_transform(v[1], v[2])
 	da[n].wurzel.queue_free()
 	da.erase(n)
+	for riegel: CollisionShape3D in haeuser[n].riegel:
+		riegel.disabled = false
 
 
 func _blick() -> void:
