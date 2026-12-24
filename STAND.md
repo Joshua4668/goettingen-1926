@@ -10,6 +10,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **24.12.2026, Joshua:** Die neue Grafik (Himmel, Pflanzen, Häuser, Straßen, Ranken, Läden, Gänseliesel, Wasser) liegt als Testversion bereit, das normale Spiel ist unverändert.
+  Anspielen mit `spielen.cmd`. Sie ist einmal abgestürzt, die Ursache ist offen. (`karte/werkstatt/grafik_neu`)
 - **24.12.2026, Joshua:** Haustüren reichen jetzt bis zur Schwelle. Bei rund 2.500 Türen lag vorher der Steinsockel oder ein Balken quer davor.
   Die Häuser sind sonst unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/abstand.py`)
 - **24.12.2026, Joshua:** Ladenschilder hängen jetzt lesbar vor dem Balken statt darin zu verschwinden, und in den Fenstern schaut keine Hauswand mehr durchs Glas.
@@ -76,6 +78,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Bekannte Fehler
 
+- Die Testversion der neuen Grafik ist einmal mit Grafiktreiber-Fehler abgestürzt, siehe `karte/werkstatt/grafik_neu/README.md`. (Karte, nur Joshua)
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.
 - An einigen Dachkanten sind noch schmale Schlitze zu sehen, z. B. bei (6, 354) und (90, 251). Liste in `karte/UEBERGABE.md`. (Karte, nur Joshua)
 - Kleinteile wie Kisten und Bänke haben keine Kollision (Karte, nur Joshua).

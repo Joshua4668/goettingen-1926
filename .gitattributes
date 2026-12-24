@@ -8,3 +8,4 @@
 *.tif binary
 *.ttf binary
 karte/stadt/** linguist-generated
+*.cmd text eol=crlf
