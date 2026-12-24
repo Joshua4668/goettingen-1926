@@ -201,9 +201,16 @@ def _innen(T,offen,spaet,anlauf):
     g=np.concatenate([shapely.get_coordinates(shapely.line_interpolate_point(fp.exterior,np.linspace(0,1,60),normalized=True)),np.array(fp.buffer(-1).exterior.coords)]); m=H.w(np.c_[g,np.zeros(len(g))]); zf=[max(.15,float((hz(m[:,0],m[:,1])-H.o[2]).max())+.03)]+[z+.06 for z in F0.Z]
     if zf[0]>.62: raise Ungeeignet(f'zu steil am Hang')
     dachfl=[(H.l(r[0][0]),(lambda n_:np.array([n_@H.e1,n_@H.e2,n_[2]])*(1 if n_[2]>0 else -1))(newell(r[0])),r) for r in T['roof']]; DT=.22
-    dachhoehe=lambda a,b:min((p[2]-((a-p[0])*n[0]+(b-p[1])*n[1])/n[2]-DT/n[2] for p,n,_ in dachfl if n[2]>.05)); DH=dachhoehe
+    dachhoehe=lambda a,b:min((p[2]-((a-p[0])*n[0]+(b-p[1])*n[1])/n[2]-DT/n[2] for p,n,_ in dachfl if n[2]>.05)); DH=H.dh=dachhoehe
     while len(zf)>2 and min(dachhoehe(*p) for p in I.exterior.coords)<zf[-1]-.30: zf.pop()   # das Dach reicht in die obersten Zimmer: sie werden zum Dachboden
     if len(zf)<2 or min(np.diff(zf))<2.30: raise Ungeeignet('Geschoss zu niedrig')
+    if max(np.diff(zf[:-1] if len(zf)>2 else zf))>3.95: raise Ungeeignet('Geschoss zu hoch für die Treppe')
+    kern=Polygon(H.w([(*p,0) for p in I.buffer(-.15).exterior.coords])[:,:2]); u_,o_=H.o[2]+zf[0]+.3,H.o[2]+zf[-1]-.35
+    for T2 in TEILE:   # Wände und Dächer von Nachbarteilen, die mitten in den Zimmern stünden
+        if T2 is T or T2['fp'].distance(kern)>12: continue
+        for fl,art in[(w[0],0) for w in T2['wall']]+[(w[0],1) for w in T2['roof']]:
+            X_=np.asarray(fl); g=shapely.convex_hull(shapely.MultiPoint(X_[:,:2]))
+            if X_[:,2].min()<o_ and X_[:,2].max()>u_ and shapely.intersects(g,kern) and (g.intersection(kern).length>.25 if not art else g.intersection(kern).area>.25): raise Ungeeignet('Nachbarteil ragt ins Haus')
     # ---------- Öffnungen in Hauskoordinaten
     oeff=[]
     for i,(F,typ,u,z,b,h,c,y,t) in enumerate(offen):
@@ -254,7 +261,7 @@ def _innen(T,offen,spaet,anlauf):
                 if o['auf'] or o['n']@m>-.95: continue
                 e=np.array([o['a'],o['b']])-p; s_=e@t; ab_=-(e@m); tu=o['typ']=='tuer'
                 if not .02<ab_<.8 or s_-o['hb']<.05 or s_+o['hb']>L-.05 or not(-.35<z0-o['z0']<.62 if tu else o['z0']>z0-.2) or o['z1']>(hoch if not dg else dachhoehe(*(p+t*s_))-.05): continue
-                if tu and (R['i']>0 or o['z1']-z0<1.84): continue
+                if tu and (R['i']>0 or o['z1']-z0<1.80): continue
                 if R['name']=='flur' and not RE(tr['x0'],0,tr['x1'],tr['bs']-(.4 if tu else 0)).buffer(.05).contains(Point(p+t*s_)): continue   # am Treppenlauf bleibt das Fenster zu
                 if any(b_.intersects(box(s_-o['hb'],o['z0'],s_+o['hb'],o['z1'])) for b_ in K['loecher']): continue
                 o['auf']=True; o['raum']=R; o['kante']=K; o['s']=s_; K['loecher'].append(box(s_-o['hb'],max(o['z0'],z0-.05) if tu else o['z0'],s_+o['hb'],o['z1'])); (K['tueren'] if tu else K['fenster']).append((s_-o['hb'],s_+o['hb'],o['z0']-z0,o)); R['blick'].append((o['F'],o))
@@ -263,7 +270,7 @@ def _innen(T,offen,spaet,anlauf):
                 e=np.array([x,y])-p; s_=e@t
                 if abs(e@m)<.09 and abs(t[ax==0 and 1 or 0])>.9 and TB<s_<L-TB: K['loecher'].append(box(s_-TB,z0-.05,s_+TB,z0+TH)); K['tueren'].append((s_-TB,s_+TB,0,None))
             if K['loecher']: w_=w_.difference(unary_union(K['loecher']))
-            kw=box(0,z0-.02,L,(hoch or z0+2.4)); H.vieleck('innenwand',w_,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(s_+ds,z-z0),col,False); H.vieleck(None,kw.difference(unary_union([box(a_,z0-.1,e_,z0+(o_['z1']-z0 if o_ else TH)) for a_,e_,_,o_ in K['tueren']])) if K['tueren'] else kw,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(0,0),col)
+            kw=box(0,z0-.02,L,(hoch or z0+2.4)); H.vieleck('innenwand',w_,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(s_+ds,z-z0),col,False); H.vieleck(None,kw.difference(unary_union([box(a_,z0-.1,e_,z0+(max(2.0,o_['z1']-z0) if o_ else TH)) for a_,e_,_,o_ in K['tueren']])) if K['tueren'] else kw,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(0,0),col)
         # Boden und Decke. Flur: ab dem ersten Stock nur vor der Treppe, darüber das Treppenloch
         bo=Q.difference(loch) if R['i']>0 else Q; de=Q.difference(loch) if R['i']<oben else Q; fl='kueche' in R['art']; holzf=(.86,.70,.50) if not dg else (.72,.58,.44)
         H.vieleck('dielen',bo,lambda a,b:(a,b,z0),(0,0,1),(lambda a,b:(a+64*fl,b)) if fl or R['i']%2 else (lambda a,b:(b,a)),(.86,.80,.70) if fl else holzf)
@@ -280,20 +287,34 @@ def _innen(T,offen,spaet,anlauf):
             a=H.l(F.p(o['u']+du*o['hb'],0,0,o['fz0']+.05)); a[2]=z; i_=a+m3*((np.array([*K['p'],0])-a)@m3); ec.append((a,i_))
         mi=np.mean([(a+i_)/2 for a,i_ in ec],0)
         for j in range(4):
-            (a,i_),(c_,d_)=ec[j],ec[(j+1)%4]; n=np.cross(c_-a,i_-a); n/=np.linalg.norm(n); n=n if n@(mi-(a+d_)/2)>0 else -n; H.viereck('dielen' if j==0 and tu else 'innenwand',[a,c_,d_,i_],n,(.80,.64,.46) if j==0 and tu else (.95,.92,.85),0 if j==0 and tu else 4)
+            (a,i_),(c_,d_)=ec[j],ec[(j+1)%4]; n=np.cross(c_-a,i_-a); n/=np.linalg.norm(n); n=n if n@(mi-(a+d_)/2)>0 else -n; H.viereck('dielen' if j==0 and tu else 'innenwand',[a,c_,d_,i_],n,(.80,.64,.46) if j==0 and tu else (.95,.92,.85),0 if j==0 and tu else 4,not(tu and j==2))
         q=(ec[0][1]+ec[1][1])/2
         if tu:
             M('tuerrahmen',o['u'],o['breite'],o['h_']); INS[k]['tuerblatt'].append(np.r_[F.d*o['breite'],-F.n,UP*o['h_'],F.p(o['u']-.54*o['breite'],o['z'],.0,.05),lin(o['c'])])
-            a,c_=ec[0][0],ec[1][0]; tief=z0-o['z0']; H.viereck('innenwand',[a-[0,0,.2+tief],c_-[0,0,.2+tief],c_,a],-m3,(.72,.70,.66)); lauf=max(.62,1.35*(tief+.06)); aus=-m3*lauf-[0,0,tief+.06]; H.viereck(None,[a,c_,c_+aus,a+aus],(0,0,1),(1,1,1))
+            a,c_=ec[0][0],ec[1][0]; tief=z0-o['z0']; H.viereck('innenwand',[a-[0,0,.2+tief],c_-[0,0,.2+tief],c_,a],-m3,(.72,.70,.66)); aus=-(m3*1.35+[0,0,1])*(tief+.45); H.viereck(None,[a,c_,c_+aus,a+aus],(0,0,1),(1,1,1))
             for j in range(st_:=max(0,math.ceil((tief-.20)/.17))): zo=o['z']+tief-.03-.17*j; F.balken(o['u']-.72,zo-.2,o['u']+.72,zo-.2,.4,.34+.28*j,(.86,.82,.76),'stein')   # Stufen vor der Tür, wenn der Boden drinnen höher liegt
             H.tueren.append(dict(pos=H.w((a+c_)/2)[0],n=F.n,k=k,i=len(INS[k]['tuerblatt'])-1)); H.teil('zarge',np.array([*K['t'],0])*1.25*o['breite'],m3,(0,0,(o['z1']-z0)/2.03),(*q[:2],z0),(.62,.46,.32)); H.haupt=(q[:2],K['m'],z0) if o is erste else getattr(H,'haupt',None)
         else:
             M(o['rahm'],o['u'],o['breite'],o['h_']); M(o['schei'],o['u'],o['breite'],o['h_']); H.scheiben.append((k,o['schei'],len(INS[k][o['schei']])-1)); o['innen']=q
             if o['typ']=='auslage': H.teil('brett',np.array([*K['t'],0])*(2*o['hb']+.1),m3*.2,(0,0,.04),q+m3*.06-[0,0,.02],(.93,.91,.85))
             else: H.teil('fensterbrett',-np.array([*K['t'],0])*2*o['hb'],-m3,(0,0,o['z1']-o['z0']),q,(.93,.91,.85))
+    def ausschnitt(o_,d,kol):
+        """Offene Türen und Fenster in dieser Wand und in allem, was gleich davor oder dahinter parallel liegt (manche Fronten haben zwei Schichten)"""
+        l_=[]
+        for o in oeff:
+            F=o['F']; e=o_-F.o
+            if not o['auf'] or kol and o['typ']!='tuer' or F.o is not o_ and (abs(d@F.d)<.985 or abs(e@F.n)>1.0): continue
+            m_=F.o+F.d*o['u']; u=(m_-o_)@d; dz=F.o[2]-o_[2]
+            if F.o is not o_ and abs((m_-o_-d*u)@F.n)>.5: continue
+            l_.append(box(u-o['hb'],o['fz0']+dz if not kol else dz-.25,u+o['hb'],dz+(max(o['fz1'],o['fz0']+o['raum']['z0']-o['z0']+2.0) if kol else o['fz1'])))   # über der Haustür mindestens 2 m frei, sonst stößt man auf der Schwelle mit dem Kopf an
+        return unary_union(l_) if l_ else None
     for art_,*a in spaet:
-        if art_=='flaeche': k,o_,d,n,Q,rest_=a; l_=[o for o in oeff if o['auf'] and o['F'].o is o_]; Q=Q.difference(unary_union([box(o['u']-o['hb'],o['fz0'],o['u']+o['hb'],o['fz1']) for o in l_])) if l_ else Q; flaeche(k,o_,d,n,Q,*rest_)
-        else: k,o_,d,Q=a; l_=[o for o in oeff if o['auf'] and o['typ']=='tuer' and o['F'].o is o_]; Q=Q.difference(unary_union([box(o['u']-o['hb'],-.25,o['u']+o['hb'],o['fz1']) for o in l_])) if l_ else Q; kollision(k,o_,d,Q)
+        if art_=='flaeche': k,o_,d,n,Q,rest_=a
+        else: k,o_,d,Q=a
+        l_=ausschnitt(o_,d,art_!='flaeche'); Q=Q.difference(l_) if l_ is not None else Q
+        if Q.is_empty: continue
+        if art_=='flaeche': flaeche(k,o_,d,n,Q,*rest_)
+        else: kollision(k,o_,d,Q)
     # ---------- Dach von innen
     HO=(.44,.32,.23); H.g=len(H.raeume)-1
     for p,n,r in dachfl if tr['dach'] else ():
@@ -347,6 +368,7 @@ def innentueren(H,zf):
             e=np.array([1.,0]) if ax else np.array([0,1.]); n=np.array([-e[1],e[0]]); f=(.90,.87,.79) if i>0 else (.60,.44,.30); rs=[R for R in H.raeume if R['i']==i and R['name'] in(a_,b_)]
             if len(rs)<2 or any(not any(p<s_<q and o is None for K in R['kanten'] if abs((np.array([x,y])-K['p'])@K['m'])<.09 for s_ in[(np.array([x,y])-K['p'])@K['t']] for p,q,_,o in K['tueren']) for R in rs): raise Ungeeignet(f'Tür {a_}-{b_} passt nicht')
             H.g=next(R['nr'] for R in rs if R['name']==(b_ if a_=='flur' else a_)); H.teil('zarge',(*e,0),(*n,0),(0,0,1),(x,y,zf[i]),f)
+            ec=lambda z:[(x+e[0]*u*TB+n[0]*v*(HALB+.005),y+e[1]*u*TB+n[1]*v*(HALB+.005),zf[i]+z) for u,v in((-1,-1),(1,-1),(1,1),(-1,1))]; H.viereck('dielen',ec(-.002),(0,0,1),(.70,.54,.38),0,False); H.viereck('dielen',ec(1.995),(0,0,-1),f,0,False)   # Schwelle und Türsturz, ohne Kollision, sonst bleibt man an der Kante hängen
             for R in rs:
                 if R['name']!=(b_ if a_=='flur' else a_): continue
                 m=n if R['Q'].contains(Point(np.array([x,y])+n*.4)) else -n
@@ -378,7 +400,7 @@ def einrichten(H,zf):
         def frei(g,neu=None):
             if not Q.buffer(.015).contains(g) or any(g.intersection(x).area>1e-3 for x in belegt): return False
             if neu is not None or len(stand)<1: return True
-            f=Q.buffer(-.33).difference(unary_union([x.buffer(.34) for x in fest+[g]])); t_=teile(f); k_=[next((i for i,q in enumerate(t_) if q.distance(Point(p))<.12),-1) for p in stand]; return k_[0]>=0 and len(set(k_))==1 and t_[k_[0]].area>.9*f.area
+            f=Q.buffer(-.36).difference(unary_union([x.buffer(.37) for x in fest+[g]])); t_=teile(f); k_=[next((i for i,q in enumerate(t_) if q.distance(Point(p))<.12),-1) for p in stand]; return k_[0]>=0 and len(set(k_))==1 and t_[k_[0]].area>.9*f.area
         def ab(K,s,b,t,y=.03): p=K['p']+K['t']*s; return Polygon([p-K['t']*b/2+K['m']*y,p+K['t']*b/2+K['m']*y,p+K['t']*b/2+K['m']*(t+y),p-K['t']*b/2+K['m']*(t+y)])
         def wand(typ,gern='',c=HK,kol=True):
             b,t,h=IMASS[typ]; k_=[]
@@ -413,7 +435,7 @@ def einrichten(H,zf):
                 for sx,sy in((0,-1),(0,1),(-1,0),(1,0))[:stuehle]:
                     v=e1*sx*(b/2+.02)+e2*sy*(t/2+.02); n=v/np.linalg.norm(v); p=o+v+n*.26; f=RE(p[0]-.24,p[1]-.24,p[0]+.24,p[1]+.24)
                     if not Q.contains(f) or any(f.intersection(x_).area>.01 for x_ in belegt): continue
-                    w_=r.uniform(-.2,.2); c_,s_=math.cos(w_),math.sin(w_); n_=np.array([n[0]*c_-n[1]*s_,n[0]*s_+n[1]*c_,0]); H.teil('stuhl',np.cross(n_,(0,0,1)),n_,(0,0,1),p+n_*.22,c); belegt.append(f)
+                    w_=r.uniform(-.2,.2); c_,s_=math.cos(w_),math.sin(w_); n_=np.array([n[0]*c_-n[1]*s_,n[0]*s_+n[1]*c_,0]); H.teil('zimmerstuhl',np.cross(n_,(0,0,1)),n_,(0,0,1),p+n_*.22,c); belegt.append(f)
                 return o
         def haengen(typ,z,b=.35):
             k_=[]
@@ -427,16 +449,16 @@ def einrichten(H,zf):
         a,A_=R['art'],Q.area; bild=lambda:haengen(f'bild{1+int(r.integers(3))}',1.62)
         if a=='flur':
             if R['i'] and r.random()<.5: bild()
-        elif a=='laden': wand('schrank','mitte',holz); (wand('schrank','mitte',holz) if A_>14 else None); mitte('tisch',holz,1); (mitte('tisch',holz,0) if A_>32 else None); haengen('wanduhr',1.75,.25)
-        elif a=='stube': mitte('tisch',holz,4 if A_>13 else 2); wand(['kommode','schrank'][int(r.integers(2))],'mitte',holz); (haengen('wanduhr',1.75,.25) if r.random()<.5 else None); bild()
-        elif a=='wohnzimmer': wand('sofa','mitte',sofaf); mitte('tisch',holz,2); (wand('kommode','ecke',holz) if A_>15 else None); (haengen('wanduhr',1.75,.25) if r.random()<.4 else None); bild(); (bild() if A_>18 else None)
+        elif a=='laden': wand('schrank','mitte',holz); (wand('schrank','mitte',holz) if A_>14 else None); mitte('zimmertisch',holz,1); (mitte('zimmertisch',holz,0) if A_>32 else None); haengen('wanduhr',1.75,.25)
+        elif a=='stube': mitte('zimmertisch',holz,4 if A_>13 else 2); wand(['kommode','schrank'][int(r.integers(2))],'mitte',holz); (haengen('wanduhr',1.75,.25) if r.random()<.5 else None); bild()
+        elif a=='wohnzimmer': wand('sofa','mitte',sofaf); mitte('zimmertisch',holz,2); (wand('kommode','ecke',holz) if A_>15 else None); (haengen('wanduhr',1.75,.25) if r.random()<.4 else None); bild(); (bild() if A_>18 else None)
         elif a=='schlafzimmer': (A_>10.5 and wand('doppel','mitte',stoff)) or wand('bett','ecke',stoff); wand('schrank','ecke',holz); bild()
         elif a in('kinderzimmer','schlafkammer'): wand('bett','ecke',stoff); (wand('bett','ecke',stoff) if a=='kinderzimmer' and A_>13 else None); wand('kommode','',holz); (bild() if a=='kinderzimmer' else None)
         elif a=='studierstube':
-            q=wand('tisch','fenster',holz)
-            if q: K,s,p=q; n=np.array([*K['m'],0]); H.teil('stuhl',np.array([*K['t'],0]),n,(0,0,1),np.array([*p,z0])+n*1.30,holz); belegt.append(ab(K,s,.6,.5,.83))
+            q=wand('zimmertisch','fenster',holz)
+            if q: K,s,p=q; n=np.array([*K['m'],0]); H.teil('zimmerstuhl',np.array([*K['t'],0]),n,(0,0,1),np.array([*p,z0])+n*1.30,holz); belegt.append(ab(K,s,.6,.5,.83))
             wand('schrank','ecke',holz); bild()
-        elif a=='kueche': wand('herd','ecke'); mitte('tisch',holz,2,.5); (wand('schrank','mitte',holz) if A_>11 else None)
+        elif a=='kueche': wand('herd','ecke'); mitte('zimmertisch',holz,2,.5); (wand('schrank','mitte',holz) if A_>11 else None)
         elif a=='lager': wand('schrank','ecke',holz)
         elif a=='boden' and r.random()<.5: wand('kommode','mitte',holz)
         # Vorhänge in den Wohn- und Schlafräumen
@@ -461,7 +483,7 @@ def wege(H,loch,zf,oben):
     X0,Y0,X1,Y1=H.innen.bounds; q=.08 if H.innen.area<140 else .1; nx,ny=int((X1-X0)/q)+1,int((Y1-Y0)/q)+1; xx,yy=np.meshgrid(X0+np.arange(nx)*q,Y0+np.arange(ny)*q,indexing='ij'); id_=np.arange(nx*ny).reshape(nx,ny)
     (hx,hy),hm,hz0=H.haupt; hp=np.array([hx,hy]); ort=hp+hm*.45; H.weg+=[(*(hp-hm*1.75),0.),(*(hp-hm*.35),zf[0]),(*ort,zf[0])]
     for i in range(oben+1):
-        rs=[R for R in H.raeume if R['i']==i]; fl=unary_union([R['Q'] for R in rs]+[RE(x-(.12 if not ax else TB),y-(.12 if ax else TB),x+(.12 if not ax else TB),y+(.12 if ax else TB)) for x,y,ax in H.durch[i]]); f=fl.buffer(-.34).difference(unary_union([x.buffer(.335) for R in rs for x in R['fest']]+([loch.buffer(.3)] if i>0 else [RE(t['x0'],t['bs']-.1,t['x1'],t['be'])])+([RE(L0-.4,t['bs']-.4,L1+.1,t['bs'])] if i==oben else [])))
+        rs=[R for R in H.raeume if R['i']==i]; fl=unary_union([R['Q'] for R in rs]+[RE(x-(.12 if not ax else TB),y-(.12 if ax else TB),x+(.12 if not ax else TB),y+(.12 if ax else TB)) for x,y,ax in H.durch[i]]); f=fl.buffer(-.37).difference(unary_union([x.buffer(.365) for R in rs for x in R['fest']]+([loch.buffer(.3)] if i>0 else [RE(t['x0'],t['bs']-.1,t['x1'],t['be'])])+([RE(L0-.4,t['bs']-.4,L1+.1,t['bs'])] if i==oben else [])))
         M=shapely.contains_xy(f,xx,yy)
         if rs[0]['z1'] is None: M&=np.vectorize(lambda a,b:DH(a,b)-zf[i]>1.95)(xx,yy)
         if not M.any(): H.fehlt.append((i,'alles')); return
@@ -482,7 +504,7 @@ def wege(H,loch,zf,oben):
             if not np.isfinite(d[z]): H.fehlt.append((i,'Treppe')); continue
             w=[z]
             while w[-1]!=start: w.append(v[w[-1]])
-            l_=LineString([P_[c] for c in w[::-1]]+([P_[z]+[0,.001]] if len(w)<2 else [])).simplify(.05); H.weg+=[(x,y,zf[i]) for x,y in l_.coords]; start=z
+            l_=LineString([P_[c] for c in w[::-1]]+([P_[z]+[0,.001]] if len(w)<2 else [])).simplify(.02); H.weg+=[(x,y,zf[i]) for x,y in l_.coords]; start=z
         if i<oben: zp=(zf[i]+zf[i+1])/2; H.weg+=[(li,t['bs']-.45,zf[i]),(li,bp+.45,zp),(re_,bp+.45,zp),(re_,t['bs']-.45,zf[i+1])]; ort=np.array([re_,t['bs']-.45])
 
 def innen_schreiben():

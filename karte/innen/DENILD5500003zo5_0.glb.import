@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://nvvbd248ku4x"
-path="res://.godot/imported/DENILD5500003zlh_0.glb-9f13a29f1770d252dda462adc71d3273.scn"
+uid="uid://dd5vxfxtc6ekl"
+path="res://.godot/imported/DENILD5500003zo5_0.glb-6cb230e96c7f5a0558f0a87d84830cac.scn"
 
 [deps]
 
-source_file="res://karte/innen/DENILD5500003zlh_0.glb"
-dest_files=["res://.godot/imported/DENILD5500003zlh_0.glb-9f13a29f1770d252dda462adc71d3273.scn"]
+source_file="res://karte/innen/DENILD5500003zo5_0.glb"
+dest_files=["res://.godot/imported/DENILD5500003zo5_0.glb-6cb230e96c7f5a0558f0a87d84830cac.scn"]
 
 [params]
 

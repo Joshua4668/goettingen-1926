@@ -89,16 +89,26 @@ func _haustuer(welt: Node3D, s: CharacterBody3D, n: String, ziel: Vector2) -> bo
 func _laufen(s: CharacterBody3D, weg: Array) -> int:
 	_taste(KEY_W, true)
 	var i := 1
-	var steht := 0
+	var takt := 0
 	var alt := s.global_position
-	while i < weg.size() and steht < 45:
+	while i < weg.size():
 		await get_tree().physics_frame
-		if Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z).length() < 0.12:
+		if Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z).length() < 0.06:
 			i += 1
+			takt = 0
+			alt = s.global_position
 			continue
 		_drehen(s, Vector2(weg[i][0], weg[i][2]))
-		steht = steht + 1 if alt.distance_to(s.global_position) < 0.008 else 0
-		alt = s.global_position
+		# Eine Sekunde lang kaum vom Fleck gekommen: hängt. Langsam an einer Ecke entlangrutschen gilt nicht als Hängen
+		takt += 1
+		if takt == 60:
+			if alt.distance_to(s.global_position) < 0.1:
+				# Zwei Handbreit vor dem Ziel an der Wand oder unter der Dachschräge ist auch angekommen
+				if Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z).length() > 0.16:
+					break
+				i += 1
+			takt = 0
+			alt = s.global_position
 	_taste(KEY_W, false)
 	await get_tree().process_frame
 	return i
