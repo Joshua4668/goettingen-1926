@@ -100,8 +100,8 @@ def stoffe():
                 n = stufe(rausch(1.6, (260 + 20 * i, 16 + 5 * i, 300 - 15 * i), 1., dreh=d), .745, .775); kratzer = n if kratzer == 0. else r('MAXIMUM', kratzer, n)
             kratzer = r('MULTIPLY', kratzer, stufe(wolken, .36, .54)); griffig = r('MULTIPLY', stufe(flecken, .60, .74), stufe(fein, .35, .6))
             blank = r('MINIMUM', r('ADD', r('ADD', r('MULTIPLY', kante, .85), r('MULTIPLY', kratzer, .60)), r('MULTIPLY', griffig, .22)), 1.)
-            grund = misch(stufe(wolken, .3, .7), (.125, .108, .084, 1), (.180, .156, .122, 1)); rost = r('MULTIPLY', r('MULTIPLY', stufe(ao, .85, .4), stufe(flecken, .42, .62)), .55)
-            farbe = misch(blank, misch(rost, grund, (.115, .066, .038, 1)), (.62, .57, .49, 1)); farbe = misch(stufe(weit, .75, .15, 0., .75), farbe, (.016, .015, .015, 1))
+            grund = misch(stufe(wolken, .3, .7), (.066, .059, .049, 1), (.098, .088, .073, 1)); rost = r('MULTIPLY', r('MULTIPLY', stufe(ao, .85, .4), stufe(flecken, .42, .62)), .55)
+            farbe = misch(blank, misch(rost, grund, (.115, .066, .038, 1)), (.52, .48, .42, 1)); farbe = misch(stufe(weit, .75, .15, 0., .75), farbe, (.016, .015, .015, 1))
             rauh = r('ADD', r('SUBTRACT', stufe(flecken, .3, .7, .38, .54), r('MULTIPLY', blank, .12)), r('ADD', r('MULTIPLY', rost, .3), r('MULTIPLY', r('SUBTRACT', fein, .5), .10))); metall = r('SUBTRACT', .18, r('MULTIPLY', rost, .18))   # die Stadt spiegelt kaum, mit mehr Metall wird der Stahl im Schatten schwarz und blau
             hoehe = r('SUBTRACT', r('MULTIPLY', fein, .12), r('MULTIPLY', kratzer, .25)); tief = .00025
         else:
@@ -141,15 +141,20 @@ def waffe():
     for i in range(48):
         for j in range(10): a, b = 2 * math.pi * i / 48, 2 * math.pi * j / 10; q = .0148 + .0018 * math.cos(b); ring.append((q * math.cos(a), VISIER + q * math.sin(a), .065 + .0024 * math.sin(b))); f.append([i * 10 + j, i * 10 + (j + 1) % 10, ((i + 1) % 48) * 10 + (j + 1) % 10, ((i + 1) % 48) * 10 + j])
     netz('ring', ring, f, 'stahl')
-    # Trommel mit Rand, Flügelschraube und Prägung
-    M = (0, -.040, -.125); h = [(.0232, .0010), (.0232, .0655), (.0252, .0685), (.0262, .0720), (.0262, .0835), (.0248, .0868), (.0225, .0880), (.0028, .0880), (.0020, .0866)]
-    gedreht([(-a, b) for a, b in h] + h[::-1], M, 'x', n=72)
+    # Trommel quer zum Lauf: von vorn und hinten sieht man die runde Fläche, von der Seite nur den Rand
+    M = (0, -.042, -.1150); h = [(.0232, .0010), (.0232, .0675), (.0252, .0705), (.0262, .0740), (.0262, .0855), (.0248, .0888), (.0225, .0900), (.0028, .0900), (.0020, .0886)]
+    gedreht([(-a, b) for a, b in h] + h[::-1], M, 'z', n=72)
     for s in (-1, 1):
-        gedreht([(s * .022, .0185), (s * .0252, .0185), (s * .0262, .0172), (s * .0262, .0100), (s * .0300, .0100), (s * .0310, .0088)], M, 'x', n=36)
+        gedreht([(s * .022, .0205), (s * .0252, .0205), (s * .0262, .0192), (s * .0262, .0110), (s * .0300, .0110), (s * .0310, .0098)], M, 'z', n=36)
         for i in range(8):
-            o = kasten((-.0008 + s * .0236, .0008 + s * .0236), (.044, .058), (-.0016, .0016)); o.data.transform(Matrix.Translation(V(*M)) @ Matrix.Rotation(math.pi * (i + .5) / 4, 4, 'X'))
-    o = zug([(-.034, -.0050), (-.030, -.0066), (-.010, -.0062), (.010, -.0062), (.030, -.0066), (.034, -.0050), (.034, .0050), (.030, .0066), (.010, .0062), (-.010, .0062), (-.030, .0066), (-.034, .0050)], -.0312, -.0272, 'stahl', achse='x'); o.data.transform(Matrix.Translation(V(0, M[1], M[2])) @ Matrix.Rotation(-.5, 4, 'X'))
-    schraube(-.0312, M[1], M[2], .0055); schraube(.0312, M[1], M[2], .0055)
+            if i in (0, 7): continue   # oben sitzt der Halter
+            o = kasten((-.0016, .0016), (.045, .060), (-.0008 + s * .0236, .0008 + s * .0236)); o.data.transform(Matrix.Translation(V(*M)) @ Matrix.Rotation(math.pi * (i + .5) / 4, 4, 'Y'))
+        # Halter: Blech vom Gehäuse herunter auf die Trommel, mit Nieten
+        a, b = sorted((M[2] + s * .0225, M[2] + s * .0278)); runden(zug([(-.0175, .040), (.0175, .040), (.0175, -.0040), (.0135, -.0085), (-.0135, -.0085), (-.0175, -.0040)], a, b, 'stahl'), .0010, 2)
+        for x, y in ((-.0125, .0020), (.0125, .0020), (-.0125, .0200), (.0125, .0200)): gedreht([(s * .027, .0030), (s * .0285, .0030), (s * .0295, .0018)], (x, y, M[2]), 'z', n=16)
+    # Flügelschraube zum Aufziehen, nur vorn
+    o = zug([(-.042, -.0045), (-.038, -.0068), (-.012, -.0085), (.012, -.0085), (.038, -.0068), (.042, -.0045), (.042, .0045), (.038, .0068), (.012, .0085), (-.012, .0085), (-.038, .0068), (-.042, .0045)], -.0335, -.0280, 'stahl'); o.data.transform(Matrix.Translation(V(*M)) @ Matrix.Rotation(.45, 4, 'Y')); runden(o, .0012, 2)
+    gedreht([(-.032, .0080), (-.0365, .0080), (-.0375, .0068)], M, 'z', n=24)
     # Abzug, Bügel, Hebel, Schrauben
     band([(-.034, .022), (-.034, .006), (-.028, -.008), (-.012, -.0155), (.010, -.0150), (.026, -.0060), (.034, .008), (.036, .022)], .0115, .0026, teile=6); band([(.010, .024), (.0085, .010), (.0035, -.001), (-.0035, -.0085)], .0065, .0042, teile=6)
     for s in (-1, 1):
@@ -159,7 +164,7 @@ def waffe():
     for z, w in ((-.040, .35), (.012, -.5)):
         gedreht([(-.017, .0056), (-.0212, .0056), (-.0220, .0046)], (0, .0285, z), 'x', n=24); o = zug([(0, -.0026), (.017, -.0020), (.019, 0), (.017, .0020), (0, .0026)], -.0214, -.0190, 'stahl', achse='x'); o.data.transform(Matrix.Translation(V(0, .0285, z)) @ Matrix.Rotation(w, 4, 'X')); gedreht([(-.0185, .0030), (-.0242, .0030), (-.0248, .0022)], (0, .0285 - math.sin(w) * .016 * -1, z + math.cos(w) * .016), 'x', n=16)
     # Holz: vorderer Griff, hinterer Griff, Schaft
-    v = -.030   # so weit vor der Trommel, dass die Hand dazwischen passt
+    v = -.010   # so weit vor der Trommel, dass die Hand dazwischen passt
     runden(zug(rund([(.190 * -1, .0570), (.190 * -1, .0570), (-.190, .0400), (-.190, .0400), (-.206 + v / 2, .0345), (-.226 + v, .0220), (-.232 + v, .0000), (-.236 + v, -.0300), (-.243 + v, -.0600), (-.254 + v, -.0705), (-.270 + v, -.0670), (-.2765 + v, -.0560), (-.2700 + v, -.0430), (-.2745 + v, -.0320), (-.2675 + v, -.0200), (-.2715 + v, -.0085), (-.2650 + v, .0030), (-.2690 + v, .0150), (-.2670 + v, .0270), (-.2850 + v, .0370), (-.300 + v, .0390), (-.300 + v, .0390), (-.300 + v, .0570), (-.300 + v, .0570)]), -.0165, .0165, 'holz_griff', achse='x'), .0050)
     runden(zug(rund([(.030, .0230), (.030, .0230), (.0420, .0100), (.0425, .0000), (.0510, -.0100), (.0500, -.0210), (.0590, -.0310), (.0580, -.0420), (.0670, -.0520), (.0665, -.0640), (.0670, -.0760), (.0790, -.0830), (.0970, -.0790), (.1030, -.0680), (.0985, -.0480), (.0890, -.0200), (.0820, .0030), (.0920, .0230), (.0920, .0230)]), -.0165, .0165, 'holz_griff', achse='x'), .0055)
     linie = rund([(.0960, .0530, .0125, .0165), (.1080, .0508, .0105, .0165), (.1250, .0462, .0072, .0162), (.1480, .0462, .0010, .0162), (.1700, .0540, -.0062, .0168), (.1900, .0572, -.0150, .0176), (.2300, .0535, -.0335, .0188), (.2750, .0485, -.0590, .0197), (.3120, .0440, -.0790, .0200)], 5, False)
@@ -199,7 +204,7 @@ def haende():
         for j in range(len(ring) - 1):
             for i in range(n): f.append([j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i])
         t.append(netz('aermel', p, f, 'hemd'))
-    hand((.012, .062), (-.074, .083), 1, (.10, -.26, .40), True); hand((.022, -.276), (-.062, -.284), -1, (-.26, -.27, .10), False)
+    hand((.012, .062), (-.074, .083), 1, (.10, -.26, .40), True); hand((.022, -.256), (-.062, -.264), -1, (-.38, -.25, -.02), False)   # der Arm geht außen an der Trommel vorbei
     return t
 
 def verbinden(teile, name):
@@ -239,7 +244,7 @@ def vorschau(pfad, hand):
     for ort, kraft, gr in ((V(-.8, 1.0, -.5), 22, .5), (V(-.5, .5, 1.0), 10, .4), (V(1., .6, 0), 9, .6)):
         l = bpy.data.lights.new('l', 'AREA'); l.energy = kraft; l.size = gr; o = bpy.data.objects.new('l', l); szene.collection.objects.link(o); o.location = ort; o.rotation_euler = (V(0, 0, -.08) - ort).to_track_quat('-Z', 'Y').to_euler()
     k = bpy.data.cameras.new('k'); k.clip_start = .01; o = bpy.data.objects.new('k', k); szene.collection.objects.link(o); szene.camera = o; szene.cycles.samples = 32; szene.cycles.use_denoising = True; szene.render.resolution_x, szene.render.resolution_y = 1600, 800; szene.view_settings.view_transform = 'AgX'
-    for name, ort, ziel, brenn, h in (('seite', (-1.5, .10, -.08), (0, .0, -.08), 60, 0), ('schraeg', (-.62, .42, .50), (0, .01, -.02), 44, 0), ('ego', (-.17, .26, .36), (-.05, .02, -.12), 32, 1), ('visier', (0, VISIER, .31), (0, VISIER, -1), 26, 1)):
+    for name, ort, ziel, brenn, h in (('seite', (-1.5, .10, -.08), (0, .0, -.08), 60, 0), ('vorn', (-.95, .16, -.95), (0, .0, -.09), 60, 0), ('schraeg', (-.62, .42, .50), (0, .01, -.02), 44, 0), ('ego', (-.17, .26, .36), (-.05, .02, -.12), 32, 1), ('visier', (0, VISIER, .31), (0, VISIER, -1), 26, 1)):
         hand.hide_render = not h; o.location = V(*ort); o.rotation_euler = (V(*ziel) - V(*ort)).to_track_quat('-Z', 'Y').to_euler(); k.lens = brenn; szene.render.filepath = pfad.replace('.png', '_' + name + '.png'); bpy.ops.render.render(write_still=True); zeit('Bild ' + name)
 
 waffe(); w = verbinden([o for o in szene.objects if o.type == 'MESH'], 'Waffe'); zeit('Waffe'); h = verbinden(haende(), 'Haende'); zeit('Hände')

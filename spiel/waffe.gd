@@ -20,7 +20,7 @@ const MODELL := preload("res://spiel/waffe.glb")
 const VISIER := 0.117
 const MUENDUNG := Vector3(0.0, 0.078, -0.482)
 const GRIFF := Vector3(0.0, -0.03, 0.072)
-const GRIFF_VORN := Vector3(0.0, -0.02, -0.280)
+const GRIFF_VORN := Vector3(0.0, -0.02, -0.260)
 ## Lage vor der Kamera, aus der Hüfte und beim Zielen
 const LAGE_HUEFTE := Vector3(0.15, -0.21, -0.40)
 const LAGE_ZIEL := Vector3(0.0, -VISIER, -0.31)
