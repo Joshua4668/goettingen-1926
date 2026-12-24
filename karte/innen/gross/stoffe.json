@@ -34,5 +34,12 @@
 "k_sterne": {"bild": "karte/innen/gross/bilder/kirche_sterne.webp", "meter": 4.2, "glanz": 0.05, "unruhe": 0.03},
 "k_apostel": {"bild": "karte/innen/gross/bilder/kirche_apostel.webp", "meter": 0, "glanz": 0.15, "unruhe": 0.03},
 "k_ranken": {"bild": "karte/innen/gross/bilder/kirche_ranken.webp", "meter": 0, "glanz": 0.05, "unruhe": 0.03},
-"werkstein": {"bild": "karte/innen/gross/bilder/kalk.webp", "meter": 1.7, "glanz": 0.08}
+"werkstein": {"bild": "karte/innen/gross/bilder/kalk.webp", "meter": 1.7, "glanz": 0.08},
+"s_wand": {"bild": "karte/innen/gross/bilder/saele_wand.webp", "meter": 4.6, "glanz": 0.05, "unruhe": 0.03},
+"s_wappen": {"bild": "karte/innen/gross/bilder/saele_wappen.webp", "meter": 0, "glanz": 0.08, "unruhe": 0.03},
+"s_vorhang": {"bild": "karte/innen/gross/bilder/saele_vorhang.webp", "meter": 0, "glanz": 0.08, "unruhe": 0.03},
+"s_wolken": {"bild": "karte/innen/gross/bilder/saele_wolken.webp", "meter": 0, "glanz": 0.08, "unruhe": 0.03},
+"s_kulisse": {"bild": "karte/innen/gross/bilder/saele_kulisse.webp", "meter": 0, "glanz": 0.08, "unruhe": 0.03},
+"buecher": {"bild": "karte/innen/gross/bilder/auditorium_buecher.webp", "meter": 2.0, "glanz": 0.15},
+"fliesen": {"bild": "karte/innen/gross/bilder/auditorium_fliesen.webp", "meter": 1.8, "glanz": 0.3}
 }

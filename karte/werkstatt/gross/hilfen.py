@@ -35,7 +35,7 @@ def waende(ring, z0, z1, farbe, oeff=(), stoff='kalk', sockel=None, gesims=.0, r
             if rahmen and o.get('rahmen', True): gewaende(ort, m, o, .14 if 'glas' in o else .2, .05 if 'glas' in o else .08, o.get('stein', STEIN), 'glas' in o)
         if sockel:
             x = 0; hs, fs, st = sockel
-            for u0, u1 in sorted((o['u'] - o['b'] / 2 - .2, o['u'] + o['b'] / 2 + .2) for o in O if o.get('tuer')) + [(L, L)]:
+            for u0, u1 in sorted((o['u'] - o['b'] / 2 - .2, o['u'] + o['b'] / 2 + .2) for o in O if o.get('tuer') and o['z'] < z0 + hs) + [(L, L)]:
                 if u0 - x > .05:
                     platte(st, [ort(x, z0, -.03), ort(u0, z0, -.03), ort(u0, z0 + hs, -.03), ort(x, z0 + hs, -.03)], (*m, 0), fs, dichte=1); platte('holz' if st == 'holz' else 'stein', [ort(x, z0 + hs, -.06), ort(u0, z0 + hs, -.06), ort(u0, z0 + hs + .07, -.06), ort(x, z0 + hs + .07, -.06)], (*m, 0), tuple(c * .8 for c in fs)); platte(st, [ort(x, z0 + hs + .07, -.06), ort(u0, z0 + hs + .07, -.06), ort(u0, z0 + hs + .07, 0), ort(x, z0 + hs + .07, 0)], (0, 0, 1), fs)
                     if st == 'holz':
@@ -92,3 +92,8 @@ def plattenboden(a0, b0, a1, b1, z, g=.72, farben=((.93, .90, .84), (.86, .84, .
         for j in range(nb): k = len(P); x, y = a0 + i * da, b0 + j * db; P += [(x + e, y + e, z), (x + da - e, y + e, z), (x + da - e, y + db - e, z), (x + e, y + db - e, z)]; F.append([k, k + 1, k + 2, k + 3]); u = H.r.uniform(0, 2, 2); U.append([(u[0], u[1]), (u[0] + da, u[1]), (u[0] + da, u[1] + db), (u[0], u[1] + db)]); C.append(farben[(i + j * 2 + int(H.r.integers(0, 2))) % len(farben)])
     H.netz(stoff, P, F, C, U)
     if kol: q = [(a0, b0, z), (a1, b0, z), (a1, b1, z), (a0, b1, z)]; H.kol += [np.array([q[0], q[1], q[2]]), np.array([q[0], q[2], q[3]])]
+
+BILDER = dict(dorf=(0, 1), rektor=(1, 1), blumen=(2, 1), dame=(3, 1), meer=(0, 0), uhr=(1, 0), wald=(2, 0), gasse=(3, 0))
+def gemaelde(name, p, n, g=1.4, breite=.10):
+    """Quadratisches Gemälde nach Namen, p = Mitte (a,b,z), n = Blick in den Raum, g = Kante"""
+    i, j = BILDER[name]; H.bild('gemaelde', p, n, g, g, (i / 4 + .002, j / 2 + .003, i / 4 + .248, j / 2 + .497), breite=breite)
