@@ -36,8 +36,9 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 
 ## Begehbare Häuser
 
-ANZAHL Häuser im Umkreis von 200 m um das Gänseliesel. Die Liste steht in `werkstatt/geo_in/begehbar.json`, danach die Kacheln neu bauen. Hat ein
-Gebäude mehrere Teile, hängt die Nummer des Teils am Namen.
+131 Häuser im Umkreis von 200 m um das Gänseliesel. Die Liste steht in `werkstatt/geo_in/begehbar.json`, danach die Kacheln neu bauen. Hat ein
+Gebäude mehrere Teile, hängt die Nummer des Teils am Namen. Weitere 51 Häuser mit einfachem Grundriss gehen nicht sauber auf und bleiben zu: Teil des
+Nachbarhauses ragt hinein (21), zu steil am Hang (19), Geschoss zu niedrig (5) oder zu hoch (2), kein Platz für Flur und Treppe (2), Haustür nicht frei (2).
 
 - **Werkstatt:** `innen.py` sucht je Haus einen Grundriss: entweder Flur mit Treppe hinter der Haustür oder vorn Laden und Stuben über die ganze Breite,
   dahinter Treppe und Zimmer. Danach schneidet es Haustüren und Fenster in Wand und Kollision, stellt Möbel auf und rechnet einen Laufweg durch alle Räume aus.
@@ -52,7 +53,10 @@ Gebäude mehrere Teile, hängt die Nummer des Teils am Namen.
   sie durch die Wand auf die Straße. Möbel werfen keine Schatten.
 - **Prüfung:** `tests/innen.gd` geht in jedem Haus durch jede Haustür, alle Räume und alle Treppen, läuft auch bei `pruefen.sh lauf` mit (dort in sechs Teilen
   nebeneinander). Ein einzelnes Haus: `Godot --headless --fixed-fps 60 --path . res://tests/innen.tscn -- DENILD5500003DjQn10`.
-- **Leistung:** LEISTUNG
+  Neue Ausgangswerte von `werkzeuge/fassaden.sh` in der Innenstadt: Löcher 176, Lücken 4, Schilder 26, schwebend 7, steckend 5. An zehn
+  nachgesehenen neuen Meldungen fehlt keine Wand: Die Prüfung stört sich an Rahmen und Blicken durch die klaren Fenster begehbarer Häuser.
+- **Leistung:** die Innenräume kosten auf der Straße 0 bis 3 FPS (RTX 4070 Laptop, 1080p, ohne VSync). Tag und Nacht: Markt 107 und 99, Weender Straße 98 und 93,
+  Rote Straße 91 und 85, Nikolaistraße 89. Drinnen: Laden 104, Stube 97, unterm Dach 103. Vergleichen: `tests/rundgang.gd` mit `fps`, `"innen": false` blendet die Räume aus.
 
 ## Wall, Rand und Umland
 

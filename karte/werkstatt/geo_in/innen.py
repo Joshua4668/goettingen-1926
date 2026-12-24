@@ -496,7 +496,7 @@ def wege(H,loch,zf,oben):
     for i in range(oben+1):
         rs=[R for R in H.raeume if R['i']==i]; fl=unary_union([R['Q'] for R in rs]+[RE(x-(.12 if not ax else TB),y-(.12 if ax else TB),x+(.12 if not ax else TB),y+(.12 if ax else TB)) for x,y,ax in H.durch[i]]); f=fl.buffer(-.37).difference(unary_union([x.buffer(.365) for R in rs for x in R['fest']]+([loch.buffer(.3)] if i>0 else [RE(t['x0'],t['bs']-.1,t['x1'],t['be'])])+([RE(L0-.4,t['bs']-.4,L1+.1,t['bs'])] if i==oben else [])))
         M=shapely.contains_xy(f,xx,yy)
-        if rs[0]['z1'] is None: M&=np.vectorize(lambda a,b:DH(a,b)-zf[i]>1.95)(xx,yy)
+        if rs[0]['z1'] is None: M&=np.vectorize(lambda a,b:DH(a,b)-zf[i]>2.12)(xx,yy)   # Kapsel 1,8 m hoch, an der Schräge stößt schon die Schulter an
         if not M.any(): H.fehlt.append((i,'alles')); return
         va,na,ge=[],[],[]
         for dx,dy in((1,0),(0,1),(1,1),(1,-1)):

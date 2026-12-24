@@ -112,6 +112,7 @@ func _laufen(s: CharacterBody3D, weg: Array) -> int:
 					break
 				else:
 					versuche += 1
+					print("Ausgewichen bei ", s.global_position.snapped(Vector3.ONE * 0.01), ", Punkt ", i)
 					await _ausweichen(s, versuche)
 			takt = 0
 			alt = s.global_position
@@ -120,7 +121,7 @@ func _laufen(s: CharacterBody3D, weg: Array) -> int:
 	return i
 
 
-## An einem Türpfosten hängen geblieben: wie ein Mensch zwei Schritte zur Seite, erst links, dann rechts. Hilft das nicht, hängt er
+## Am Türpfosten hängen geblieben: wie ein Mensch einen Schritt zur Seite, erst links, dann rechts. Hilft das nicht, hängt er
 func _ausweichen(s: CharacterBody3D, versuch: int) -> void:
 	s.kopf.rotation.y += PI * (0.6 if versuch == 1 else -0.6)
 	for i in 10 * versuch:
