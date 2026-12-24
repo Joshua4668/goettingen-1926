@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Karte: Fenster und Ladenschilder sitzen sauber vor Wand und Balken (baut die Kacheln neu) | `joshua/karte-abstand` |
+| – | gerade nichts | – |
 
 ## Zuletzt passiert
 
+- **24.12.2026, Joshua:** Ladenschilder hängen jetzt lesbar vor dem Balken statt darin zu verschwinden, und in den Fenstern schaut keine Hauswand mehr durchs Glas.
+  Eine Regel misst das bei jedem Kartenbau nach. Häuser und Türen sind unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/abstand.py`, `abstaende.py`)
 - **24.12.2026, Joshua:** Die Aufgabe für die Mac-Version ist aufgeschrieben, mit Anleitung für den Mitbewohner mit MacBook und sein Claude. Im Spiel ändert sich noch nichts. (`AUFGABE_MAC.md`)
 - **24.12.2026, Joshua:** Fertige Arbeit kommt jetzt ohne Nachfrage nach `main`. Stört sie eine andere laufende Arbeit, wartet sie als Pull Request mit dem Label `wartet`
   und wird danach nachgeholt. Im Spiel ändert sich nichts. (`werkzeuge/uebernehmen.sh`, `CLAUDE.md`)

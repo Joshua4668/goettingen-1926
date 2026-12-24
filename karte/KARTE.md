@@ -58,6 +58,23 @@ Nachbarhauses ragt hinein (21), zu steil am Hang (19), Geschoss zu niedrig (5) o
 - **Leistung:** die Innenräume kosten auf der Straße 0 bis 3 FPS (RTX 4070 Laptop, 1080p, ohne VSync). Tag und Nacht: Markt 107 und 99, Weender Straße 98 und 93,
   Rote Straße 91 und 85, Nikolaistraße 89. Drinnen: Laden 104, Stube 97, unterm Dach 103. Vergleichen: `tests/rundgang.gd` mit `fps`, `"innen": false` blendet die Räume aus.
 
+## Abstand von Fenstern und Schildern
+
+`werkstatt/geo_in/abstand.py` läuft bei jedem Bau ganz am Ende, wenn Wände und Balken schon krumm gezogen sind. Es misst an der fertigen Wand nach, statt
+sich auf feste Abstände zu verlassen. Damit klebt nichts ineinander, auch wenn sich Balken oder Hausformen später ändern.
+
+- **Fenster und Türen** werden an die Wand gelegt, die wirklich hinter ihnen steht, und dafür leicht gekippt. Der Rahmen sitzt 2 mm (`LUFT`) vor der Wand und reicht
+  10 cm in sie hinein (`IW` in `gen/module.py`). So schaut keine Wand durchs Glas und hinter dem Rahmen bleibt keine Lücke. Läden und Blumenkästen gehen mit.
+- **Schilder** werden mit `schild_vormerken()` nur angemeldet. `schilder_haengen()` misst dann, was hinter und vor der Stelle steht (Balken, Balkenköpfe, Gesims,
+  Glas, Markise, Nachbarwand), und sucht den besten Platz in der Nähe. Passt es nicht, wird das Schild kleiner. Es hängt 6 mm (Tafel) oder 10 mm (Brett) vor
+  der höchsten Stelle dahinter, das Brett reicht bis an Balken oder Wand zurück.
+- **Neue Schilder** immer so anmelden, mit einer Art aus `ARTEN`. Dort steht je Art, wie weit es rücken und wie klein es werden darf. Wo gar kein Platz ist, bleibt das Schild weg.
+- **Kein Fehler:** Rund 1.460 Fenster stecken ganz oder zum Teil hinter der Wand eines anderen Hauses, weil sich die Grundrisse in den Daten überschneiden.
+- **Prüfung:** `python karte/werkstatt/abstaende.py` (17 Sekunden) misst jedes Fenster und jedes Schild. Vorher und jetzt: Wand vor der Scheibe 20.209 → 177,
+  Luft hinter dem Rahmen 26.327 → 24, verdeckte Schilder 1.280 → 1. Der Rest sind fast nur Ecken, in die schräg ein anderes Haus hineinragt.
+  `werkzeuge/fassaden.sh` in der Innenstadt: Löcher 184, Lücken 4, Schilder 18, schwebend 7, steckend 7. An den nachgesehenen neuen Löchern fehlt keine Wand,
+  und die drei neuen „steckenden“ Markisen liegen nur dicht unter einem Ladenschild. Bildrate unverändert (höchstens 1 FPS Unterschied).
+
 ## Bürgersteige
 
 `werkstatt/geo_in/bordstein.py` läuft vor dem Boden und legt fest, wo Fahrbahn, Gehweg und erhöhte Platzmitte sind.
@@ -88,6 +105,7 @@ Bis 125 m vor dem Wall sind die Häuser ausgearbeitet, danach einfach.
 |---|---|
 | `Godot --headless --path . res://tests/grenze.tscn` | Sucht Lücken in der Grenze und Dinge, die über oder tief im Boden stehen |
 | `python karte/werkstatt/schweben.py` | Sucht Bauteile, die frei in der Luft hängen. Mit `probe`: Selbsttest |
+| `python karte/werkstatt/abstaende.py` | Misst, ob Wand durch Fenster schaut, hinter Rahmen Luft ist oder Schilder in Balken stecken |
 | `bash werkzeuge/rundgang.sh ordner` | Bilder von festen Blickpunkten am Wall und am Stadtrand, mit eigener Liste auch von anderen Orten |
 
 ## Malstil

@@ -351,7 +351,7 @@ MODERN={'Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passa
 gs={{'Goethe-Allee':'Allee (heute Goethe-Allee)'}.get(q,q):v for q,v in gs.items()}
 rand=[[round(x,1),round(-y,1)] for x,y in GRENZE.simplify(.6).exterior.coords]
 json.dump(dict(kachel=K,kacheln=kl,strassen=gs,rand=rand,stat={**stat,'Teile':len(TEILE)}),open(OUT+'/stadt.json','w'),ensure_ascii=False)
-print('Abstand:',dict(ABST)); print(dict(NTM)); print(len(kl),'Kacheln',nt,'Dreiecke',dict(ni),'Bäume',nb,time.time()-t0); print(round(sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)/2**20),'MB',OUT)
+print('Abstand:',{k:int(v) for k,v in sorted(ABST.items())}); print(dict(NTM)); print(len(kl),'Kacheln',nt,'Dreiecke',dict(ni),'Bäume',nb,time.time()-t0); print(round(sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)/2**20),'MB',OUT)
 B={}
 for F,w,he,ge in WFR:
     pass
