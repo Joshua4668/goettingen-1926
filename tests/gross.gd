@@ -57,7 +57,7 @@ func _gehen(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary) -> bool:
 		var ziel: Array = weg[mini(i, weg.size() - 1)]
 		if i < weg.size() or absf(s.global_position.y - float(ziel[1])) > 0.35:
 			var hier: Vector3 = gross._innen(h, s.global_position)
-			print("Hängt in ", n, " an Punkt ", i, " von ", weg.size(), ": a,b,z = ", hier.snapped(Vector3.ONE * 0.01), " Ziel ", h.weg[mini(i, weg.size() - 1)])
+			print("Hängt in ", n, " an Punkt ", i, " von ", weg.size(), ": a,b,z = ", hier.snapped(Vector3.ONE * 0.01), " Ziel ", h.weg[mini(i, weg.size() - 1)], _trifft(s, h, gross))
 			ok = false
 	for k in gross.da[n].tueren.size() if ok else 0:
 		t = gross.da[n].tueren[k]
@@ -178,3 +178,13 @@ func _taste(k: Key, an: bool) -> void:
 	e.physical_keycode = k
 	e.pressed = an
 	Input.parse_input_event(e)
+
+
+## Woran hängt die Figur? Für die Fehlersuche
+func _trifft(s: CharacterBody3D, h: Dictionary, gross: Node) -> String:
+	var aus := ""
+	for i in s.get_slide_collision_count():
+		var k := s.get_slide_collision(i)
+		var wer: Node = k.get_collider()
+		aus += " | " + String(wer.get_path()).right(60) + " bei " + str(gross._innen(h, k.get_position()).snapped(Vector3.ONE * 0.01))
+	return aus

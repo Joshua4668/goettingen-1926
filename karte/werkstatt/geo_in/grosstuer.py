@@ -97,3 +97,14 @@ def tueren_schneiden(P,*rest):
         R=R2; stat['Großtür geschnitten']+=int(nah.sum())
     return [P.reshape(-1,3)]+[r.reshape(-1,r.shape[2]) for r in R]
 def gross_schreiben(): os.makedirs(OUT+'/gross',exist_ok=True); json.dump(GROSSORTE,open(OUT+'/gross/orte.json','w',encoding='utf8'),ensure_ascii=False,indent=1); print('gross',len(GROSSORTE))
+def rand_weiten(grenze,flaechen):
+    """Begehbare große Gebäude, die der unsichtbare Kartenrand schneidet (Auditorium, Theater), ganz in den Rand hineinnehmen. flaechen: Grundrisse aller Häuserteile"""
+    from shapely.geometry import Polygon
+    B=shapely.STRtree(flaechen); neu=[grenze]
+    for n_,o in GROSSORTE.items():
+        p=shapely.Point(o['o'][0],-o['o'][2]); da={i for i in B.query(p.buffer(6)) if flaechen[i].distance(p)<6 and flaechen[i].area>15}; offen=set(da)
+        while offen and len(da)<40:
+            q=flaechen[offen.pop()].buffer(.4); mehr={i for i in B.query(q) if flaechen[i].intersects(q)}-da; da|=mehr; offen|=mehr
+        h=shapely.union_all([flaechen[i].buffer(.5) for i in da]) if da else None
+        if h is not None and not h.within(grenze) and h.intersects(grenze): neu.append(h.buffer(.6)); print('GROSS: Kartenrand um',n_,'gelegt',round(h.area),'m2')
+    g=shapely.union_all(neu); g=max(g.geoms,key=lambda x:x.area) if g.geom_type!='Polygon' else g; return Polygon(g.exterior)

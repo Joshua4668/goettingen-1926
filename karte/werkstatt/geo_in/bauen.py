@@ -349,7 +349,7 @@ for k in sorted(set(S)|set(INS)):
 gs=collections.defaultdict(list); echt={t['name'] for t,l in STR if 'name' in t and t['highway'] in ECHT}; NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t and (t['highway'] in ECHT or t['name'] not in echt)]; [gs[n].append([[round(p[0],1),round(-p[1],1)] for p in l.coords]) for n,l in NAMSTR if ALT.buffer(30).intersects(l)]
 MODERN={'Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passage','Am Wochenmarkt','Reitstallstraße','Alte-Wollenweber-Weg','Berliner Straße','Godehardstraße','Platz der Göttinger Sieben','Bertha-von-Suttner-Platz','Hiroshimaplatz','Willi-Eichler-Straße'}; gs={k_:v for k_,v in gs.items() if k_ not in MODERN}
 gs={{'Goethe-Allee':'Allee (heute Goethe-Allee)'}.get(q,q):v for q,v in gs.items()}
-rand=[[round(x,1),round(-y,1)] for x,y in GRENZE.simplify(.6).exterior.coords]
+rand=[[round(x,1),round(-y,1)] for x,y in rand_weiten(GRENZE,[T['fp'] for T in TEILE]).simplify(.6).exterior.coords]
 json.dump(dict(kachel=K,kacheln=kl,strassen=gs,rand=rand,stat={**stat,'Teile':len(TEILE)}),open(OUT+'/stadt.json','w'),ensure_ascii=False)
 print('Abstand:',{k:int(v) for k,v in sorted(ABST.items())}); print(dict(NTM)); print(len(kl),'Kacheln',nt,'Dreiecke',dict(ni),'Bäume',nb,time.time()-t0); print(round(sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)/2**20),'MB',OUT)
 B={}

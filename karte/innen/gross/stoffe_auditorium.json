@@ -1,0 +1,6 @@
+{
+"buecher": {"bild": "karte/innen/gross/bilder/auditorium_buecher.webp", "meter": 2.0, "glanz": 0.15},
+"tafel": {"bild": "karte/innen/gross/bilder/auditorium_tafel.webp", "meter": 0, "glanz": 0.1, "unruhe": 0},
+"lehrtafel": {"bild": "karte/innen/gross/bilder/auditorium_lehrtafeln.webp", "meter": 0, "glanz": 0.1, "unruhe": 0},
+"fliesen": {"bild": "karte/innen/gross/bilder/auditorium_fliesen.webp", "meter": 1.8, "glanz": 0.3}
+}

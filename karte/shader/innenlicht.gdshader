@@ -27,7 +27,7 @@ vec3 licht(vec2 u) {
 
 void fragment() {
 	vec2 u = meter > 0.0 ? UV / meter : UV;
-	vec3 f = texture(farbe, vec2(u.x, 1.0 - u.y)).rgb * COLOR.rgb * kraft;
+	vec3 f = texture(farbe, u).rgb * COLOR.rgb * kraft;
 	float fleck = texture(gross, ort.xz * 0.11 + ort.y * vec2(0.13, 0.07)).g + texture(gross, ort.xz * 0.43 + ort.y * vec2(0.31, 0.37)).g;
 	f *= 1.0 + unruhe * (fleck - 1.0);
 	vec3 l = licht(UV2);

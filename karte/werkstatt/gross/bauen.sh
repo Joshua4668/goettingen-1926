@@ -7,7 +7,7 @@ set -euo pipefail
 D="$(cd "$(dirname "$0")" && pwd)"; N="$1"; A="${2:-bild}"; shift; shift || true
 B="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}"; [ -x "$B" ] || { echo "Blender nicht gefunden: BLENDER=/pfad"; exit 2; }
 S="$HOME/.cache/goettingen-1926/blender.sperre"; mkdir -p "$(dirname "$S")"; n=0
-until mkdir "$S" 2>/dev/null; do [ -n "$(find "$S" -maxdepth 0 -mmin +15 2>/dev/null)" ] && { rmdir "$S"; continue; }; n=$((n+1)); [ $n -gt 500 ] && { echo "Warteschlange zu lang"; exit 1; }; sleep 2; done
+until mkdir "$S" 2>/dev/null; do [ -n "$(find "$S" -maxdepth 0 -mmin +60 2>/dev/null)" ] && { rmdir "$S"; continue; }; n=$((n+1)); [ $n -gt 1800 ] && { echo "Warteschlange zu lang"; exit 1; }; sleep 2; done
 trap 'rmdir "$S" 2>/dev/null' EXIT
 M() { command -v cygpath >/dev/null && cygpath -m "$1" || echo "$1"; }
 mkdir -p "$D/tmp"; L="$D/tmp/$N.log"; export PYTHONUTF8=1

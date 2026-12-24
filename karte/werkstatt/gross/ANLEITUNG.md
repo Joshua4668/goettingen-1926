@@ -9,7 +9,7 @@ Außen bleibt alles, wie es ist.
 | Sitzung | Branch (genauer Name kommt von der App) | Gebäude (`<name>`) |
 |---|---|---|
 | Haupt | `joshua/karte-grosse-innenraeume` | Unterbau, Türen, Stadtbau, Zusammenführen, `main` |
-| Aula | `joshua/karte-gross-aula` | `aula` |
+| Hauptsitzung | `joshua/karte-grosse-innenraeume` | `aula` |
 | Hauptsitzung | `joshua/karte-grosse-innenraeume` | `auditorium` |
 | Kirchen | `joshua/karte-gross-kirchen` | `johannis`, `jacobi`, `albani`, `marien`, `michael`, `synagoge` |
 | Säle | `joshua/karte-gross-saele` | `rathaus`, `mensa`, `theater`, `reitstall`, `pauliner` |
@@ -51,7 +51,10 @@ Grenzen je Gebäude: höchstens 250.000 Dreiecke, je Raumgruppe ein Lichtbild bi
 Im Spiel unter 8 ms GPU je Bild auf der RTX 4070 Laptop, damit eine Mittelklasse-Karte unter 16,7 ms bleibt. Keine Lampen, keine Schatten, keine Skripte im Spiel.
 
 Fallstricke: Flächen sind einseitig. Erscheint in der Vorschau etwas **rosa**, liegt die Rückseite vorn (im Spiel unsichtbar) – Reihenfolge der Punkte umdrehen oder `unten=True`.
-Der Weg darf keine Möbel streifen (Figur: 0,32 m Halbmesser). Die Treppe braucht am Fuß 0,8 m freien Platz. Vorbild für alles: `bau_reitstall.py`.
+Der Weg darf keine Möbel streifen (Figur: 0,32 m Halbmesser).
+Der obere Boden beginnt genau dort, wo der Treppenlauf endet (Rückgabe von `H.treppe`), nicht darüber, sonst bleibt die Figur an der Kante hängen.
+Zu dunkle Ecken am Tag: `H.fuelllicht` sparsam. Zwischen zwei Räumen den Boden im Durchgang nicht vergessen. Die Treppe braucht am Fuß 0,8 m freien Platz. Vorbild: `bau_aula.py`, `bau_auditorium.py`. Rahmen, Türen, Lampen, Stühle, Regale, Steinböden: `hilfen.py` (`exec(open(HIER + '/hilfen.py', encoding='utf8').read())`).
+`H.strahl` zeigt einen Sonnenstrahl hinter einem Fenster, sparsam.
 Der Unterbau wird unterwegs noch besser: ab und zu `git fetch && git merge origin/joshua/karte-grosse-innenraeume`.
 
 ## Regeln

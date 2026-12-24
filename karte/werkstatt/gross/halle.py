@@ -25,7 +25,7 @@ class Halle:
     def __init__(s, name, ort):
         s.name, s.ort = name, ort                       # ort: Eintrag aus orte.json (Drehung, Türen, Umriss)
         s.gruppen, s.g = [], None
-        s.kol, s.lampen, s.tueren, s.wege, s.kameras, s.umrisse = [], [], [], [], [], []
+        s.kol, s.lampen, s.tueren, s.wege, s.kameras, s.umrisse, s.fuell = [], [], [], [], [], [], []
         s.r = np.random.default_rng(sum(map(ord, name)))
         s.stoffe = json.load(open(os.path.join(ZIEL, 'stoffe.json'), encoding='utf8'))
         eigen = os.path.join(ZIEL, f'stoffe_{s.name}.json')
@@ -182,9 +182,16 @@ class Halle:
 
     def gewoelbe(s, a0, b0, a1, b1, z0, stich, art='kreuz', stoff='putz', farbe=KALK, n=14, rippe=None):
         """Gewölbe über einem Rechteck, Kämpfer auf z0, Scheitel stich darüber. art: kreuz, tonne_b (Achse läuft in b), tonne_a. rippe: Farbe der Rippen (nur kreuz, spitz)"""
-        x, y = np.linspace(-1, 1, n + 1), np.linspace(-1, 1, n + 1); hoch = lambda u: math.sqrt(max(0, 1 - u * u)) if rippe is None else math.sqrt(max(0, 4 - (abs(u) + 1) ** 2)) / math.sqrt(3); pos = lambda u, v: (a0 + (a1 - a0) * (u + 1) / 2, b0 + (b1 - b0) * (v + 1) / 2)
-        f = {'kreuz': lambda u, v: max(hoch(u), hoch(v)), 'tonne_b': lambda u, v: hoch(u), 'tonne_a': lambda u, v: hoch(v)}[art]; P = [(*pos(u, v), z0 + stich * f(u, v)) for u in x for v in y]; F = [[i * (n + 1) + j, i * (n + 1) + j + 1, (i + 1) * (n + 1) + j + 1, (i + 1) * (n + 1) + j] for i in range(n) for j in range(n)]
-        s.netz(stoff, P, F, farbe, [[(P[i][0], P[i][1]) for i in q] for q in F], art != 'kreuz')
+        x = y = np.sin(np.linspace(-math.pi / 2, math.pi / 2, n + 1)); hoch = lambda u: math.sqrt(max(0, 1 - u * u)) if rippe is None else math.sqrt(max(0, 4 - (abs(u) + 1) ** 2)) / math.sqrt(3); pos = lambda u, v: (a0 + (a1 - a0) * (u + 1) / 2, b0 + (b1 - b0) * (v + 1) / 2)
+        if art == 'kreuz':   # vier Kappen, jede von der Mitte zum Rand, damit die Grate genau auf den Diagonalen liegen
+            P, F, q = [], [], [math.sin(k / 9 * math.pi / 2) for k in range(1, 10)]
+            for sx, sy, t in ((1, 1, 0), (1, 1, 1), (-1, -1, 0), (-1, -1, 1)):
+                k0 = len(P); P.append((*pos(0, 0), z0 + stich)); L = [[(w * r, r * sy) if t == 0 else (r * sx, w * r) for w in x] for r in q]; P += [(*pos(u, v), z0 + stich * hoch(u if t == 0 else v)) for z in L for u, v in z]; m = n + 1
+                f = [[k0, k0 + 1 + i, k0 + 2 + i] for i in range(n)] + [[k0 + 1 + j * m + i, k0 + 1 + (j + 1) * m + i, k0 + 2 + (j + 1) * m + i, k0 + 2 + j * m + i] for j in range(len(q) - 1) for i in range(n)]; A = np.array([P[i][:2] for i in f[n // 2]]); d = np.cross(np.append(A[1] - A[0], 0), np.append(A[2] - A[0], 0))[2]; F += f if d < 0 else [z[::-1] for z in f]
+            s.netz(stoff, P, F, farbe, [[(P[i][0], P[i][1]) for i in z] for z in F], True)
+        else:
+            f = {'tonne_b': lambda u, v: hoch(u), 'tonne_a': lambda u, v: hoch(v)}[art]; P = [(*pos(u, v), z0 + stich * f(u, v)) for u in x for v in y]; F = [[i * (n + 1) + j, i * (n + 1) + j + 1, (i + 1) * (n + 1) + j + 1, (i + 1) * (n + 1) + j] for i in range(n) for j in range(n)]
+            s.netz(stoff, P, F, farbe, [[(P[i][0], P[i][1]) for i in q] for q in F], True)
         if rippe is not None and art == 'kreuz':
             for v0 in (-1, 1): s.leiste([(*pos(u, v0 * u), z0 + stich * hoch(u) - .02) for u in np.linspace(-1, 1, 21)], [(.09, .05), (-.09, .05), (-.05, -.13), (.05, -.13)], 'stein', rippe)
 
@@ -200,13 +207,13 @@ class Halle:
             s.dreh(a, b, z1 - ka, [(r * .86, 0), (r * 1.1, .3 * r)], stoff, k, n); q(r * 1.12, h - .16 * r, h, k)
             for x in (-1, 1):   # Schnecken als liegende Walzen
                 m = 14; w = np.linspace(0, 2 * math.pi, m + 1)[:-1]; P = [(a + x * r * .98 + math.cos(v) * r * .36, b + y * r * 1.02, z1 - r * .45 + math.sin(v) * r * .36) for y in (-1, 1) for v in w] + [(a + x * r * .98, b + y * r * 1.10, z1 - r * .45) for y in (-1, 1)]
-                s.netz(stoff, P, [[i, (i + 1) % m, m + (i + 1) % m, m + i] for i in range(m)] + [[(i + 1) % m, i, 2 * m] for i in range(m)] + [[m + i, m + (i + 1) % m, 2 * m + 1] for i in range(m)], k, weich=False, dichte=.4)
+                s.netz(stoff, P, [[i, (i + 1) % m, m + (i + 1) % m, m + i][::-1] for i in range(m)] + [[i, (i + 1) % m, 2 * m] for i in range(m)] + [[m + (i + 1) % m, m + i, 2 * m + 1] for i in range(m)], k, weich=False, dichte=.4)
         else:
             s.dreh(a, b, z1 - ka, [(r * .86, 0), (r * .90, ka * .5), (r * 1.25, ka * .88)], stoff, farbe, n); q(r * 1.3, h - .24 * r, h, k)
             for lage, (nb, z, hb, aus) in enumerate(((8, 0, .52, .34), (8, .30, .58, .46))):   # zwei Kränze gebogener Blätter
                 for i in range(nb):
                     w = (i + .5 * lage) / nb * 2 * math.pi; c, d = math.cos(w), math.sin(w); br = r * .30; L = [(0, 0, 1), (.10, .45, 1), (.22, .8, .85), (aus, 1., .55), (aus + .12, .9, .1)]; P = [(a + c * r * (.88 + x) - d * y * br * f, b + d * r * (.88 + x) + c * y * br * f, z1 - ka + ka * (z + hb * v)) for x, v, f in L for y in (-1, 1)]
-                    s.netz(stoff, P, [[2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2] for j in range(4)], k, weich=True, dichte=.3)
+                    s.netz(stoff, P + P, [[2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2] for j in range(4)] + [[2 * j + 12, 2 * j + 13, 2 * j + 11, 2 * j + 10] for j in range(4)], k, weich=True, dichte=.3)
 
     def treppe(s, p, richtung, breite, z0, z1, auftritt=.30, stufen=None, stoff='stein', farbe=STEIN, setz=None, wangen=True, unterseite=True, laeufer=None):
         """Gerader Lauf: p = Mitte der untersten Stufenkante (a,b), richtung = (1,0),(0,1),... Gibt den Punkt oben zurück. laeufer: Farbe eines Teppichs"""
@@ -215,7 +222,7 @@ class Halle:
             if fa is None: continue
             P, F = [], []
             for i in range(n):
-                x0, x1, u, v = i * auftritt, (i + 1) * auftritt, z0 + i * h, z0 + (i + 1) * h; k = len(P); P += [o(x0 - d, br, u), o(x0 - d, -br, u), o(x0 - d, -br, v + d), o(x0 - d, br, v + d), o(x0 - .03 - d, br, v + d), o(x0 - .03 - d, -br, v + d), o(x1 + .001, -br, v + d), o(x1 + .001, br, v + d)]; F += [[k, k + 1, k + 2, k + 3], [k + 4, k + 5, k + 6, k + 7]]
+                x0, x1, u, v = i * auftritt, (i + 1) * auftritt, z0 + i * h, z0 + (i + 1) * h; k = len(P); P += [o(x0 - .03 - d, br, u), o(x0 - .03 - d, -br, u), o(x0 - .03 - d, -br, v + d), o(x0 - .03 - d, br, v + d), o(x0 - .03 - d, br, v + d), o(x0 - .03 - d, -br, v + d), o(x1 + .001, -br, v + d), o(x1 + .001, br, v + d)]; F += [[k, k + 1, k + 2, k + 3], [k + 4, k + 5, k + 6, k + 7]]
             s.netz(st, P, F, [setz or fa, fa] * n)
         L = n * auftritt
         if wangen:
@@ -236,7 +243,7 @@ class Halle:
                 n = max(1, int(L / (abstand if art != 'stein' else .28)))
                 for i in range(n):
                     x = p + (q - p) * (i + .5) / n; r = {'holz': .022, 'eisen': .011, 'stein': .07}[art]; H = hoehe
-                    pr = [(r, 0), (r, H)] if art == 'eisen' else [(r * 1.2, 0), (r * 1.2, H * .1), (r * .6, H * .16), (r * 1.35, H * .38), (r * .6, H * .72), (r * 1.1, H * .86), (r * 1.1, H)]; s.dreh(x[0], x[1], x[2], pr, st, stab if art != 'eisen' else (.16, .15, .15), 6 if art != 'stein' else 10, dichte=.2)
+                    pr = [(r, 0), (r, H)] if art == 'eisen' else [(r * 1.2, 0), (r * 1.2, H * .1), (r * .6, H * .16), (r * 1.35, H * .38), (r * .6, H * .72), (r * 1.1, H * .86), (r * 1.1, H)]; k = abs(q[2] - p[2]) / L * r * 1.4; pr = [(pr[0][0], -k)] + pr[1:-1] + [(pr[-1][0], H + k)]; s.dreh(x[0], x[1], x[2], pr, st, stab if art != 'eisen' else (.16, .15, .15), 6 if art != 'stein' else 10, dichte=.2)
             if kol: s.kol += [np.array([p, q, q + (0, 0, 1.15)]), np.array([p, q + (0, 0, 1.15), p + (0, 0, 1.15)])]
         if pfosten and art != 'eisen':
             for x in (W[0], W[-1]): e = b * 1.5; s.quader(x[0] - e, x[1] - e, x[2], x[0] + e, x[1] + e, x[2] + hoehe + .16, st, farbe, fase=.02)
@@ -251,6 +258,9 @@ class Halle:
 
     # ---------- Licht
     def lampe(s, p, kraft=60, farbe=(1., .74, .45), r=.12): s.lampen.append((tuple(map(float, p)), float(kraft), farbe, r, s.g.name))
+    def fuelllicht(s, p, kraft=100, farbe=(1., .92, .78), r=.6):
+        """Weiches Zusatzlicht nur am Tag, für Ecken, in die durch die Fenster zu wenig kommt. Sparsam, man sieht keine Quelle"""
+        s.fuell.append((tuple(map(float, p)), float(kraft), farbe, r, s.g.name))
     def kugel(s, a, b, z, r=.12, stoff='lampe'): s.dreh(a, b, z, [(0, -r), (r * .7, -r * .7), (r, 0), (r * .7, r * .7), (0, r)], stoff, (1, 1, 1), 10, dichte=.1)
 
     def leuchter(s, a, b, zd, z, r=.9, arme=8, kraft=160, farbe=GOLD):
@@ -258,7 +268,7 @@ class Halle:
         s.dreh(a, b, z, [(.018, .5), (.018, zd - z)], 'metall', farbe, 6, dichte=.1); s.dreh(a, b, z, [(0, -.34), (.05, -.3), (.03, -.2), (.13, -.05), (.06, .12), (.10, .3), (.02, .5)], 'gold', farbe, 12, dichte=.2)
         for i in range(arme):
             w = i / arme * 2 * math.pi; c, d = math.cos(w), math.sin(w); s.leiste([(a + c * r * x, b + d * r * x, z + y) for x, y in ((.08, 0), (.35, -.12), (.7, -.13), (.95, .0), (1., .12))], [(-.013, -.013), (.013, -.013), (.013, .013), (-.013, .013)], 'gold', farbe, dichte=.15)
-            s.dreh(a + c * r, b + d * r, z + .12, [(.05, 0), (.055, .03), (.018, .04), (.018, .14)], 'gold', farbe, 6, dichte=.1); s.kugel(a + c * r, b + d * r, z + .32, .06)
+            s.dreh(a + c * r, b + d * r, z + .12, [(0, -.01), (.05, 0), (.055, .03), (.018, .04), (.018, .14)], 'gold', farbe, 6, dichte=.1); s.kugel(a + c * r, b + d * r, z + .32, .06)
         s.lampe((a, b, z + .45), kraft, r=r * .7)
 
     def wandleuchte(s, p, richtung, kraft=25):

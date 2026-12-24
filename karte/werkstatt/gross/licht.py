@@ -4,7 +4,7 @@ tmp, ziel, name = sys.argv[1:4]
 for f in sorted(glob.glob(os.path.join(tmp, f'{name}_*.npy'))):
     a = np.load(f).astype(np.float32); c, da = a[..., :3], (a[..., 3] > .5); c = np.nan_to_num(c); w = np.sqrt(np.clip(c / 8, 0, 1))
     # Kachelbilder ohne Rauschen: Kanten bleiben, weil nur ähnlich helle Nachbarn mitteln
-    w = cv2.bilateralFilter(w, 0, .035, 1.6); w = cv2.bilateralFilter(w, 0, .02, 2.2)
+    w = cv2.bilateralFilter(w, 0, .05, 2.0); w = cv2.bilateralFilter(w, 0, .025, 2.8)
     leer = ~w.any(-1); r = w.copy()
     for _ in range(12):   # Ränder nach außen füllen, damit verkleinerte Stufen nicht dunkel werden
         g = cv2.blur(r, (5, 5)); n = cv2.blur((~leer).astype(np.float32), (5, 5)); neu = leer & (n > 0); r[neu] = g[neu] / n[neu][:, None]; leer &= ~neu

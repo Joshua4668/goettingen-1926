@@ -49,8 +49,7 @@ def sonne_an(an):
     if an:
         if H.sonne if hasattr(H, 'sonne') else True:
             l = bpy.data.lights.new('sonne', 'SUN'); l.energy = getattr(H, 'sonnenkraft', 9.); l.angle = .03; l.color = (1., .86, .62); o = bpy.data.objects.new('sonne', l); sz.collection.objects.link(o); r = getattr(H, 'sonnenrichtung', None) or ort['sonne']; o.rotation_euler = Vector(r).to_track_quat('-Z', 'Y').to_euler()
-    else:
-        for p, k, f, r, _ in H.lampen: l = bpy.data.lights.new('l', 'POINT'); l.energy = k; l.color = f; l.shadow_soft_size = r; o = bpy.data.objects.new('l', l); o.location = p; sz.collection.objects.link(o)
+    for p, k, f, r, _ in H.fuell if an else H.lampen: l = bpy.data.lights.new('l', 'POINT'); l.energy = k; l.color = f; l.shadow_soft_size = r; o = bpy.data.objects.new('l', l); o.location = p; sz.collection.objects.link(o)
 # Scheiben und Lichtstrahlen halten die Sonne nicht auf: eigenes Objekt ohne Schatten
 for gn, (o, D) in list(OBJ.items()):
     ix = [i for i, m in enumerate(o.data.materials) if H.stoffe[m.name].get('art')]
@@ -73,7 +72,7 @@ if art == 'bild':
     print(f'Bilder in {TMP}, {time.time() - t0:.1f} s'); sys.exit()
 
 # ---------- Lichtbilder
-fein = art == 'fertig'; cy.samples = int(os.environ.get('PROBEN', 512 if fein else 96)); cy.max_bounces = 8; cy.diffuse_bounces = 6; cy.use_denoising = False; cy.sample_clamp_indirect = 6; sz.render.bake.margin = 6; sz.render.bake.use_pass_color = False
+fein = art == 'fertig'; cy.samples = int(os.environ.get('PROBEN', 192 if fein else 96)); cy.max_bounces = 8; cy.diffuse_bounces = 6; cy.use_denoising = False; cy.sample_clamp_indirect = 6; sz.render.bake.margin = 6; sz.render.bake.use_pass_color = False
 for g in H.gruppen:
     if g.name not in OBJ: continue
     o, D = OBJ[g.name]; px = g.px if fein else g.px // 2; me = o.data; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; me.uv_layers.active = me.uv_layers['Licht']; t1 = time.time()
