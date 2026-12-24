@@ -87,7 +87,7 @@ func _abstand(h: Dictionary, p: Vector3) -> float:
 func _dateien(n: String) -> Array:
 	var l := [PFAD + n + ".glb"]
 	for g in haeuser[n].gruppen:
-		for zeit in ["tag", "nacht"]:
+		for zeit in ["tag", "tag_ton", "nacht", "nacht_ton"]:
 			l.append(PFAD + "%s_%s_%s.webp" % [n, g.name, zeit])
 	return l
 
@@ -162,8 +162,9 @@ func _einbauen(n: String) -> void:
 	da[n] = haus
 	for g in h.gruppen:
 		haus.gruppen[g.name] = []
-		var tag: Texture2D = load(PFAD + "%s_%s_tag.webp" % [n, g.name])
-		var nacht: Texture2D = load(PFAD + "%s_%s_nacht.webp" % [n, g.name])
+		var licht := {"tag": "tag", "tag_ton": "tag_ton", "lampen": "nacht", "lampen_ton": "nacht_ton"}
+		for k: String in licht:
+			licht[k] = load(PFAD + "%s_%s_%s.webp" % [n, g.name, licht[k]])
 		var stoffe := {}
 		for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
 			var name_: String = String(mi.name)
@@ -177,8 +178,8 @@ func _einbauen(n: String) -> void:
 				var s: String = mi.mesh.surface_get_material(i).resource_name
 				if not stoffe.has(s):
 					stoffe[s] = stoff(s, n)
-					stoffe[s].set_shader_parameter("tag", tag)
-					stoffe[s].set_shader_parameter("lampen", nacht)
+					for k: String in licht:
+						stoffe[s].set_shader_parameter(k, licht[k])
 				mi.set_surface_override_material(i, stoffe[s])
 	for form: CollisionShape3D in w.find_children("*", "CollisionShape3D", true, false):
 		(form.shape as ConcavePolygonShape3D).backface_collision = true
@@ -204,8 +205,10 @@ func _tuer(h: Dictionary, haus: Dictionary, w: Node3D, i: int) -> void:
 			if bild != "":
 				m.albedo_texture = load("res://" + bild)
 			var innen := stoff(name_, "")
-			innen.set_shader_parameter("tag", _fest(Color(0.27, 0.26, 0.24)))
-			innen.set_shader_parameter("lampen", _fest(Color(0.24, 0.20, 0.155)))
+			innen.set_shader_parameter("tag", _fest(Color(1.0, 1.0, 1.0, 0.27)))
+			innen.set_shader_parameter("tag_ton", _fest(Color(1.0, 0.93, 0.79)))
+			innen.set_shader_parameter("lampen", _fest(Color(1.0, 1.0, 1.0, 0.24)))
+			innen.set_shader_parameter("lampen_ton", _fest(Color(1.0, 0.69, 0.42)))
 			haus.tuerstoffe.append([blatt, f, m, innen])
 			blatt.set_surface_override_material(f, m)
 		fluegel.append(blatt)
@@ -224,7 +227,7 @@ func _tuer(h: Dictionary, haus: Dictionary, w: Node3D, i: int) -> void:
 
 ## Einfarbiges Lichtbild für die Türflügel, sie bewegen sich und haben kein eigenes
 func _fest(c: Color) -> Texture2D:
-	var b := Image.create(1, 1, false, Image.FORMAT_RGB8)
+	var b := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 	b.fill(c)
 	return ImageTexture.create_from_image(b)
 

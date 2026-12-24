@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://by58ympn7qk6u"
-path.bptc="res://.godot/imported/theater_buehne_tag.webp-3af87f4ce5dc30e514da64784ea6931b.bptc.ctex"
+uid="uid://bnoxylhg6xwuc"
+path.s3tc="res://.godot/imported/theater_buehne_tag.webp-3af87f4ce5dc30e514da64784ea6931b.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://karte/innen/gross/theater_buehne_tag.webp"
-dest_files=["res://.godot/imported/theater_buehne_tag.webp-3af87f4ce5dc30e514da64784ea6931b.bptc.ctex"]
+dest_files=["res://.godot/imported/theater_buehne_tag.webp-3af87f4ce5dc30e514da64784ea6931b.s3tc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=true
+compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -34,8 +34,8 @@ roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
-process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/channel_remap/alpha=0
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false

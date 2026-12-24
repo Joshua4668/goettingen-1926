@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b55ayilsj15eb"
-path.bptc="res://.godot/imported/metall.webp-cd865a7096ee636c80d98015c05535be.bptc.ctex"
+path.s3tc="res://.godot/imported/metall.webp-cd865a7096ee636c80d98015c05535be.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://karte/innen/gross/bilder/metall.webp"
-dest_files=["res://.godot/imported/metall.webp-cd865a7096ee636c80d98015c05535be.bptc.ctex"]
+dest_files=["res://.godot/imported/metall.webp-cd865a7096ee636c80d98015c05535be.s3tc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=true
+compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
