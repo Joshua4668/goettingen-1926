@@ -50,6 +50,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Als Nächstes
 
+- **Neue Grafik:** erst den Absturz der Testversion klären, dann einbauen. To-do-Liste: `karte/werkstatt/grafik_neu/TODO.md`. (Karte, nur Joshua)
 - **Mac-Version:** auf dem MacBook testen, Bildrate anpassen, fertige App bauen. Alles Nötige steht in `AUFGABE_MAC.md`.
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,
   Abschnitt „Begehbare Häuser“. Die neuen Texturen kommen erst, wenn Joshua die Karte für fertig erklärt.
