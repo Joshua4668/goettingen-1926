@@ -1,6 +1,6 @@
 # Aufbau des Spiels
 
-Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`.
+Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schnellere Bewegung und Animationen in `BEWEGUNG.md`.
 
 | Datei | Aufgabe |
 |---|---|
