@@ -4,6 +4,10 @@ extends Node3D
 var karte: Karte
 var spieler: CharacterBody3D
 var passanten: Node3D
+var waffe: Waffe
+var kugeln: Farbkugeln
+var kleckse: Kleckse
+var kruemel: Kruemel
 var ort: Label
 var ort_takt := 0.0
 var hinweis: Label
@@ -26,8 +30,34 @@ func _ready() -> void:
 	passanten.set_script(load("res://spiel/passanten.gd"))
 	add_child(passanten)
 	passanten.spieler = spieler
+	_waffe()
 	_anzeige()
 	karte.zeit_gewechselt.connect(_zeit_gewechselt)
+
+
+## Waffe, Farbkugeln und Kleckse. Sie kennen sich nicht und reden nur über diese beiden Signale miteinander.
+func _waffe() -> void:
+	kugeln = Farbkugeln.new()
+	add_child(kugeln)
+	kugeln.ausgenommen.append(spieler.get_rid())
+	kleckse = Kleckse.new()
+	add_child(kleckse)
+	kruemel = Kruemel.new()
+	add_child(kruemel)
+	waffe = Waffe.new()
+	waffe.spieler = spieler
+	spieler.add_child(waffe)
+	waffe.geschossen.connect(kugeln.schuss)
+	kugeln.getroffen.connect(treffer)
+	Kleckse.schuetzen(spieler)
+	Kleckse.schuetzen(passanten)
+
+
+## Eine Farbkugel ist aufgeschlagen
+func treffer(ort_: Vector3, normale: Vector3, farbe: Color, start: int) -> void:
+	kleckse.klecks(ort_, normale, farbe, start)
+	var unten := kugeln.strahl(ort_ + normale * 0.15, ort_ + normale * 0.15 + Vector3.DOWN * 20.0)
+	kruemel.spritzen(ort_, normale, farbe, start, unten.position.y if not unten.is_empty() else ort_.y - 20.0)
 
 
 func _zeit_gewechselt(zeitname: String, nacht: bool) -> void:
@@ -79,7 +109,7 @@ func _process(delta: float) -> void:
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   2x W rennen   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Maus frei"
+		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   2x W rennen   Strg langsam   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Maus frei"
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""

@@ -1,10 +1,17 @@
 # Aufbau des Spiels
 
+Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schnellere Bewegung und Animationen in `BEWEGUNG.md`.
+
 | Datei | Aufgabe |
 |---|---|
 | `start.tscn` | Startszene, enthält nur `welt.gd` |
 | `welt.gd` | Setzt Karte, Spieler, Passanten und Anzeige zusammen, wertet Tasten aus |
 | `spieler.gd` | Laufen, Springen, Kamera, Bewegung der Spielfigur |
+| `waffe.gd` | Abzug, Zielen, Haltung der Waffe, Fadenkreuz, Aussehen aus einfachen Formen. Meldet jeden Schuss mit dem Signal `geschossen` |
+| `farbkugel.gd` | Alle fliegenden Kugeln: `schuss(ort, richtung, farbe, start, streuung)`, meldet Treffer mit dem Signal `getroffen` |
+| `klecks.gd` | Farbflecken mit kleiner Delle: `klecks(ort, normale, farbe, start)`, höchstens 150, danach verschwindet der älteste |
+| `kruemel.gd` | Putzkrümel und Farbtropfen beim Treffer |
+| `bilder/`, `werkstatt/klecks.py` | Bilder der Kleckse und das Skript, das sie malt |
 | `passanten.gd` | Wer wo läuft, Anzahl in `GEHER` (Tag) und `FREI` (Nacht) |
 
 ## So baut man etwas dazu
@@ -22,6 +29,17 @@ p.y = karte.boden(p.x, p.z)
 
 - Auf Tag und Nacht reagieren: Signal `karte.zeit_gewechselt(name, nacht)`.
 
+## Schießen
+
+- Waffe, Kugeln und Kleckse kennen sich nicht, `welt.gd` verbindet sie: `waffe.geschossen` → `kugeln.schuss()` → `kugeln.getroffen` → `welt.treffer()`.
+  Es gehen nur Ort, Richtung, Farbe und eine Startzahl hindurch. Mit derselben Startzahl fliegt die Kugel gleich und der Klecks sieht gleich aus.
+  Im Mehrspieler lassen sich deshalb genau diese Funktionen übers Netz aufrufen.
+- Neue Figuren und Gegenstände, auf denen keine Farbe haften soll: `Kleckse.schuetzen(knoten)`. Neue Spieler auch in `kugeln.ausgenommen` eintragen.
+- `spieler.visier` (Blickwinkel, 0 = zielt nicht) und `spieler.anschlag` (Körper zum Ziel gedreht) setzt nur `waffe.gd`.
+- Die Arme an der Waffe richtet `_in_den_haenden()` aus. Bekommt die Figur ein Skelett, fällt das weg.
+- **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/schiessen.tscn`, ohne `--headless` mit echten Mausklicks. Bilder und Bildrate: `tests/schiessen_bilder.gd`.
+- **Leistung:** Bildrate im Dauerfeuer mit 133 Klecksen im Bild unverändert (82 und 81 FPS, Jüdenstraße, 1080p, RTX 4070 Laptop).
+
 ## Tasten
 
-WASD laufen, zweimal schnell W (und halten) rennen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen und an Haustüren (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Maus.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen und an Haustüren (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Maus.
