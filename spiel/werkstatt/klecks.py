@@ -1,63 +1,55 @@
-# Farbkleckse und abgeplatzter Putz als Bilder. Bauen: python spiel/werkstatt/klecks.py -> spiel/bilder/*.png (braucht numpy und pillow)
-# klecks_0 bis 2 haben Nasen nach unten (Wand), 3 und 4 sind rund (Boden). In der Mitte ist ein Loch, dort sitzt der Schaden.
+# Flache Farbkleckse als Bilder. Bauen: python spiel/werkstatt/klecks.py -> spiel/bilder/*.png (braucht numpy und pillow)
+# klecks_0 bis 2 haben Nasen nach unten (Wand), 3 und 4 sind rund (Boden). Die Farbe kommt erst im Spiel dazu, hier gibt es nur Hell und Dunkel.
+# In der Mitte sitzt eine kleine Delle mit Rissen. Sie ist nur dunklere Farbe und passt deshalb auf Putz, Holz, Glas und Pflaster.
 import os, numpy as np
+from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-N = 256; ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bilder'); LOCH = 0.13
-Y, X = np.mgrid[0:N, 0:N]; X = (X + .5) / N * 2 - 1; Y = (Y + .5) / N * 2 - 1   # -1 bis 1, y nach unten
+N = 512; ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bilder')
+Y, X = np.mgrid[0:N, 0:N]; X = (X + .5) / N * 2 - 1; Y = (Y + .5) / N * 2 - 1; R = np.hypot(X, Y); W = np.arctan2(Y, X)   # -1 bis 1, y nach unten
 
-def weich(f, n=1):
-    for _ in range(n):
-        f = (f + np.roll(f, 1, 0) + np.roll(f, -1, 0) + np.roll(f, 1, 1) + np.roll(f, -1, 1)) / 5
-    return f
 def stufe(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
-def rand(r, stufen, staerke):
-    """Unrunder Rand: Abweichung je Winkel als Summe weniger Wellen"""
-    w = np.arctan2(Y, X); s = 0
-    for k in stufen: s = s + r.uniform(.4, 1) / k ** .5 * np.sin(k * w + r.uniform(0, 7))
-    return s * staerke
-def normale(h, kraft):
-    nx = -np.gradient(h, axis=1) * N / 2 * kraft; ny = -np.gradient(h, axis=0) * N / 2 * kraft
-    l = np.sqrt(nx ** 2 + ny ** 2 + 1); return np.dstack([nx / l, ny / l, 1 / l]) * .5 + .5
+def weich(f, n):
+    for _ in range(n): f = (4 * f + np.roll(f, 1, 0) + np.roll(f, -1, 0) + np.roll(f, 1, 1) + np.roll(f, -1, 1)) / 8
+    return f
+def dazu(a, b, k=.03): h = np.clip(k - np.abs(a - b), 0, None) / k; return np.maximum(a, b) + h * h * k / 4   # weich vereinigt, > 0 ist innen
+def rauschen(r, zellen):
+    return np.asarray(Image.fromarray(r.random((zellen, zellen)).astype('float32')).resize((N, N), 3))
+def strahl(w, l, b, x=0., y=0.):   # läuft nach außen spitz zu
+    u, v = (X - x) * np.cos(w) + (Y - y) * np.sin(w), -(X - x) * np.sin(w) + (Y - y) * np.cos(w); t = np.clip(u, 0, l)
+    return b * (1 - t / l) ** 1.4 + .003 - np.hypot(u - t, v)
+def tropfen(w, l, b, lang):   # in Flugrichtung gestreckt
+    u, v = X * np.cos(w) + Y * np.sin(w) - l, -X * np.sin(w) + Y * np.cos(w); return b - np.hypot(u / lang, v)
 def speichern(name, *k):
     Image.fromarray((np.clip(np.dstack(k), 0, 1) * 255 + .5).astype('uint8')).save(os.path.join(ZIEL, name), optimize=True)
 
-def tropfen(d, x, y, r):   # vereinigt einen Kreis mit dem Fleck, d > 0 ist innen
-    return np.maximum(d, r - np.hypot(X - x, Y - y))
 def klecks(nr, nasen):
-    r = np.random.default_rng(1926 + nr); R = np.hypot(X, Y)
-    d = .45 + rand(r, [3, 4, 5, 7], .05) - R
-    for _ in range(9):   # Spritzer nach außen: Arm und Tropfen am Ende
-        w = r.uniform(0, 2 * np.pi); l = r.uniform(.52, .84); b = r.uniform(.03, .07)
-        t = np.clip(X * np.cos(w) + Y * np.sin(w), 0, l); q = np.hypot(X - t * np.cos(w), Y - t * np.sin(w))
-        d = np.maximum(d, b * (1.25 - t / l) - q); d = tropfen(d, l * np.cos(w), l * np.sin(w), b * r.uniform(.8, 1.3))
-    for _ in range(16):   # lose Tropfen
-        w = r.uniform(0, 2 * np.pi); l = r.uniform(.5, .92); d = tropfen(d, l * np.cos(w), l * np.sin(w), r.uniform(.01, .032))
+    r = np.random.default_rng(1926 + nr); rand = sum(r.uniform(.4, 1) / k ** .6 * np.sin(k * W + r.uniform(0, 7)) for k in (2, 3, 5, 7, 11, 16))
+    d = .31 + .062 * rand - R
+    seite = r.uniform(0, 2 * np.pi)   # auf einer Seite spritzt es weiter
+    for i in range(25):
+        w = 2 * np.pi * (i + r.uniform(-.9, .9)) / 25; l = .36 + (.42 + .16 * np.cos(w - seite)) * r.random() ** 2
+        d = dazu(d, strahl(w, l, r.uniform(.018, .075)), .05)
+        if r.random() < .6: b = r.uniform(.006, .017); d = np.maximum(d, tropfen(w + r.uniform(-.03, .03), min(l + r.uniform(.02, .10), .94), b, r.uniform(1.3, 3.2)))
+    for _ in range(150):   # feiner Sprühnebel, außen dünner
+        d = np.maximum(d, tropfen(r.uniform(0, 2 * np.pi), .36 + .58 * r.random() ** 1.5, .002 + .009 * r.random() ** 3, r.uniform(1, 1.8)))
     if nasen:
-        for _ in range(4):
-            x = r.uniform(-.28, .28); l = r.uniform(.55, .90); b = r.uniform(.022, .036); t = np.clip(Y, 0, l)
-            d = np.maximum(d, b * (1.1 - .4 * t / l) - np.hypot(X - x, Y - t)); d = tropfen(d, x, l, b * 1.35)
-    d = np.minimum(d, R - LOCH - rand(r, [3, 5, 8], .016))
-    a = stufe(-.006, .008, d); h = weich(np.sqrt(np.clip(d, 0, .07) / .07), 3)
-    speichern(f'klecks_{nr}.png', *[.86 + .14 * h] * 3, a * .97)
-    n = normale(h * .05, 1); speichern(f'klecks_{nr}_n.png', n[..., 0], n[..., 1], n[..., 2])
+        for x in r.permutation(np.linspace(-.24, .24, 5))[:4]:
+            x += r.uniform(-.03, .03); l = r.uniform(.50, .93); b = r.uniform(.009, .016); t = np.clip(Y, 0, l); schlag = .008 * np.sin(t * 9 + x * 40)
+            d = dazu(d, b * (1.35 - .55 * t / l) - np.hypot(X - x - schlag, Y - t), .02); d = np.maximum(d, b * 1.25 - np.hypot(X - x - .008 * np.sin(l * 9 + x * 40), (Y - l) / 1.5))
+    a = stufe(-.0035, .0045, d); grob = rauschen(r, 9); fein = rauschen(r, 60)
+    dick = np.sqrt(np.clip(d, 0, .05) / .05) * (.75 + .5 * grob)
+    zieh = .5 + .5 * np.sin(W * 23 + grob * 9 + 5 * R)   # Schlieren vom Aufprall nach außen
+    hell = .80 + .13 * grob + .05 * zieh * stufe(.05, .3, R) + .05 * fein
+    # Delle in der Mitte
+    e = .070 + .012 * sum(np.sin(k * W + r.uniform(0, 7)) for k in (3, 5, 8)) / 1.6 - R; tief = stufe(-.008, .035, e); riss = np.zeros((N, N))
+    for i in range(5):
+        w = 2 * np.pi * (i + r.uniform(-.3, .3)) / 5; l = r.uniform(.12, .23); u, v = X * np.cos(w) + Y * np.sin(w), -X * np.sin(w) + Y * np.cos(w)
+        riss = np.maximum(riss, stufe(.0065, .0015, np.abs(v + .010 * np.sin(u * 45 + w * 5))) * (u > .05) * stufe(l, l - .07, u))
+    hell = hell * (1 - .62 * tief) * (1 - .6 * riss) * (1 - .25 * np.exp(-(e / .012) ** 2))
+    speichern(f'klecks_{nr}.png', *[hell] * 3, a * (.90 + .08 * np.clip(dick, 0, 1)))
+    h = weich(dick, 5) * .012 + weich(fein, 2) * .0015 - tief * .030 - riss * .006; gx, gy = np.gradient(h, axis=1) * N / 2, np.gradient(h, axis=0) * N / 2; l = np.sqrt(gx ** 2 + gy ** 2 + 1)
+    speichern(f'klecks_{nr}_n.png', -gx / l * .5 + .5, -gy / l * .5 + .5, 1 / l * .5 + .5)
 
-def schaden(nr):
-    """Abgeplatzter Putz: heller Bruchrand, dunkler Grund, ein paar Risse"""
-    r = np.random.default_rng(77 + nr); R = np.hypot(X, Y)
-    d = .62 + rand(r, [3, 5, 8, 13], .07) - R; innen = stufe(0, .20, d)
-    korn = weich(r.random((N, N)), 2); korn = (korn - korn.mean()) / korn.std()
-    grund = np.array([.40, .33, .27]); bruch = np.array([.80, .74, .64])
-    f = bruch + (grund - bruch) * innen[..., None] + korn[..., None] * .045
-    f *= (1 - .45 * np.exp(-((d - .06) / .05) ** 2) * stufe(.25, -.35, Y))[..., None]   # Schatten unter der oberen Kante
-    a = stufe(-.01, .02, d)
-    for _ in range(4):   # Risse
-        w = r.uniform(0, 2 * np.pi); l = r.uniform(.78, .97); t = X * np.cos(w) + Y * np.sin(w)
-        q = np.abs(-X * np.sin(w) + Y * np.cos(w) + .03 * np.sin(t * 17 + w))
-        riss = stufe(.016, .006, q) * (t > .5) * stufe(l, l - .2, t); riss = riss * (d < 0)
-        f = f * (1 - riss[..., None]) + np.array([.24, .20, .17]) * riss[..., None]; a = np.maximum(a, riss * .8)
-    speichern(f'schaden_{nr}.png', f[..., 0], f[..., 1], f[..., 2], a)
-    h = -stufe(0, .16, d) * .09 + korn * .0025; n = normale(weich(h, 2), 1); speichern(f'schaden_{nr}_n.png', n[..., 0], n[..., 1], n[..., 2])
-
-for i in range(5): klecks(i, i < 3)
-for i in range(3): schaden(i)
-speichern('klecks_orm.png', *[np.full((8, 8), v) for v in (1, .22, 0)]); speichern('schaden_orm.png', *[np.full((8, 8), v) for v in (.8, .95, 0)])
+if __name__ == '__main__':
+    with ProcessPoolExecutor(5) as p: list(p.map(klecks, range(5), [i < 3 for i in range(5)]))
+    speichern('klecks_orm.png', *[np.full((8, 8), v) for v in (1, .34, 0)])

@@ -14,10 +14,13 @@ const BLICK_ZIEL := 42.0
 const WEITE := 250.0
 ## Zimmerlampen beleuchten nur diese Render-Ebene, siehe karte/skripte/innen.gd
 const EBENE_ZIMMER := 2
+## Das Modell mit Händen baut spiel/werkstatt/waffe.py, diese Maße müssen dazu passen. Ursprung ist der hintere Griff, der Lauf zeigt nach -z.
+const MODELL := preload("res://spiel/waffe.glb")
 ## Höhe von Kimme und Korn über dem Griff
-const VISIER := 0.125
-const MUENDUNG := Vector3(0.0, 0.075, -0.475)
-const GRIFF_VORN := Vector3(0.0, -0.01, -0.245)
+const VISIER := 0.117
+const MUENDUNG := Vector3(0.0, 0.078, -0.482)
+const GRIFF := Vector3(0.0, -0.03, 0.072)
+const GRIFF_VORN := Vector3(0.0, -0.02, -0.280)
 ## Lage vor der Kamera, aus der Hüfte und beim Zielen
 const LAGE_HUEFTE := Vector3(0.15, -0.21, -0.40)
 const LAGE_ZIEL := Vector3(0.0, -VISIER, -0.31)
@@ -46,13 +49,14 @@ var _im_zimmer := false
 
 
 func _ready() -> void:
-	_vorn = modell()
-	_haende(_vorn)
+	_vorn = MODELL.instantiate()
 	spieler.kamera.add_child(_vorn)
 	_vorn.position = LAGE_HUEFTE
 	for m: GeometryInstance3D in _vorn.find_children("*", "GeometryInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_hand = modell()
+	_hand = MODELL.instantiate()
+	# Hände und Ärmel gehören nur zur Ego-Ansicht, von außen greift die Figur selbst zu
+	_hand.get_node("Haende").free()
 	spieler.figur.add_child(_hand)
 	for w: Node3D in [_vorn, _hand]:
 		_wolke.append(_farbwolke(w))
@@ -197,7 +201,7 @@ func _in_den_haenden() -> void:
 	var f: Basis = spieler.figur.global_basis * Basis(Vector3.UP, PI)
 	var ruhe := Transform3D(f * Basis.from_euler(Vector3(-0.45, 0.75, 0.0)), schulter + f * Vector3(0.13, -0.31, -0.19))
 	_hand.global_transform = ruhe.interpolate_with(anschlag, smoothstep(0.0, 1.0, _heben))
-	_arm("R", _hand.global_transform * Vector3(0.0, -0.03, 0.045))
+	_arm("R", _hand.global_transform * GRIFF)
 	_arm("L", _hand.global_transform * (GRIFF_VORN + Vector3(0.0, 0.0, 0.02)))
 
 
@@ -239,111 +243,23 @@ func _kreuz_malen() -> void:
 		_kreuz.draw_circle(m, dick * 0.6, f)
 
 
-# --- Aussehen, grob aus einfachen Formen. Ursprung ist der hintere Griff, der Lauf zeigt nach -z. ---
-
-static func modell() -> Node3D:
-	var w := Node3D.new()
-	var stahl := _stoff(Color("6c727b"), 0.45, 0.35)
-	var dunkel := _stoff(Color("44474e"), 0.55, 0.25)
-	var holz := _stoff(Color("94562f"), 0.6, 0.0)
-	var messing := _stoff(Color("c79d50"), 0.4, 0.4)
-	_kasten(w, stahl, Vector3(0.044, 0.064, 0.27), Vector3(0.0, 0.066, -0.045))
-	_kasten(w, dunkel, Vector3(0.034, 0.010, 0.22), Vector3(0.0, 0.102, -0.05))
-	# Lauf mit Kühlrippen und Mündung
-	_rohr(w, stahl, 0.012, 0.30, Vector3(0.0, 0.075, -0.32))
-	for i in 9:
-		_rohr(w, stahl, 0.020, 0.005, Vector3(0.0, 0.075, -0.195 - i * 0.014))
-	_rohr(w, dunkel, 0.018, 0.055, Vector3(0.0, 0.075, -0.447))
-	# Trommel
-	_rohr(w, stahl, 0.090, 0.050, Vector3(0.0, -0.040, -0.125))
-	_rohr(w, dunkel, 0.074, 0.056, Vector3(0.0, -0.040, -0.125))
-	_rohr(w, messing, 0.020, 0.064, Vector3(0.0, -0.040, -0.125))
-	# Griffe, Abzugbügel und Schaft
-	_kasten(w, holz, Vector3(0.032, 0.105, 0.042), Vector3(0.0, -0.012, 0.050), 0.28)
-	_kasten(w, holz, Vector3(0.034, 0.030, 0.11), Vector3(0.0, 0.040, -0.235))
-	_kasten(w, holz, Vector3(0.032, 0.090, 0.036), GRIFF_VORN, -0.18)
-	_kasten(w, dunkel, Vector3(0.008, 0.005, 0.055), Vector3(0.0, 0.004, 0.005))
-	_kasten(w, dunkel, Vector3(0.006, 0.026, 0.006), Vector3(0.0, 0.020, 0.010), -0.2)
-	_kasten(w, holz, Vector3(0.036, 0.050, 0.10), Vector3(0.0, 0.052, 0.130), 0.16)
-	_kasten(w, holz, Vector3(0.038, 0.085, 0.15), Vector3(0.0, 0.026, 0.235), 0.20)
-	_kasten(w, dunkel, Vector3(0.039, 0.090, 0.008), Vector3(0.0, 0.010, 0.312), 0.20)
-	# Kimme: Ring zum Hindurchschauen, Korn: Stift vor der Mündung
-	_kasten(w, dunkel, Vector3(0.012, 0.014, 0.008), Vector3(0.0, 0.104, 0.065))
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.0125
-	ring.outer_radius = 0.0165
-	ring.rings = 32
-	ring.ring_segments = 8
-	_teil(w, ring, dunkel, Vector3(0.0, VISIER, 0.065)).rotation.x = PI / 2.0
-	_kasten(w, dunkel, Vector3(0.004, 0.032, 0.010), Vector3(0.0, VISIER - 0.016, -0.440))
-	_kasten(w, messing, Vector3(0.0045, 0.005, 0.0105), Vector3(0.0, VISIER - 0.0025, -0.440))
-	return w
-
-
-## Hemdsärmel und Hände für die Ego-Ansicht
-static func _haende(w: Node3D) -> void:
-	var haut := _stoff(Color(0.86, 0.63, 0.53), 0.7, 0.0)
-	var hemd := _stoff(Color(0.94, 0.90, 0.82), 0.8, 0.0)
-	for h in [[Vector3(0.0, -0.025, 0.055), Vector3(0.10, -0.26, 0.36)], [GRIFF_VORN + Vector3(0.0, -0.015, 0.0), Vector3(-0.24, -0.27, 0.12)]]:
-		var hand: Vector3 = h[0]
-		var faust := SphereMesh.new()
-		faust.radius = 0.5
-		faust.height = 1.0
-		_teil(w, faust, haut, hand).scale = Vector3(0.062, 0.078, 0.072)
-		var r: Vector3 = (h[1] as Vector3) - hand
-		for a in [[haut, 0.024, 0.10, 0.07], [hemd, 0.040, 0.32, 0.27]]:
-			var rohr := CylinderMesh.new()
-			rohr.top_radius = a[1]
-			rohr.bottom_radius = a[1] * 1.15
-			rohr.height = a[2]
-			var t := _teil(w, rohr, a[0], hand + r.normalized() * float(a[3]))
-			t.basis = Basis(Quaternion(Vector3.DOWN, r.normalized()))
-
-
+## Kurzer Farbnebel vor der Mündung
 func _farbwolke(w: Node3D) -> MeshInstance3D:
-	var stoff := _stoff(Color(farbe, 0.4), 0.9, 0.0)
+	var stoff := StandardMaterial3D.new()
+	stoff.albedo_color = Color(farbe, 0.4)
+	stoff.roughness = 0.9
 	stoff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var form := SphereMesh.new()
 	form.radius = 0.5
 	form.height = 1.0
 	form.radial_segments = 8
 	form.rings = 4
-	var t := _teil(w, form, stoff, MUENDUNG + Vector3(0.0, 0.0, -0.045))
+	var t := MeshInstance3D.new()
+	t.mesh = form
+	t.material_override = stoff
+	t.position = MUENDUNG + Vector3(0.0, 0.0, -0.045)
 	t.scale = Vector3(0.05, 0.065, 0.10)
 	t.visible = false
 	t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.add_child(t)
 	return t
-
-
-static func _stoff(f: Color, rau: float, metall: float) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = f
-	m.roughness = rau
-	m.metallic = metall
-	return m
-
-
-static func _teil(w: Node3D, form: Mesh, stoff: Material, ort: Vector3) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	m.mesh = form
-	m.material_override = stoff
-	m.position = ort
-	w.add_child(m)
-	return m
-
-
-static func _kasten(w: Node3D, stoff: Material, masse: Vector3, ort: Vector3, kippen := 0.0) -> void:
-	var form := BoxMesh.new()
-	form.size = masse
-	_teil(w, form, stoff, ort).rotation.x = kippen
-
-
-## Zylinder längs zum Lauf
-static func _rohr(w: Node3D, stoff: Material, radius: float, laenge: float, ort: Vector3) -> void:
-	var form := CylinderMesh.new()
-	form.top_radius = radius
-	form.bottom_radius = radius
-	form.height = laenge
-	form.radial_segments = 24
-	form.rings = 1
-	_teil(w, form, stoff, ort).rotation.x = PI / 2.0
