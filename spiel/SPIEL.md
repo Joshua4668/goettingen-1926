@@ -1,5 +1,7 @@
 # Aufbau des Spiels
 
+Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`.
+
 | Datei | Aufgabe |
 |---|---|
 | `start.tscn` | Startszene, enthält nur `welt.gd` |
