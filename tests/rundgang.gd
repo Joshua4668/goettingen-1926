@@ -2,7 +2,8 @@ extends Node
 ## Macht viele Bilder in einem einzigen Start. Aufruf über werkzeuge/rundgang.sh.
 ## Argumente: Ordner für die Bilder, Liste als JSON: [{"name", "von": [x, z], "nach": [x, z], "auge": 1.75, "ziel": 2.0,
 ## "zeit": 0, "fov": 68, "frei": false}, ...]. Höhen zählen ab dem Boden, mit "frei" ab Null (für Luftbilder und
-## Bilder im Haus). Mit "tuer": [x, y, z] geht vorher die Haustür dort auf.
+## Bilder im Haus). Mit "tuer": [x, y, z] geht vorher die Haustür dort auf. Mit "innen": false bleiben Räume und Möbel
+## der begehbaren Häuser unsichtbar, um die Bildrate mit und ohne zu vergleichen.
 ## Mit "fps" als drittem Argument: keine Bilder, sondern an jeder Stelle zwei Sekunden die Bildrate messen.
 
 
@@ -32,6 +33,7 @@ func _ready() -> void:
 		if b.has("tuer") and karte.tuer(Vector3(b.tuer[0], b.tuer[1], b.tuer[2])) == "zu":
 			karte.tuer_bewegen(Vector3(b.tuer[0], b.tuer[1], b.tuer[2]))
 		karte.zeit_setzen(int(b.get("zeit", 0)))
+		karte.innen.visible = b.get("innen", true)
 		kamera.fov = float(b.get("fov", 68.0))
 		kamera.look_at_from_position(von + Vector3.UP * float(b.get("auge", 1.75)), nach + Vector3.UP * float(b.get("ziel", 2.0)))
 		kamera.make_current()

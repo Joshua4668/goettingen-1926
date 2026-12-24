@@ -166,13 +166,14 @@ def rollen(rs,i,r):
 
 def haus_innen(T,offen,spaet):
     """Bis zu vier Anläufe mit anderem Grundriss, bis jede Tür passt und jeder Raum erreichbar ist. Sonst bleibt das Haus zu."""
-    laengen=lambda D:{k:{t:len(l) for t,l in v.items()} for k,v in D.items()}; ks,ki,kk,ko,st=laengen(S),laengen(INS),laengen({0:KOL})[0],len(INNENRAUM),dict(stat)
+    laengen=lambda D:{k:{t:len(l) for t,l in v.items()} for k,v in D.items()}; ks,ki,kk,ko,st=laengen(S),laengen(INS),laengen({0:KOL})[0],len(INNENRAUM),dict(stat); pl={k:list(v['putzloch']) for k,v in INS.items() if 'putzloch' in v}
     for anlauf in range(4):
         try:
             _innen(T,offen,spaet,anlauf); f=INNENRAUM[-1].fehlt
             if not f: return
             grund=f'Raum nicht erreichbar {f[:3]}'
         except Ungeeignet as e: grund=str(e)
+        for k,v in pl.items(): INS[k]['putzloch'][:]=v
         for D,alt in((S,ks),(INS,ki)):
             for k in list(D):
                 if k not in alt: del D[k]; continue
@@ -215,7 +216,14 @@ def _innen(T,offen,spaet,anlauf):
     oeff=[]
     for i,(F,typ,u,z,b,h,c,y,t) in enumerate(offen):
         p=H.l(F.o+F.d*u+UP*z); n=np.array([F.n@H.e1,F.n@H.e2]); hb,z0,z1,rahm,schei=OEFF[typ]; z0,z1=z0*h,z1*h; oeff.append(dict(i=i,F=F,typ=typ,u=u,z=z,breite=b,h_=h,c=c,y=y,a=p[0],b=p[1],n=n,hb=hb*b,z0=p[2]+z0,z1=p[2]+z1,fz0=z+z0,fz1=z+z1,haupt=typ=='tuer' and F is F0,rahm=rahm,schei=schei,auf=False))
-    erste=min((o for o in oeff if o['haupt']),key=lambda o:abs(o['a']-W/2))
+    nah=[np.asarray(w[0]) for T2 in TEILE if T2 is not T and T2['fp'].distance(T['fp'])<1 for w in T2['wall']]
+    for o in oeff:   # Türen und Fenster, vor oder hinter denen die Wand eines Nachbarteils steht, bleiben zu, schräge Nebentüren an Ecken auch
+        F=o['F']; p=F.o+F.d*o['u']+UP*(o['z']+o['h_']/2); o['zu']=o['typ']=='tuer' and not o['haupt'] and .2<abs(o['n'][0])<.97
+        for X_ in nah:
+            q=X_-p
+            if np.abs(q@F.n).max()<.6 and Polygon(np.c_[q@F.d,q[:,2]]).buffer(0).intersection(box(-.3,-.4,.3,.4)).area>.03: o['zu']=True; break
+    erste=min((o for o in oeff if o['haupt'] and not o['zu']),key=lambda o:abs(o['a']-W/2),default=None)
+    if erste is None: raise Ungeeignet('Haustür von einem Nachbarteil verdeckt')
     for o in oeff: o['haupt']=o is erste
     tr,plan=Plan(W,D,I,oeff,zf,dachhoehe,H.r).bauen(anlauf); H.treppe=tr; loch=RE(tr['x0'],tr['bs'],tr['x1'],tr['be']); oben=len(zf)-1 if tr['dach'] else len(zf)-2; ng=len(zf)-2; H.oben=oben
     if not I.buffer(.03).contains(RE(tr['x0'],tr['bs']-.8,tr['x1'],tr['be'])): raise Ungeeignet('Raum für die Treppe fehlt, Wand zu schief')
@@ -258,7 +266,7 @@ def _innen(T,offen,spaet,anlauf):
                     l_=LineString([p,q]).intersection(loch.buffer(.02)); u_=[float((np.array(x)-p)@t) for x in getattr(l_,'coords',())]
                     if len(u_)>1 and max(u_)-min(u_)>.1: w_=w_.union(box(min(u_),z0-.02,max(u_),zf[R['i']+1]))
             for o in oeff:
-                if o['auf'] or o['n']@m>-.95: continue
+                if o['auf'] or o['zu'] or o['n']@m>-.95: continue
                 e=np.array([o['a'],o['b']])-p; s_=e@t; ab_=-(e@m); tu=o['typ']=='tuer'
                 if not .02<ab_<.8 or s_-o['hb']<.05 or s_+o['hb']>L-.05 or not(-.35<z0-o['z0']<.62 if tu else o['z0']>z0-.2) or o['z1']>(hoch if not dg else dachhoehe(*(p+t*s_))-.05): continue
                 if tu and (R['i']>0 or o['z1']-z0<1.80): continue
@@ -273,8 +281,10 @@ def _innen(T,offen,spaet,anlauf):
             kw=box(0,z0-.02,L,(hoch or z0+2.4)); H.vieleck('innenwand',w_,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(s_+ds,z-z0),col,False); H.vieleck(None,kw.difference(unary_union([box(a_,z0-.1,e_,z0+(max(2.0,o_['z1']-z0) if o_ else TH)) for a_,e_,_,o_ in K['tueren']])) if K['tueren'] else kw,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(0,0),col)
         # Boden und Decke. Flur: ab dem ersten Stock nur vor der Treppe, darüber das Treppenloch
         bo=Q.difference(loch) if R['i']>0 else Q; de=Q.difference(loch) if R['i']<oben else Q; fl='kueche' in R['art']; holzf=(.86,.70,.50) if not dg else (.72,.58,.44)
-        H.vieleck('dielen',bo,lambda a,b:(a,b,z0),(0,0,1),(lambda a,b:(a+64*fl,b)) if fl or R['i']%2 else (lambda a,b:(b,a)),(.86,.80,.70) if fl else holzf)
+        H.vieleck('dielen',bo,lambda a,b:(a,b,z0),(0,0,1),(lambda a,b:(a+64*fl,b)) if fl or R['i']%2 else (lambda a,b:(b,a)),(.86,.80,.70) if fl else holzf,False)
         if not dg: H.vieleck('innenwand',de,lambda a,b:(a,b,R['z1']),(0,0,-1),lambda a,b:(a+64*4,b),(.93,.90,.83))
+    for i in range(oben+1):   # Kollision: ein durchgehender Boden je Geschoss, an einzelnen Bodenkanten in den Türen bliebe man hängen
+        bo=unary_union([R['Q'] for R in H.raeume if R['i']==i]).buffer(HALB+.02,join_style=2).buffer(-HALB-.02,join_style=2); H.vieleck(None,bo.difference(loch) if i else bo,lambda a,b:(a,b,zf[i]),(0,0,1),lambda a,b:(0,0),(1,1,1))
     if erste['auf'] is False: raise Ungeeignet(f"Haustür geht nicht auf, Boden {zf[0]:.2f}")
     lo_=tr['x0'],tr['x1'],tr['bs'],tr['be']; H.g=-1
     for i in range(1,oben+1): H.viereck('innenwand',[(lo_[0],lo_[2],zd[i-1]),(lo_[1],lo_[2],zd[i-1]),(lo_[1],lo_[2],zf[i]),(lo_[0],lo_[2],zf[i])],(0,1,0),(.60,.44,.30),4,False)
@@ -282,6 +292,7 @@ def _innen(T,offen,spaet,anlauf):
     for o in oeff:
         F=o['F']; k=F.k; M=lambda typ,u,b,h:INS[k][typ].append(np.r_[F.d*b,-F.n,UP*h,F.p(u,o['z'],o['y'],o['z']+.05),lin(o['c'])])
         if not o['auf']: ins(k,o['typ'],F.d*o['breite'],-F.n,UP*o['h_'],F.p(o['u'],o['z'],o['y'],o['z']+.05),lin(o['c'])); stat['Öffnung bleibt zu']+=1; continue
+        if 'putzloch' in INS[k]: INS[k]['putzloch'][:]=[a for a in INS[k]['putzloch'] if not(abs((a[9:12]-F.o)@F.n)<.3 and abs((a[9:12]-F.o)@F.d-o['u'])<o['hb']+np.linalg.norm(a[:3])/2 and o['fz0']-np.linalg.norm(a[6:9])<a[11]-F.o[2]<o['fz1']+np.linalg.norm(a[6:9]))]   # sonst schwebt der Putzfleck in der Öffnung
         K,R=o['kante'],o['raum']; tu=o['typ']=='tuer'; H.g=R['nr']; m3=np.array([*K['m'],0]); z0=max(o['z0'],R['z0']) if tu else o['z0']; ec=[]
         for du,z in((-1,z0),(1,z0),(1,o['z1']),(-1,o['z1'])):
             a=H.l(F.p(o['u']+du*o['hb'],0,0,o['fz0']+.05)); a[2]=z; i_=a+m3*((np.array([*K['p'],0])-a)@m3); ec.append((a,i_))
@@ -517,7 +528,7 @@ def innen_schreiben():
         P=np.concatenate([np.asarray(q).reshape(-1,3) for q in H.kol]); P=teilen(P,P,P[:,:2],P,2.0)[0]; P=P+feld(P); _,f,inv=np.unique(np.round(P,3),axis=0,return_index=True,return_inverse=True); ms.append(('kollision-colonly',None,P[f],None,None,None,inv.ravel())); schreibe(f'{OUT}/innen/{n_}.glb',ms); hd=[]; bl=b''
         for (gr,typ),v in sorted(H.teile.items()):
             a=ins_verziehen(typ,np.array(v)); M=C4_@a[:,:9].reshape(-1,3,3).transpose(0,2,1)@C4_.T; b=np.zeros((len(a),16),np.float32); b[:,[0,1,2,4,5,6,8,9,10]]=M.reshape(-1,9); b[:,[3,7,11]]=a[:,9:12]@C4_.T; b[:,12:15]=a[:,12:15]; b[:,15]=1; hd.append([typ,len(a),gr]); bl+=b.tobytes()
-        open(f'{OUT}/innen/{n_}.bin','wb').write(bl); s_=collections.defaultdict(lambda:collections.defaultdict(list)); [s_[kn(k)][t].append(i) for k,t,i in H.scheiben]; q=H.w([(*p,0) for p in H.fp.exterior.coords[:-1]]); lp=np.array([l[:3] for l in H.lampen]); lp=lp+feld(lp); wg=H.w(H.weg); wg=wg+feld(wg)
+        open(f'{OUT}/innen/{n_}.bin','wb').write(bl); s_=collections.defaultdict(lambda:collections.defaultdict(list)); [s_[kn(k)][t].append(i) for k,t,i in H.scheiben]; q=H.w([(*p,0) for p in H.fp.exterior.coords[:-1]]); lp=np.array([l[:3] for l in H.lampen]); lp=lp+feld(lp); wg=[H.weg[0]]; [wg.append(tuple(np.array(a)+(np.array(b)-a)*(j+1)/m_)) for a,b in zip(H.weg,H.weg[1:]) for m_ in[max(1,math.ceil(math.hypot(b[0]-a[0],b[1]-a[1])/1.2))] for j in range(m_)]; wg=H.w(wg); wg=wg+feld(wg)
         # raeume: Geschoss und die klaren Fenster (Mitte, Richtung nach außen), durch die man hineinsehen kann. Gruppe -1 in m: Treppe
         aus[n_]=dict(umriss=[[round(float(x),2),round(float(-y),2)] for x,y,_ in q],unten=round(float(H.o[2]+H.zf[0]),2),oben=round(float(H.T['ztop']+6),2),boden=[round(float(H.o[2]+x),2) for x in H.zf[:H.oben+1]],raeume=[[R['i'],int(R['name']=='flur'),[[*z(F.p(o['u'],o['z']+o['h_']*(1.2 if o['typ']=='tuer' else .5),0,o['z']+.05)),round(float(F.n[0]),2),round(float(-F.n[1]),2),int(o['typ']=='tuer')] for F,o in R['blick']]] for R in H.raeume],
           scheiben=s_,tueren=[dict(ort=z(t['pos']),aus=[round(float(t['n'][0]),3),round(float(-t['n'][1]),3)],kachel=kn(t['k']),i=t['i']) for t in H.tueren],dach=[dict(typ=t,ort=z(p+feld(p[None])[0]),n=[round(float(v),4) for v in(n[0],n[2],-n[1])],s=round(float(s),3)) for t,p,n,s in H.dach],lampen=[[*z(p),int(l[3]),round(float(l[4]),1)] for p,l in zip(lp,H.lampen)],m=hd,weg=[z(p) for p in wg])

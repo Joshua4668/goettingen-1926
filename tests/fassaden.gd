@@ -21,6 +21,8 @@ const FUELLER := ["fenster", "fensterstein", "tuer", "laden", "auslage", "portal
 	"bogentuer", "hoftor", "reittor", "gotik", "kellerfenster", "torblatt_rund", "torblatt_spitz",
 	"erker", "zwerch", "gaube", "rosette", "scheibe", "schauscheibe",
 	"fensterrahmen", "steinrahmen", "auslagerahmen", "tuerrahmen", "tuerblatt"]
+## Offene Fenster und Türen begehbarer Häuser: Hineinsehen ist dort richtig
+const OFFEN := ["scheibe", "schauscheibe", "fensterrahmen", "steinrahmen", "auslagerahmen", "tuerrahmen", "tuerblatt"]
 ## Bauteile, die an einer Wand hängen müssen
 const AN_WAND := ["fenster", "fensterstein", "tuer", "laden", "auslage", "portal", "kellerfenster",
 	"wandlampe", "ausleger", "zunftarm", "markise", "tafel", "aushang", "rundfenster", "bogentuer",
@@ -205,6 +207,7 @@ func _kachel_laden(k: Dictionary) -> Array:
 	for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
 		mi.queue_free()
 	var fueller := PackedVector3Array()
+	var offen := PackedVector3Array()
 	var datei := FileAccess.open(kachelordner + "%s.bin" % k.n, FileAccess.READ)
 	var teile: Array = []
 	var tueren := PackedVector3Array()
@@ -222,13 +225,16 @@ func _kachel_laden(k: Dictionary) -> Array:
 				),
 				Vector3(puffer[i + 3], puffer[i + 7], puffer[i + 11])
 			)
-			if typ in FUELLER or (typ == "stein" and _ist_block(tf, kisten[typ])):
+			if typ in OFFEN:
+				_quader(offen, tf, kisten[typ])
+			elif typ in FUELLER or (typ == "stein" and _ist_block(tf, kisten[typ])):
 				_quader(fueller, tf, kisten[typ])
 			if typ == "tuerblatt":  # Haustüren begehbarer Häuser sind zu, bis der Spieler sie öffnet (innen.gd)
 				_quader(tueren, tf, kisten[typ])
 			if typ in AN_WAND:
 				teile.append([typ, tf])
 	_koerper(E_FUELL, fueller, true, k.n + ":bauteile")
+	_koerper(E_FUELL, offen, true, k.n + ":offen")
 	_koerper(E_KOL, tueren, true, k.n + ":haustueren")
 	_teile_merken(teile)
 	return _schilder_trennen(f[1])
@@ -493,7 +499,7 @@ func _melden(art: String, p: Vector3, text: String, von := Vector3.INF, lauf := 
 ## Wand (liegt gleich dahinter eine Vorderseite, fällt es im Spiel nicht auf) oder etwas, das im Haus steht.
 func _blick(von: Vector3, richt: Vector3, weit: float) -> Dictionary:
 	var t := _strahl(von, von + richt * weit, E_BEIDE | E_FUELL)
-	if not t:
+	if not t or _was(t).ends_with(":offen"):
 		return {}
 	if t.collider.collision_layer == E_BEIDE:
 		if _ohne_rueckseite(_was(t)):
@@ -643,6 +649,10 @@ func _bauteile(nur: Vector3, umkreis: float) -> void:
 			for s in [-1.0, 1.0]:
 				var richt: Vector3 = a * s
 				var hit := _strahl(mitte - richt * 0.3, mitte + richt * (halb + 0.6), E_BEIDE)
+				if not hit and typ not in FUELLER:  # Markise über einem offenen Schaufenster
+					hit = _strahl(mitte - richt * 0.3, mitte + richt * (halb + 0.6), E_FUELL)
+					if not _was(hit).ends_with(":offen"):
+						hit = {}
 				if hit:
 					var d: float = (hit.position - mitte).dot(richt) - halb
 					if d < beste:
