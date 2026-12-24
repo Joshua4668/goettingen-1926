@@ -74,6 +74,7 @@ Nicht nehmen:
 **Passanten.** 60 Leute, jeder nur ein Eintrag in `passanten.gd`, gezeichnet als MultiMesh.
 
 - Ausweichen braucht deshalb keine Kollision: Beim Schuss den Abstand der Flugbahn zu jedem Passanten ausrechnen und bei wem es knapp wird, das Ausweichen starten.
+- Auch wer auf sie zurennt, bringt sie zum Ausweichen: Abstand und Laufrichtung des Spielers reichen, `passanten.gd` kennt ihn schon als `spieler`.
 - Die Bewegung gehört in `figuren/passant.gdshader`. Die vier Werte in `INSTANCE_CUSTOM` sind belegt, frei ist der Alphawert der Instanzfarbe.
 - Aus nächster Nähe ist die Kugel schneller als die Bewegung. Sie fliegt immer durch, auch wenn das Ausweichen noch läuft.
 
@@ -105,8 +106,8 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 
 | Schritt | Inhalt | Größe | Wo |
 |---|---|---|---|
-| 1 | Erster Entwurf fertig: Waffe mit Schnellfeuer und Visier, Kugel mit Flugbahn, Kleckse, richtiges Modell, Geräusche, Trommel mit 50 Schuss und Nachladen | klein | `spiel/` |
-| 2 | Passanten weichen aus | mittel, vor allem die Bewegung | `spiel/`, `figuren/` |
+| 1 | **Fertig:** Waffe mit Schnellfeuer und Visier, Kugel mit Flugbahn, Kleckse, richtiges Modell, Geräusche, Trommel mit 50 Schuss und Nachladen | klein | `spiel/` |
+| 2 | **Als Nächstes, auf später verschoben:** Passanten weichen aus, wenn man schießt oder auf sie zurennt | mittel, vor allem die Bewegung | `spiel/`, `figuren/` |
 | 3 | Treffer, Neustart an der Kutsche, Schutzzeit, Punkte | klein | `spiel/` |
 | 4 | Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
 | 5 | Durchs Fenster quetschen, springen, abrollen | mittel | `spiel/`, `figuren/` |
