@@ -2,29 +2,33 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d20ray3ocjvol"
-path="res://.godot/imported/schaden_0_n.png-159d333a001fb0335bbe6cc43d7eaa0f.ctex"
+uid="uid://c742vvapgebq6"
+path.s3tc="res://.godot/imported/waffe_n.jpg-7d536f8261a3772c6d3b901d4548ef76.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "b96a442e686bae99844df585954d74b3"
 }
 
 [deps]
 
-source_file="res://spiel/bilder/schaden_0_n.png"
-dest_files=["res://.godot/imported/schaden_0_n.png-159d333a001fb0335bbe6cc43d7eaa0f.ctex"]
+source_file="res://spiel/waffe_n.jpg"
+dest_files=["res://.godot/imported/waffe_n.jpg-7d536f8261a3772c6d3b901d4548ef76.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

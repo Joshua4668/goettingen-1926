@@ -192,7 +192,7 @@ func _hoechstzahl() -> void:
 		k.klecks(Vector3(i, 200.0, 5.0), Vector3(0.0, 0.0, 1.0), Color.RED, i)
 	var aelteste: float = k._liste[0].ort.x
 	var kleber := k.get_children().filter(func(d): return d is Decal and not d.is_queued_for_deletion()).size()
-	_pruefen(k.anzahl() == Kleckse.HOECHSTENS and kleber == 2 * Kleckse.HOECHSTENS, "400 Treffer, aber nur %d Kleckse (%d Aufkleber)" % [k.anzahl(), kleber])
+	_pruefen(k.anzahl() == Kleckse.HOECHSTENS and kleber == Kleckse.HOECHSTENS, "400 Treffer, aber nur %d Kleckse (%d Aufkleber)" % [k.anzahl(), kleber])
 	_pruefen(aelteste == 400 - Kleckse.HOECHSTENS, "Die ältesten verschwinden zuerst")
 	var b: Basis = k._liste.back().fleck.global_basis
 	_pruefen(b.y.is_equal_approx(Vector3.BACK) and b.z.y < -0.9, "Der Klecks liegt flach an der Wand, Nasen nach unten")

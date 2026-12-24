@@ -36,9 +36,12 @@ p.y = karte.boden(p.x, p.z)
   Im Mehrspieler lassen sich deshalb genau diese Funktionen übers Netz aufrufen.
 - Neue Figuren und Gegenstände, auf denen keine Farbe haften soll: `Kleckse.schuetzen(knoten)`. Neue Spieler auch in `kugeln.ausgenommen` eintragen.
 - `spieler.visier` (Blickwinkel, 0 = zielt nicht) und `spieler.anschlag` (Körper zum Ziel gedreht) setzt nur `waffe.gd`.
+- **Waffe:** `waffe.glb` mit Händen baut `werkstatt/waffe.py` in Blender (Aufruf steht oben in der Datei). Ändern sich dabei Maße, die Werte oben in `waffe.gd` anpassen.
+  Die Hände im Modell gehören nur zur Ego-Ansicht.
+- **Kleckse:** malt `werkstatt/klecks.py`, die Farbe kommt erst im Spiel dazu. Die Delle ist nur dunklere Farbe, damit sie auf Putz, Holz und Glas passt.
 - Die Arme an der Waffe richtet `_in_den_haenden()` aus. Bekommt die Figur ein Skelett, fällt das weg.
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/schiessen.tscn`, ohne `--headless` mit echten Mausklicks. Bilder und Bildrate: `tests/schiessen_bilder.gd`.
-- **Leistung:** Bildrate im Dauerfeuer mit 133 Klecksen im Bild unverändert (82 und 81 FPS, Jüdenstraße, 1080p, RTX 4070 Laptop).
+- **Leistung:** Bildrate im Dauerfeuer mit 135 Klecksen im Bild fast unverändert (82 und 80 FPS, Jüdenstraße, 1080p, RTX 4070 Laptop).
 
 ## Tasten
 
