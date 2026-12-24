@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| – | gerade nichts | – |
+| Joshua | Waffe als richtiges 3D-Modell (schwarzer Stahl), flachere Farbkleckse | `joshua/waffe-modell` |
 
 ## Zuletzt passiert
 
