@@ -337,7 +337,7 @@ C4=np.array([[1,0,0],[0,0,1],[0,-1,0]]); kl=[]; nt=0; NTM=collections.Counter();
 for k in sorted(set(S)|set(INS)):
     if not im_ausschnitt((k[0]+.5)*K,(k[1]+.5)*K,0): continue
     ms=[]; netz={mat:v if mat=='_boden' else netz_verziehen(mat,*(np.concatenate([np.asarray(q[i]) for q in v]) for i in range(4))) for mat,v in S[k].items()}
-    anlegen(k,netz); schilder_haengen(k,netz)
+    anlegen(k,netz); schilder_haengen(k,netz); tueren_freilegen(k)
     for mat,v in netz.items():
         if mat=='_boden': P,N,U,C,I=v; ms.append(('boden','boden',P,N,U,C,I)); nt+=len(I)//3; continue
         P,N,U,C=v; a=np.round(np.c_[P,N,U,C],4); _,f,inv=np.unique(a,axis=0,return_index=True,return_inverse=True); ms.append((mat,mat,P[f],N[f],U[f],C[f],inv.ravel())); nt+=len(P)//3; NTM[mat]+=len(P)//3
