@@ -1,0 +1,3 @@
+Altes Rathaus: Teile (Umriss in Metern, a rechts, b hinein), z über dem Nullpunkt; Nullpunkt liegt auf 0.05 m
+
+Fenster und Türen außen (Bauteil, z unten, Maßstab Breite x Höhe: Stellen a,b)

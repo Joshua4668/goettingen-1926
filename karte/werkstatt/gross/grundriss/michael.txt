@@ -1,0 +1,6 @@
+St. Michael: Teile (Umriss in Metern, a rechts, b hinein), z über dem Nullpunkt; Nullpunkt liegt auf 1.61 m
+
+Fenster und Türen außen (Bauteil, z unten, Maßstab Breite x Höhe: Stellen a,b)
+fensterstein z 8.0 (1.35 x 2.5): (-0.0,0.0)
+rundfenster z 17.5 (1.5 x 3.4): (-0.0,-0.2)
+tuer z 0.5 (1.75 x 1.45): (-0.0,0.0)
