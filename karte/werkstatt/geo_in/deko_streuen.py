@@ -28,7 +28,7 @@ def wagen_kol(p,d,n,rot,sk=1.):
     a=math.radians(rot); X=d*math.cos(a)+n*math.sin(a); kasten_kol(p-X*.32*sk,X,d*math.sin(a)-n*math.cos(a),1.5*sk,.62*sk,.6*sk,True)   # Querachse nach hinten: So zeigen Wände und Deckel nach außen
 def einsinken(p,r=.35):
     """So tief muss ein Gegenstand am Hang in den Boden, damit auch die Talseite aufsteht. None: zu steil, dort steht nichts."""
-    z=hz(p[0]+r*np.array([0,1,-1,0,0]),p[1]+r*np.array([0,0,0,1,-1])); t=float(z[0]-z.min()); return None if t>.18 else t if t>.06 else 0
+    z=hz_gelaende(p[0]+r*np.array([0,1,-1,0,0]),p[1]+r*np.array([0,0,0,1,-1])); t=float(z[0]-z.min()); return None if t>.18 else t if t>.06 else 0
 # fas2.py stellt Fässer und Kisten auf Sockelhöhe ans Haus. Am Hang hingen sie in der Luft oder steckten im Boden.
 for k_ in sorted(INS):
     for t in('fass','kisten'):
@@ -84,10 +84,10 @@ def szene(F,u,tf):
     a,x0,L,v=ABSCHN[n_]; nr,rest=divmod((float(m[a])-x0)/L,1)
     if rest>.6 or (n_,nr) in BELEGT or tf<8.2 or not baumfrei(F.p(u,0,2.6),3.0) or not fern('szene',m,20): return
     BELEGT.add((n_,nr)); w_=['baecker','kohle','umzug','buch'][int(nr+v)%4]; SZENE['alle']+=1; SZENE[w_]+=1; p=lambda x,y:F.p(u+x,0,y)
-    if w_=='baecker': leg('baeckerkarren',p(-.6,2.35),F.d,F.n,6); leg('klapptafel',p(1.6,2.3),F.d,F.n,-14); leg('brotkorb',p(.55,2.35),F.d,F.n,12); person('arbeiter',p(-1.7,1.75),-F.d*0+F.n*.3+F.d); person('dame',p(-.75,1.45),F.n); kasten_kol(p(-.6,2.35),F.d,F.n,1.3,.9,1.3)
+    if w_=='baecker': leg('baeckerkarren',p(-.6,2.7),F.d,F.n,6); leg('klapptafel',p(1.6,2.45),F.d,F.n,-14); leg('brotkorb',p(.55,2.7),F.d,F.n,12); person('arbeiter',p(-1.7,1.4),-F.d*0+F.n*.3+F.d); person('dame',p(-.75,1.45),F.n); kasten_kol(p(-.6,2.7),F.d,F.n,1.3,.9,1.3)
     if w_=='kohle': leg('pritschenwagen',p(0,2.95),F.d,F.n,2); leg('kohlensaecke',p(-.55,3.05),F.d,F.n,-6,z=.94); leg('kohlensaecke',p(.45,2.85),F.d,F.n,12,z=.94); leg('kohlenhaufen',p(-1.9,.60),F.d,F.n); leg('schaufel',p(-1.35,.08),F.d,F.n); person('arbeiter',p(-1.2,1.25),-F.d-F.n*.4); kasten_kol(p(0,2.95),F.d,F.n,2.9,1.7,1.4)
     if w_=='umzug': leg('leiterwagen',p(.2,2.7),F.d,F.n,-4); leg('truhe',p(.6,2.7),F.d,F.n,4,z=.81); leg('koffer',p(-.4,2.68),F.d,F.n,70,z=.81); leg('truhe',p(-1.6,.42),F.d,F.n,5); leg('buecherstapel',p(-1.7,.42),F.d,F.n,20,z=.56); leg('koffer',p(1.2,.36),F.d,F.n,-8); leg('stuhl',p(-2.5,.55),F.d,F.n,24); person('student',p(-.7,1.3),F.d*.6+F.n); kasten_kol(p(.2,2.7),F.d,F.n,2.6,1.3,1.5)
-    if w_=='buch': leg('bollerwagen',p(.4,2.3),F.d,F.n,10); wagen_kol(p(.4,2.3),F.d,F.n,10); leg('buecherstapel',p(.4,2.3),F.d,F.n,25,z=.36); leg('klapptafel',p(-1.2,2.3),F.d,F.n,12); person('bart',p(.3,1.35),F.n)
+    if w_=='buch': leg('bollerwagen',p(.4,2.6),F.d,F.n,10); wagen_kol(p(.4,2.6),F.d,F.n,10); leg('buecherstapel',p(.4,2.6),F.d,F.n,25,z=.36); leg('klapptafel',p(-1.2,2.45),F.d,F.n,12); person('bart',p(.3,1.35),F.n)
 FASS=[x for x in WFR+WFP if x[1]>2.6 and GRENZE.contains(Point(x[0].p(x[1]/2,0,1)[:2]))]; FASS.sort(key=lambda x:(round(float(x[0].o[0]),2),round(float(x[0].o[1]),2)))
 for F,w,he,ge in FASS:
     if MARKT.buffer(1).contains(Point(F.p(w/2,0,1)[:2])) and False: continue
@@ -152,10 +152,10 @@ for nm,c in PLATZ.items():
         if p is not None: leg('pumpe',p,E1,E2,float(DK.uniform(0,360)),z=None); kasten_kol(p,E1,E2,.7,.7,1.6); leg('milchkannen',p+np.array([1.1,.4,0]),E1,E2,30); leg('eimer',p+np.array([-.7,.5,0]),E1,E2)
 DK=rng('markt')
 for i in range(3): p=nahbei((52,-8),24,4); p is not None and leg('tauben',p,E1,E2,float(DK.uniform(0,360)))
-MS=[]
-for i in range(40):
+MS=[]   # Schirme mit Abstand zur Bordsteinkante, nicht halb auf der Fahrbahn
+for i in range(120):
     p=nahbei((50,2),24,4.2)
-    if p is None or len(MS)>=6 or math.hypot(p[0]-63.5,p[1]+7.2)<8 or any(math.hypot(*(p-q)[:2])<4.6 for q in MS): continue
+    if p is None or len(MS)>=6 or KANTE.distance(Point(p[0],p[1]))<1.9 or math.hypot(p[0]-63.5,p[1]+7.2)<8 or any(math.hypot(*(p-q)[:2])<4.6 for q in MS): continue
     MS.append(p); r_=float(DK.uniform(0,360)); a=math.radians(r_); dx,nx=E1*math.cos(a)+E2*math.sin(a),-E1*math.sin(a)+E2*math.cos(a); leg(['marktschirm','marktschirm2','marktschirm3'][len(MS)%3],p,dx,nx)
     for t,x,y,rt,z in [[('auslagetisch',0,.75,0,0),('saecke',-.9,-.2,10,0),('obst_kohl',.7,-.3,-8,0),('korb',.2,-.7,0,0)],[('blumen_dahlie',-.5,.8,0,0),('blumen_aster',-.05,.95,0,0),('blumen_sonne',.42,.8,0,0),('blumen_aster',-.3,.4,50,0),('blumen_dahlie',.2,.45,90,0),('schemel',.9,-.2,0,0)],[('kistenstapel',-.5,.3,5,0),('obst_apfel',.35,.75,-6,0),('obst_zwetschge',.36,.74,6,.20),('saecke',.9,.1,-12,0),('huehner',-.2,-1.1,0,0)]][len(MS)%3]: leg(t,p+dx*x+nx*y,dx,nx,rt,z=z or None)
     person('marktfrau',p-nx*.55+dx*.35,nx); person(['dame','sommer','herr'][len(MS)%3],p+nx*1.85-dx*.2,-nx); len(MS)%2 and person('maedchen',p+nx*1.95+dx*.45,-nx); HINDER.append((float(p[0]),float(p[1]),2.2))
@@ -213,8 +213,16 @@ for i in sorted(range(len(KET)),key=lambda i:LOS[i]):
             for r_ in(1,-1): q=c+u_*r_*.42; f_=-u_*r_; STEH.append([str(DK.choice(ERW)),q[0],q[1],math.atan2(f_[0],-f_[1])])
             break
 runde=lambda k_,wall_=False:[[round(float(x),2),(steg_z(x,y) if wall_ else None) or gz(x,y),round(float(-y),2)] for x,y in k_]
+def ueber_kante(k_):
+    """Zusätzliche Wegpunkte dicht vor und hinter jeder Bordsteinkante, damit niemand 3 m lang schräg durch die Stufe läuft"""
+    aus=[k_[0]]
+    for a,b in zip(k_,k_[1:]):
+        l=LineString([a,b]); L_=l.length
+        if KANTE.intersects(l): aus+=[l.interpolate(s).coords[0] for s in sorted(min(max(l.project(Point(q))+v,.02),L_-.02) for q in shapely.get_coordinates(KANTE.intersection(l)) for v in(-.13,.13))]
+        aus.append(b)
+    return aus
 def ordnen(ketten,ans,drin):
     """Gehwege außerhalb der Grenze getrennt ablegen, dort läuft nur, wer nicht der Spieler ist. Die Nummern zählen weiter: erst alle inneren, dann alle äußeren."""
     o=[i for i,q in enumerate(drin) if q]; a=[i for i,q in enumerate(drin) if not q]; nr={i:n for n,i in enumerate(o+a)}; um=lambda i:[[[nr[j],e] for j,e in q] for q in ans[i]]; return dict(ketten=[ketten[i] for i in o],anschluss=[um(i) for i in o],draussen=dict(ketten=[ketten[i] for i in a],anschluss=[um(i) for i in a]))
-json.dump(dict(**ordnen([runde(k_,q_.startswith('weg') and NAMSTR[int(q_[3:].split('/')[0])][0] in stadtwall.NAMEN) for k_,q_ in zip(KET,KN)],ANS,DRIN),stehende=[[a,round(float(x),2),gz(x,y),round(float(-y),2),round(float(r_),2)] for a,x,y,r_ in STEH]),open(OUT+'/wege.json','w')); print('Wege',len(KET),round(sum(len(k_) for k_ in KET)*3),'m, mit Anschluss',sum(bool(a[0]) or bool(a[1]) for a in ANS),'stehend',len(STEH))
+json.dump(dict(**ordnen([runde(ueber_kante(k_),q_.startswith('weg') and NAMSTR[int(q_[3:].split('/')[0])][0] in stadtwall.NAMEN) for k_,q_ in zip(KET,KN)],ANS,DRIN),stehende=[[a,round(float(x),2),gz(x,y),round(float(-y),2),round(float(r_),2)] for a,x,y,r_ in STEH]),open(OUT+'/wege.json','w')); print('Wege',len(KET),round(sum(len(k_) for k_ in KET)*3),'m, mit Anschluss',sum(bool(a[0]) or bool(a[1]) for a in ANS),'stehend',len(STEH))
 print('Deko',sum(DZ.values()),dict(DZ),dict(SZENE))

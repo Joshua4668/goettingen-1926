@@ -58,6 +58,23 @@ Nachbarhauses ragt hinein (21), zu steil am Hang (19), Geschoss zu niedrig (5) o
 - **Leistung:** die Innenräume kosten auf der Straße 0 bis 3 FPS (RTX 4070 Laptop, 1080p, ohne VSync). Tag und Nacht: Markt 107 und 99, Weender Straße 98 und 93,
   Rote Straße 91 und 85, Nikolaistraße 89. Drinnen: Laden 104, Stube 97, unterm Dach 103. Vergleichen: `tests/rundgang.gd` mit `fps`, `"innen": false` blendet die Räume aus.
 
+## Bürgersteige
+
+`werkstatt/geo_in/bordstein.py` läuft vor dem Boden und legt fest, wo Fahrbahn, Gehweg und erhöhte Platzmitte sind.
+
+- **Fahrbahn tiefer statt Gehweg höher:** Gehwege, Häuser, Türen und alles an den Wänden bleiben auf ihrer Höhe. Nur die Fahrbahn liegt 11 cm (`TIEF`) tiefer.
+  Das Bodennetz wird genau an der Kante geschnitten, an der Kante liegen einzelne Steine von 0,7 bis 1,2 m (Bauteil `stein`), davor eine dunkle Gosse.
+- **Wo:** in der Altstadt überall, wo die Häuser mehr als 7,4 m (`ENG`) auseinander stehen. Engere Gassen bleiben flach, an ihrer Einmündung läuft die Kante sanft aus.
+  Der Gehweg reicht 1,75 m (`GEH`) vor die Hauswand. Am Wall und in der Vorstadt gibt es keine Bordsteine.
+- **Plätze:** Bleiben ringsum 6,4 m (`RING`) Fahrbahn frei, bekommt ein Platz von selbst eine erhöhte Mitte, zurzeit nur der Wilhelmsplatz. Der Markt ist in
+  `bord_plaetze()` von Hand eingetragen, dort stehen Rathaus, Gänseliesel und Stände darauf. Um breite Freitreppen führt der Gehweg herum (`bord_treppen()`).
+  Lücken zwischen Häusern bis 14 m überbrückt die Kante gerade.
+- **Höhen:** `hz_strasse(x, y)` ist die Bodenhöhe samt tiefer Fahrbahn und gilt für alles, was nach dem Boden aufgestellt wird. `hz_gelaende` ist das Gelände ohne Stufe.
+  Im Spiel liefert `karte.boden(x, z)` wie immer die richtige Höhe.
+- **Kollision:** An jeder Kante liegt eine unsichtbare Schräge von 26 cm, damit niemand an der Stufe hängen bleibt.
+- **Leistung:** alte und neue Karte im Wechsel gemessen (RTX 4070 Laptop, 1080p, ohne VSync, am Netz): meist 0 bis 3 FPS weniger. Jetzt Tag und Nacht: Markt 97 und 93,
+  Weender Straße 84 und 76 bis 82, Rote Straße 89 und 86, Wilhelmsplatz 96 und 93.
+
 ## Wall, Rand und Umland
 
 Reihenfolge in `werkstatt/geo_in`: `stadtwall.py` (Verlauf, Mauern, Treppen und Grenze aus dem Geländemodell), `vorstadt.py` (Häuser und Straßen draußen),

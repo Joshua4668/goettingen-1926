@@ -277,6 +277,7 @@ for T in TEILE:
         stat['Durchgang']+=1; v,ix=ear(T['fp']); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])>0; ix[f]=ix[f][:,::-1]; tri(kach(*T['fp'].centroid.coords[0]),'holz',np.c_[v,np.full(len(v),T['gang'])][ix.ravel()],-UP,v[ix.ravel()]/1.6,lin((.45,.36,.28)))
 print('Sonderfronten',{k:v for k,v in FERTIG.items() if isinstance(k,str)}); print(dict(stat)); print('Häuser',time.time()-t0,dict(FAS),{t:sum(len(v.get(t,())) for v in INS.values()) for t in sorted({q for v in INS.values() for q in v})})   # v.get statt v[t]: v[t] legt leere Einträge an und ändert so die Reihenfolge in allen Kacheln
 # ---------- Boden 2 m: Farbkanal r=Garten, g=Platten, b=Wasser
+exec(open('bordstein.py').read())
 bx=BODEN.bounds; X=np.arange(math.floor(bx[0]/K)*K,math.ceil(bx[2]/K)*K+1,2.);Y=np.arange(math.floor(bx[1]/K)*K,math.ceil(bx[3]/K)*K+1,2.); XX,YY=np.meshgrid(X,Y,indexing='ij'); ZZ=hz(XX,YY); sh=XX.shape
 org=(X[0],Y[0]); ras=lambda:np.zeros((sh[0]*2,sh[1]*2),np.uint8); px=lambda g:np.round((np.asarray(g)[:,::-1]-[org[1],org[0]])*1.0).astype(np.int32)
 def linien(sel,b):
@@ -293,7 +294,7 @@ wasser=cv2.GaussianBlur(wasser.astype(np.float32),(0,0),.7)
 AS={'Weender Straße','Kornmarkt','Markt','Groner Straße','Nikolaistraße','Theaterplatz','Theaterstraße','Kurze-Geismar-Straße'}; BOG={'Barfüßerstraße','Jüdenstraße','Johannisstraße','Goethe-Allee','Prinzenstraße','Wilhelmsplatz','Friedrichstraße','Obere-Masch-Straße','Paulinerstraße','Burgstraße'}
 GAS={'Gasse','gasse','kirchhof','Papendiek','Mühlenstraße','Neustadt','Wendenstraße','Gotmarstraße','Zindelstraße','Ritterplan','Stumpfebiel'}
 def klasse(sel): return cv2.GaussianBlur(linien([(t,l) for t,l in STR if sel(t)],lambda t:BR[t['highway']]+5).astype(np.float32)/255,(0,0),1.1)
-nm=lambda t:t.get('name',''); m_as=klasse(lambda t:nm(t) in AS); m_bo=klasse(lambda t:nm(t) in BOG); m_re=klasse(lambda t:nm(t) and t['highway'] in ECHT and nm(t) not in AS|BOG and not any(g_ in nm(t) for g_ in GAS)); m_ki=((wallm==0)|(cv2.GaussianBlur((linien([(t,l) for t,l in STR if t['highway']=='footway' and not nm(t)],lambda t:4)>0).astype(np.float32),(0,0),1.)>.4)).astype(np.float32); m_ki=np.where((m_as+m_bo+m_re)>.3,0,m_ki).astype(np.float32); mk=ras(); cv2.fillPoly(mk,[px(MARKT.buffer(-3).exterior.coords)],255); m_as=np.where(mk>0,0,m_as).astype(np.float32); m_bo=np.where(mk>0,1,m_bo).astype(np.float32); print('Straßen',sorted({nm(t) for t,_ in STR if nm(t) and ALT.contains(Point(_.coords[0]))}))
+nm=lambda t:t.get('name',''); m_as=klasse(lambda t:nm(t) in AS); m_bo=klasse(lambda t:nm(t) in BOG); m_re=klasse(lambda t:nm(t) and t['highway'] in ECHT and nm(t) not in AS|BOG and not any(g_ in nm(t) for g_ in GAS)); m_ki=((wallm==0)|(cv2.GaussianBlur((linien([(t,l) for t,l in STR if t['highway']=='footway' and not nm(t)],lambda t:4)>0).astype(np.float32),(0,0),1.)>.4)).astype(np.float32); m_ki=np.where((m_as+m_bo+m_re)>.3,0,m_ki).astype(np.float32); mk=ras(); [cv2.fillPoly(mk,[px(q.exterior.coords)],255) for q in teile(INSEL.buffer(-1.5))]; m_as=np.where(mk>0,0,m_as).astype(np.float32); m_bo=np.where(mk>0,1,m_bo).astype(np.float32); print('Straßen',sorted({nm(t) for t,_ in STR if nm(t) and ALT.contains(Point(_.coords[0]))}))
 m_re=np.maximum(0,m_re-m_bo-m_as); m_bo=np.maximum(0,m_bo-m_as)
 exec(open('wallboden.py').read())
 smp=lambda m:cv2.remap(m,((YY-org[1])*1.).astype(np.float32),((XX-org[0])*1.).astype(np.float32),cv2.INTER_LINEAR); CR=np.stack([smp(garten),smp(platten),smp(wasser)],-1)
@@ -306,11 +307,16 @@ for i in range(0,sh[0]-1,K//2):
         k=kach(X[i]+1,Y[j]+1)
         if not BODEN.intersects(box(X[i],Y[j],X[i]+K,Y[j]+K)): continue
         if not im_ausschnitt(X[i]+K/2,Y[j]+K/2,0): continue
-        if FEIN[i:i+K//2,j:j+K//2].any(): P,N_,U_,C_,I,q_=bodenraster(i,j,(garten,platten,wasser,m_as-m_ki,m_re-m_bo)); KOL[k].append(P[I])
-        else: id_=np.arange(n1*n2).reshape(n1,n2); I=np.stack([id_[:-1,:-1],id_[1:,:-1],id_[1:,1:],id_[:-1,:-1],id_[1:,1:],id_[:-1,1:]],-1).ravel(); P=np.stack([x,YY[a,b],ZZ[a,b]],-1).reshape(-1,3); KOL[k].append(P[I]); N_,U_,C_=NN[a,b].reshape(-1,3),np.stack([BU[a,b],BV[a,b]],-1).reshape(-1,2),CR[a,b].reshape(-1,3); q_=[id_[:,0],id_[-1,:],id_[::-1,-1],id_[0,::-1]]
-        I_=[I]; Ps=[P];Ns=[N_];Us=[U_];Cs=[C_]; o_=len(P)
+        if FEIN[i:i+K//2,j:j+K//2].any(): P,N_,U_,C_,I,q_=bodenraster(i,j,(garten,platten,wasser,m_as-m_ki,m_re-m_bo))
+        else: id_=np.arange(n1*n2).reshape(n1,n2); I=np.stack([id_[:-1,:-1],id_[1:,:-1],id_[1:,1:],id_[:-1,:-1],id_[1:,1:],id_[:-1,1:]],-1).ravel(); P=np.stack([x,YY[a,b],ZZ[a,b]],-1).reshape(-1,3); N_,U_,C_=NN[a,b].reshape(-1,3),np.stack([BU[a,b],BV[a,b]],-1).reshape(-1,2),CR[a,b].reshape(-1,3); q_=[id_[:,0],id_[-1,:],id_[::-1,-1],id_[0,::-1]]
+        g_=boden_schneiden(P,N_,U_,C_,I)   # Fahrbahn tiefer legen, siehe bordstein.py
+        if g_: P,N_,U_,C_,I=g_; q_=()
+        KOL[k].append(P[I]); I_=[I]; Ps=[P];Ns=[N_];Us=[U_];Cs=[C_]; o_=len(P)
+        for p_,r_,d_ in boden_saum(P,I) if g_ else ():
+            e_=np.array([p_,r_,r_,p_]); Ps.append(P[e_]+np.array([[0,0,0],[0,0,0],[*d_,-.02],[*d_,-.02]])); Ns.append(N_[e_]);Us.append(U_[e_]);Cs.append(C_[e_]); f_=np.array([0,1,2,0,2,3]); v_=Ps[-1]; I_.append(o_+(f_ if np.cross(v_[1]-v_[0],v_[2]-v_[0])[2]>0 else f_[::-1])); o_+=4
         for e_,(dx_,dy_) in zip(q_,((0,-.06),(.06,0),(0,.06),(-.06,0))): m_=len(e_); Ps.append(P[e_]+[dx_,dy_,-.02]); Ns.append(N_[e_]);Us.append(U_[e_]);Cs.append(C_[e_]); j_=np.arange(m_-1); I_.append(np.stack([o_+j_,o_+j_+1,e_[1:],o_+j_,e_[1:],e_[:-1]],-1).ravel()); o_+=m_
         S[k]['_boden']=tuple(np.concatenate(z_) for z_ in(Ps,Ns,Us,Cs,I_))
+print('Bordsteine',bordsteine(),'Kante',round(KANTE.length),'m, Fahrbahn',round(FAHR.area),'m²',time.time()-t0); hz=hz_strasse   # ab hier steht alles auf der tieferen Fahrbahn
 # ---------- Bäume, Laternen
 nb=0
 for t,g,i in W:
@@ -324,6 +330,7 @@ for p in LAT:
 # ---------- Straßenleben
 exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read())
 # ---------- Schreiben
+hz=hz_gelaende
 exec(open('verzug.py').read()); innen_schreiben()
 if os.environ.get('NUR_INNEN'): sys.exit()   # nur zum Testen: Häuser von innen, ohne Kacheln
 C4=np.array([[1,0,0],[0,0,1],[0,-1,0]]); kl=[]; nt=0; NTM=collections.Counter(); ni=collections.Counter()
