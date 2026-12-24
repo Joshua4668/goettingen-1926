@@ -5,11 +5,12 @@ Für alle drei und jedes Claude. Stand 24.12.2026. **Es ist noch nichts davon ge
 
 ## Festgelegt
 
-- **Paintball statt Shooter:** Farbe statt Blut, das Spiel bleibt niedlich. Später gegeneinander im Mehrspieler.
+- **Paintball statt Shooter:** Farbe statt Blut, das Spiel bleibt niedlich. Später gegeneinander im Mehrspieler, erst einmal nur im selben WLAN.
 - **Zuerst ein offenes Spiel,** jeder schießt auf jeden. Capture the Flag kommt später.
 - **Ein Treffer reicht,** dann startet man neu.
 - **Start und Neustart an den Eingängen der Stadt:** Groner Tor, Geismartor, Weender Tor. Dort stehen keine Tore, nur die Straßen heißen so.
   Jeder hat dort seine Kutsche stehen. Man trifft sich in der Mitte.
+- **Bewegung:** schneller und mit richtig coolen Animationen, Plan dazu in `BEWEGUNG.md`.
 - **Waffe:** eine alte Maschinenpistole mit Trommelmagazin im Mafia-Stil der Zwanziger (Vorbild Tommy Gun, gab es ab 1921), mit Schnellfeuer, aber sie verschießt nur Farbe.
 - **Passanten kann man nicht treffen.** Sie weichen lässig aus, zum Beispiel weit nach hinten gelehnt wie in Matrix.
 - **Fenster:** In allen 131 begehbaren Häusern kann man oben hinausschießen, die Scheibe zerbricht. Man kann auch hinausspringen.
@@ -32,8 +33,8 @@ Lizenz und letzte Änderung am 24.12.2026 auf GitHub nachgesehen. **Keiner ist b
 
 | Wofür | Baustein | Lizenz | Urteil |
 |---|---|---|---|
-| Mehrspieler | In Godot eingebaut: `MultiplayerSpawner`, `MultiplayerSynchronizer`, ENet | Godot | **Nehmen.** Reicht für eine Runde unter Freunden |
-| Verbinden übers Internet | [netfox.noray](https://github.com/foxssake/netfox) mit [noray](https://github.com/foxssake/noray) | MIT | **Nehmen.** Verbindet ohne Portfreigabe am Router. Der öffentliche Server ist nur zum Testen, für länger einen eigenen betreiben |
+| Mehrspieler | In Godot eingebaut: `MultiplayerSpawner`, `MultiplayerSynchronizer`, ENet | Godot | **Nehmen.** Reicht für eine Runde im selben WLAN, mehr braucht es dafür nicht |
+| Verbinden übers Internet | [netfox.noray](https://github.com/foxssake/netfox) mit [noray](https://github.com/foxssake/noray) | MIT | **Erst fürs Spielen übers Internet.** Verbindet ohne Portfreigabe am Router. Der öffentliche Server ist nur zum Testen, für länger einen eigenen betreiben |
 | Schüsse bei schlechter Leitung | [netfox und netfox.extras](https://github.com/foxssake/netfox) | MIT | **Später, falls nötig.** Hat `NetworkWeapon3D` für Geschosse und ein FPS-Beispiel, gut gepflegt. Umbau ist größer, siehe „Mehrspieler“ |
 | Vorlage zum Abschauen | [curlyphries/paintball](https://github.com/curlyphries/paintball), Godot 4.6 | MIT | **Lesen.** Paintball mit Farbklecksen, einem Treffer, Neustart und Capture the Flag. Klein: `projectile.gd`, `paint_splat.gd`, `game_state.gd` |
 | Vorlage für Lobby | [godot-multiplayer-starter](https://github.com/CodingQuests/godot-multiplayer-starter), Godot 4.7 | MIT | **Lesen.** Lobby, Runden, Beitreten, Testspieler, ohne Add-ons |
@@ -89,6 +90,8 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 
 ## Mehrspieler: worauf es ankommt
 
+- **Im WLAN:** Einer öffnet das Spiel, die anderen treten bei. Damit niemand eine Adresse tippen muss, ruft der Gastgeber ins Netz und die anderen zeigen ihn als Liste an
+  (`PacketPeerUDP`, in Godot eingebaut). Alle brauchen denselben Spielstand. Windows und Mac fragen beim ersten Mal, ob das Spiel ins Netz darf, in manchen WLANs (Gastnetz) sehen sich Geräte nicht.
 - **Jeder steuert seine Figur selbst,** der Gastgeber führt Treffer, Punkte und Neustarts. Unter Freunden reicht das, gegen Schummeln schützt es nicht.
 - Der Grund: Die Karte lädt nur rund um eine Figur (`karte.folgen`). Beim Gastgeber fehlen Boden und Wände, wo weit entfernte Mitspieler stehen. Er kann ihre
   Bewegung also nicht nachrechnen, wie netfox es vorsieht. Dafür müsste die Karte um mehrere Figuren laden.
@@ -106,7 +109,7 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 | 3 | Treffer, Neustart an der Kutsche, Schutzzeit, Punkte | klein | `spiel/` |
 | 4 | Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
 | 5 | Durchs Fenster quetschen, springen, abrollen | mittel | `spiel/`, `figuren/` |
-| 6 | Mehrspieler: erst zwei Fenster auf einem Rechner, dann WLAN, dann Internet | groß | `spiel/` |
+| 6 | Mehrspieler: erst zwei Spiele auf einem Rechner, dann WLAN. Internet später | groß | `spiel/` |
 | 7 | Capture the Flag | klein, wenn 6 steht | `spiel/` |
 
-Schritt 1 bis 3 gehen ohne Änderung an der Karte. Wer anfängt, trägt sich wie immer in `STAND.md` ein.
+Vor Schritt 1 kommen am besten Tempo und Skelett aus `BEWEGUNG.md`, weil Zielen und Schießen darauf aufbauen. Schritt 1 bis 3 gehen ohne Änderung an der Karte. Wer anfängt, trägt sich wie immer in `STAND.md` ein.
