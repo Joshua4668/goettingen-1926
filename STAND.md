@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| – | gerade nichts | – |
+| Joshua | Bürgersteige mit echter Bordsteinkante, erhöhte Mitte auf großen Plätzen (Kacheln werden neu gebaut) | `joshua/karte-buergersteige` |
 
 ## Zuletzt passiert
 
