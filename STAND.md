@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Schneller laufen, passende Schritte (`spiel/spieler.gd`) | `joshua/bewegung-tempo` |
+| – | gerade nichts | – |
 
 ## Zuletzt passiert
 
+- **24.12.2026, Joshua:** Die Figur ist fast doppelt so schnell: W läuft, zweimal W rennt, Strg geht langsam, im Haus ist man gebremst. Schritte passen zum Tempo,
+  sie lehnt sich beim Rennen vor und federt beim Landen ein. (`spiel/spieler.gd`, `tests/schritte.gd`)
 - **24.12.2026, Joshua:** Plan für schnellere Bewegung und richtige Animationen, mit fertigen Bausteinen und dem Grund, warum die Figur heute rutscht. Mehrspieler erst
   einmal nur im selben WLAN. Im Spiel ändert sich noch nichts. (`spiel/BEWEGUNG.md`, `spiel/PAINTBALL.md`)
 - **24.12.2026, Joshua:** Der Plan für das Spiel steht: Paintball in der Stadt, ein Treffer reicht, Passanten weichen aus, Scheiben gehen zu Bruch. Dazu eine Liste fertiger
@@ -49,7 +51,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 - **23.12.2026, Joshua:** Neues Prüfskript für Fassaden: findet Löcher, Wände ohne Kollision, schwebende Teile und Schilder in Wänden, mit Kamerapunkt je Stelle. Erster Lauf: 3492 Löcher (noch viele Fehlalarme), 126 Lücken, 52 Schilder, 13 schwebend, 8 steckend. (`werkzeuge/fassaden.sh`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Regeln um einen Abschnitt für Kartenänderungen ergänzt, automatische Prüfung ausprobiert. (`CLAUDE.md`)
 - **23.12.2026, Joshua:** Gemeinsames Repo angelegt. Karte, Spiel und Figuren sind getrennte Ordner, die Karte ist geschützt.
-- **23.12.2026, Joshua:** 60 Passanten laufen über die Gehwege, nachts weniger. Mit T wechselt die Tageszeit. (`spiel/passanten.gd`, `figuren/`)
 
 ## Als Nächstes
 
@@ -57,7 +58,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 - **Mac-Version:** auf dem MacBook testen, Bildrate anpassen, fertige App bauen. Alles Nötige steht in `AUFGABE_MAC.md`.
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,
   Abschnitt „Begehbare Häuser“. Die neuen Texturen kommen erst, wenn Joshua die Karte für fertig erklärt.
-- **Bewegung:** schneller laufen, Skelett und echte Animationen, Plan in `spiel/BEWEGUNG.md`. Am besten vor Paintball, noch hat niemand angefangen.
+- **Bewegung:** Das Tempo ist fertig, als Nächstes Skelett und echte Animationen, Plan in `spiel/BEWEGUNG.md`. Am besten vor Paintball, noch hat niemand angefangen.
 - **Paintball:** Plan, fertige Bausteine und Reihenfolge stehen in `spiel/PAINTBALL.md`. Schritt 1 bis 3 gehen ohne Änderung an der Karte, noch hat niemand angefangen.
 - FPS mit F3 messen und hier eintragen, mit Grafikkarte dazu. Bisher: Startplatz in 1080p ohne VSync 104 bis 106 FPS (RTX 4070 Laptop, Joshua).
   Mit Wall und Umland am Netzteil: Innenstadt 90 bis 127 FPS, Wall und Rand 109 bis 207. Auf Akku nur 21 bis 28, also immer am Netzteil messen.

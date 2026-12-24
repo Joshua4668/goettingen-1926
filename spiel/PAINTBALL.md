@@ -24,7 +24,7 @@ Für alle drei und jedes Claude. Stand 24.12.2026. **Es ist noch nichts davon ge
 - Ein bis zwei Sekunden Schutz nach dem Neustart, damit niemand an der Kutsche abgefangen wird.
 - Die Scheibe ist nach einer Weile wieder heil.
 - Bei Capture the Flag klaut man sich statt einer Flagge eine Gans vom Gänseliesel.
-- **Näher anfangen:** Von den Eingängen rennt man rund anderthalb Minuten bis in die Mitte (Tabelle unten). Bei einem Treffer pro Leben ist das viel.
+- **Näher anfangen:** Von den Eingängen rennt man 67 bis 93 Sekunden bis in die Mitte (Tabelle unten). Bei einem Treffer pro Leben ist das viel.
   Besser wären gleich lange Wege von 150 bis 200 m auf denselben Straßen. Das deckt sich mit den begehbaren Häusern, die alle im Umkreis von 200 m liegen.
 
 ## Fertige Bausteine
@@ -79,14 +79,14 @@ Nicht nehmen:
 **Figur.** Hat kein Skelett, `spieler.gd` dreht die Körperteile. Durchquetschen, Abrollen und Zielen werden also auch dort gebaut, fertige Animationen passen nicht.
 Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf ist Joshuas echtes Gesicht und darf nicht in eine öffentliche Fassung.
 
-**Eingänge.** Weg über die Straßen bis zum Gänseliesel, gerannt mit 6 m/s. Die Orte fehlen noch in `karte.orte()`. Ein Kutschenmodell gibt es noch nicht, nur Karren, Leiter- und Pritschenwagen.
+**Eingänge.** Weg über die Straßen bis zum Gänseliesel, gerannt mit 7,5 m/s. Die Orte fehlen noch in `karte.orte()`. Ein Kutschenmodell gibt es noch nicht, nur Karren, Leiter- und Pritschenwagen.
 
 | Eingang | Straße | Punkt (x, z) | Weg | Rennen |
 |---|---|---|---|---|
-| Geismartor | Kurze-Geismar-Straße | 307, 341 | 523 m | 87 s |
-| Groner Tor | Groner-Tor-Straße | -472, 5 | 600 m | 100 s |
-| Weender Tor | Weender Landstraße | -22, -573 | 701 m | 117 s |
-| möglicher vierter | Albaniplatz | 515, -83 | 503 m | 84 s |
+| Geismartor | Kurze-Geismar-Straße | 307, 341 | 523 m | 70 s |
+| Groner Tor | Groner-Tor-Straße | -472, 5 | 600 m | 80 s |
+| Weender Tor | Weender Landstraße | -22, -573 | 701 m | 93 s |
+| möglicher vierter | Albaniplatz | 515, -83 | 503 m | 67 s |
 
 ## Mehrspieler: worauf es ankommt
 
@@ -112,4 +112,4 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 | 6 | Mehrspieler: erst zwei Spiele auf einem Rechner, dann WLAN. Internet später | groß | `spiel/` |
 | 7 | Capture the Flag | klein, wenn 6 steht | `spiel/` |
 
-Vor Schritt 1 kommen am besten Tempo und Skelett aus `BEWEGUNG.md`, weil Zielen und Schießen darauf aufbauen. Schritt 1 bis 3 gehen ohne Änderung an der Karte. Wer anfängt, trägt sich wie immer in `STAND.md` ein.
+Vor Schritt 1 kommen am besten das Skelett aus `BEWEGUNG.md`, weil Zielen und Schießen darauf aufbauen. Schritt 1 bis 3 gehen ohne Änderung an der Karte. Wer anfängt, trägt sich wie immer in `STAND.md` ein.

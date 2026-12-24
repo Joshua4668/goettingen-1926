@@ -26,4 +26,4 @@ p.y = karte.boden(p.x, p.z)
 
 ## Tasten
 
-WASD laufen, zweimal schnell W (und halten) rennen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen und an Haustüren (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Maus.
+WASD laufen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen und an Haustüren (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Maus.
