@@ -27,6 +27,7 @@ if ! cmp -s "$W/pakete.txt" "$V/pakete.txt"; then echo "Pakete installieren, ein
 mkdir -p "$H/gen/tex" "$H/geo_in" "$H/recherche" "$H/fonts"; rm -f "$H/gen/stadt_module.glb" "$H/gen/stadt_markt.glb"
 for o in gen geo_in recherche fonts; do cp "$W/$o"/*.* "$H/$o/"; done; cp "$R"/karte/material/*.png "$H/gen/tex/"
 bau() { echo "$3 bauen ..."; (cd "$H/$1" && "$PY" "$2" > bau.log 2>&1) || { tail -20 "$H/$1/bau.log"; echo "FEHLER, ganzes Protokoll: $H/$1/bau.log"; exit 1; }; }
+export BAUTEILE="../gen/stadt_module.glb"; if [ "$WAS" = kacheln ]; then BAUTEILE="$R/karte/stadt/module.glb"; fi   # Maße der Bauteile für abstand.py
 if [ "$WAS" != kacheln ]; then bau gen module.py "Bauteile und Markt"; fi
 bau gen innenmod.py "Möbel und Türen"   # immer: die Kacheln brauchen die Maße der Möbel
 if [ "$WAS" != module ]; then bau geo_in bauen.py "Kacheln"; fi

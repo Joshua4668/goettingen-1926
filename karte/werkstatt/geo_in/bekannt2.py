@@ -78,11 +78,11 @@ def plan_haus(F,Q,st,S,w,he,H_):
             else: runs.append([a,b])
         for a,b in runs: F.balken(a+.03,z_,b-.03,z_,.42,.17,LB); F.balken(a,z_+.26,b,z_+.26,.09,.28,tuple(np.array(LB)*1.1))
         a,b=max(runs,key=lambda r:r[1]-r[0]); key=next((k for k in LADK if d.get('schild') and TAF[k]['text'].startswith(d['schild'])),None)
-        if key: bb=min(3.7,b-a-.3); F.bild('schilder2',TAF[key]['u'],(a+b)/2,z_,bb,bb/6.4,.20)
+        if key: bb=min(3.7,b-a-.3); F.bild('schilder2',TAF[key]['u'],(a+b)/2,z_,bb,bb/6.4,.20,LB,'laden')
         if d.get('markise'): F.modul('markise',(u0+u1)/2,ge-.60,(u1-u0)*.96,1,d['markise'],y=.1)
     elif d.get('schild'):
         key=next((k for k in LADK if TAF[k]['text'].startswith(d['schild'])),None)
-        if key: F.bild('schilder2',TAF[key]['u'],(u0+u1)/2,ge-.02,4.2,4.2/6.4,.10,(.3,.24,.2))
+        if key: F.bild('schilder2',TAF[key]['u'],(u0+u1)/2,ge-.02,4.2,4.2/6.4,.10,(.3,.24,.2),'laden')
     if fach:
         for i in range(n+1):
             l,r=E[i-1] if i else '#',E[i] if i<n else '#'
@@ -155,8 +155,8 @@ def plan_haus(F,Q,st,S,w,he,H_):
     nm=d['name']
     if d.get('inschrift') and FERTIG[('ins',nm)]<1:
         k=next((k for k in INSK if TAF[k]['text'].startswith(d['inschrift'])),None)
-        if k: FERTIG[('ins',nm)]+=1; b=min((u1-u0)*.72,7.2); F.bild('schilder2',TAF[k]['u'],(u0+u1)/2+(0 if not er else (1 if ea>n/2 else 1)*0),ge-.12,b,b/24.4,.20,hz_)
-    if d.get('wappen') and FERTIG[('wap',nm)]<1: FERTIG[('wap',nm)]+=1; F.bild('schilder2',TAF['wappen']['u'],xs[-2]+B*.2 if nm=='Ratsapotheke' else (u0+u1)/2,ge-.05 if nm!='Ratsapotheke' else ge-.45,.8,.8,.22,(.25,.18,.14))
+        if k: FERTIG[('ins',nm)]+=1; b=min((u1-u0)*.72,7.2); F.bild('schilder2',TAF[k]['u'],(u0+u1)/2+(0 if not er else (1 if ea>n/2 else 1)*0),ge-.12,b,b/24.4,.20,hz_,'ins')
+    if d.get('wappen') and FERTIG[('wap',nm)]<1: FERTIG[('wap',nm)]+=1; F.bild('schilder2',TAF['wappen']['u'],xs[-2]+B*.2 if nm=='Ratsapotheke' else (u0+u1)/2,ge-.05 if nm!='Ratsapotheke' else ge-.45,.8,.8,.22,(.25,.18,.14),'wappen')
     if d.get('ausl') and FERTIG[('aus',nm)]<1: FERTIG[('aus',nm)]+=1; F.modul('ausleger',xs[min(5,n-1)],ge-.2,1.2,1.2,(.24,.22,.22),y=.1)
     FERTIG['soll:'+nm]+=1; F.platz=[]; F.laden=bool(ladenl); F.typ='soll'; F.kn=nm; F.st_=st; F.sn=''; WFR.append((F,w,he,ge))
 def balkon(F,x,z,b,t=1.0,c=(.24,.23,.27)):

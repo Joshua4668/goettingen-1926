@@ -73,10 +73,9 @@ class Fas:
     def versperrt(s,u,tief,z):
         """Steht bis tief Meter vor dieser Stelle der Wand ein anderes Haus, das bis zur Höhe z reicht?"""
         a=s.o[:2]+s.d[:2]*u; l=LineString([a+s.n[:2]*.15,a+s.n[:2]*tief]); return any(TEILE[j]['ztop']>s.o[2]+z-.3 for j in TF.query(l,predicate='intersects'))
-    def bild(s,mat,uv,u,z,b,h,y=.06,brett=None):
+    def bild(s,mat,uv,u,z,b,h,y=.06,brett=None,art='fest'):
         if mat=='schilder2' and sum(s.versperrt(u+q*b,1.5,z) for q in(-.4,0,.4))>1: return   # hinter dem Nachbarhaus sieht es niemand
-        q=[s.p(u-b/2,z-h/2,y,z),s.p(u+b/2,z-h/2,y,z),s.p(u+b/2,z+h/2,y,z),s.p(u-b/2,z+h/2,y,z)]; a,b_,c,d=uv; e=.0004; UV=np.array([(a+e,d-e),(c-e,d-e),(c-e,b_+e),(a+e,b_+e)]); ix=[0,1,2,0,2,3]; tri(s.k,mat,np.array(q)[ix],s.n,UV[ix],(1,1,1))
-        if brett is not None: s.balken(u-b/2-.05,z,u+b/2+.05,z,h+.10,y-.012,brett)
+        schild_vormerken(s.k,mat=mat,uv=uv,o=s.p(u,z,y,z),d=s.d,n=s.n,z=z,b=b,h=h,y=y,brett=brett,art=art)   # aufgehängt wird erst nach dem Verzug, siehe abstand.py
     def frei(s,u0,z0,u1,z1): return not any(u0<b[2] and u1>b[0] and z0<b[3] and z1>b[1] for b in s.bel)
 LADK=[k for k,v in TAF.items() if k.startswith('laden')]; EMA=[k for k in TAF if k.startswith('emaille')]; INSK=[k for k in TAF if k.startswith('inschrift')]; WSCH=[k for k in LADK if TAF[k]['art']=='wandschrift']; BUNT=[(.62,.18,.14),(.18,.34,.26),(.16,.24,.42),(.80,.66,.34),(.22,.20,.19)]
 def geschosse(Q,st):
@@ -156,13 +155,13 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
                 F.balken(c-B/2+.25,2.92,c+B/2-.25,2.92,.46,.16,ec); [F.balken(c+s_*(B/2-.32),0,c+s_*(B/2-.32),2.75,.24,.12,ec) for s_ in(-1,1)]
                 if art_==2: F.balken(c-B/2+.15,3.17,c+B/2-.15,3.17,.10,.30,ec)
                 key=next((k for k in LADK if TAF[k]['text'].startswith(st['schild'])),None) if st['schild'] else LADK[int(r.integers(len(LADK)))]
-                if key and TAF[key]['art']!='wandschrift' or st['schild']: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec)
-                elif key: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec)
+                if key and TAF[key]['art']!='wandschrift' or st['schild']: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec,'laden')
+                elif key: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec,'laden')
                 if r.random()<.38 and not kn:
                     c_=MAR[int(r.integers(4))]
                     if not any(F.versperrt(c+q*(B/2-.35),1.3,2.6) for q in(-1,1)): F.modul('markise',c,2.62,B-.7,1,c_,y=.1)
                 for s_ in(-1,1):
-                    if r.random()<.24: e=EMA[int(r.integers(len(EMA)))]; F.bild('schilder2',TAF[e]['u'],c+s_*(B/2-.34),1.55+r.uniform(-.1,.2),.40,.53,.14)
+                    if r.random()<.24: e=EMA[int(r.integers(len(EMA)))]; F.bild('schilder2',TAF[e]['u'],c+s_*(B/2-.34),1.55+r.uniform(-.1,.2),.40,.53,.14,None,'ema')
                 platz+=[(c+s_*(B/2-.8),'laden') for s_ in(-1,1)]
         else:
             n=max(1,round(wl/1.95)); di=int(r.integers(n)) if not tor else -1; B=wl/n
@@ -190,7 +189,7 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
         if r.random()<.05 and not laden and w>4 and not kn: F.modul('efeu',u0+w*.5,0,min(w*.8,4),min(he,6.5),y=.02)
         if sn in STRS:
             pt=F.p(u0+.75,3); 
-            if all(math.hypot(pt[0]-q[0],pt[1]-q[1])>48 for q in SCHILDLETZT[sn]) and w>3: SCHILDLETZT[sn].append(pt[:2]); F.bild('strschild',STRS[sn],u0+.62,min(3.42,he-.3),.92,.18,.16+F.off(3.42)*0)
+            if all(math.hypot(pt[0]-q[0],pt[1]-q[1])>48 for q in SCHILDLETZT[sn]) and w>3: SCHILDLETZT[sn].append(pt[:2]); F.bild('strschild',STRS[sn],u0+.62,min(3.42,he-.3),.92,.18,.16,None,'strasse')
         WFR.append((F,w,he,ge)); F.platz=platz; F.laden=laden; F.typ=typ; F.kn=kn; F.st_=st; F.sn=sn
         if he>5 and H_-he<.7: yy=F.off(he)+.13; ins(F.k,'rohr',F.d,-F.n,UP*(he-.05),F.o+F.d*(u0+.10)+F.n*yy,lin((.62,.64,.64) if r.random()<.6 else (.36,.42,.38)))
     else:
@@ -202,11 +201,11 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
             q=r.random()
             if q<.07: F.modul('efeu',u0+w*r.uniform(.3,.7),0,min(w*.8,4.5),min(he,7),y=.02)
             elif q<.13: F.modul('fass' if r.random()<.5 else 'kisten',u0+w*.2,0,y=.5)
-            elif q<.18: e=EMA[int(r.integers(len(EMA)))]; F.sicht and F.bild('schilder2',TAF[e]['u'],u0+w*.5,1.7,.7,.93,.04)
-            elif q<.20: e=f'amt{int(r.integers(4))}'; F.sicht and F.bild('schilder2',TAF[e]['u'],u0+w*.5,1.9,.60,.28,.04)
+            elif q<.18: e=EMA[int(r.integers(len(EMA)))]; F.sicht and F.bild('schilder2',TAF[e]['u'],u0+w*.5,1.7,.7,.93,.04,None,'ema')
+            elif q<.20: e=f'amt{int(r.integers(4))}'; F.sicht and F.bild('schilder2',TAF[e]['u'],u0+w*.5,1.9,.60,.28,.04,None,'amt')
         if F.sicht and w>5.5 and he>6 and zq<4 and r.random()<.22 and typ in('verputzt','klassik','backstein','klein'):
             e=WSCH[int(r.integers(len(WSCH)))]; b=min(w-1.2,6.5); zz=he-1.1
-            F.bild('schilder2',TAF[e]['u'],(u0+u1)/2,zz,b,b/6.4,.02); F.bel.append((u0,zz-.7,u1,zz+.7))
+            F.bild('schilder2',TAF[e]['u'],(u0+u1)/2,zz,b,b/6.4,.02,None,'wand'); F.bel.append((u0,zz-.7,u1,zz+.7))
     if zq<1 and not kn and typ in('verputzt','klassik','klein','raster','kreuz','spaet') and w>3 and st['art']!='kirche':
         for _ in range(3 if w>7 else 2):
             if r.random()<(.30 if front else .42):
@@ -285,8 +284,8 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
                 if abs(c-a)>.3 and abs(d-b)>.3 and min(b,d)>he-1.2: F.balken(a,b-.12,c,d-.12,.22,.16,hz_)
         if front and ng>=1 and w>4.5:
             key=next((k for k in INSK if TAF[k]['text'].startswith(st['inschrift'])),None) if st['inschrift'] else INSK[int(r.integers(4,len(INSK)))] if not kn and typ in('spaet','renais') and r.random()<.3 else None
-            if key and FERTIG[('ins',st['id'])]<1: FERTIG[('ins',st['id'])]+=1; b=min(w-.5,7.6); F.bild('schilder2',TAF[key]['u'],(u0+u1)/2,ge-.33,b,b/24.4,.19+(.03 if laden else 0),hz_)
-    if front and st['wappen'] and FERTIG[('wap',st['id'])]<1 and ng: FERTIG[('wap',st['id'])]+=1; F.bild('schilder2',TAF['wappen']['u'],(u0+u1)/2,ge+hg-.42 if hg else 3,.72,.72,.17,(.25,.18,.14))
+            if key and FERTIG[('ins',st['id'])]<1: FERTIG[('ins',st['id'])]+=1; b=min(w-.5,7.6); F.bild('schilder2',TAF[key]['u'],(u0+u1)/2,ge-.33,b,b/24.4,.19,hz_,'ins')
+    if front and st['wappen'] and FERTIG[('wap',st['id'])]<1 and ng: FERTIG[('wap',st['id'])]+=1; F.bild('schilder2',TAF['wappen']['u'],(u0+u1)/2,ge+hg-.42 if hg else 3,.72,.72,.17,(.25,.18,.14),'wappen')
     FAS[typ+('' if front else ' hinten')]+=1
 def durchgang(a,b,fp):
     g=LineString([a,b])
