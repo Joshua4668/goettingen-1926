@@ -18,6 +18,7 @@ func _ready() -> void:
 	welt.waffe.geschossen.connect(func(o, r, _f, z, st): schuesse.append([o, r, z, st]))
 	await _warten(40)
 	await _abzug()
+	await _nachladen()
 	await _ort()
 	await _duenn()
 	await _blickwinkel()
@@ -71,6 +72,52 @@ func _abzug() -> void:
 	await _warten(30)
 	_pruefen(n >= 18 and n <= 21, "Schnellfeuer: %d Schüsse in 2 Sekunden" % n)
 	_pruefen(schuesse.size() == n, "Losgelassen ist Schluss")
+
+
+## Eine Trommel hat 50 Schuss, danach wird von selbst nachgeladen. Mit R geht es auch früher.
+func _nachladen() -> void:
+	var w: Waffe = welt.waffe
+	var toene: Array = []
+	w.geraeusch.connect(func(n): toene.append(n))
+	var klang: Dictionary = welt.klang.gespielt
+	w.magazin = Waffe.TROMMEL
+	w.nachladen()
+	_pruefen(not w.laedt, "Volle Trommel: nichts zu laden")
+	schuesse.clear()
+	var vorher: int = klang.get("schuss", 0)
+	var bilder := 0
+	while not w.laedt and bilder < 600:
+		w.abzug = true
+		await get_tree().physics_frame
+		bilder += 1
+	_pruefen(schuesse.size() == Waffe.TROMMEL and w.magazin == 0, "Eine Trommel hat %d Schuss" % schuesse.size())
+	_pruefen(klang["schuss"] - vorher == schuesse.size(), "Jeder Schuss ist zu hören")
+	var weit := 0.0
+	bilder = 0
+	while w.laedt and bilder < 600:
+		w.abzug = true
+		weit = maxf(weit, (w._teile[0].trommel as Node3D).position.length())
+		await get_tree().physics_frame
+		bilder += 1
+	_pruefen(schuesse.size() == Waffe.TROMMEL and w.magazin == Waffe.TROMMEL, "Beim Nachladen fällt kein Schuss, danach ist sie voll")
+	_pruefen(absf(bilder / 60.0 - Waffe.LADEZEIT - 0.3) < 0.1, "Nachladen dauert %.1f Sekunden" % (bilder / 60.0))
+	_pruefen(toene == ["leer", "trommel_raus", "trommel_rein", "spannen"], "Geräusche in der richtigen Folge: %s" % ", ".join(toene))
+	await _warten(30)
+	w.abzug = false
+	_pruefen(schuesse.size() > Waffe.TROMMEL, "Wer den Abzug hält, schießt danach weiter")
+	_pruefen(weit > 0.4 and (w._teile[0].trommel as Node3D).position.length() < 0.001, "Die Trommel kommt heraus und sitzt wieder")
+	# Mit Bildschirm über die echte Taste
+	if DisplayServer.get_name() == "headless":
+		w.nachladen()
+	else:
+		_taste(true, KEY_R)
+		_taste(false, KEY_R)
+	_pruefen(w.laedt, "R beginnt das Nachladen")
+	await _warten(roundi(Waffe.LADEZEIT * 60.0) + 5)
+	_pruefen(not w.laedt and w.magazin == Waffe.TROMMEL, "R lädt auch eine halb volle Trommel")
+	await _warten(30)
+	_pruefen(klang.get("klecks", 0) > 0, "Aufschläge sind zu hören (%d)" % klang.get("klecks", 0))
+	schuesse.clear()
 
 
 ## Schüsse ohne Streuung in viele Richtungen müssen dort landen, wohin die Bildmitte zeigt
@@ -144,6 +191,7 @@ func _blickwinkel() -> void:
 	_taste(true)
 	await _warten(90)
 	var rennen: float = s.kamera.fov
+	welt.waffe.magazin = Waffe.TROMMEL
 	welt.waffe.abzug = true
 	await _warten(30)
 	var feuer: float = s.kamera.fov
@@ -162,9 +210,9 @@ func _blickwinkel() -> void:
 	platte.queue_free()
 
 
-func _taste(an: bool) -> void:
+func _taste(an: bool, taste := KEY_W) -> void:
 	var e := InputEventKey.new()
-	e.physical_keycode = KEY_W
+	e.physical_keycode = taste
 	e.pressed = an
 	Input.parse_input_event(e)
 	Input.flush_buffered_events()

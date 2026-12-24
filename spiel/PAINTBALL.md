@@ -105,7 +105,7 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 
 | Schritt | Inhalt | Größe | Wo |
 |---|---|---|---|
-| 1 | Erster Entwurf fertig: Waffe mit Schnellfeuer und Visier, Kugel mit Flugbahn, Kleckse, richtiges Modell. Offen: Geräusche, Trommel mit 50 Schuss und Nachladen | klein | `spiel/` |
+| 1 | Erster Entwurf fertig: Waffe mit Schnellfeuer und Visier, Kugel mit Flugbahn, Kleckse, richtiges Modell, Geräusche, Trommel mit 50 Schuss und Nachladen | klein | `spiel/` |
 | 2 | Passanten weichen aus | mittel, vor allem die Bewegung | `spiel/`, `figuren/` |
 | 3 | Treffer, Neustart an der Kutsche, Schutzzeit, Punkte | klein | `spiel/` |
 | 4 | Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
