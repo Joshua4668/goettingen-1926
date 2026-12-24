@@ -36,6 +36,8 @@ var rennt := false
 var letztes_w := -DOPPELT
 ## Blickwinkel beim Zielen, setzt die Waffe. 0 heißt: es wird nicht gezielt
 var visier := 0.0
+## Waffe im Anschlag: Der Körper bleibt dem Ziel zugewandt. Setzt die Waffe
+var anschlag := false
 var rueckwaerts := false
 var landung := 0.0
 var neigung := 0.0
@@ -85,8 +87,10 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		kopf.rotation.y -= event.relative.x * MAUS
-		kopf.rotation.x = clampf(kopf.rotation.x - event.relative.y * MAUS, -1.35, 1.35)
+		# Durchs Visier dreht die Maus feiner
+		var maus := MAUS * minf(1.0, kamera.fov / BLICK)
+		kopf.rotation.y -= event.relative.x * maus
+		kopf.rotation.x = clampf(kopf.rotation.x - event.relative.y * maus, -1.35, 1.35)
 	elif event is InputEventMouseButton and event.pressed:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -105,6 +109,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Kamera im Kopf: Ego-Ansicht, im Haus und beim Blick durchs Visier
+func im_kopf() -> bool:
+	return ego or drinnen or visier > 0.0
+
+
 func _achse(minus: Key, plus: Key) -> float:
 	return float(Input.is_physical_key_pressed(plus)) - float(Input.is_physical_key_pressed(minus))
 
@@ -113,10 +122,10 @@ func _physics_process(delta: float) -> void:
 	var eingabe := Vector3(_achse(KEY_A, KEY_D), 0.0, _achse(KEY_W, KEY_S))
 	var richtung := eingabe.normalized().rotated(Vector3.UP, kopf.rotation.y)
 	# Gerannt wird, bis W losgelassen wird
-	if not Input.is_physical_key_pressed(KEY_W):
+	if not Input.is_physical_key_pressed(KEY_W) or visier > 0.0:
 		rennt = false
 	var tempo := LANGSAM if Input.is_physical_key_pressed(KEY_CTRL) else RENNEN if rennt else LAUFEN
-	if drinnen:
+	if drinnen or visier > 0.0:
 		tempo = minf(tempo, IM_HAUS)
 	var ziel := richtung * tempo
 	var zug := 12.0 if is_on_floor() else 3.0
@@ -143,14 +152,16 @@ func _physics_process(delta: float) -> void:
 	rueckwaerts = false
 	if richtung.length() > 0.1:
 		var wohin := atan2(richtung.x, richtung.z)
-		if ego or drinnen:
+		if im_kopf() or anschlag:
 			# Der Körper dreht sich in die Laufrichtung, rückwärts laufen die Beine rückwärts
 			var seite := angle_difference(blick, wohin)
 			rueckwaerts = absf(seite) > PI * 0.6
 			blick += angle_difference(0.0, seite + PI) if rueckwaerts else seite
 		else:
 			blick = wohin
-	if ego or drinnen or richtung.length() > 0.1:
+	if anschlag:
+		blick = kopf.rotation.y + PI + clampf(angle_difference(kopf.rotation.y + PI, blick), -0.7, 0.7)
+	if im_kopf() or anschlag or richtung.length() > 0.1:
 		figur.rotation.y = lerp_angle(figur.rotation.y, blick, 1.0 - exp(-12.0 * delta))
 	# In Kurven legt sich die Figur hinein, je schneller desto mehr
 	var kurve := angle_difference(vorher, figur.rotation.y) / delta * Vector2(velocity.x, velocity.z).length()
@@ -164,9 +175,11 @@ func _process(delta: float) -> void:
 	var eile := smoothstep(LAUFEN, RENNEN, Vector2(velocity.x, velocity.z).length())
 	kamera.fov = lerpf(kamera.fov, visier if visier > 0.0 else lerpf(BLICK, BLICK_RENNEN, eile), 1.0 - exp(-(16.0 if visier > 0.0 else 6.0) * delta))
 	kamera.position.y = -0.10 * landung
-	arm.spring_length = lerpf(arm.spring_length, 0.0 if ego or drinnen else abstand + 0.35 * eile, k)
-	arm.position.x = lerpf(arm.position.x, 0.0 if ego or drinnen else 0.45, k)
-	if (ego or drinnen) and arm.spring_length < 0.02:
+	if visier > 0.0:
+		k = 1.0 - exp(-20.0 * delta)
+	arm.spring_length = lerpf(arm.spring_length, 0.0 if im_kopf() else abstand + 0.35 * eile, k)
+	arm.position.x = lerpf(arm.position.x, 0.0 if im_kopf() else 0.45, k)
+	if im_kopf() and arm.spring_length < 0.02:
 		arm.spring_length = 0.0
 	var verstecken := arm.get_hit_length() < 0.7
 	if verstecken != nur_schatten:
