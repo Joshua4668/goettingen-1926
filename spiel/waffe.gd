@@ -14,6 +14,9 @@ const BLICK_ZIEL := 42.0
 const WEITE := 250.0
 ## Zimmerlampen beleuchten nur diese Render-Ebene, siehe karte/skripte/innen.gd
 const EBENE_ZIMMER := 2
+## Nur auf dieser Render-Ebene wirkt das schwache Licht an der Kamera. Ohne es wäre die Waffe im Gegenlicht und nachts ein schwarzer Klotz.
+const EBENE_EGO := 1 << 10
+const LICHT := 0.11
 ## Das Modell mit Händen baut spiel/werkstatt/waffe.py, diese Maße müssen dazu passen. Ursprung ist der hintere Griff, der Lauf zeigt nach -z.
 const MODELL := preload("res://spiel/waffe.glb")
 ## Höhe von Kimme und Korn über dem Griff
@@ -45,7 +48,8 @@ var _stoss := 0.0
 var _heben := 0.0
 var _wand := 0.0
 var _wippen := 0.0
-var _im_zimmer := false
+var _licht: OmniLight3D
+var _ebenen := 0
 
 
 func _ready() -> void:
@@ -54,6 +58,12 @@ func _ready() -> void:
 	_vorn.position = LAGE_HUEFTE
 	for m: GeometryInstance3D in _vorn.find_children("*", "GeometryInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_licht = OmniLight3D.new()
+	_licht.light_color = Color(0.80, 0.88, 1.0)
+	_licht.omni_range = 1.6
+	_licht.light_cull_mask = EBENE_EGO
+	_licht.position = Vector3(-0.30, 0.30, 0.10)
+	spieler.kamera.add_child(_licht)
 	_hand = MODELL.instantiate()
 	# Hände und Ärmel gehören nur zur Ego-Ansicht, von außen greift die Figur selbst zu
 	_hand.get_node("Haende").free()
@@ -162,10 +172,15 @@ func _process(delta: float) -> void:
 	for w in _wolke:
 		w.visible = _seit_schuss < 0.045
 	_vorn.visible = spieler.nur_schatten
-	if _im_zimmer != spieler.drinnen:
-		_im_zimmer = spieler.drinnen
+	_licht.visible = _vorn.visible
+	# Nachts ist das ganze Bild stärker belichtet, das Licht an der Waffe soll dabei nicht mitwachsen
+	var umwelt := get_world_3d().environment
+	_licht.light_energy = LICHT / (umwelt.tonemap_exposure if umwelt else 1.0)
+	var ebenen := Kleckse.EBENE_FIGUREN | EBENE_EGO | (EBENE_ZIMMER if spieler.drinnen else 0)
+	if _ebenen != ebenen:
+		_ebenen = ebenen
 		for m: GeometryInstance3D in _vorn.find_children("*", "GeometryInstance3D", true, false):
-			m.layers = Kleckse.EBENE_FIGUREN | (EBENE_ZIMMER if _im_zimmer else 0)
+			m.layers = ebenen
 	if _vorn.visible:
 		_vor_der_kamera(delta)
 	_in_den_haenden()

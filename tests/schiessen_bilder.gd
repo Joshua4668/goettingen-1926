@@ -72,10 +72,15 @@ func _ready() -> void:
 	kamera.look_at_from_position(t + zu * 2.2, t)
 	await _bilder(10)
 	await _foto("wand_nah")
+	for i in 3:
+		welt.treffer(t, welt.waffe._strahl(t + zu * 0.5, t - zu * 0.2).get("normal", zu), welt.waffe.farbe, 7 + i)
+		await _bilder(4)
+	await _foto("tropfen")
 	kamera.queue_free()
 	s.kamera.make_current()
 	await _messen(hin)
 	await _im_haus()
+	await _nachts(p, hin)
 	get_tree().quit()
 
 
@@ -104,6 +109,21 @@ func _im_haus() -> void:
 	s.global_position -= Vector3(zu.x, 0.0, zu.z) - Vector3(zu.x, 0.0, zu.z).normalized() * 0.4
 	await _bilder(40)
 	await _foto("nase_an_wand")
+
+
+## Draußen bei Nacht, aus der Hüfte und durchs Visier
+func _nachts(p: Vector3, hin: float) -> void:
+	welt.karte.laden(p, 230.0)
+	s.global_position = p
+	s.velocity = Vector3.ZERO
+	s.ego = true
+	s.kopf.rotation = Vector3(0.10, hin, 0.0)
+	await _bilder(90)
+	await _foto("nacht_ruhe")
+	welt.waffe.zielt = true
+	await _bilder(40)
+	await _foto("nacht_visier")
+	welt.waffe.zielt = false
 
 
 func _messen(hin: float) -> void:
