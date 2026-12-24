@@ -10,6 +10,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **24.12.2026, Joshua:** Haustüren reichen jetzt bis zur Schwelle. Bei rund 2.500 Türen lag vorher der Steinsockel oder ein Balken quer davor.
+  Die Häuser sind sonst unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/abstand.py`)
 - **24.12.2026, Joshua:** Ladenschilder hängen jetzt lesbar vor dem Balken statt darin zu verschwinden, und in den Fenstern schaut keine Hauswand mehr durchs Glas.
   Eine Regel misst das bei jedem Kartenbau nach. Häuser und Türen sind unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/abstand.py`, `abstaende.py`)
 - **24.12.2026, Joshua:** Die Aufgabe für die Mac-Version ist aufgeschrieben, mit Anleitung für den Mitbewohner mit MacBook und sein Claude. Im Spiel ändert sich noch nichts. (`AUFGABE_MAC.md`)

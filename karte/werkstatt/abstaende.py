@@ -3,6 +3,7 @@
   luecke   Hinter dem Fensterrahmen klafft Luft bis zur Wand
   schild   Balken, Brett, Wand oder andere Bauteile verdecken ein Schild
   weit     Ein Schild steht mehr als nötig vor dem, was hinter ihm ist
+  tuer     Sockel, Balken oder die eigene Wand verdecken ein Türblatt
   zugebaut Kein Fehler, nur zur Kenntnis: Ein anderes Haus steht direkt vor dem Fenster oder schneidet mit seiner Wand hinein
 Aufruf: python abstaende.py [karte/stadt] [liste.json], braucht numpy. Regeln und Maße: geo_in/abstand.py"""
 import collections, json, sys, time
@@ -17,6 +18,8 @@ KEINE_WAND = {'boden', 'bodensaum', 'schilder2', 'strschild', 'kollision-colonly
 # Scheibe je Bauteil in dessen eigenen Einheiten: x von/bis, y von/bis, Abstand vor der Wand; Außenkante des Rahmens; Tiefe des Rahmens in der Wand
 SCHEIBEN = {'fenster': ((-.476, .476, .03, .97), .012, (-.5, .5, 0, 1)), 'fensterstein': ((-.45, .45, .025, .97), .012, (-.6, .6, -.05, 1.05)),
             'auslage': ((-.48, .48, .02, .98), .012, (-.5, .5, 0, 1)), 'rundfenster': None, 'gotik': None}
+# Türblatt je Bauteil: x von/bis, y von/bis (ohne die Stufe davor), Vorderkante vor der Wand
+TUEREN = {'tuer': ((-.50, .50, .14, 2.05), .075), 'portal': ((-.62, .62, .10, 2.0), .078)}
 # Was ein Schild verdecken kann. Markisen, Ausleger, Zunftzeichen und Laternen stehen mit Absicht davor.
 DAVOR = {'balken', 'stein', 'schnitz', 'fenster', 'fensterstein', 'fensterrahmen', 'steinrahmen', 'auslagerahmen', 'tuerrahmen', 'tuerblatt', 'scheibe', 'schauscheibe',
          'tuer', 'auslage', 'laden', 'portal', 'erker', 'erkerfuss', 'rosette', 'putzloch', 'rohr', 'blumen', 'gotik', 'rundfenster', 'bogentuer', 'hoftor', 'reittor'}
@@ -77,6 +80,17 @@ def kachel(arg):
     hind = [(t, T, *(lambda P: (P.min(0), P.max(0)))(M[t].reshape(-1, 3))) for t in teile if t in DAVOR and t in M for T in [teile[t]] if len(T)]
     kasten = []
     for t, T, a, b in hind: E = np.array([[x, y, z] for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]); Q = np.einsum('nij,ej->nei', T[:, :, :3], E) + T[:, None, :, 3]; kasten.append((t, T, Q.min(1), Q.max(1)))
+    for typ, ((x0, x1, y0, y1), vor) in TUEREN.items():
+        X, Y = (q.ravel() for q in np.meshgrid(np.linspace(x0, x1, 9), np.linspace(y0, y1, 24)))
+        for T in teile.get(typ, ()):
+            zahl['tueren'] += 1; A, o = T[:, :3], T[:, 3]; I = np.linalg.inv(A).T; dick = np.linalg.norm(A[:, 2]); E = np.array([[x, y, z] for x in (x0, x1) for y in (y0, y1) for z in (0, .5 / dick)]) @ A.T + o; p, q = E.min(0), E.max(0); C = [('wand', W[nah(p, q)])]
+            for t, S, a, b in kasten:
+                if t in ('stein', 'balken', 'schnitz'): C += [(t, M[t] @ S[i_, :, :3].T + S[i_, :, 3]) for i_ in np.flatnonzero(((a <= q) & (b >= p)).all(1))]
+            decke = np.full(len(X), -9.); schuld = np.full(len(X), '', object)
+            for w, D in C:
+                g = tiefen((D - o) @ I, X, Y)[0] * dick - vor * dick; g = np.where(np.isnan(g) | (g > (FREMD if w == 'wand' else .5)), -9., g); b_ = g > decke; decke = np.where(b_, g, decke); schuld[b_] = w
+            zu = float((decke > .003).mean())
+            if zu > .02: aus.append(('tuer', collections.Counter(schuld[decke > .003]).most_common(1)[0][0], *np.round(o, 2).tolist(), round(float(decke.max()), 3), round(zu, 2), typ))
     for mat in ('schilder2', 'strschild'):
         for S in schilder(N.get(mat, np.zeros((0, 3, 3)))):
             zahl['schilder'] += 1; n = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]).sum(0); n /= max(np.linalg.norm(n), 1e-9)
@@ -102,12 +116,12 @@ def main():
     with ProcessPoolExecutor(8) as ex: E = list(ex.map(kachel, [(ordner, k, M) for k in K], chunksize=4))
     zahl = sum((collections.Counter(z) for z, _ in E), collections.Counter()); alle = [a for _, q in E for a in q]
     if len(sys.argv) > 2: Path(sys.argv[2]).write_text(json.dumps(alle))
-    print(f"{zahl['fenster']} Fenster und {zahl['schilder']} Schilder gemessen in {time.time() - t0:.0f} s")
-    for art, text in (('glas', 'Fenster mit Wand vor der Scheibe'), ('luecke', 'Fenster mit Luft hinter dem Rahmen'), ('schild', 'Schilder verdeckt'), ('weit', 'Schilder zu weit vor der Wand'), ('zugebaut', 'Fenster hinter einem anderen Haus (kein Fehler)')):
+    print(f"{zahl['fenster']} Fenster, {zahl['schilder']} Schilder und {zahl['tueren']} Haustüren gemessen in {time.time() - t0:.0f} s")
+    for art, text in (('glas', 'Fenster mit Wand vor der Scheibe'), ('luecke', 'Fenster mit Luft hinter dem Rahmen'), ('schild', 'Schilder verdeckt'), ('weit', 'Schilder zu weit vor der Wand'), ('tuer', 'Haustüren verdeckt'), ('zugebaut', 'Fenster hinter einem anderen Haus (kein Fehler)')):
         a = sorted((q for q in alle if q[0] == art), key=lambda q: -q[5] * q[6]); t = np.array([q[5] for q in a]) if a else np.zeros(1); f = np.array([q[6] for q in a]) if a else np.zeros(1)
         print(f"{text}: {len(a)}" + (f", im Mittel {100 * np.median(t):.1f} cm, höchstens {100 * t.max():.1f} cm, davon {(f > .5).sum()} zu mehr als der Hälfte. {dict(collections.Counter(q[1] for q in a).most_common(6))}" if a else ''))
         for q in a[:4]: print(f'    {q[1]:13} bei {q[2]:7.1f} {q[3]:5.1f} {q[4]:7.1f}  {100 * q[5]:.1f} cm, {100 * q[6]:.0f} %')
-    sys.exit(any(q[0] in ('glas', 'schild', 'luecke') for q in alle))
+    sys.exit(any(q[0] in ('glas', 'schild', 'luecke', 'tuer') for q in alle))
 
 
 if __name__ == '__main__': main()

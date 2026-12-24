@@ -6,6 +6,7 @@
 #   Schilder: Fas.bild() merkt sie nur vor. schilder_haengen() misst Wand, Balken und Bauteile dahinter, weicht Balkenköpfen, Gesimsen,
 #     Fenstern und Regenrohren aus und setzt das Schild knapp vor das vorderste Teil (VOR_BRETT, VOR_TAFEL). Das Brett reicht bis an die Wand.
 #   Wandschrift ist gemalt: Sie folgt der Wand genau.
+#   Haustüren: Steinsockel und untere Balken laufen im Bau über die ganze Hausbreite. tueren_freilegen() schneidet sie am Türrahmen ab.
 # Nachmessen in der fertigen Karte: python karte/werkstatt/abstaende.py
 import struct
 from scipy.ndimage import maximum_filter,uniform_filter
@@ -26,6 +27,7 @@ DURCH=('ausleger','zunftarm','wandlampe'); DACH=('markise',)   # Arme, die an de
 # Je Schildart: Reihenfolge, Größen, wie weit es nach unten/oben und zur Seite rücken darf, Rand des Bretts (None: dünne Tafel ohne Brett)
 ARTEN=dict(fest=(0,(1,),(0,0),0,.05),laden=(1,(1,.92,.84,.76,.68,.6),(-.6,.45),.4,.05),strasse=(2,(1,.9),(-1.1,.5),1.0,None),wappen=(3,(1,.9,.8),(-.6,.6),.8,.04),ins=(4,(1,.9,.8,.7,.6),(-.2,.75),.5,.04),
     tafel=(5,(1,.9,.8),(-.6,.6),.7,.03),ema=(6,(1,.9,.8,.7),(-.4,.4),.12,None),amt=(7,(1,.9),(-.5,.5),.8,None),wand=(8,(1,.9,.8,.7,.6,.5),(-1.2,.35),1.2,None))
+TUER=dict(tuer=.70,portal=1.12)   # halbe Breite, auf der vor dem Türblatt nichts liegen darf; die Schnittkanten verschwinden am Rahmen
 GROB=.025; WEIT_VORN=.9; DAVOR=1.3   # Raster; Teile bis 90 cm vor der Wand kommen hinter das Schild, unter Balkonen (bis 1,3 m) hängt keins
 BILDER=collections.defaultdict(list); ABST=collections.Counter(); PROT=None   # Liste einsetzen: schreibt je Schild mit, warum es wo hängt (nur zum Testen)
 
@@ -90,6 +92,28 @@ def anlegen(k,netz):
         if typ not in A: continue
         a=A[typ]; d,i=tr_.query(a[:,9:12],distance_upper_bound=.15); g=np.isfinite(d); i=i[g]; v=lambda s:np.linalg.norm(a[g,s:s+3],axis=1)/np.linalg.norm(f[i,s:s+3],axis=1)
         a[g,0:3]+=n[i]*(c[i,1]*v(0))[:,None]; a[g,6:9]+=n[i]*(c[i,2]*v(6))[:,None]; a[g,9:12]+=n[i]*c[i,:1]
+
+# ---------- Haustüren
+def tueren_freilegen(k):
+    """Sockel und Balken, die quer vor einer Haustür liegen, enden links und rechts an ihrem Rahmen. Unter der Schwelle bleibt der Sockel"""
+    V=verzogen(k); D=[(A,TUER[t]) for t in TUER if t in V for A in V[t]]
+    for typ in('stein','balken','schnitz') if D else ():
+        if typ not in V: continue
+        a=V[typ]
+        for A,halb in D:
+            nah=np.flatnonzero(np.abs(a[:,9:12]-A[9:12]).max(1)<np.abs(a[:,0:3]).sum(1)/2+3); M=A[:9].reshape(3,3); R=np.linalg.inv(M); lx,ly,lz=np.linalg.norm(M,axis=1); b=a[nah]
+            # c, x, y, z: Mitte und Achsen der Balken aus Sicht der Tür, erst in deren Breiten, Tiefen und Höhen, dann in Metern
+            c,x,y,z=((q@R)*(lx,-ly,lz) for q in(b[:,9:12]-A[9:12],b[:,0:3],b[:,3:6],b[:,6:9])); quer=np.abs(x[:,0])>2.5*np.maximum(np.abs(x[:,1]),np.abs(x[:,2])); dx=np.where(quer,x[:,0],1.)
+            s=np.sort(np.clip(np.stack([(-halb*lx-c[:,0])/dx,(halb*lx-c[:,0])/dx],1),-.5,.5),1); m=c[:,2]+x[:,2]*s.mean(1); h=np.abs(z[:,2])/2; hinten,vorn=c[:,1],c[:,1]-y[:,1]
+            # Stufen (flach über der Schwelle), Sturz, Vorbauten und alles, was frei vor dem Haus steht, bleiben ganz
+            for i in np.flatnonzero(quer&((s[:,1]-s[:,0])*np.abs(dx)>.03)&(m+h>.12)&(m<1.9*lz)&(vorn>.04)&(vorn<.6)&(hinten>-.3)&(hinten<.25)):
+                e=b[i]; ABST['Tür frei '+typ]+=1
+                for p,q in((-.5,s[i,0]),(s[i,1],.5)):
+                    if (q-p)*abs(dx[i])>.08: n=e.copy(); n[0:3]*=q-p; n[9:12]+=e[0:3]*(p+q)/2; a=np.r_[a,n[None]]
+                if typ=='stein' and m[i]-h[i]<-.06: f=min(1,(h[i]-m[i])/(2*h[i])); n=e.copy(); n[0:3]*=s[i,1]-s[i,0]; n[6:9]*=f; n[9:12]+=e[0:3]*s[i].mean()+e[6:9]*np.sign(z[i,2])*(f-1)/2; a=np.r_[a,n[None]]
+                a[nah[i],9]=np.nan
+            a=a[~np.isnan(a[:,9])]
+        V[typ]=a
 
 # ---------- Schilder
 def _karte(D,a0,b0,na,nb,tief):
