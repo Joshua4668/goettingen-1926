@@ -10,6 +10,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **24.12.2026, Joshua:** Die Spielfigur hat jetzt Joshuas Gesicht: Sie blinzelt, schaut umher und bewegt beim Stehen die Miene. Am besten zu sehen, wenn man stehen bleibt und die
+  Kamera herumdreht. (`figuren/kopf`, `figuren/student.glb`, `spiel/spieler.gd`, `tests/spielfigur.gd`)
 - **24.12.2026, Joshua:** 131 Häuser rund um den Marktplatz sind begehbar, vom Laden bis unters Dach, schlicht möbliert, mit wechselnden Tapeten. Haustür mit E.
   Durch klare Fenster sieht man von der Straße in die Zimmer, nachts brennt dort Licht. (`karte/innen`, `karte/stadt`, `karte/skripte/innen.gd`, `tests/innen.gd`)
 - **23.12.2026, Joshua:** Erstes begehbares Haus: Kornmarkt Ecke Rote Straße, mit E durch die Haustür. Laden, Wohnungen, Treppen bis unters Dach, alles möbliert, Fenster zum Hinaus-
