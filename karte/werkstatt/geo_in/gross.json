@@ -1,0 +1,15 @@
+{
+"aula": {"name": "Aula", "ort": [258.28, 118.28]},
+"auditorium": {"name": "Auditorium", "ort": [17.18, 579.66], "weitere": [{"a": -2.95}, {"a": 2.95}]},
+"johannis": {"name": "St. Johannis", "ort": [-55.9, 15.96]},
+"jacobi": {"name": "St. Jacobi", "ort": [81.69, 231.75], "n": [-0.95, -0.312], "z": 0.1, "breite": 1.9, "hoehe": 2.6, "gemalt": 1},
+"albani": {"name": "St. Albani", "ort": [466.65, 77.52], "n": [0.302, -0.953], "z": 0.12, "breite": 2.0, "hoehe": 3.2, "gemalt": 1},
+"marien": {"name": "St. Marien", "ort": [-305.69, -32.6], "n": [-0.993, 0.116], "z": 0.12, "breite": 2.0, "hoehe": 3.2, "gemalt": 1},
+"michael": {"name": "St. Michael", "ort": [105.9, -210.7]},
+"pauliner": {"name": "Paulinerkirche", "ort": [-150.51, 73.07], "n": [-0.071, -0.997], "z": 0.12, "breite": 2.0, "hoehe": 3.2, "gemalt": 1},
+"synagoge": {"name": "Synagoge", "ort": [-214.0, 395.6]},
+"mensa": {"name": "Alte Mensa", "ort": [231.6, 80.3]},
+"theater": {"name": "Stadttheater", "ort": [416.71, 386.64]},
+"reitstall": {"name": "Reitstall", "ort": [9.2, 404.1]},
+"rathaus": {"name": "Altes Rathaus", "ort": [47.3, 5.12], "n": [1, 0], "fremd": 0.05, "zabs": 2.63, "breite": 2.3, "hoehe": 3.9}
+}

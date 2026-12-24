@@ -1,0 +1,153 @@
+extends Node
+## Geht in jedes große Gebäude: Haupttür öffnen, den ganzen Weg aus karte/innen/gross/<name>.json ab, wieder hinaus, danach jede weitere Tür.
+## Mit Namen dahinter nur diese Gebäude: Godot --headless --fixed-fps 60 --path . res://tests/gross.tscn -- aula
+## Mit "bilder <ordner>" (Fenster nötig): Bilder der Kameras am Tag, am Abend und in der Nacht und die Rechenzeit je Bild.
+
+func _ready() -> void:
+	var welt: Node3D = load("res://spiel/start.tscn").instantiate()
+	add_child(welt)
+	var s: CharacterBody3D = welt.spieler
+	for i in 20:
+		await get_tree().physics_frame
+	var wahl := OS.get_cmdline_user_args()
+	var ordner := ""
+	if wahl.size() > 1 and wahl[0] == "bilder":
+		ordner = wahl[1]
+		wahl = wahl.slice(2)
+	var gross: Node3D = welt.karte.gross
+	var namen: Array = Array(wahl) if wahl.size() > 0 else gross.haeuser.keys()
+	var gut := 0
+	for n in namen:
+		var h: Dictionary = gross.haeuser[n]
+		if ordner != "":
+			await _bilder(welt, s, n, h, ordner)
+		elif await _gehen(welt, s, n, h):
+			gut += 1
+			print("ok: ", n)
+	if ordner == "":
+		print("Großbautest: %d von %d Gebäuden" % [gut, namen.size()])
+	get_tree().quit(0 if ordner != "" or gut == namen.size() else 1)
+
+
+func _hin(welt: Node3D, s: CharacterBody3D, p: Vector3, boden := true) -> void:
+	welt.karte.laden(p, 100.0)
+	for i in 3:
+		await get_tree().physics_frame
+	s.global_position = Vector3(p.x, welt.karte.boden(p.x, p.z) + 0.1 if boden else p.y + 0.05, p.z)
+	s.velocity = Vector3.ZERO
+	for i in 10:
+		await get_tree().physics_frame
+
+
+func _gehen(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary) -> bool:
+	var gross: Node3D = welt.karte.gross
+	var weg := []
+	for p in h.weg:
+		var q: Vector3 = gross._welt(h, p[0], p[1], p[2])
+		weg.append([q.x, q.y, q.z])
+	await _hin(welt, s, Vector3(weg[0][0], 0, weg[0][2]))
+	var t: Dictionary = gross.da[n].tueren[0]
+	var ok := await _tuer_auf(welt, s, n, t, true)
+	if ok:
+		var i: int = await _laufen(s, weg)
+		var ziel: Array = weg[mini(i, weg.size() - 1)]
+		if i < weg.size() or absf(s.global_position.y - float(ziel[1])) > 0.35:
+			var hier: Vector3 = gross._innen(h, s.global_position)
+			print("Hängt in ", n, " an Punkt ", i, " von ", weg.size(), ": a,b,z = ", hier.snapped(Vector3.ONE * 0.01), " Ziel ", h.weg[mini(i, weg.size() - 1)])
+			ok = false
+	for k in gross.da[n].tueren.size() if ok else 0:
+		t = gross.da[n].tueren[k]
+		if t.offen:
+			gross.tuer_bewegen(t.ort)
+		await _hin(welt, s, t.ort + t.aus * 2.4)
+		ok = ok and await _tuer_auf(welt, s, n, t, true)
+		for halt: Array in [[t.ort - t.aus * 1.6, true], [t.ort + t.aus * 2.4, false]]:
+			if ok:
+				await _laufen(s, [[], [halt[0].x, 0.0, halt[0].z]])
+				if welt.karte.drinnen(s.global_position) != halt[1]:
+					print("Durch Tür ", k, " kommt man nicht ", "hinein" if halt[1] else "hinaus", ": ", n, " bei ", gross._innen(h, s.global_position).snapped(Vector3.ONE * 0.01))
+					ok = false
+	return ok
+
+
+## Läuft gegen die geschlossene Tür, dann öffnen mit E
+func _tuer_auf(welt: Node3D, s: CharacterBody3D, n: String, t: Dictionary, pruefen: bool) -> bool:
+	_taste(KEY_W, true)
+	for i in 110:
+		_drehen(s, Vector2(t.ort.x - t.aus.x, t.ort.z - t.aus.z))
+		await get_tree().physics_frame
+	_taste(KEY_W, false)
+	await get_tree().process_frame
+	if pruefen and (welt.karte.tuer(s.global_position) != "zu" or welt.karte.drinnen(s.global_position)):
+		print("Haustür fehlt oder hält nicht auf: ", n, " a,b,z = ", welt.karte.gross._innen(welt.karte.gross.haeuser[n], s.global_position).snapped(Vector3.ONE * 0.01))
+		return false
+	_taste(KEY_E, true)
+	_taste(KEY_E, false)
+	for i in 5:
+		await get_tree().physics_frame
+	if welt.karte.tuer(s.global_position) != "auf":
+		print("Haustür geht nicht auf: ", n)
+		return false
+	return true
+
+
+func _laufen(s: CharacterBody3D, weg: Array) -> int:
+	_taste(KEY_W, true)
+	var i := 1
+	var takt := 0
+	var alt := s.global_position
+	while i < weg.size():
+		await get_tree().physics_frame
+		if Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z).length() < 0.10:
+			i += 1
+			takt = 0
+			alt = s.global_position
+			continue
+		_drehen(s, Vector2(weg[i][0], weg[i][2]))
+		takt += 1
+		if takt == 60:
+			if alt.distance_to(s.global_position) < 0.1:
+				break
+			takt = 0
+			alt = s.global_position
+	_taste(KEY_W, false)
+	await get_tree().process_frame
+	return i
+
+
+func _bilder(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary, ordner: String) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var gross: Node3D = welt.karte.gross
+	await _hin(welt, s, gross.da[n].tueren[0].ort if gross.da.has(n) else gross._welt(h, 0, -3, 0))
+	s.set_physics_process(false)
+	s.visible = false
+	var k := Camera3D.new()
+	add_child(k)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	for zeit in 3:
+		welt.karte.zeit_setzen(zeit)
+		for b in h.kameras:
+			var von: Vector3 = gross._welt(h, b[1][0], b[1][1], b[1][2])
+			s.global_position = von - Vector3(0, 1.6, 0)
+			k.look_at_from_position(von, gross._welt(h, b[2][0], b[2][1], b[2][2]))
+			k.fov = 2.0 * rad_to_deg(atan(tan(deg_to_rad(b[3]) * 0.5) * 9.0 / 16.0))
+			k.make_current()
+			var ms := 0.0
+			for i in 50:
+				await get_tree().process_frame
+				if i >= 30:
+					ms += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()) / 20.0
+			get_viewport().get_texture().get_image().save_jpg("%s/%s_%s_%d.jpg" % [ordner, n, b[0], zeit], 0.9)
+			print("Bild %s %s Zeit %d: %.1f ms" % [n, b[0], zeit, ms])
+	k.queue_free()
+
+
+func _drehen(s: CharacterBody3D, ziel: Vector2) -> void:
+	s.kopf.rotation.y = atan2(s.global_position.x - ziel.x, s.global_position.z - ziel.y)
+
+
+func _taste(k: Key, an: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	e.pressed = an
+	Input.parse_input_event(e)

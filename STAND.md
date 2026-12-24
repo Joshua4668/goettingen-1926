@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| – | gerade nichts | – |
+| Joshua | Große Gebäude von innen: Aula, Auditorium, Kirchen, Rathaus, Alte Mensa, Theater, Reitstall. Unterbau, noch nicht im Spiel | `joshua/karte-grosse-innenraeume` |
 
 ## Zuletzt passiert
 

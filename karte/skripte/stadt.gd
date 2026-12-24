@@ -36,6 +36,8 @@ var spieler: Node3D
 var plan := {}
 var teile := {}
 var aktiv := {}
+## Große Eingangstüren in der Fassade, die grossbau.gd gegen echte tauscht
+const GROSSTUER := ["tuer", "bogentuer", "portal", "reittor", "torblatt_rund", "torblatt_spitz", "torblatt_eckig"]
 ## Scheiben, Türblätter und Dachaufbauten je Kachel, die innen.gd bei begehbaren Häusern austauscht
 var bauteile := {}
 var wartend := {}
@@ -148,15 +150,19 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 		if typ in ["laterne", "wandlampe", "kandelaber"]:
 			_lampen_merken(k.n, typ, puffer)
 		if WEITE.has(typ):
-			multimesh(w, typ, anzahl, puffer, 0.0, WEITE[typ][0])
+			var nah := multimesh(w, typ, anzahl, puffer, 0.0, WEITE[typ][0])
+			if typ in GROSSTUER:
+				bauteile.get_or_add(k.n, {})[typ] = {"mm": nah.multimesh, "puffer": puffer}
 			multimesh(w, typ + "_fern", anzahl, puffer, WEITE[typ][0], WEITE[typ][1])
 			if typ == "balken":
 				multimesh(w, "balken_saum", anzahl, puffer, 0.0, 75.0)
 		elif typ in GROSSBAU:
-			multimesh(w, typ, anzahl, puffer, 0.0, WEITE_BAU)
+			var gb := multimesh(w, typ, anzahl, puffer, 0.0, WEITE_BAU)
+			if typ in GROSSTUER:
+				bauteile.get_or_add(k.n, {})[typ] = {"mm": gb.multimesh, "puffer": puffer}
 		else:
 			var mi := multimesh(w, typ, anzahl, puffer, 0.0, WEITE_EINFACH.get(typ, WEITE_SONST))
-			if typ in ["scheibe", "schauscheibe", "tuerblatt", "gaube", "zwerch", "schornstein"]:
+			if typ in ["scheibe", "schauscheibe", "tuerblatt", "gaube", "zwerch", "schornstein"] or typ in GROSSTUER:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": mi.multimesh, "puffer": puffer}
 
 
