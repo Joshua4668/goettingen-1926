@@ -10,6 +10,13 @@ Einzelheiten: `README.md`, `LIESMICH.md`, `NOTIZ_*.md`, `UEBERGABE_GRAFIK.md`. E
 - [ ] Nachstellen: lange automatisch durch die Stadt laufen lassen, neu gegen `heute`, mit Tageszeitwechsel und Häuser betreten. Mit `--accurate-breadcrumbs` starten.
       Bisher lief der Spielmodus in Tests nur je rund 20 Sekunden.
 - [ ] Stürzt nur die neue ab: `HIMMEL`, `FLAECHEN` und die Teile in `ZUSATZ` einzeln weglassen. Stürzt auch `heute` ab: Treiber oder Godot prüfen.
+- Stand 24.12.2026, 19:45 Uhr: **nicht nachstellbar, Ursache weiter offen.** Drei Dauertests ohne Absturz und ohne Fehlermeldung:
+      - Stadt, neu, 8 Minuten (rennen, springen, jede Minute anderer Ort und andere Tageszeit): mindestens 68, im Mittel 89 FPS, Bildspeicher 1.649 bis 1.684 MB, wächst nicht an.
+      - Stadt, `heute`, 8 Minuten, gleicher Ablauf: im Mittel 99 FPS, Bildspeicher 1.199 bis 1.227 MB.
+      - Häuser, neu, 5,5 Minuten: 45 Häuser betreten, dabei Fenstergröße, Minimieren und Vollbild umgeschaltet.
+      - Im Windows-Protokoll der letzten 14 Tage steht nur dieser eine Treiberfehler (`nvlddmkm` 153, 17:16:13 Uhr). Treiber 610.91.
+- Wiederholen: `DAUER=480` vor `spielen.cmd` setzen (Sekunden), dazu `HAEUSER=1` für die Häuser und `ZUFALL=<Zahl>` für einen anderen Weg.
+- Noch nicht probiert: `--accurate-breadcrumbs`, Mausbewegung von Hand, Laufen neben offenem Blender mit Last, länger als 8 Minuten am Stück.
 - Dafür die Grafikkarte frei halten: kein zweites Godot, Joshua vorher Bescheid geben, weil Fenster auf- und zugehen.
 
 ## 2. Einbauen (erst, wenn Joshua sagt, dass die Karte fertig ist)
