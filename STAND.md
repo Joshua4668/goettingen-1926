@@ -7,6 +7,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 | Wer | Was | Branch |
 |---|---|---|
 | Joshua | Paintball: Waffe, Zielen, Farbkugeln und Kleckse (erster Entwurf) | `joshua/schiessen-entwurf` |
+| Joshua | Schneller laufen, passende Schritte (`spiel/spieler.gd`) | `joshua/bewegung-tempo` |
 
 ## Zuletzt passiert
 
