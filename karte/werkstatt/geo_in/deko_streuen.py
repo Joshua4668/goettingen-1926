@@ -84,10 +84,10 @@ def szene(F,u,tf):
     a,x0,L,v=ABSCHN[n_]; nr,rest=divmod((float(m[a])-x0)/L,1)
     if rest>.6 or (n_,nr) in BELEGT or tf<8.2 or not baumfrei(F.p(u,0,2.6),3.0) or not fern('szene',m,20): return
     BELEGT.add((n_,nr)); w_=['baecker','kohle','umzug','buch'][int(nr+v)%4]; SZENE['alle']+=1; SZENE[w_]+=1; p=lambda x,y:F.p(u+x,0,y)
-    if w_=='baecker': leg('baeckerkarren',p(-.6,2.35),F.d,F.n,6); leg('klapptafel',p(1.6,2.3),F.d,F.n,-14); leg('brotkorb',p(.55,2.35),F.d,F.n,12); person('arbeiter',p(-1.7,1.75),-F.d*0+F.n*.3+F.d); person('dame',p(-.75,1.45),F.n); kasten_kol(p(-.6,2.35),F.d,F.n,1.3,.9,1.3)
+    if w_=='baecker': leg('baeckerkarren',p(-.6,2.7),F.d,F.n,6); leg('klapptafel',p(1.6,2.45),F.d,F.n,-14); leg('brotkorb',p(.55,2.7),F.d,F.n,12); person('arbeiter',p(-1.7,1.4),-F.d*0+F.n*.3+F.d); person('dame',p(-.75,1.45),F.n); kasten_kol(p(-.6,2.7),F.d,F.n,1.3,.9,1.3)
     if w_=='kohle': leg('pritschenwagen',p(0,2.95),F.d,F.n,2); leg('kohlensaecke',p(-.55,3.05),F.d,F.n,-6,z=.94); leg('kohlensaecke',p(.45,2.85),F.d,F.n,12,z=.94); leg('kohlenhaufen',p(-1.9,.60),F.d,F.n); leg('schaufel',p(-1.35,.08),F.d,F.n); person('arbeiter',p(-1.2,1.25),-F.d-F.n*.4); kasten_kol(p(0,2.95),F.d,F.n,2.9,1.7,1.4)
     if w_=='umzug': leg('leiterwagen',p(.2,2.7),F.d,F.n,-4); leg('truhe',p(.6,2.7),F.d,F.n,4,z=.81); leg('koffer',p(-.4,2.68),F.d,F.n,70,z=.81); leg('truhe',p(-1.6,.42),F.d,F.n,5); leg('buecherstapel',p(-1.7,.42),F.d,F.n,20,z=.56); leg('koffer',p(1.2,.36),F.d,F.n,-8); leg('stuhl',p(-2.5,.55),F.d,F.n,24); person('student',p(-.7,1.3),F.d*.6+F.n); kasten_kol(p(.2,2.7),F.d,F.n,2.6,1.3,1.5)
-    if w_=='buch': leg('bollerwagen',p(.4,2.3),F.d,F.n,10); wagen_kol(p(.4,2.3),F.d,F.n,10); leg('buecherstapel',p(.4,2.3),F.d,F.n,25,z=.36); leg('klapptafel',p(-1.2,2.3),F.d,F.n,12); person('bart',p(.3,1.35),F.n)
+    if w_=='buch': leg('bollerwagen',p(.4,2.6),F.d,F.n,10); wagen_kol(p(.4,2.6),F.d,F.n,10); leg('buecherstapel',p(.4,2.6),F.d,F.n,25,z=.36); leg('klapptafel',p(-1.2,2.45),F.d,F.n,12); person('bart',p(.3,1.35),F.n)
 FASS=[x for x in WFR+WFP if x[1]>2.6 and GRENZE.contains(Point(x[0].p(x[1]/2,0,1)[:2]))]; FASS.sort(key=lambda x:(round(float(x[0].o[0]),2),round(float(x[0].o[1]),2)))
 for F,w,he,ge in FASS:
     if MARKT.buffer(1).contains(Point(F.p(w/2,0,1)[:2])) and False: continue

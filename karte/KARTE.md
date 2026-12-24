@@ -66,10 +66,14 @@ Nachbarhauses ragt hinein (21), zu steil am Hang (19), Geschoss zu niedrig (5) o
   Das Bodennetz wird genau an der Kante geschnitten, an der Kante liegen einzelne Steine von 0,7 bis 1,2 m (Bauteil `stein`), davor eine dunkle Gosse.
 - **Wo:** in der Altstadt überall, wo die Häuser mehr als 7,4 m (`ENG`) auseinander stehen. Engere Gassen bleiben flach, an ihrer Einmündung läuft die Kante sanft aus.
   Der Gehweg reicht 1,75 m (`GEH`) vor die Hauswand. Am Wall und in der Vorstadt gibt es keine Bordsteine.
-- **Plätze:** `bord_plaetze()` nennt je Platz die ganze Fläche und die erhöhte Mitte. Am Markt stehen Rathaus, Gänseliesel und Stände darauf.
+- **Plätze:** Bleiben ringsum 6,4 m (`RING`) Fahrbahn frei, bekommt ein Platz von selbst eine erhöhte Mitte, zurzeit nur der Wilhelmsplatz. Der Markt ist in
+  `bord_plaetze()` von Hand eingetragen, dort stehen Rathaus, Gänseliesel und Stände darauf. Um breite Freitreppen führt der Gehweg herum (`bord_treppen()`).
+  Lücken zwischen Häusern bis 14 m überbrückt die Kante gerade.
 - **Höhen:** `hz_strasse(x, y)` ist die Bodenhöhe samt tiefer Fahrbahn und gilt für alles, was nach dem Boden aufgestellt wird. `hz_gelaende` ist das Gelände ohne Stufe.
   Im Spiel liefert `karte.boden(x, z)` wie immer die richtige Höhe.
 - **Kollision:** An jeder Kante liegt eine unsichtbare Schräge von 26 cm, damit niemand an der Stufe hängen bleibt.
+- **Leistung:** alte und neue Karte im Wechsel gemessen (RTX 4070 Laptop, 1080p, ohne VSync, am Netz): meist 0 bis 3 FPS weniger. Jetzt Tag und Nacht: Markt 97 und 93,
+  Weender Straße 84 und 76 bis 82, Rote Straße 89 und 86, Wilhelmsplatz 96 und 93.
 
 ## Wall, Rand und Umland
 

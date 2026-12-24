@@ -21,14 +21,24 @@ def bord_streifen(st,zu,weg=14.,schritt=1.):
             e=grey_opening(e,size=max(int(weg/schritt),3),mode='nearest'); S_.append(P+n*np.clip(e-GEH+.35,.05,w)[:,None])
         aus+=[g for i in range(len(P)-1) for g in(Polygon([S_[0][i],S_[0][i+1],P[i+1],P[i]]),Polygon([P[i],P[i+1],S_[1][i+1],S_[1][i]])) if g.is_valid and g.area>1e-3]+[LineString(P).buffer(.6)]
     return unary_union(aus)
+def bord_treppen(tief=1.35,hoch=.9):
+    """Grundrisse breiter Freitreppen (Aula, Kirchen): Steinblöcke am Boden, die weiter als tief m vor die Wand reichen. Der Gehweg führt außen herum."""
+    aus=[]
+    for v in INS.values():
+        if not v.get('stein'): continue
+        q=np.array(v['stein']); q=q[np.hypot(q[:,3],q[:,4])>tief]
+        for x,y,z,o in zip(q[:,:3],q[:,3:6],q[:,6:9],q[:,9:12]):
+            E=np.array([o+x*a-y*b+z*c for a in(-.5,.5) for b in(0,1) for c in(-.5,.5)])
+            if E[:,2].min()-float(hz(E[:1,0],E[:1,1])[0])<hoch: aus.append(shapely.MultiPoint(E[:,:2]).convex_hull)
+    print('Freitreppen',len(teile(unary_union(aus))),[(round(g.centroid.x),round(g.centroid.y)) for g in teile(unary_union(aus))]); return unary_union(aus)
 def bord_flaechen(plaetze):
     """Fahrbahn (tiefer), Straßenlinien, die in die Fahrbahn münden"""
     haus=unary_union([f for f in FP if ZONE.intersects(f)]); r=ENG/2
     zu=haus.buffer(r,quad_segs=6).buffer(-r,quad_segs=6).union(haus)   # Hauszeilen ohne Lücken, enge Gassen gelten als bebaut
     st=[(t,l) for t,l in STR if t['highway'] in HALB and t.get('name') not in stadtwall.NAMEN and ZONE.intersects(l)]
     f=unary_union([bord_streifen(st,zu)]+[l.interpolate(e,normalized=True).buffer(4.) for _,l in st for e in(0,1)]+[p for p,_ in plaetze])
-    f=f.intersection(ZONE).difference(zu.buffer(GEH,quad_segs=6))
-    f=f.buffer(-1.9,quad_segs=6).buffer(4.4,quad_segs=6).buffer(-2.5,quad_segs=6).difference(zu.buffer(GEH-.05,quad_segs=6))   # schmale Zipfel weg, Ecken rund
+    tr=bord_treppen().buffer(.55,quad_segs=6); f=f.intersection(ZONE).difference(zu.buffer(GEH,quad_segs=6)).difference(tr)
+    f=f.buffer(-1.9,quad_segs=6).buffer(4.4,quad_segs=6).buffer(-2.5,quad_segs=6).difference(zu.buffer(GEH-.05,quad_segs=6)).difference(tr.buffer(-.05))   # schmale Zipfel weg, Ecken rund
     f=f.difference(unary_union([i for _,i in plaetze])).simplify(.04); hb=STRtree(FP)
     leer=lambda i:i.area<=25 or(i.area<400 and not any(FP[j].intersects(i) for j in hb.query(i)))   # Löcher ohne Haus zu, sonst stünde mitten auf der Kreuzung eine Insel
     ml=unary_union([i for _,i in plaetze]); f=unary_union([Polygon(q.exterior,[i for i in q.interiors if not leer(Polygon(i)) or Polygon(i).intersects(ml)]) for q in teile(f) if q.area>90])
