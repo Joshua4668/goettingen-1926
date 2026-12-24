@@ -20,6 +20,8 @@ def stoff(n):
         if d.get('kraft', 1) != 1: y = N.new('ShaderNodeMix'); y.data_type = 'RGBA'; y.blend_type = 'MULTIPLY'; y.inputs[0].default_value = 1; y.clamp_result = False; y.inputs[7].default_value = (*[d['kraft']] * 3, 1); L.new(farbe, y.inputs[6]); farbe = y.outputs[2]
     if d.get('art') in ('fenster', 'lampe', 'strahl'): e = N.new('ShaderNodeEmission'); L.new(farbe, e.inputs[0]); e.name = 'Leucht'; L.new(e.outputs[0], aus.inputs[0])
     else: e = N.new('ShaderNodeBsdfPrincipled'); L.new(farbe, e.inputs['Base Color']); e.inputs['Roughness'].default_value = 1 - .75 * d.get('glanz', .1); e.inputs['Specular IOR Level'].default_value = .3; L.new(e.outputs[0], aus.inputs[0])
+    if art == 'bild' and d.get('art') is None:   # Rückseiten knallrosa: im Spiel wären sie unsichtbar
+        g = N.new('ShaderNodeNewGeometry'); r = N.new('ShaderNodeEmission'); r.inputs[0].default_value = (1, 0, .6, 1); r.inputs[1].default_value = 1; x = N.new('ShaderNodeMixShader'); L.new(g.outputs['Backfacing'], x.inputs[0]); L.new(e.outputs[0], x.inputs[1]); L.new(r.outputs[0], x.inputs[2]); L.new(x.outputs[0], aus.inputs[0])
     return m
 MAT = {}
 def netz(gname, teile):
@@ -71,7 +73,7 @@ if art == 'bild':
     print(f'Bilder in {TMP}, {time.time() - t0:.1f} s'); sys.exit()
 
 # ---------- Lichtbilder
-fein = art == 'fertig'; cy.samples = int(os.environ.get('PROBEN', 384 if fein else 48)); cy.max_bounces = 8; cy.diffuse_bounces = 6; cy.use_denoising = False; cy.sample_clamp_indirect = 6; sz.render.bake.margin = 6; sz.render.bake.use_pass_color = False
+fein = art == 'fertig'; cy.samples = int(os.environ.get('PROBEN', 160 if fein else 48)); cy.max_bounces = 8; cy.diffuse_bounces = 6; cy.use_denoising = False; cy.sample_clamp_indirect = 6; sz.render.bake.margin = 6; sz.render.bake.use_pass_color = False
 for g in H.gruppen:
     if g.name not in OBJ: continue
     o, D = OBJ[g.name]; px = g.px if fein else g.px // 2; me = o.data; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; me.uv_layers.active = me.uv_layers['Licht']; t1 = time.time()

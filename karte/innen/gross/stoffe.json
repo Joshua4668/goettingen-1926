@@ -19,7 +19,7 @@
 "tapete": {"bild": "karte/innen/gross/bilder/tapete.webp", "meter": 1.1, "glanz": 0.05},
 "streifen": {"bild": "karte/innen/gross/bilder/streifen.webp", "meter": 1.1, "glanz": 0.05},
 "gemaelde": {"bild": "karte/innen/gross/bilder/gemaelde.webp", "meter": 0, "glanz": 0.15, "unruhe": 0},
-"scheibe": {"art": "fenster", "meter": 0, "hell": 1.5, "tag": 5.0},
+"scheibe": {"art": "fenster", "meter": 0, "hell": 1.5, "tag": 9.0},
 "lampe": {"art": "lampe", "meter": 0},
 "strahl": {"art": "strahl", "meter": 0, "staerke": 0.1}
 }

@@ -96,7 +96,7 @@ class Halle:
                 w.append([ort(u, z), ort(u2, zz), ort(u2, zz, ti), ort(u, z, ti)])
             P = np.array(w).reshape(-1, 3); s.netz(o.get('laibstoff', stoff), P, [[4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3][::-1] for i in range(len(w))], fa)
             if 'glas' in o:
-                b, h = o['b'], o['h']; s.vieleck(o['glas'], [r], lambda u, z: ort(u, z, ti - .02), o.get('glasfarbe', (1, 1, 1)), lambda u, z: ((u - o['u']) / b + .5, (z - o['z']) / h) if s.stoffe[o['glas']].get('meter', 1) == 0 else (u, z), dichte=.2)
+                b, h = o['b'], o['h']; s.vieleck(o['glas'], [r], lambda u, z: ort(u, z, ti - .02), o.get('glasfarbe', (1, 1, 1)), lambda u, z: ((u - o['u']) / b + .5, (z - o['z']) / h) if s.stoffe[o['glas']].get('meter', 1) == 0 else (u, z), dichte=.2, wenden=True)
         if kol:
             tu = sorted((o['u'] - o['b'] / 2, o['u'] + o['b'] / 2, min(z1, o['z'] + o['h'] * (1 if o.get('art', 'eckig') == 'eckig' else .92))) for o in oeff if o.get('tuer')); x = 0
             for a, e, zo in tu + [(L, L, z0)]:
@@ -109,7 +109,7 @@ class Halle:
         tief = sorted((r for r in lo if min(z for _, z in r) <= z0 + .02), key=lambda r: min(u for u, _ in r)); rest = [r[::-1] for r in lo if r not in tief]; unten = [aus[0]]
         for r in tief:
             r = [(u, max(z, z0)) for u, z in r]; unten += [r[0]] + r[:1:-1] + [r[1]]   # links hoch, über den Bogen, rechts hinunter
-        s.vieleck(stoff, [unten + aus[1:]] + rest, ort, farbe)
+        s.vieleck(stoff, [unten + aus[1:]] + rest, ort, farbe, wenden=True)
 
     def kasten_kol(s, p, q, z0, z1):
         """Kollision: senkrechte Fläche"""
@@ -177,7 +177,7 @@ class Halle:
             L = np.linalg.norm(W[(i + 1) % n] - W[i]); j = (i + 1) % n
             for k in range(m): q = (k + 1) % m; F.append([i * m + k, j * m + k, j * m + q, i * m + q][::-1]); U.append([(x, ab[k]), (x + L, ab[k]), (x + L, ab[k + 1]), (x, ab[k + 1])][::-1])
             x += L
-        if not zu: F += [list(range(m)), [(n - 1) * m + k for k in range(m)][::-1]]; U += [[(0, 0)] * m] * 2
+        if not zu: F += [list(range(m))[::-1], [(n - 1) * m + k for k in range(m)]]; U += [[(0, 0)] * m] * 2
         s.netz(stoff, P, F, farbe, U, dichte=dichte)
 
     def gewoelbe(s, a0, b0, a1, b1, z0, stich, art='kreuz', stoff='putz', farbe=KALK, n=14, rippe=None):
