@@ -6,7 +6,7 @@ const PUFFER := 70.0
 ## Sichtweite je Bauteil in Metern: [nah bis, fern bis]; ohne Fernstufe ist der zweite Wert 0
 const WEITE := {
 	"balken": [65.0, 400.0], "stein": [90.0, 400.0], "fenster": [90.0, 400.0],
-	"fensterstein": [90.0, 400.0], "tuer": [100.0, 300.0], "auslage": [90.0, 300.0],
+	"fensterstein": [90.0, 400.0], "fensterrahmen": [90.0, 400.0], "steinrahmen": [90.0, 400.0], "auslagerahmen": [90.0, 300.0], "tuer": [100.0, 300.0], "auslage": [90.0, 300.0],
 	"baum": [80.0, 420.0], "schnitz": [90.0, 300.0],
 	"linde": [80.0, 420.0], "obstbaum": [70.0, 380.0], "hecke": [55.0, 300.0], "beet": [45.0, 170.0],
 	"staketen": [55.0, 240.0], "staketen_weiss": [55.0, 240.0], "staketen_gruen": [55.0, 240.0],
@@ -24,18 +24,20 @@ const WEITE_EINFACH := {
 	"strauch": 230.0, "strauch2": 230.0, "flieder": 230.0, "laube": 280.0, "laube2": 280.0,
 	"gelaender": 220.0, "holzgelaender": 180.0, "schranke": 200.0, "steinhaufen": 150.0, "sandhaufen": 170.0,
 	"sperrschild": 150.0, "grab_stele": 130.0, "grab_kreuz": 130.0, "grab_saeule": 170.0,
-	"waeschepfahl": 130.0, "huehnerstall": 150.0
+	"waeschepfahl": 130.0, "huehnerstall": 150.0, "scheibe": 400.0, "schauscheibe": 300.0, "tuerrahmen": 300.0, "tuerblatt": 300.0
 }
 const WEITE_SONST := 95.0
 const WEITE_BAU := 380.0
 const GROSSBAU := ["bismarckhaus", "baum_weit", "denkmal", "denkmal2", "hirte", "gotik", "rundfenster", "reittor", "bogentuer", "hoftor", "saeule_kor", "koenigswappen", "figur_steht", "figur_fluegel", "figur_sitzt", "figur_nische", "statue_baldachin", "palmette", "obelisk", "zackengiebel", "kandelaber"]
 ## Kleinkram ohne Schatten; alles andere wirft Schatten, solange es in der Nähe ist
-const OHNE_SCHATTEN := ["linde_fern", "obstbaum_fern", "hecke_fern", "beet", "beet_fern", "staketen_fern", "staketen_weiss_fern", "staketen_gruen_fern", "bretterzaun_fern", "eisenzaun_fern", "baum_weit", "grab_platte", "steinhaufen", "fenster", "stein_fern", "balken_fern", "balken_saum", "fensterstein", "fenster_fern", "fensterstein_fern", "tuer_fern", "auslage_fern", "schnitz", "schnitz_fern", "rosette", "putzloch", "rauch", "dampf", "wirbel", "vogel", "laubhaufen", "huepfkaesten", "draht", "first", "kellerfenster", "blumen", "tafel", "aushang", "auslage", "tuer"]
+const OHNE_SCHATTEN := ["linde_fern", "obstbaum_fern", "hecke_fern", "beet", "beet_fern", "staketen_fern", "staketen_weiss_fern", "staketen_gruen_fern", "bretterzaun_fern", "eisenzaun_fern", "baum_weit", "grab_platte", "steinhaufen", "fenster", "fensterrahmen", "fensterrahmen_fern", "steinrahmen", "steinrahmen_fern", "auslagerahmen", "auslagerahmen_fern", "scheibe", "schauscheibe", "stein_fern", "balken_fern", "balken_saum", "fensterstein", "fenster_fern", "fensterstein_fern", "tuer_fern", "auslage_fern", "schnitz", "schnitz_fern", "rosette", "putzloch", "rauch", "dampf", "wirbel", "vogel", "laubhaufen", "huepfkaesten", "draht", "first", "kellerfenster", "blumen", "tafel", "aushang", "auslage", "tuer"]
 
 var spieler: Node3D
 var plan := {}
 var teile := {}
 var aktiv := {}
+## Scheiben, Türblätter und Dachaufbauten je Kachel, die innen.gd bei begehbaren Häusern austauscht
+var bauteile := {}
 var wartend := {}
 var takt := 0.0
 var lampen := {}
@@ -45,12 +47,13 @@ var licht_an := false
 
 func _ready() -> void:
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://karte/stadt/stadt.json"))
-	_module_laden()
+	_module_laden("res://karte/stadt/module.glb")
+	_module_laden("res://karte/innen/module.glb")
 	_rand_bauen()
 
 
-func _module_laden() -> void:
-	var szene := (load("res://karte/stadt/module.glb") as PackedScene).instantiate()
+func _module_laden(datei: String) -> void:
+	var szene := (load(datei) as PackedScene).instantiate()
 	for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
 		var n := String(mi.name)
 		var schnitt := n.rfind("_")
@@ -120,6 +123,7 @@ func _pruefen() -> void:
 			if d > RADIUS + PUFFER:
 				aktiv[k.n].queue_free()
 				aktiv.erase(k.n)
+				bauteile.erase(k.n)
 				lampen.erase(k.n)
 		elif d < RADIUS and not wartend.has(k.n):
 			neu.append([d, k])
@@ -144,19 +148,21 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 		if typ in ["laterne", "wandlampe", "kandelaber"]:
 			_lampen_merken(k.n, typ, puffer)
 		if WEITE.has(typ):
-			_multimesh(w, typ, anzahl, puffer, 0.0, WEITE[typ][0])
-			_multimesh(w, typ + "_fern", anzahl, puffer, WEITE[typ][0], WEITE[typ][1])
+			multimesh(w, typ, anzahl, puffer, 0.0, WEITE[typ][0])
+			multimesh(w, typ + "_fern", anzahl, puffer, WEITE[typ][0], WEITE[typ][1])
 			if typ == "balken":
-				_multimesh(w, "balken_saum", anzahl, puffer, 0.0, 75.0)
+				multimesh(w, "balken_saum", anzahl, puffer, 0.0, 75.0)
 		elif typ in GROSSBAU:
-			_multimesh(w, typ, anzahl, puffer, 0.0, WEITE_BAU)
+			multimesh(w, typ, anzahl, puffer, 0.0, WEITE_BAU)
 		else:
-			_multimesh(w, typ, anzahl, puffer, 0.0, WEITE_EINFACH.get(typ, WEITE_SONST))
+			var mi := multimesh(w, typ, anzahl, puffer, 0.0, WEITE_EINFACH.get(typ, WEITE_SONST))
+			if typ in ["scheibe", "schauscheibe", "tuerblatt", "gaube", "zwerch", "schornstein"]:
+				bauteile.get_or_add(k.n, {})[typ] = {"mm": mi.multimesh, "puffer": puffer}
 
 
-func _multimesh(
+func multimesh(
 	w: Node, typ: String, anzahl: int, puffer: PackedFloat32Array, von: float, bis: float
-) -> void:
+) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -174,6 +180,7 @@ func _multimesh(
 	if typ in OHNE_SCHATTEN:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.add_child(mi)
+	return mi
 
 
 ## Nächste benannte Straße zur Position, leer wenn keine in der Nähe ist.

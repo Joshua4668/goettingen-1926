@@ -13,6 +13,9 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 | `karte.orte()` | Namen der 53 bekannten Orte |
 | `karte.platz_vor("Aula")` | Punkt auf der Straße davor |
 | `karte.fassade("Aula")` | Punkt an der Hauswand |
+| `karte.drinnen(punkt)` | Steht der Punkt in einem begehbaren Haus? |
+| `karte.tuer(punkt)` | Haustür in Reichweite: `"auf"`, `"zu"` oder leer |
+| `karte.tuer_bewegen(punkt)` | Öffnet oder schließt diese Haustür |
 | `karte.zeit_setzen(0..2)` | Vormittag, Abendsonne, Nacht |
 | `karte.zeit_name()`, `karte.ist_nacht()` | aktuelle Tageszeit |
 | Signal `karte.zeit_gewechselt(name, nacht)` | bei jedem Wechsel |
@@ -23,12 +26,37 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 - `stadt/kacheln`: 229 Kacheln zu 80 m. `.glb` enthält Wände, Dächer, Boden und Kollision, `.bin` die Lage der Bauteile.
 - `stadt/module.glb`: Bauteile, `stadt/markt.glb`: Rathaus, Brunnen, Marktstände
 - `stadt/stadt.json`: Kachelliste, Straßen, Grenze. `stadt/wege.json`: Gehwege. `stadt/orte.json`: bekannte Orte
+- `innen/`: begehbare Häuser, je Haus eine `.glb` (Räume, Treppen, Kollision) und eine `.bin` (Lage der Möbel), dazu `haeuser.json`. `module.glb`: Möbel, Türen, Fensterrahmen
 - `umland/`: die Stadt hinter der Grenze, nur zum Ansehen und ohne Kollision. `nah.glb` ist die einfache Fassung jeder Kachel und zu sehen,
   solange die echte nicht geladen ist, `fern.glb` reicht bis zum Horizont. Dazu Bäume in `baum.glb` und `baeume.json`
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
   nur ansehen, was sich ändern würde: `bash karte/werkstatt/bauen.sh alles probe`. Braucht Python 3.13, den Rest holt das Skript selbst.
   Nur einen Ausschnitt bauen (zum Testen, landet nicht in `stadt`): `AUSSCHNITT=x0,y0,x1,y1` vor `python bauen.py` in `geo_in`, y zählt nach Norden
+
+## Begehbare Häuser
+
+131 Häuser im Umkreis von 200 m um das Gänseliesel. Die Liste steht in `werkstatt/geo_in/begehbar.json`, danach die Kacheln neu bauen. Hat ein
+Gebäude mehrere Teile, hängt die Nummer des Teils am Namen. Weitere 51 Häuser mit einfachem Grundriss gehen nicht sauber auf und bleiben zu: Teil des
+Nachbarhauses ragt hinein (21), zu steil am Hang (19), Geschoss zu niedrig (5) oder zu hoch (2), kein Platz für Flur und Treppe (2), Haustür nicht frei (2).
+
+- **Werkstatt:** `innen.py` sucht je Haus einen Grundriss: entweder Flur mit Treppe hinter der Haustür oder vorn Laden und Stuben über die ganze Breite,
+  dahinter Treppe und Zimmer. Danach schneidet es Haustüren und Fenster in Wand und Kollision, stellt Möbel auf und rechnet einen Laufweg durch alle Räume aus.
+  Passt etwas nicht, versucht es bis zu drei andere Grundrisse. Hilft das nicht, bleibt das Haus zu und im Protokoll steht „UNGEEIGNET“ mit dem Grund.
+  Fenster, hinter denen eine Innenwand liegt, bleiben gemalt.
+- **Möbel:** wenige und schlichte, viel freier Boden (`gen/innenmod.py`): Bett (zwei nebeneinander sind ein Doppelbett), Schrank, Kommode, Tisch, Stuhl, Sofa, Herd,
+  Wanduhr, drei Bilder, Lampe und Vorhang. Tapete, Stoff- und Holzfarbe und die Anordnung wechseln je Haus.
+- **Spiel:** `skripte/innen.gd` lädt ein Haus ab 30 m Abstand unsichtbar, einen Raum je Bild. Gezeichnet wird nur, was man sehen kann: von der Straße Räume, in die
+  man durch ein Fenster schaut, das näher als 18 m ist, im Haus das eigene Stockwerk und die Treppe. Genau dort beginnt die gemalte Scheibe klar zu werden
+  (`KLAR` in `innen.gd` und `gemalt_ab` in `shader/scheibe.gdshader` müssen gleich sein), deshalb springt nichts ins Bild. Schaufenster gehen genauso.
+  Gauben und Schornsteine schneidet das Spiel erst unter dem Dach ab, wenn man das Haus betritt. Zimmerlampen leuchten nur auf Render-Ebene 2, sonst schienen
+  sie durch die Wand auf die Straße. Möbel werfen keine Schatten.
+- **Prüfung:** `tests/innen.gd` geht in jedem Haus durch jede Haustür, alle Räume und alle Treppen, läuft auch bei `pruefen.sh lauf` mit (dort in sechs Teilen
+  nebeneinander). Ein einzelnes Haus: `Godot --headless --fixed-fps 60 --path . res://tests/innen.tscn -- DENILD5500003DjQn10`.
+  Neue Ausgangswerte von `werkzeuge/fassaden.sh` in der Innenstadt: Löcher 176, Lücken 4, Schilder 26, schwebend 7, steckend 5. An zehn
+  nachgesehenen neuen Meldungen fehlt keine Wand: Die Prüfung stört sich an Rahmen und Blicken durch die klaren Fenster begehbarer Häuser.
+- **Leistung:** die Innenräume kosten auf der Straße 0 bis 3 FPS (RTX 4070 Laptop, 1080p, ohne VSync). Tag und Nacht: Markt 107 und 99, Weender Straße 98 und 93,
+  Rote Straße 91 und 85, Nikolaistraße 89. Drinnen: Laden 104, Stube 97, unterm Dach 103. Vergleichen: `tests/rundgang.gd` mit `fps`, `"innen": false` blendet die Räume aus.
 
 ## Wall, Rand und Umland
 

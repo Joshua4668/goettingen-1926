@@ -260,14 +260,17 @@ for n_ in('Auditorium','Deutsches Theater','Accouchierhaus'):
 spez((258.28,118.28),(.402,-.916),aula); spez((17.23,579.67),(-.974,-.227),auditorium); spez((416.71,386.64),(.383,-.924),theater)
 an=name['Accouchierhaus'].centroid; spez((an.x-11,an.y),(-1,0),accou_west); spez((an.x,an.y-15.5),(0,-1),accou_sued); rn=np.array(REIT.exterior.coords); ro_=np.array([.974,.227]); spez(np.array([.4,402.1])+ro_*8.7,ro_,reitstall); so_=np.array([math.cos(SR),math.sin(SR)]); spez(sy(16.2,0),so_,syn_ost)
 soll_zuordnen()
-KANTEN=collections.defaultdict(collections.Counter)
+exec(open('innen.py').read()); KANTEN=collections.defaultdict(collections.Counter)
 for T in TEILE:
     for w in T['roof']:
         for p,q in zip(w[0],np.roll(w[0],-1,0)): KANTEN[T['id']][tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))]+=1
 for i,T in enumerate(TEILE):
     if not im_ausschnitt(*T['fp'].centroid.coords[0]): continue
+    if T['nr'] in BEGEHBAR: OFFEN,SPAET=[],[]
     for w in waende_von(T): wand(T,w,T['st'])
+    offen_,OFFEN,SPAET=(OFFEN,SPAET),None,None
     for w in T['roof']: dach(T,w,T['st'])
+    if offen_[0]: haus_innen(T,*offen_)
 johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_rest()
 for T in TEILE:
     if 'gang' in T:
@@ -321,7 +324,8 @@ for p in LAT:
 # ---------- Straßenleben
 exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read())
 # ---------- Schreiben
-exec(open('verzug.py').read())
+exec(open('verzug.py').read()); innen_schreiben()
+if os.environ.get('NUR_INNEN'): sys.exit()   # nur zum Testen: Häuser von innen, ohne Kacheln
 C4=np.array([[1,0,0],[0,0,1],[0,-1,0]]); kl=[]; nt=0; NTM=collections.Counter(); ni=collections.Counter()
 for k in sorted(set(S)|set(INS)):
     if not im_ausschnitt((k[0]+.5)*K,(k[1]+.5)*K,0): continue

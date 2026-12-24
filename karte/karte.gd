@@ -9,6 +9,7 @@ const START := Vector3(80.0, 0.6, 10.0)
 const BRUNNEN := Vector3(63.54, 0.0, 7.2)
 
 var stadt: Node3D
+var innen: Node3D
 var _orte := {}
 
 
@@ -18,6 +19,10 @@ func _ready() -> void:
 	stadt.set_script(load("res://karte/skripte/stadt.gd"))
 	add_child(stadt)
 	stadt.sofort(START, 130.0)
+	innen = Node3D.new()
+	innen.set_script(load("res://karte/skripte/innen.gd"))
+	innen.stadt = stadt
+	add_child(innen)
 	var umland := Node3D.new()
 	umland.set_script(load("res://karte/skripte/umland.gd"))
 	umland.stadt = stadt
@@ -38,6 +43,7 @@ func folgen(figur: Node3D) -> void:
 ## Lädt die Umgebung eines Ortes sofort, vor einem Sprung dorthin aufrufen.
 func laden(p: Vector3, umkreis := 130.0) -> void:
 	stadt.sofort(p, umkreis)
+	innen.sofort(p)
 
 
 ## Bodenhöhe, nur wo schon geladen ist.
@@ -65,6 +71,22 @@ func platz_vor(ort: String) -> Vector3:
 func fassade(ort: String) -> Vector3:
 	var o: Array = _orte[ort].fassade
 	return Vector3(o[0], 0.0, o[1])
+
+
+## Steht dieser Punkt in einem begehbaren Haus?
+func drinnen(p: Vector3) -> bool:
+	return innen.drinnen(p)
+
+
+## Haustür in Reichweite: "auf" oder "zu", leer wenn keine da ist.
+func tuer(p: Vector3) -> String:
+	var t: Dictionary = innen.tuer_bei(p)
+	return "" if t.is_empty() else "auf" if t.offen else "zu"
+
+
+## Öffnet oder schließt die nächste Haustür in Reichweite.
+func tuer_bewegen(p: Vector3) -> void:
+	innen.tuer_bewegen(p)
 
 
 func ist_nacht() -> bool:
@@ -181,4 +203,5 @@ func zeit_setzen(i: int) -> void:
 	RenderingServer.global_shader_parameter_set("abend", z.abend)
 	if stadt:
 		stadt.laternen_an(z.abend > 0.2)
+		innen.abend_setzen(z.abend)
 	zeit_gewechselt.emit(z.name, ist_nacht())
