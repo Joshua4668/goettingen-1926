@@ -73,7 +73,7 @@ if art == 'bild':
     print(f'Bilder in {TMP}, {time.time() - t0:.1f} s'); sys.exit()
 
 # ---------- Lichtbilder
-fein = art == 'fertig'; cy.samples = int(os.environ.get('PROBEN', 160 if fein else 48)); cy.max_bounces = 8; cy.diffuse_bounces = 6; cy.use_denoising = False; cy.sample_clamp_indirect = 6; sz.render.bake.margin = 6; sz.render.bake.use_pass_color = False
+fein = art == 'fertig'; cy.samples = int(os.environ.get('PROBEN', 512 if fein else 96)); cy.max_bounces = 8; cy.diffuse_bounces = 6; cy.use_denoising = False; cy.sample_clamp_indirect = 6; sz.render.bake.margin = 6; sz.render.bake.use_pass_color = False
 for g in H.gruppen:
     if g.name not in OBJ: continue
     o, D = OBJ[g.name]; px = g.px if fein else g.px // 2; me = o.data; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; me.uv_layers.active = me.uv_layers['Licht']; t1 = time.time()

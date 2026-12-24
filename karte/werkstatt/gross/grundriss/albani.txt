@@ -26,6 +26,8 @@ St. Albani: Teile (Umriss in Metern, a rechts, b hinein), z über dem Nullpunkt;
 03CTk_15  1 m², Wand -0.6 bis 11.7, Dach bis 11.7: (24.6,-0.0) (25.4,0.0) (25.5,0.4) (26.3,-0.4) (25.6,-1.0)
 003CTk_5  1 m², Wand -0.6 bis 11.3, Dach bis 11.3: (30.3,2.9) (31.1,2.9) (31.1,1.8) (30.3,1.8)
 
+Gelände unter dem Haus (höchster Punkt je Streifen, der Innenboden muss darüber liegen): b -2 bis 2: 1.60, b 2 bis 6: 2.12, b 6 bis 10: 2.16, b 10 bis 14: 2.12, b 14 bis 18: 1.28
+
 Fenster und Türen außen (Bauteil, z unten, Maßstab Breite x Höhe: Stellen a,b)
 gotik z 2.4 (1.65 x 7.26): (0.0,0.0)
 gotik z 2.7 (1.63 x 7.01): (7.0,0.0)

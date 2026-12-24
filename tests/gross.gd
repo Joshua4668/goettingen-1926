@@ -14,6 +14,10 @@ func _ready() -> void:
 	if wahl.size() > 1 and wahl[0] == "bilder":
 		ordner = wahl[1]
 		wahl = wahl.slice(2)
+	if wahl.size() > 1 and wahl[0] == "aussen":
+		await _aussen(welt, s, wahl[1], wahl.slice(2))
+		get_tree().quit()
+		return
 	var gross: Node3D = welt.karte.gross
 	var namen: Array = Array(wahl) if wahl.size() > 0 else gross.haeuser.keys()
 	var gut := 0
@@ -65,7 +69,7 @@ func _gehen(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary) -> bool:
 			if ok:
 				await _laufen(s, [[], [halt[0].x, 0.0, halt[0].z]])
 				if welt.karte.drinnen(s.global_position) != halt[1]:
-					print("Durch Tür ", k, " kommt man nicht ", "hinein" if halt[1] else "hinaus", ": ", n, " bei ", gross._innen(h, s.global_position).snapped(Vector3.ONE * 0.01))
+					print("Durch Tür ", k, " kommt man nicht ", "hinein" if halt[1] else "hinaus", ": ", n, " bei ", gross._innen(h, s.global_position).snapped(Vector3.ONE * 0.01), " offen ", t.offen, " gesperrt ", not t.sperre.disabled, " trifft ", s.get_slide_collision(0).get_collider() if s.get_slide_collision_count() > 0 else null)
 					ok = false
 	return ok
 
@@ -113,6 +117,29 @@ func _laufen(s: CharacterBody3D, weg: Array) -> int:
 	_taste(KEY_W, false)
 	await get_tree().process_frame
 	return i
+
+
+## Jede Haustür von draußen, auch bei Gebäuden ohne fertiges Innere: "aussen <ordner> [namen]"
+func _aussen(welt: Node3D, s: CharacterBody3D, ordner: String, wahl: PackedStringArray) -> void:
+	var orte: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://karte/innen/gross/orte.json"))
+	var k := Camera3D.new()
+	add_child(k)
+	s.visible = false
+	get_viewport().mesh_lod_threshold = 0.0
+	for n: String in orte:
+		if wahl.size() > 0 and not n in wahl:
+			continue
+		var o: Dictionary = orte[n]
+		var rechts := Vector3(o.e1[0], 0, o.e1[1])
+		var hinaus := rechts.cross(Vector3.UP)
+		var tuer: Vector3 = Vector3(o.o[0], o.o[1], o.o[2]) + rechts * o.tueren[0].a
+		await _hin(welt, s, tuer + hinaus * 6.0)
+		k.look_at_from_position(tuer + hinaus * 9.0 + rechts * 2.5 + Vector3.UP * 2.2, tuer + Vector3.UP * (o.tueren[0].z + 1.4))
+		k.make_current()
+		for i in 40:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_jpg("%s/aussen_%s.jpg" % [ordner, n], 0.9)
+		print("Bild aussen ", n)
 
 
 func _bilder(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary, ordner: String) -> void:

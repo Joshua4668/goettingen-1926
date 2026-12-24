@@ -1,3 +1,5 @@
 Altes Rathaus: Teile (Umriss in Metern, a rechts, b hinein), z über dem Nullpunkt; Nullpunkt liegt auf 0.05 m
 
+Gelände unter dem Haus (höchster Punkt je Streifen, der Innenboden muss darüber liegen): b -1 bis -0: 0.00, b 1 bis 1: 0.00
+
 Fenster und Türen außen (Bauteil, z unten, Maßstab Breite x Höhe: Stellen a,b)

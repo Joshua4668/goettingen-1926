@@ -10,14 +10,18 @@ const TUERWEITE := 2.6
 const OFFEN := deg_to_rad(96.0)
 ## Von außen sieht man durch eine offene Tür so weit hinein
 const EINBLICK := 30.0
+## Bogenansatz der gemalten Türen im Bauteil: darunter tauscht das Spiel gegen echte Flügel, das Bogenfeld darüber bleibt
+const BOGEN := {"bogentuer": 2.42, "reittor": 3.9, "torblatt_spitz": 0.5, "torblatt_rund": 0.56}
 
 var stadt: Node3D
 var umland: Node3D
+var markt: Node3D
 var haeuser := {}
 var da := {}
 var wartend := {}
 var takt := 0.0
 var _stoffe := {}
+var _rahmennetze := {}
 
 
 func _ready() -> void:
@@ -72,6 +76,7 @@ func _dateien(n: String) -> Array:
 
 ## Lädt die Gebäude rund um diesen Punkt sofort.
 func sofort(p: Vector3) -> void:
+	takt = 1.0   # erst nach dem Sprung der Figur wieder nach Entfernung aufräumen
 	for n in haeuser:
 		if not da.has(n) and _abstand(haeuser[n], p) < LADEN:
 			wartend.erase(n)
@@ -135,7 +140,7 @@ func _einbauen(n: String) -> void:
 	var w: Node3D = (load(PFAD + n + ".glb") as PackedScene).instantiate()
 	w.transform = h.lage
 	add_child(w)
-	var haus := {"wurzel": w, "gruppen": {}, "tueren": [], "versteckt": [], "bilder": []}
+	var haus := {"wurzel": w, "gruppen": {}, "tueren": [], "versteckt": [], "rahmen": [], "tuerstoffe": [], "von_innen": false}
 	da[n] = haus
 	for g in h.gruppen:
 		haus.gruppen[g.name] = []
@@ -162,6 +167,7 @@ func _einbauen(n: String) -> void:
 	for i in h.tueren.size():
 		_tuer(h, haus, w, i)
 	_tuer_draussen(n)
+	_fremde_tuer(n, false)
 
 
 func _tuer(h: Dictionary, haus: Dictionary, w: Node3D, i: int) -> void:
@@ -178,6 +184,10 @@ func _tuer(h: Dictionary, haus: Dictionary, w: Node3D, i: int) -> void:
 			var bild: String = _stoffdaten("").get(name_, {}).get("bild", "")
 			if bild != "":
 				m.albedo_texture = load("res://" + bild)
+			var innen := stoff(name_, "")
+			innen.set_shader_parameter("tag", _fest(Color(0.27, 0.26, 0.24)))
+			innen.set_shader_parameter("lampen", _fest(Color(0.24, 0.20, 0.155)))
+			haus.tuerstoffe.append([blatt, f, m, innen])
 			blatt.set_surface_override_material(f, m)
 		fluegel.append(blatt)
 	var koerper := StaticBody3D.new()
@@ -193,6 +203,13 @@ func _tuer(h: Dictionary, haus: Dictionary, w: Node3D, i: int) -> void:
 	})
 
 
+## Einfarbiges Lichtbild für die Türflügel, sie bewegen sich und haben kein eigenes
+func _fest(c: Color) -> Texture2D:
+	var b := Image.create(1, 1, false, Image.FORMAT_RGB8)
+	b.fill(c)
+	return ImageTexture.create_from_image(b)
+
+
 ## Die gemalten Türen in der Fassade verschwinden, solange die echten da sind
 func _tuer_draussen(n: String) -> void:
 	for t in haeuser[n].ort.tueren:
@@ -204,13 +221,56 @@ func _tuer_draussen(n: String) -> void:
 			for i in puffer.size() / 16:
 				var o := Vector3(puffer[i * 16 + 3], puffer[i * 16 + 7], puffer[i * 16 + 11])
 				if o.distance_to(Vector3(v[2][0], v[2][1], v[2][2])) < 0.3:
-					var p := puffer.slice(i * 16, i * 16 + 12)
+					var p := puffer.slice(i * 16, i * 16 + 16)
 					var lage := Transform3D(Vector3(p[0], p[4], p[8]), Vector3(p[1], p[5], p[9]), Vector3(p[2], p[6], p[10]), o)
 					kachel[v[1]].mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), o))
 					da[n].versteckt.append([kachel[v[1]].mm, i, lage])
+					_rahmen(n, v[1], kachel[v[1]].mm, p)
+
+
+## Rahmen und Bogenfeld der gemalten Tür bleiben stehen, nur die Flügel darunter gehen weg
+func _rahmen(n: String, typ: String, vorlage: MultiMesh, puffer: PackedFloat32Array) -> void:
+	if not _rahmennetze.has(typ):
+		var netz := ArrayMesh.new()
+		var ganz: ArrayMesh = stadt.teile[typ]
+		for i in ganz.get_surface_count():
+			var felder := ganz.surface_get_arrays(i)
+			if ganz.surface_get_material(i) != Materialien.hol("stein"):
+				if not BOGEN.has(typ):
+					continue
+				var punkte: PackedVector3Array = felder[Mesh.ARRAY_VERTEX]
+				for k in punkte.size():
+					punkte[k].y = maxf(punkte[k].y, BOGEN[typ])
+				felder[Mesh.ARRAY_VERTEX] = punkte
+			netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
+			netz.surface_set_material(netz.get_surface_count() - 1, ganz.surface_get_material(i))
+		_rahmennetze[typ] = netz
+	if _rahmennetze[typ].get_surface_count() == 0:
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = vorlage.transform_format
+	mm.use_colors = vorlage.use_colors
+	mm.use_custom_data = vorlage.use_custom_data
+	mm.mesh = _rahmennetze[typ]
+	mm.instance_count = 1
+	mm.buffer = puffer
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	stadt.add_child(mi)
+	da[n].rahmen.append(mi)
+
+
+## Türblatt des Rathauses, es gehört zum Markt und nicht zu den Kacheln
+func _fremde_tuer(n: String, sichtbar: bool) -> void:
+	if n == "rathaus" and markt:
+		for mi in markt.find_children("rathaustuer_*", "MeshInstance3D", true, false):
+			mi.visible = sichtbar
 
 
 func _ausbauen(n: String) -> void:
+	for mi in da[n].rahmen:
+		mi.queue_free()
+	_fremde_tuer(n, true)
 	for v in da[n].versteckt:
 		if is_instance_valid(v[0]):
 			(v[0] as MultiMesh).set_instance_transform(v[1], v[2])
@@ -231,7 +291,12 @@ func _blick() -> void:
 		for t in da[n].tueren:
 			offen = offen or t.offen or t.winkel > 0.01
 		var hier := {}
-		if _im_haus(h, auge):
+		var drin := _im_haus(h, auge)
+		if drin != da[n].von_innen:
+			da[n].von_innen = drin
+			for v in da[n].tuerstoffe:
+				v[0].set_surface_override_material(v[1], v[3] if drin else v[2])
+		if drin:
 			for g in h.gruppen:
 				for z in g.zonen:
 					if q.x >= z[0] and q.y >= z[1] and q.z >= z[2] and q.x <= z[3] and q.y <= z[4] and q.z <= z[5]:
@@ -254,6 +319,8 @@ func _blick() -> void:
 		stadt.visible = draussen
 		if umland:
 			umland.visible = draussen
+		if markt:
+			markt.visible = draussen
 
 
 func _tueren_drehen(delta: float) -> void:

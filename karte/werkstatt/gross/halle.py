@@ -264,10 +264,16 @@ class Halle:
     def wandleuchte(s, p, richtung, kraft=25):
         n = np.array(richtung, float); n /= np.hypot(*n); q = np.array(p[:2]) + n * .22; s.leiste([(*(np.array(p[:2])), p[2]), (*(np.array(p[:2]) + n * .16), p[2] - .06), (*q, p[2] + .05)], [(-.014, -.014), (.014, -.014), (.014, .014), (-.014, .014)], 'gold', GOLD, dichte=.2); s.kugel(*q, p[2] + .16, .09); s.lampe((*(q + n * .1), p[2] + .2), kraft, r=.1)
 
+    def strahl(s, ecken, richtung, laenge, stoff='strahl', farbe=(1., .90, .70)):
+        """Sichtbarer Sonnenstrahl hinter einem Fenster: ecken = 4 Punkte der Öffnung (a,b,z) reihum, richtung = H.ort['sonne'] oder eigene. Sparsam einsetzen"""
+        r = np.array(richtung, float); r = r / np.linalg.norm(r) * laenge; E = np.array(ecken, float)
+        for i in range(4): p, q = E[i], E[(i + 1) % 4]; s.netz(stoff, [p, q, q + r, p + r], [[0, 1, 2, 3]], farbe, [[(0, 1), (1, 1), (1, 0), (0, 0)]], dichte=.05)
+
     # ---------- Türen, Wege, Bilder
-    def haustuer(s, nr=0, fluegel=2, stoff='tuerholz', farbe=(.42, .30, .22), kassetten=3, a=None, b=.12):
-        """Bewegliche Eingangstür in der Öffnung nr aus orte.json. Rahmen, Schwelle und Flügel. Die Öffnung in der Fassade macht der Kartenbau"""
+    def haustuer(s, nr=0, fluegel=2, stoff='tuerholz', farbe=(.42, .30, .22), kassetten=3, a=None, b=.12, bis=.75, schwelle='stein', schwellfarbe=STEIN):
+        """Bewegliche Eingangstür in der Öffnung nr aus orte.json. Schwelle von der Außenwand bis zur Innenwand (b = bis) und Flügel. Die Öffnung in der Fassade macht der Kartenbau"""
         t = s.ort['tueren'][nr]; w, h, z = t['breite'], t['hoehe'], t['z']; a = t['a'] if a is None else a; s.tueren.append(dict(nr=nr, a=a, b=t.get('b', 0) + b, z=z, w=w, h=h, n=fluegel, stoff=stoff, farbe=farbe, kassetten=kassetten))
+        if schwelle: b0 = t.get('b', 0); s.boden([(a - w / 2, b0 - .02), (a + w / 2, b0 - .02), (a + w / 2, b0 + bis), (a - w / 2, b0 + bis)], z + .004, schwelle, schwellfarbe)
 
     def weg(s, *punkte): s.wege += [list(map(float, p)) for p in punkte]
     def kamera(s, name, von, nach, winkel=75): s.kameras.append((name, von, nach, winkel))

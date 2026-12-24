@@ -4,17 +4,47 @@
 GROSS=json.load(open('gross.json',encoding='utf8')); GT=[]; GROSSORTE={}
 TMOD=('tuer','bogentuer','portal','reittor','torblatt_rund','torblatt_spitz','torblatt_eckig')
 def _z3(p): return [round(float(p[0]),3),round(float(p[2]),3),round(float(-p[1]),3)]
-TBLATT=dict(tuer=(1.1,2.13),bogentuer=(1.6,3.22),reittor=(3,5.4),torblatt_spitz=(.8,.91),torblatt_rund=(.8,.91),torblatt_eckig=(.8,.91))   # Flügelmaße der Bauteile
+TBLATT=dict(tuer=(1.1,2.13),bogentuer=(1.6,2.42),reittor=(3,3.9),torblatt_spitz=(.8,.5),torblatt_rund=(.8,.56),torblatt_eckig=(.8,.91))   # Flügelmaße der Bauteile, bei Bögen bis zum Bogenansatz: das Bogenfeld darüber bleibt gemalt
 def tuer_suchen(p,r=1.):
     """Nächstes gemaltes Türblatt am Punkt: Zeile aus INS mit Typ"""
     l=[(np.hypot(*(np.asarray(q[9:11])-p[:2])),t,np.asarray(q,float)) for k,v in INS.items() if abs((k[0]+.5)*K-p[0])<K and abs((k[1]+.5)*K-p[1])<K for t in TBLATT for q in v.get(t,())]
     l=min(l,key=lambda x:x[0],default=None)
     if l is None or l[0]>r: raise SystemExit(f'Große Gebäude: kein Türblatt bei {p}')
     return l[1],l[2]
-def tuer_malen(m,e1,n,b,h,farbe=(.40,.28,.20),stein=(.50,.42,.36)):
-    """Gemalte Spitzbogentür an einer Wand ohne Tür (Kirchen, deren Eingang im Modell fehlt)"""
-    k=(int(m[0]//K),int(m[1]//K)); z=lambda q,y,c: np.array([*(e1*b/.8*q),*(-n),0,0,h/.91*q,*(m+n*y),*c],float)
-    INS[k]['torblatt_spitz']=list(INS[k].get('torblatt_spitz',()))+[z(1,.02,farbe)]; INS[k]['torbogen_spitz']=list(INS[k].get('torbogen_spitz',()))+[z(q,y,stein) for q,y in((1.,.02),(1.1,.10))]
+def tuer_malen(typ,m,e1,n,b,h,farbe=(.40,.28,.20),stein=(.50,.42,.36)):
+    """Gemalte Tür an einer Wand ohne Tür (Kirchen, deren Eingang im Modell fehlt): torblatt_spitz mit Bogen oder tuer. Kirchenfenster darüber rücken hoch oder fallen weg"""
+    k=(int(m[0]//K),int(m[1]//K)); B_,H_=TBLATT[typ]; z=lambda q,y,c: np.array([*(e1*b/B_*q),*(-n),0,0,h/H_*q,*(m+n*y),*c],float); oben=h/H_*(1.12 if typ=='torblatt_spitz' else 1.25*H_)+.35
+    for v in INS.values():
+        neu=[]
+        for q in v.get('gotik',()):
+            q=np.array(q,float); d=q[9:12]-m
+            if abs(d@e1)<b*.75 and abs(d@n)<1.2 and -1<d[2]<oben:   # Bauteil gotik ist 1 hoch, q[8] sein Maßstab
+                zo=d[2]+q[8]
+                if zo-oben<2: continue
+                q[8]=zo-oben; q[11]=m[2]+oben
+            neu.append(q)
+        if 'gotik' in v: v['gotik']=neu
+    INS[k][typ].append(z(1,.02,farbe))
+    if typ=='torblatt_spitz': [INS[k]['torbogen_spitz'].append(z(q,y,stein)) for q,y in((1.,.02),(1.1,.10))]
+def quader_teilen(m,a1,a2,hb,h):
+    """Zierquader und Balken, die quer vor der Türöffnung liegen, in die Stücke daneben und darüber teilen (Kasten: x ±.5, z ±.5)"""
+    for v in INS.values():
+        for typ in('stein','balken'):
+            neu=[]
+            for q in v.get(typ,()):
+                q=np.asarray(q,float); d=q[9:12]-m
+                if abs(d@a2)<1.2 and np.hypot(*d[:2])<16:
+                    x,z=q[:3],q[6:9]; lx,lz=np.linalg.norm(x),np.linalg.norm(z); quer=abs(x@a1)>.98*lx and abs(z@UP)>.98*lz; hoch=abs(x@UP)>.98*lx and abs(z@a1)>.98*lz
+                    if quer or hoch:
+                        la,lh=(lx,lz) if quer else (lz,lx); ca,cz=d@a1,d[2]; a0_,a1_,z0_,z1_=ca-la/2,ca+la/2,cz-lh/2,cz+lh/2
+                        if a0_<hb-.05 and a1_>-hb+.05 and z0_<h-.05 and z1_>.05:
+                            st=[(a0_,-hb,z0_,z1_),(hb,a1_,z0_,z1_),(max(a0_,-hb),min(a1_,hb),h,z1_)]; stat['Zierquader an Großtür geteilt']+=1
+                            for p0,p1,y0,y1 in st:
+                                if p1-p0<.04 or y1-y0<.04: continue
+                                r=q.copy(); r[:3]*=(p1-p0 if quer else y1-y0)/lx; r[6:9]*=(y1-y0 if quer else p1-p0)/lz; r[9:12]=q[9:12]+a1*((p0+p1)/2-ca)+UP*((y0+y1)/2-cz); neu.append(r)
+                            continue
+                neu.append(q)
+            if typ in v: v[typ]=neu
 for n_,g_ in GROSS.items():
     p0=np.array(g_['ort'],float); fremd='fremd' in g_
     if not fremd and not g_.get('gemalt'): t0_,q0=tuer_suchen(p0); p0=q0[9:11]; n2=-q0[3:5]
@@ -22,7 +52,7 @@ for n_,g_ in GROSS.items():
     n2=n2/np.hypot(*n2); e2=np.array([-n2[0],-n2[1],0]); e1=np.cross(e2,UP); o_=np.r_[p0,g_['fremd'] if fremd else float(hz_strasse(p0[0]+n2[0]*.6,p0[1]+n2[1]*.6))]
     tl=[]; tueren=[dict(a=0,b=0,**{k:g_[k] for k in('breite','hoehe','z','zabs','tief','vor') if k in g_})]+g_.get('weitere',[])
     for t_ in tueren:
-        if g_.get('gemalt'): tuer_malen(o_+e1*t_['a']+e2*t_.get('b',0)+UP*t_['z'],e1,-e2,t_['breite']+.12,t_['hoehe']+.1)
+        if g_.get('gemalt'): tuer_malen(g_['gemalt'],o_+e1*t_['a']+e2*t_.get('b',0)+UP*t_['z'],e1,-e2,t_['breite']+.06,t_['hoehe']+.04)
         elif not fremd:
             typ,q=tuer_suchen((o_+e1*t_['a']+e2*t_.get('b',0))[:2]); d_=q[9:12]-o_; t_.update(a=float(d_@e1),b=float(d_@e2),z=float(d_[2]),breite=float(np.hypot(*q[:2]))*TBLATT[typ][0]-.06,hoehe=float(q[8])*TBLATT[typ][1]-.04)
         else: t_['z']=t_['zabs']-o_[2]
@@ -37,6 +67,7 @@ for n_,g_ in GROSS.items():
                         d_=np.asarray(q[9:12])-m_
                         if abs(d_@a1)<t_['breite']*.4 and abs(d_@a2)<1. and abs(d_[2])<1.: mod.append([f'k_{k[0]}_{k[1]}',typ,_z3(ins_verziehen(typ,np.array([q]))[0][9:12])])
             GT.append((m_,a1,a2,t_['breite']/2,t_['hoehe'],t_.get('vor',.9),t_.get('tief',.7)))
+            quader_teilen(m_,a1,a2,t_['breite']/2,t_['hoehe'])
             if not mod: print('GROSS: keine gemalte Tür gefunden',n_,t_)
         tl.append({k:(round(v,3) if isinstance(v,float) else v) for k,v in dict(a=t_['a'],b=t_.get('b',0),z=t_['z'],breite=t_['breite'],hoehe=t_['hoehe'],module=mod,**({'dreh':t_['dreh']} if t_.get('dreh') else {})).items()})
     so=np.array([-.70,.36,-.72]); GROSSORTE[n_]=dict(name=g_['name'],o=_z3(o_),e1=[round(float(e1[0]),5),round(float(-e1[1]),5)],sonne=[round(float(so@e1),3),round(float(so@e2),3),-.72],tueren=tl)
@@ -44,12 +75,13 @@ def tueren_schneiden(P,*rest):
     """Dreiecke (3n,...) ohne die Teile, die in einem Türkasten liegen. rest: Werte je Ecke, werden mitgeteilt"""
     P=np.asarray(P,float).reshape(-1,3,3); R=[np.asarray(r,float).reshape(len(P),3,-1) for r in rest]
     for m_,a1,a2,hb,h_,vor,tief in GT:
-        q=P-m_; x=np.stack([q@a1,q@a2,q[...,2]],-1); nah=(x[...,0].min(1)<hb)&(x[...,0].max(1)>-hb)&(x[...,1].min(1)<tief)&(x[...,1].max(1)>-vor)&(x[...,2].min(1)<h_)&(x[...,2].max(1)>.02)
+        q=P-m_; x=np.stack([q@a1,q@a2,q[...,2]],-1); nah=(x[...,0].min(1)<hb)&(x[...,0].max(1)>-hb)&(x[...,1].min(1)<tief)&(x[...,1].max(1)>-vor)&(x[...,2].min(1)<h_)&(x[...,2].max(1)>-.4)
         if not nah.any(): continue
         neu=[]; V=np.concatenate([P,*R],2)
         for t in V[nah]:
+            kn=np.cross(t[1,:3]-t[0,:3],t[2,:3]-t[0,:3]); unten=.02 if abs(kn[2])>.7*np.linalg.norm(kn) else -.4   # Boden bleibt liegen, von der Wand auch keine Stolperkante
             rest_=[list(t)]
-            for a_,g,s in((a1,hb,1),(a1,-hb,-1),(a2,tief,1),(a2,-vor,-1),(UP,h_,1),(UP,.02,-1)):   # draußen vor jeder Ebene behalten, innen weiter teilen
+            for a_,g,s in((a1,hb,1),(a1,-hb,-1),(a2,tief,1),(a2,-vor,-1),(UP,h_,1),(UP,unten,-1)):   # draußen vor jeder Ebene behalten, innen weiter teilen
                 innen=[]
                 for e in rest_:
                     d=[s*((v[:3]-m_)@a_-g) for v in e]; au,in_=[],[]

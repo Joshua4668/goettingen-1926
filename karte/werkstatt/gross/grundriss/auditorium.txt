@@ -12,6 +12,8 @@ Auditorium: Teile (Umriss in Metern, a rechts, b hinein), z über dem Nullpunkt;
 003Av3_1  36 m², Wand -1.0 bis 16.0, Dach bis 18.7: (-5.4,0.1) (-5.4,3.4) (5.4,3.4) (5.4,0.0)
 03Av3_10  25 m², Wand -1.0 bis 16.0, Dach bis 19.4: (-5.5,15.9) (-5.5,18.2) (5.6,18.3) (5.6,16.0)
 
+Gelände unter dem Haus (höchster Punkt je Streifen, der Innenboden muss darüber liegen): b -8 bis 3: 0.14, b 3 bis 14: 0.56, b 14 bis 25: 0.73, b 25 bis 36: 0.58, b 36 bis 47: 0.20
+
 Fenster und Türen außen (Bauteil, z unten, Maßstab Breite x Höhe: Stellen a,b)
 bogentuer z 1.4 (1.02 x 1.08): (-3.0,0.0) (-0.0,0.0) (2.9,0.0)
 rundfenster z 1.0 (1.12 x 2.4): (2.4,45.2) (5.3,45.2) (7.6,34.6) (7.6,37.4) (7.6,40.2) (7.6,42.9)

@@ -30,6 +30,8 @@ Stadttheater: Teile (Umriss in Metern, a rechts, b hinein), z über dem Nullpunk
 03zED_18  1 m², Wand -1.0 bis 11.6, Dach bis 11.6: (-6.7,1.6) (-5.2,1.6) (-5.2,0.9) (-6.6,0.9)
 003zED_6  1 m², Wand -1.0 bis 11.6, Dach bis 11.6: (5.3,1.6) (6.6,1.6) (6.6,0.9) (5.3,1.0)
 
+Gelände unter dem Haus (höchster Punkt je Streifen, der Innenboden muss darüber liegen): b -2 bis 13: 1.52, b 13 bis 28: 1.52, b 28 bis 43: 1.52, b 43 bis 58: 0.88, b 58 bis 72: 1.65
+
 Fenster und Türen außen (Bauteil, z unten, Maßstab Breite x Höhe: Stellen a,b)
 bogentuer z 1.6 (1.0 x 0.92): (-3.2,0.0) (0.0,0.0) (3.2,0.0)
 fenster z 0.7 (0.85 x 1.3): (-18.1,4.4) (-18.1,9.2) (-18.1,11.6)

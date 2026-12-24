@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(gross)
 	var markt := (load("res://karte/stadt/markt.glb") as PackedScene).instantiate()
 	add_child(markt)
+	gross.markt = markt
 	markt.position = Vector3(47.3, 0.05, 5.2)
 	markt.rotation.y = PI / 2.0
 	Materialien.anwenden(markt)

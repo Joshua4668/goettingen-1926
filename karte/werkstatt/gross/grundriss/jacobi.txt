@@ -30,6 +30,8 @@ St. Jacobi: Teile (Umriss in Metern, a rechts, b hinein), z über dem Nullpunkt;
 03AWX_22  1 m², Wand -0.1 bis 15.4, Dach bis 15.4: (9.8,35.9) (9.8,36.8) (9.2,36.8) (10.0,37.8) (10.8,37.0)
 03AWX_11  0 m², Wand 20.2 bis 42.2, Dach bis 42.2: (-5.2,8.5) (-5.2,9.3) (-4.9,9.4) (-4.9,8.5)
 
+Gelände unter dem Haus (höchster Punkt je Streifen, der Innenboden muss darüber liegen): b -2 bis 9: 0.20, b 9 bis 20: 0.33, b 20 bis 31: 0.51, b 31 bis 41: 0.77, b 41 bis 52: 0.84
+
 Fenster und Türen außen (Bauteil, z unten, Maßstab Breite x Höhe: Stellen a,b)
 gotik z 0.8 (1.23 x 2.59): (0.0,-0.0)
 gotik z 3.2 (1.81 x 9.0): (-10.3,24.5) (-10.2,19.9) (-10.1,8.4) (10.0,7.4)
