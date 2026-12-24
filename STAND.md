@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| – | gerade nichts | – |
+| Joshua | Karte: Fenster und Ladenschilder sitzen sauber vor Wand und Balken (baut die Kacheln neu) | `joshua/karte-abstand` |
 
 ## Zuletzt passiert
 
