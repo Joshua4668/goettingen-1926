@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| – | gerade nichts | – |
+| Joshua | Karte: Haustüren reichen bis zum Boden, kein Sockel und kein Balken mehr davor (baut die Kacheln neu) | `joshua/karte-tueren` |
 
 ## Zuletzt passiert
 
