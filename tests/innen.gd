@@ -47,7 +47,7 @@ func _gehen(welt: Node3D, s: CharacterBody3D, n: String, weg: Array) -> bool:
 		var aus := Vector2(t.aus[0], t.aus[1])
 		if welt.karte.tuer(Vector3(t.ort[0], t.ort[1], t.ort[2])) == "auf":
 			welt.karte.tuer_bewegen(Vector3(t.ort[0], t.ort[1], t.ort[2]))
-		var a := ort + aus * 1.6
+		var a := ort + aus * 1.5  # wie am Anfang des Wegs, weiter weg steht mancherorts schon ein Karren
 		s.global_position = Vector3(a.x, welt.karte.boden(a.x, a.y) + 0.1, a.y)
 		s.velocity = Vector3.ZERO
 		if not await _haustuer(welt, s, n, ort - aus * 0.9):
@@ -90,12 +90,14 @@ func _laufen(s: CharacterBody3D, weg: Array) -> int:
 	_taste(KEY_W, true)
 	var i := 1
 	var takt := 0
+	var versuche := 0
 	var alt := s.global_position
 	while i < weg.size():
 		await get_tree().physics_frame
 		if Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z).length() < 0.06:
 			i += 1
 			takt = 0
+			versuche = 0
 			alt = s.global_position
 			continue
 		_drehen(s, Vector2(weg[i][0], weg[i][2]))
@@ -104,14 +106,25 @@ func _laufen(s: CharacterBody3D, weg: Array) -> int:
 		if takt == 60:
 			if alt.distance_to(s.global_position) < 0.1:
 				# Zwei Handbreit vor dem Ziel an der Wand oder unter der Dachschräge ist auch angekommen
-				if Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z).length() > 0.16:
+				if Vector2(weg[i][0] - s.global_position.x, weg[i][2] - s.global_position.z).length() < 0.16:
+					i += 1
+				elif versuche == 2:
 					break
-				i += 1
+				else:
+					versuche += 1
+					await _ausweichen(s, versuche)
 			takt = 0
 			alt = s.global_position
 	_taste(KEY_W, false)
 	await get_tree().process_frame
 	return i
+
+
+## An einem Türpfosten hängen geblieben: wie ein Mensch zwei Schritte zur Seite, erst links, dann rechts. Hilft das nicht, hängt er
+func _ausweichen(s: CharacterBody3D, versuch: int) -> void:
+	s.kopf.rotation.y += PI * (0.6 if versuch == 1 else -0.6)
+	for i in 10 * versuch:
+		await get_tree().physics_frame
 
 
 func _drehen(s: CharacterBody3D, ziel: Vector2) -> void:

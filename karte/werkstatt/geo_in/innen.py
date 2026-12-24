@@ -302,7 +302,7 @@ def _innen(T,offen,spaet,anlauf):
         q=(ec[0][1]+ec[1][1])/2
         if tu:
             M('tuerrahmen',o['u'],o['breite'],o['h_']); INS[k]['tuerblatt'].append(np.r_[F.d*o['breite'],-F.n,UP*o['h_'],F.p(o['u']-.54*o['breite'],o['z'],.0,.05),lin(o['c'])])
-            a,c_=ec[0][0],ec[1][0]; tief=z0-o['z0']; H.viereck('innenwand',[a-[0,0,.2+tief],c_-[0,0,.2+tief],c_,a],-m3,(.72,.70,.66)); aus=-(m3*1.35+[0,0,1])*(tief+.45); H.viereck(None,[a,c_,c_+aus,a+aus],(0,0,1),(1,1,1))
+            a,c_=ec[0][0],ec[1][0]; tief=z0-o['z0']; H.viereck('innenwand',[a-[0,0,.2+tief],c_-[0,0,.2+tief],c_,a],-m3,(.72,.70,.66),4,False); aus=-(m3*1.35+[0,0,1])*(tief+.45); H.viereck(None,[a,c_,c_+aus,a+aus],(0,0,1),(1,1,1))
             for j in range(st_:=max(0,math.ceil((tief-.20)/.17))): zo=o['z']+tief-.03-.17*j; F.balken(o['u']-.72,zo-.2,o['u']+.72,zo-.2,.4,.34+.28*j,(.86,.82,.76),'stein')   # Stufen vor der Tür, wenn der Boden drinnen höher liegt
             H.tueren.append(dict(pos=H.w((a+c_)/2)[0],n=F.n,k=k,i=len(INS[k]['tuerblatt'])-1)); H.teil('zarge',np.array([*K['t'],0])*1.25*o['breite'],m3,(0,0,(o['z1']-z0)/2.03),(*q[:2],z0),(.62,.46,.32)); H.haupt=(q[:2],K['m'],z0) if o is erste else getattr(H,'haupt',None)
         else:
@@ -525,7 +525,8 @@ def innen_schreiben():
         ms=[]; n_=H.T['nr']
         for mat,v in H.netz.items():
             P,N,U,C=(np.concatenate([np.asarray(q[i]) for q in v]) for i in range(4)); P,N,U,C=teilen(P,N,U,C,2.0); P=P+feld(P); a=np.round(np.c_[P,N,U,C],4); _,f,inv=np.unique(a,axis=0,return_index=True,return_inverse=True); ms.append((mat,mat,P[f],N[f],U[f],C[f],inv.ravel()))
-        P=np.concatenate([np.asarray(q).reshape(-1,3) for q in H.kol]); P=teilen(P,P,P[:,:2],P,2.0)[0]; P=P+feld(P); _,f,inv=np.unique(np.round(P,3),axis=0,return_index=True,return_inverse=True); ms.append(('kollision-colonly',None,P[f],None,None,None,inv.ravel())); schreibe(f'{OUT}/innen/{n_}.glb',ms); hd=[]; bl=b''
+        # Splitterdreiecke unter 6 mm Breite haben Zufallsnormalen, an ihnen schleudert die Physik den Spieler durch die Wand
+        P=np.concatenate([np.asarray(q).reshape(-1,3) for q in H.kol]); P=teilen(P,P,P[:,:2],P,2.0)[0]; P=P+feld(P); P=np.round(P,3).reshape(-1,3,3); k_=[P[:,j]-P[:,j-1] for j in range(3)]; P=P[np.linalg.norm(np.cross(k_[0],k_[1]),axis=1)>.006*np.max([np.linalg.norm(k,axis=1) for k in k_],axis=0)].reshape(-1,3); _,f,inv=np.unique(np.round(P,3),axis=0,return_index=True,return_inverse=True); ms.append(('kollision-colonly',None,P[f],None,None,None,inv.ravel())); schreibe(f'{OUT}/innen/{n_}.glb',ms); hd=[]; bl=b''
         for (gr,typ),v in sorted(H.teile.items()):
             a=ins_verziehen(typ,np.array(v)); M=C4_@a[:,:9].reshape(-1,3,3).transpose(0,2,1)@C4_.T; b=np.zeros((len(a),16),np.float32); b[:,[0,1,2,4,5,6,8,9,10]]=M.reshape(-1,9); b[:,[3,7,11]]=a[:,9:12]@C4_.T; b[:,12:15]=a[:,12:15]; b[:,15]=1; hd.append([typ,len(a),gr]); bl+=b.tobytes()
         open(f'{OUT}/innen/{n_}.bin','wb').write(bl); s_=collections.defaultdict(lambda:collections.defaultdict(list)); [s_[kn(k)][t].append(i) for k,t,i in H.scheiben]; q=H.w([(*p,0) for p in H.fp.exterior.coords[:-1]]); lp=np.array([l[:3] for l in H.lampen]); lp=lp+feld(lp); wg=[H.weg[0]]; [wg.append(tuple(np.array(a)+(np.array(b)-a)*(j+1)/m_)) for a,b in zip(H.weg,H.weg[1:]) for m_ in[max(1,math.ceil(math.hypot(b[0]-a[0],b[1]-a[1])/1.2))] for j in range(m_)]; wg=H.w(wg); wg=wg+feld(wg)
