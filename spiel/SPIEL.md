@@ -10,7 +10,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `waffe.gd` | Abzug, Zielen, Haltung der Waffe, Fadenkreuz, Aussehen aus einfachen Formen. Meldet jeden Schuss mit dem Signal `geschossen` |
 | `farbkugel.gd` | Alle fliegenden Kugeln: `schuss(ort, richtung, farbe, start, streuung)`, meldet Treffer mit dem Signal `getroffen` |
 | `klecks.gd` | Farbflecken mit kleiner Delle: `klecks(ort, normale, farbe, start)`, höchstens 150, danach verschwindet der älteste |
-| `kruemel.gd` | Putzkrümel und Farbtropfen beim Treffer |
+| `kruemel.gd` | Farbtropfen und Sprühnebel beim Treffer |
 | `bilder/`, `werkstatt/klecks.py` | Bilder der Kleckse und das Skript, das sie malt |
 | `passanten.gd` | Wer wo läuft, Anzahl in `GEHER` (Tag) und `FREI` (Nacht) |
 
@@ -37,7 +37,7 @@ p.y = karte.boden(p.x, p.z)
 - Neue Figuren und Gegenstände, auf denen keine Farbe haften soll: `Kleckse.schuetzen(knoten)`. Neue Spieler auch in `kugeln.ausgenommen` eintragen.
 - `spieler.visier` (Blickwinkel, 0 = zielt nicht) und `spieler.anschlag` (Körper zum Ziel gedreht) setzt nur `waffe.gd`.
 - **Waffe:** `waffe.glb` mit Händen baut `werkstatt/waffe.py` in Blender (Aufruf steht oben in der Datei). Ändern sich dabei Maße, die Werte oben in `waffe.gd` anpassen.
-  Die Hände im Modell gehören nur zur Ego-Ansicht.
+  Die Hände im Modell gehören nur zur Ego-Ansicht. Ein schwaches Licht an der Kamera (`EBENE_EGO`) trifft nur diese Waffe, sonst wäre sie im Gegenlicht schwarz.
 - **Kleckse:** malt `werkstatt/klecks.py`, die Farbe kommt erst im Spiel dazu. Die Delle ist nur dunklere Farbe, damit sie auf Putz, Holz und Glas passt.
 - Die Arme an der Waffe richtet `_in_den_haenden()` aus. Bekommt die Figur ein Skelett, fällt das weg.
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/schiessen.tscn`, ohne `--headless` mit echten Mausklicks. Bilder und Bildrate: `tests/schiessen_bilder.gd`.
