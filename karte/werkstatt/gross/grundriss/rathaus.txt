@@ -1,5 +1,7 @@
-Altes Rathaus: Teile (Umriss in Metern, a rechts, b hinein), z über dem Nullpunkt; Nullpunkt liegt auf 0.05 m
-
-Gelände unter dem Haus (höchster Punkt je Streifen, der Innenboden muss darüber liegen): b -1 bis -0: 0.00, b 1 bis 1: 0.00
-
-Fenster und Türen außen (Bauteil, z unten, Maßstab Breite x Höhe: Stellen a,b)
+Altes Rathaus: von Hand aus karte/werkstatt/gen/stadt.py (rathaus) umgerechnet, a rechts, b hinein, z über dem Nullpunkt (Marktpflaster)
+Das Rathaus steht in karte/stadt/markt.glb, nicht in den Kacheln. Die Tür liegt oben auf der Laube: Türboden z 2.58, außen führt links und rechts eine Rampe hinauf.
+Begehbar wird der Nordbau: Außenmaß a -14.6 bis 7.8, b 0 bis 15.7, Traufe z 13.0, Walmdach bis z 23. Innenmaß höchstens a -14.1 bis 7.4, b 0.45 bis 15.2.
+Der Südbau links davon (a -32.5 bis -14.6, Traufe 10.3) ist in der Kollision voll und bleibt zu.
+Fenster vorn unten z 4.0 bis 6.8 (2.3 breit): a -11.1, -5.6, 4.6. Vorn oben z 8.4 bis 11.3 (2.3 breit): a -11.1, -5.6, -0.1, 4.6.
+Fenster an der rechten Seite (a 7.8), 2.0 breit: b 3.4, 7.8, 12.3, je z 4.0 bis 6.8 und z 8.4 bis 11.2. Hinten keine Fenster.
+Also zwei Geschosse: Boden z 2.58 und etwa z 7.7.

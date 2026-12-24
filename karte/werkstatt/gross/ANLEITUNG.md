@@ -6,7 +6,7 @@ Außen bleibt alles, wie es ist.
 
 ## Wer macht was
 
-| Sitzung | Branch | Gebäude (`<name>`) |
+| Sitzung | Branch (genauer Name kommt von der App) | Gebäude (`<name>`) |
 |---|---|---|
 | Haupt | `joshua/karte-grosse-innenraeume` | Unterbau, Türen, Stadtbau, Zusammenführen, `main` |
 | Aula | `joshua/karte-gross-aula` | `aula` |
