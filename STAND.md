@@ -63,8 +63,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,
   Abschnitt „Begehbare Häuser“. Die neuen Texturen kommen erst, wenn Joshua die Karte für fertig erklärt.
 - **Bewegung:** Das Tempo ist fertig, als Nächstes Skelett und echte Animationen, Plan in `spiel/BEWEGUNG.md`. Am besten vor Paintball, noch hat niemand angefangen.
-- **Paintball:** Schritt 1 (Waffe, Kugeln, Kleckse) steht als erster Entwurf. Plan, fertige Bausteine und Reihenfolge stehen in `spiel/PAINTBALL.md`. Schritt 2 und 3
-  gehen ohne Änderung an der Karte.
+- **Paintball:** Schritt 1 (Waffe mit Ton und Nachladen, Kugeln, Kleckse) ist fertig. Als Nächstes Schritt 2: Passanten weichen aus, wenn man schießt oder auf sie
+  zurennt. Joshua hat das auf später verschoben, noch hat niemand angefangen. Plan in `spiel/PAINTBALL.md`, Schritt 2 und 3 gehen ohne Änderung an der Karte.
 - FPS mit F3 messen und hier eintragen, mit Grafikkarte dazu. Bisher: Startplatz in 1080p ohne VSync 104 bis 106 FPS (RTX 4070 Laptop, Joshua).
   Mit Wall und Umland am Netzteil: Innenstadt 90 bis 127 FPS, Wall und Rand 109 bis 207. Auf Akku nur 21 bis 28, also immer am Netzteil messen.
 - **Fassaden, Session A** (Werkstatt, braucht Neubau): 1. Erledigt: `bash werkzeuge/fassaden.sh` prüft die Stadt in 2 Minuten, Innenstadt zuerst. Gut zu wissen:
