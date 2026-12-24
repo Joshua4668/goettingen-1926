@@ -10,7 +10,7 @@ Außen bleibt alles, wie es ist.
 |---|---|---|
 | Haupt | `joshua/karte-grosse-innenraeume` | Unterbau, Türen, Stadtbau, Zusammenführen, `main` |
 | Aula | `joshua/karte-gross-aula` | `aula` |
-| Auditorium | `joshua/karte-gross-auditorium` | `auditorium` |
+| Hauptsitzung | `joshua/karte-grosse-innenraeume` | `auditorium` |
 | Kirchen | `joshua/karte-gross-kirchen` | `johannis`, `jacobi`, `albani`, `marien`, `michael`, `synagoge` |
 | Säle | `joshua/karte-gross-saele` | `rathaus`, `mensa`, `theater`, `reitstall`, `pauliner` |
 
