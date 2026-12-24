@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Waffe: Geräusche, Trommel mit 50 Schuss und Nachladen | `joshua/waffe-klang-nachladen` |
 
 ## Zuletzt passiert
 
