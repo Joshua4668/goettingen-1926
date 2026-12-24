@@ -1,36 +1,29 @@
 # Bewegung und Animation der Spielfigur: Plan und fertige Bausteine
 
-Für alle drei und jedes Claude. Stand 24.12.2026. **Es ist noch nichts davon gebaut.** Gehört zum Plan in `PAINTBALL.md`.
+Für alle drei und jedes Claude. Stand 24.12.2026. **Schritt 1 ist gebaut, der Rest noch nicht.** Gehört zum Plan in `PAINTBALL.md`.
 
-**Wunsch von Joshua:** schneller, und eine richtig coole Animation. Heute fühlt es sich sehr langsam und unecht an.
+**Wunsch von Joshua:** schneller, und eine richtig coole Animation. Vorher fühlte es sich sehr langsam und unecht an.
 
-## Woran es liegt
+## Woran es lag
 
-- **Normal ist Gehen:** Mit W geht die Figur 2,6 m/s. Die 6 m/s gibt es nur mit zweimal schnell W.
-- **Die Füße rutschen:** Beine und Tempo passen nicht zusammen, nachgerechnet aus `spieler.gd`:
+- **Normal war Gehen:** Mit W ging die Figur 2,6 m/s, schneller nur mit zweimal W.
+- **Die Füße rutschten beim Gehen,** gemessen 24 % des Tempos, beim Rennen nur 7 %. Eine frühere Fassung dieser Datei nannte 42 und 33 %, das war falsch gerechnet.
+- **Es gibt keine echte Animation:** Zehn Körperteile schwingen nach einer Formel, ohne Skelett. Das ist weiterhin so.
 
-| | Weg je Schrittzyklus | so weit reichen die Beine | rutscht | passendes Tempo |
-|---|---|---|---|---|
-| Gehen | 2,92 m | 1,69 m | 42 % | 1,5 m/s |
-| Rennen | 3,93 m | 2,64 m | 33 %, ein Teil davon ist beim Rennen normal, weil man kurz in der Luft ist | 4,0 m/s |
+## Schritt 1, gebaut in `spieler.gd`
 
-- **Es gibt keine Animation:** Zehn Körperteile schwingen nach einer Sinuskurve, ohne Skelett. Rückwärts und seitwärts sehen in der Ego-Ansicht aus wie vorwärts.
-  Anlaufen, Bremsen, Landen und Neigen in Kurven fehlen.
+Gemessen mit `tests/schritte.gd`:
 
-## Vorschlag für das Tempo
+| | vorher | jetzt | Fuß rutscht jetzt |
+|---|---|---|---|
+| Langsam gehen, Strg halten | – | 2,0 m/s | 14 % |
+| Laufen mit W | 2,6 m/s | 5,0 m/s | 8 % |
+| Rennen, zweimal W | 6,0 m/s | 7,5 m/s | 8 % |
+| Im Haus höchstens | 6,0 m/s | 3,5 m/s | 8 % |
 
-Zum Ausprobieren, die Zahlen sind geschätzt und müssen sich im Spiel gut anfühlen.
-
-| | heute | Vorschlag |
-|---|---|---|
-| Laufen mit W | 2,6 m/s | 5,0 m/s |
-| Rennen | 6,0 m/s | 7,5 m/s |
-| Langsam gehen, neue Taste | – | 2,0 m/s |
-| Im Haus | wie draußen | höchstens 3,5 m/s |
-
-- Beim Rennen den Blickwinkel leicht weiten und die Kamera etwas nachziehen lassen. Das macht viel vom Gefühl aus.
-- Der Weg vom Geismartor zur Mitte dauert mit 7,5 m/s rund 70 statt 87 Sekunden.
-- Danach `bash werkzeuge/pruefen.sh lauf`: Schneller heißt, dass man eher an Ecken, Treppen und Türen hängen bleibt.
+- Die Beine schwingen so schnell, wie es das Tempo verlangt. Neues Tempo: nur die Zahlen oben in `spieler.gd` ändern.
+- Dazu Vorlage beim Rennen, Neigen in Kurven, eigene Haltung in der Luft, Einfedern beim Landen. Rückwärts laufen auch die Beine rückwärts.
+- Beim Rennen weitet sich der Blick von 68 auf 76 Grad und die Kamera fällt etwas zurück. Für das Zielen setzt die Waffe `spieler.visier` auf ihren Blickwinkel, 0 heißt kein Zielen.
 
 ## Fertige Bausteine
 
@@ -61,7 +54,7 @@ Offen: Welche Waffenbewegungen im kostenlosen Teil stecken, steht nicht auf der 
 
 | Schritt | Inhalt | Größe |
 |---|---|---|
-| 1 | Tempo, Blickwinkel und passende Schrittlänge mit der heutigen Figur | klein, sofort spürbar |
+| 1 | Tempo, Blickwinkel und passende Schrittlänge mit der heutigen Figur | erledigt |
 | 2 | Skelett für die Figur, Laufen und Rennen aus der Bibliothek | mittel |
 | 3 | Zielen und Schießen im Laufen, Springen, Landen, Abrollen | mittel |
 | 4 | Füße auf Stufen, Neigen in Kurven, wippende Kleidung | klein |
