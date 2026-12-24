@@ -18,6 +18,7 @@ Für alle drei und jedes Claude. Stand 24.12.2026. **Gebaut ist ein erster Entwu
 
 ## Vorschläge, noch nicht entschieden
 
+- Farben der Spieler: Türkis, Sonnengelb, Himbeere, Blauviolett. Die Waffe selbst bleibt schwarz.
 - Beim Neustart steigt die Figur aus ihrer Kutsche, die Kutsche ist in der Farbe des Teams lackiert.
 - Schnellfeuer und „ein Treffer reicht“ zusammen sind stark. Zum Ausgleich: Streuung bei Dauerfeuer, sichtbar langsame Farbkugeln, Trommel mit 50 Schuss und spürbares Nachladen.
 - Kein Fallschaden, stattdessen abrollen. Beim Durchquetschen ist man angreifbar.
@@ -42,7 +43,7 @@ Lizenz und letzte Änderung am 24.12.2026 auf GitHub nachgesehen. **Keiner ist b
 | Farbkleckse | In Godot eingebaut: `Decal` | Godot | **Nehmen.** Haftet an Wand und Boden, ohne die Karte zu ändern. Lampen und Kleckse im Bild zusammen höchstens 512, bei Schnellfeuer also die ältesten wieder löschen |
 | Spur der Kugel | In Godot 4.8 eingebaut: `Trail3D` | Godot | **Nehmen** |
 | Glassplitter | [VoronoiShatter](https://github.com/robertvaradan/voronoishatter) | MIT | **Nehmen, nur im Editor.** Einmal eine Scheibe in Splitter zerlegen, das Ergebnis speichern und für alle Fenster benutzen. Nennt sich selbst sehr experimentell |
-| Waffe als Modell | Selbst bauen in `figuren/werkstatt/`, bis dahin [Kenney Blaster Kit](https://kenney.nl/assets/blaster-kit) | CC0 | **Kenney nur als Platzhalter,** sieht nach Zukunft aus. Ein Modell mit Trommel und klar freier Lizenz war nicht zu finden. Im Spiel keinen Markennamen verwenden |
+| Waffe als Modell | Selbst gebaut: `spiel/werkstatt/waffe.py` | eigen | **Fertig.** Schwarzer Stahl, dunkles Holz. Im Spiel keinen Markennamen verwenden |
 
 Nicht nehmen:
 
@@ -104,7 +105,7 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 
 | Schritt | Inhalt | Größe | Wo |
 |---|---|---|---|
-| 1 | Erster Entwurf fertig: Waffe mit Schnellfeuer und Visier, Kugel mit Flugbahn, Kleckse. Offen: schönes Modell, Geräusche, Trommel mit 50 Schuss und Nachladen | klein | `spiel/` |
+| 1 | Erster Entwurf fertig: Waffe mit Schnellfeuer und Visier, Kugel mit Flugbahn, Kleckse, richtiges Modell. Offen: Geräusche, Trommel mit 50 Schuss und Nachladen | klein | `spiel/` |
 | 2 | Passanten weichen aus | mittel, vor allem die Bewegung | `spiel/`, `figuren/` |
 | 3 | Treffer, Neustart an der Kutsche, Schutzzeit, Punkte | klein | `spiel/` |
 | 4 | Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
