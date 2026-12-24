@@ -26,12 +26,13 @@ Diese Datei gilt für jedes Claude. Sprache in Code, Texten und Commits: Deutsch
 - GitHub lässt Änderungen an geschützten Dateien ohne Joshuas Zustimmung nicht in `main`.
 - **Arbeitest du für Joshua:** Kartenänderungen in eigenen Branches (`joshua/karte-thema`) halten, mit
   `KARTE_ERLAUBT=1 bash werkzeuge/pruefen.sh lauf` prüfen und in `STAND.md` dazuschreiben, was sich an der
-  Karte für das Spiel ändert (neue Orte, andere Funktionen). Seine Pull Requests übernimmt er selbst.
+  Karte für das Spiel ändert (neue Orte, andere Funktionen). Fertiges kommt ohne Nachfrage nach `main` (Schritt 6).
 
 ## Ablauf, immer in dieser Reihenfolge
 
 1. **Aktuell werden.** `git switch main && git pull`, dann `STAND.md` lesen. Sag deinem Menschen in
    zwei, drei Sätzen, was sich seit seinem letzten Mal getan hat und woran die anderen gerade sitzen.
+   Danach `bash werkzeuge/uebernehmen.sh nachholen`: Es übernimmt eigene wartende Pull Requests, deren Weg frei ist.
 2. **Ansagen.** Eigenen Branch anlegen (`name/thema`, zum Beispiel `max/muenzen-sammeln`). In `STAND.md`
    unter „Gerade in Arbeit“ eine Zeile eintragen und den Branch gleich hochladen, damit es alle sehen.
    Arbeitet schon jemand am selben Thema oder an derselben Datei, sag es, bevor du loslegst.
@@ -41,8 +42,21 @@ Diese Datei gilt für jedes Claude. Sprache in Code, Texten und Commits: Deutsch
    `bash werkzeuge/foto.sh "Aula" foto.png 0`.
 5. **Aufschreiben.** `STAND.md` aktualisieren (siehe unten). Ohne das wird der Pull Request abgelehnt.
    Ändert sich der Aufbau, auch `spiel/SPIEL.md` oder `figuren/FIGUREN.md` anpassen.
-6. **Hochladen.** `git fetch && git merge origin/main`, Konflikte lösen, committen, pushen, Pull Request
-   nach `main` öffnen. Wenn die Prüfungen grün sind, mit „Squash and merge“ übernehmen und Branch löschen.
+6. **Übernehmen, ohne nachzufragen.** `git fetch && git merge origin/main`, Konflikte lösen, committen. Dann nachsehen,
+   ob die Änderung eine andere laufende Arbeit stört:
+   - `bash werkzeuge/uebernehmen.sh schauen` vergleicht mit allen Arbeitsordnern und Branches.
+   - Hast du eine Sitzungsliste (`list_sessions`), lies bei laufenden Sitzungen zu diesem Projekt nach, woran sie
+     arbeiten. Das Skript sieht nur Dateien, nicht was jemand vorhat.
+
+   **Nichts im Weg:** `bash werkzeuge/uebernehmen.sh "Titel" text.md` (Text nach `.github/pull_request_template.md`). Es lädt hoch,
+   wartet auf beide Prüfungen, übernimmt mit „Squash and merge“ und löscht den Branch. Danach nur kurz berichten.
+   **Etwas im Weg:** Derselbe Befehl lädt nur hoch und setzt am Pull Request das Label `wartet`, mit dem Grund als Kommentar. Stört es
+   nur nach deiner Einschätzung, setze Label und Kommentar selbst. Dann der anderen Sitzung schreiben (`SendMessage`): welcher Pull
+   Request wartet, warum, und dass sie nach ihrem eigenen Übernehmen `bash werkzeuge/uebernehmen.sh nachholen` ausführt.
+   **Bekommst du so eine Nachricht**, hole den wartenden Pull Request nach, sobald deine Arbeit in `main` ist. Meldet das Skript
+   „VON HAND“, erst `main` in den Branch holen, bei der Karte neu bauen, prüfen und dann übernehmen.
+
+   Nicht übernehmen, sondern melden: Prüfung rot, Arbeit halb fertig, oder dein Mensch will es ausdrücklich erst sehen.
 
 Nichts Fertiges bleibt nur auf einem Rechner liegen. Am Ende jeder Sitzung ist alles gepusht, auch
 Halbfertiges (dann auf dem Branch, mit Hinweis in `STAND.md`).
