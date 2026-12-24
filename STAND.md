@@ -9,6 +9,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** 13 große Gebäude sind begehbar: Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater, Reitstall, Paulinerkirche (Bibliothek), Synagoge und
+  fünf Kirchen mit Empore und Orgel. Haustür mit E. (`karte/innen/gross`, `karte/skripte/grossbau.gd`, `karte/werkstatt/gross`)
 - **25.12.2026, Joshua:** Die Waffe hat Ton, draußen mit Nachhall, und eine Trommel mit 50 Schuss. Mit R oder wenn sie leer ist wird die Trommel sichtbar gewechselt,
   rechts unten steht der Vorrat. (`spiel/waffe.gd`, `spiel/klang.gd`, `tests/schiessen_film.gd`)
 - **24.12.2026, Joshua:** Beim Treffer spritzen Farbtropfen und feiner Nebel weg statt heller Putzkrümel, passend auf Holz und Glas. Die Waffe ist nachts und im Gegenlicht
@@ -53,7 +55,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   hineinlaufen kann, z. B. St. Johannis. Im Spiel ändert sich noch nichts. (`werkzeuge/fassaden.sh`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Straßenleben neu verteilt: Karren, Bänke, Schilder, Tiere und stehende Leute sind in der ganzen Stadt woanders, Katzen gibt es jetzt auch im Osten.
   Die Häuser sind gleich geblieben. Künftig ändert ein Umbau an einem Haus nur noch dessen Umgebung. (`karte/stadt`, `karte/werkstatt/geo_in/deko_streuen.py`)
-- **23.12.2026, Joshua:** Die Karte lässt sich jetzt auch unter Windows neu bauen und wird dabei dieselbe Stadt. Im Spiel ändert sich dadurch nichts. (`karte/werkstatt/bauen.sh`, `vergleichen.py`)
 
 ## Als Nächstes
 
@@ -88,6 +89,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Bekannte Fehler
 
+- Die Alte Mensa hat außen noch gemalte Ladenfronten („Spielwaren“), innen ist sie Speisesaal und Festsaal. Vor der Tür von St. Marien schwebt ein einzelnes Fenster. (Karte, nur Joshua)
 - Öffnet man eine getroffene Haustür, bleibt der Farbklecks nicht am Türblatt hängen. Auch Scheiben und Holz verlieren beim Treffer Putzkrümel.
 - Die Testversion der neuen Grafik ist einmal mit Grafiktreiber-Fehler abgestürzt, siehe `karte/werkstatt/grafik_neu/README.md`. (Karte, nur Joshua)
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.

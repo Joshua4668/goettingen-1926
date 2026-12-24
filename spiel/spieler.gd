@@ -139,7 +139,11 @@ func _physics_process(delta: float) -> void:
 	var in_der_luft := not is_on_floor()
 	if in_der_luft:
 		fall = -velocity.y
+	var ort := global_position
 	move_and_slide()
+	# Steckt die Figur durch Rundung einen Hauch im Boden, lässt Godot sie nicht weiter: ein wenig anheben
+	if is_on_floor() and not is_on_wall() and Vector2(velocity.x, velocity.z).length() > 0.5 and ort.distance_to(global_position) < 0.0005:
+		global_position.y += 0.003
 	if in_der_luft and is_on_floor():
 		landung = clampf(fall / 9.0, 0.0, 1.0)
 	if global_position.y < -25.0:

@@ -1,0 +1,16 @@
+# Auftrag: Kirchen innen bauen
+
+Joshua möchte die großen Gebäude der Stadt innen begehbar und schön gestaltet. Die Hauptsitzung hat den Unterbau gebaut: Räume entstehen aus Python-Skripten in Blender ohne Fenster, das Licht wird fest ausgerechnet, das Spiel zeigt sie fast kostenlos an (Reithalle: 1,8 ms je Bild). Mehrere Sitzungen bauen parallel (Aula, Kirchen, Säle, Auditorium macht die Hauptsitzung). Jede schreibt nur eigene Dateien, die Hauptsitzung führt zusammen. Sparsam eingerichtet ("weniger ist mehr"), gemalt, warm, um 1926, alles auf Deutsch. Python immer mit ~/.cache/goettingen-1926/venv/Scripts/python.exe und PYTHONUTF8=1, das normale python hängt. Das 5-Stunden-Konto ist geteilt und wird um 0:20 Uhr aufgefüllt; ab rund 90 % sichern, committen und mit CronCreate selbst wecken.
+
+Baue das Innere der Kirchen in Göttingen für das Godot-Spiel "Göttingen 1926": `johannis`, `jacobi`, `albani`, `marien`, `michael` und `synagoge`.
+
+Dein Arbeitsordner ist `goettingen-1926-gross-kirchen` (Branch `joshua/karte-gross-kirchen`, schon angelegt). Zuerst dort `git fetch && git merge origin/joshua/karte-grosse-innenraeume`, dann `karte/werkstatt/gross/ANLEITUNG.md` lesen (gemeinsamer Auftrag mit allen Regeln, Dateizuständigkeiten, Befehlen, Fertig-Kriterien), dann dort `halle.py`, `bau_reitstall.py` (Vorbild) und `grundriss/<name>.txt` und `.png`.
+
+Joshuas Wunsch: frei erfunden, weniger wichtig als die Aula. Empore mit Orgel, darunter und davor Bänke, vorn der Altar. Alle begehbar, mit etwas Abwechslung.
+
+1. Eigene Bibliothek `karte/werkstatt/gross/kirche.py` (Pfeiler, Gewölbe, Orgel, Bankblock, Altar, Kanzel, Taufstein, Fenster, Empore mit Treppe), dann je Kirche ein kurzes `bau_<name>.py`. Johannis und Jacobi große gotische Hallen (Jacobi hell, gemalter Hochaltar, kräftig gemusterte Pfeiler), Albani schlichter mit Flügelaltar, Marien klein und dunkler, Michael katholisch, barock-klassizistisch, mit Seitenaltären, Synagoge mit Frauenempore, Toraschrein und Bima statt Altar, würdevoll und sachlich richtig (die Göttinger Synagoge stand bis 1938). Türen sitzen nicht immer im Westen: `orte.json` und Grundriss beachten. In Jacobi steigt das Gelände nach hinten: Innenboden höher, Stufen hinter der Tür.
+2. Auf jede Empore führt eine begehbare Treppe. Breiter Mittelgang, nicht vollstellen. Farbiges Licht, wo es außen bunte Fenster gibt.
+3. Grafik: Budget 0,66 $ bei WaveSpeed (`google/nano-banana-3/edit`, Stil: `karte/werkstatt/grafik_neu/BILDREZEPT.md`), zum Beispiel ein Blatt bunte Fenster, ein Blatt Altarbilder und Orgelprospekt, für mehrere Kirchen nutzbar, als `bilder/kirche_*.webp`. Jeden Kauf mit Preis in `karte/werkstatt/gross/notiz_kirchen.md`. Private Daten an keinen Dienst.
+4. Erst Johannis fertig bis zur Laufprobe im Spiel, dann die anderen nach demselben Muster. Mit `bild` (Tag und Nacht) ansehen und verbessern, dann `schnell`, Laufprobe, Bilder aus dem Spiel, zuletzt `fertig`.
+
+Fertig, wenn für alle sechs die Punkte unter "Fertig ist ein Gebäude, wenn" in der Anleitung erfüllt sind. Alles auf deinem Branch committen und pushen, nichts nach `main`, `STAND.md` nicht anfassen, keinen Stadtbau starten. Sitzt eine Haustür außen falsch oder kommt man nicht heran, das im Bericht nennen statt selbst am Stadtbau zu ändern. Bericht kurz: Branch, Räume, Messwerte, Kosten, was erfunden ist, was am Unterbau fehlt.

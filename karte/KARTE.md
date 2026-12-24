@@ -27,6 +27,8 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 - `stadt/module.glb`: Bauteile, `stadt/markt.glb`: Rathaus, Brunnen, Marktstände
 - `stadt/stadt.json`: Kachelliste, Straßen, Grenze. `stadt/wege.json`: Gehwege. `stadt/orte.json`: bekannte Orte
 - `innen/`: begehbare Häuser, je Haus eine `.glb` (Räume, Treppen, Kollision) und eine `.bin` (Lage der Möbel), dazu `haeuser.json`. `module.glb`: Möbel, Türen, Fensterrahmen
+- `innen/gross/`: die 13 großen Gebäude von innen: je Haus eine `.glb`, eine `.json` (Räume, Türen, Umriss, Laufweg, Kameras) und je Raumgruppe zwei Lichtbilder
+  (`_tag`, `_nacht`). Gemeinsam: `stoffe.json` und `bilder/`, `orte.json` (Lage der Haustüren)
 - `umland/`: die Stadt hinter der Grenze, nur zum Ansehen und ohne Kollision. `nah.glb` ist die einfache Fassung jeder Kachel und zu sehen,
   solange die echte nicht geladen ist, `fern.glb` reicht bis zum Horizont. Dazu Bäume in `baum.glb` und `baeume.json`
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
@@ -36,7 +38,7 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 
 ## Begehbare Häuser
 
-131 Häuser im Umkreis von 200 m um das Gänseliesel. Die Liste steht in `werkstatt/geo_in/begehbar.json`, danach die Kacheln neu bauen. Hat ein
+129 Häuser im Umkreis von 200 m um das Gänseliesel. Die Liste steht in `werkstatt/geo_in/begehbar.json`, danach die Kacheln neu bauen. Hat ein
 Gebäude mehrere Teile, hängt die Nummer des Teils am Namen. Weitere 51 Häuser mit einfachem Grundriss gehen nicht sauber auf und bleiben zu: Teil des
 Nachbarhauses ragt hinein (21), zu steil am Hang (19), Geschoss zu niedrig (5) oder zu hoch (2), kein Platz für Flur und Treppe (2), Haustür nicht frei (2).
 
@@ -57,6 +59,22 @@ Nachbarhauses ragt hinein (21), zu steil am Hang (19), Geschoss zu niedrig (5) o
   nachgesehenen neuen Meldungen fehlt keine Wand: Die Prüfung stört sich an Rahmen und Blicken durch die klaren Fenster begehbarer Häuser.
 - **Leistung:** die Innenräume kosten auf der Straße 0 bis 3 FPS (RTX 4070 Laptop, 1080p, ohne VSync). Tag und Nacht: Markt 107 und 99, Weender Straße 98 und 93,
   Rote Straße 91 und 85, Nikolaistraße 89. Drinnen: Laden 104, Stube 97, unterm Dach 103. Vergleichen: `tests/rundgang.gd` mit `fps`, `"innen": false` blendet die Räume aus.
+
+## Große Gebäude
+
+13 Stück: Aula am Wilhelmsplatz, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater, Reitstall, St. Johannis, St. Jacobi, St. Albani, St. Marien, St. Michael,
+Paulinerkirche (Bibliothek) und Synagoge. Jedes betritt man durch die Haustür (E), Treppen und Emporen sind begehbar.
+
+- **Vorbild:** Nur die Aula ist nach Beschreibungen und Fotos gebaut. Quellen und alles Geschätzte stehen in `werkstatt/gross/notiz_aula.md`. Die anderen Räume sind frei
+  erfunden, passend zu Umriss, Fenstern und Baustil (`notiz_auditorium.md`, `notiz_kirchen.md`, `notiz_saele.md`).
+- **Werkstatt:** `werkstatt/gross/bau_<name>.py` baut ein Haus in Blender ohne Fenster und rechnet das Licht für Tag und Nacht in Bilder. Aufruf:
+  `bash karte/werkstatt/gross/bauen.sh <name> bild|schnell|fertig`, alles Weitere in `werkstatt/gross/ANLEITUNG.md`. Die gemalten Stoffe sind gekaufte Bilder (`AUSGABEN.md`).
+- **Stadt:** `geo_in/gross.json` nennt Haus und Tür. `geo_in/grosstuer.py` schneidet beim Kartenbau die Haustür frei und nimmt alte Zwischenwände aus der Kollision, so weit der
+  Umriss des Hauses reicht. Sichtbares bleibt stehen, sonst bekommt die Fassade Löcher. Nach einem neuen Umriss also die Kacheln neu bauen.
+- **Spiel:** `skripte/grossbau.gd` lädt ein Haus erst in der Nähe und zeichnet nur die Raumgruppen, die man vom eigenen Platz aus sehen kann. Das Licht steckt in den Bildern,
+  es leuchten keine echten Lampen. Tag, Abend und Nacht werden daraus gemischt.
+- **Prüfung:** `tests/gross.gd` geht in jedes Haus durch die Haustür, über alle Treppen und wieder hinaus, auch bei `pruefen.sh lauf`. Bilder aus jedem Raum:
+  `bash werkzeuge/grossbilder.sh <ordner> [name]`, mit `ART=aussen` davor die Haustüren und die Dächer von draußen.
 
 ## Abstand von Fenstern, Schildern und Haustüren
 

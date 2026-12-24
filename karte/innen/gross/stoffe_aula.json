@@ -1,0 +1,43 @@
+{
+ "bildnisse": {
+  "bild": "karte/innen/gross/bilder/aula_bildnisse.webp",
+  "meter": 0,
+  "glanz": 0.15,
+  "unruhe": 0
+ },
+ "musen": {
+  "bild": "karte/innen/gross/bilder/aula_musen.webp",
+  "meter": 0,
+  "glanz": 0.08,
+  "unruhe": 0.05
+ },
+ "deckenfeld": {
+  "bild": "karte/innen/gross/bilder/aula_deckenfeld.webp",
+  "meter": 0,
+  "glanz": 0.05,
+  "unruhe": 0.04
+ },
+ "raute": {
+  "bild": "karte/innen/gross/bilder/aula_raute.webp",
+  "meter": 0,
+  "glanz": 0.05,
+  "unruhe": 0.04
+ },
+ "stuckmarmor": {
+  "bild": "karte/innen/gross/bilder/aula_stuckmarmor.webp",
+  "meter": 2.6,
+  "glanz": 0.35
+ },
+ "fries": {
+  "bild": "karte/innen/gross/bilder/aula_friese.webp",
+  "meter": 0,
+  "glanz": 0.08,
+  "unruhe": 0.04
+ },
+ "hellmarmor": {
+  "bild": "karte/innen/gross/bilder/marmor.webp",
+  "meter": 2.2,
+  "glanz": 0.3,
+  "kraft": 1.22
+ }
+}
