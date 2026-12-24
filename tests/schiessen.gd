@@ -20,6 +20,7 @@ func _ready() -> void:
 	await _abzug()
 	await _ort()
 	await _duenn()
+	await _blickwinkel()
 	_streuung()
 	_hoechstzahl()
 	print("Schießtest: %s" % ("gut" if gut else "FEHLER"))
@@ -125,6 +126,48 @@ func _duenn() -> void:
 	var fest := treffer.filter(func(t): return absf(t[0].z + 19.995) < 0.01).size()
 	_pruefen(fest == 20, "Dünne Wand hält alle Kugeln auf (%d von 20)" % fest)
 	wand.queue_free()
+
+
+## Rennen weitet den Blick, Zielen verengt ihn. Beides zusammen darf sich nicht in die Quere kommen.
+func _blickwinkel() -> void:
+	# Auf einer ebenen Platte hoch über der Stadt, damit nichts im Weg steht
+	var platte := StaticBody3D.new()
+	var k := CollisionShape3D.new()
+	k.shape = WorldBoundaryShape3D.new()
+	platte.add_child(k)
+	welt.add_child(platte)
+	platte.global_position.y = 200.0
+	s.global_position = Vector3(80.0, 200.1, 10.0)
+	s.velocity = Vector3.ZERO
+	_taste(true)
+	_taste(false)
+	_taste(true)
+	await _warten(90)
+	var rennen: float = s.kamera.fov
+	welt.waffe.abzug = true
+	await _warten(30)
+	var feuer: float = s.kamera.fov
+	welt.waffe.abzug = false
+	welt.waffe.zielt = true
+	await _warten(60)
+	var ziel: float = s.kamera.fov
+	var tempo := Vector2(s.velocity.x, s.velocity.z).length()
+	welt.waffe.zielt = false
+	await _warten(120)
+	var danach: float = s.kamera.fov
+	_taste(false)
+	_pruefen(absf(rennen - s.BLICK_RENNEN) < 0.5 and absf(feuer - s.BLICK_RENNEN) < 0.5, "Rennen weitet den Blick auf %.0f Grad, auch beim Schießen (%.0f)" % [rennen, feuer])
+	_pruefen(absf(ziel - Waffe.BLICK_ZIEL) < 0.5 and tempo < 3.6, "Zielen verengt ihn auf %.0f Grad und bremst auf %.1f m/s" % [ziel, tempo])
+	_pruefen(absf(danach - s.BLICK) < 0.5, "Danach ist er wieder normal (%.0f)" % danach)
+	platte.queue_free()
+
+
+func _taste(an: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_W
+	e.pressed = an
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
 
 
 func _streuung() -> void:

@@ -86,7 +86,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Bekannte Fehler
 
-- Farbkleckse bleiben in der Luft stehen, wenn man die getroffene Haustür öffnet (dann unsichtbar), und auch Scheiben und Holz verlieren Putzkrümel.
+- Öffnet man eine getroffene Haustür, bleibt der Farbklecks nicht am Türblatt hängen. Auch Scheiben und Holz verlieren beim Treffer Putzkrümel.
 - Die Testversion der neuen Grafik ist einmal mit Grafiktreiber-Fehler abgestürzt, siehe `karte/werkstatt/grafik_neu/README.md`. (Karte, nur Joshua)
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.
 - An einigen Dachkanten sind noch schmale Schlitze zu sehen, z. B. bei (6, 354) und (90, 251). Liste in `karte/UEBERGABE.md`. (Karte, nur Joshua)
