@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| – | gerade nichts | – |
+| Joshua | Schneller laufen, passende Schritte (`spiel/spieler.gd`) | `joshua/bewegung-tempo` |
 
 ## Zuletzt passiert
 

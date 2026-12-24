@@ -79,7 +79,7 @@ func _process(delta: float) -> void:
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   2x W rennen   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Maus frei"
+		hinweis.text = "WASD laufen   2x W rennen   Strg langsam   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Maus frei"
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""
