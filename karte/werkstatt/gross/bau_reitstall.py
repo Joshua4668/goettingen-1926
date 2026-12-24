@@ -1,7 +1,7 @@
 # Universitäts-Reitstall: eine große Reithalle mit offenem Dachstuhl, Sandboden, Bande und Zuschauerempore. Frei erfunden, Fenster wie außen.
 t = H.ort['tueren'][0]; Z = t['z']; A0, A1, B0, B1 = -22.6, 22.8, .7, 17.3; HO = Z + 6.6; W, HB = (.90, .84, .72), (.55, .36, .23)
 H.umriss([(A0 - .2, .25), (A1 + .2, .25), (A1 + .2, B1 + .2), (A0 - .2, B1 + .2)], Z - .3, HO + 5)
-H.gruppe('halle', [(A0 - 1, -1, Z - 1, A1 + 1, B1 + 1, HO + 6)], px=4096)
+H.gruppe('halle', [(A0 - 1, -1, Z - 1, A1 + 1, B1 + 1, HO + 6)], px=4096, tag=1.6, lampe=1.8)
 fe = lambda u: dict(u=u, z=Z + 3.0, b=1.55, h=2.9, art='rund', glas='scheibe', tiefe=.3)
 ring = [(A0, B0), (A1, B0), (A1, B1), (A0, B1)]
 H.wand(ring[0], ring[1], Z, HO, 'kalk', W, [dict(u=t['a'] - A0, z=Z, b=t['breite'], h=t['hoehe'], tuer=True, tiefe=.6)] + [fe(a - A0) for a in (-18.7, -14.5, -10.3, -6.4, 6.4, 10.2, 14.4, 18.5)])

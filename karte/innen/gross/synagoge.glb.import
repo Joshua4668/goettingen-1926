@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://doweng6uwnwg0"
-path="res://.godot/imported/DENILD5500003BQL_0.glb-9672aac8f9da0f08148fd4b841190db3.scn"
+uid="uid://bisrqc25ixrlc"
+path="res://.godot/imported/synagoge.glb-54672bac8f4b9914109f80e12b031a8a.scn"
 
 [deps]
 
-source_file="res://karte/innen/DENILD5500003BQL_0.glb"
-dest_files=["res://.godot/imported/DENILD5500003BQL_0.glb-9672aac8f9da0f08148fd4b841190db3.scn"]
+source_file="res://karte/innen/gross/synagoge.glb"
+dest_files=["res://.godot/imported/synagoge.glb-54672bac8f4b9914109f80e12b031a8a.scn"]
 
 [params]
 

@@ -2,6 +2,12 @@ extends Node
 ## Geht in jedes große Gebäude: Haupttür öffnen, den ganzen Weg aus karte/innen/gross/<name>.json ab, wieder hinaus, danach jede weitere Tür.
 ## Mit Namen dahinter nur diese Gebäude: Godot --headless --fixed-fps 60 --path . res://tests/gross.tscn -- aula
 ## Mit "bilder <ordner>" (Fenster nötig): Bilder der Kameras am Tag, am Abend und in der Nacht und die Rechenzeit je Bild.
+## Mit Fenster und ohne --fixed-fps ist der Gang ein Dauerlauf in Echtzeit, danach steht je Gebäude da, wie lange die Bilder gebraucht haben.
+
+var _misst := false
+var _bilder_ms := PackedFloat32Array()
+var _summe := 0.0
+
 
 func _ready() -> void:
 	var welt: Node3D = load("res://spiel/start.tscn").instantiate()
@@ -28,9 +34,21 @@ func _ready() -> void:
 		elif await _gehen(welt, s, n, h):
 			gut += 1
 			print("ok: ", n)
+		if not _bilder_ms.is_empty():   # nur mit Fenster: Dauer der Bilder auf dem Weg durch dieses Haus
+			_bilder_ms.sort()
+			var m := _bilder_ms.size()
+			print("Lauf %s: %d Bilder, Mittel %.1f ms, 99 von 100 unter %.1f ms, längstes %.1f ms, über 16,7 ms: %d" % [n, m, _summe / m, _bilder_ms[int(m * 0.99)], _bilder_ms[-1], m - _bilder_ms.bsearch(16.7)])
+			_bilder_ms.clear()
+			_summe = 0.0
 	if ordner == "":
 		print("Großbautest: %d von %d Gebäuden" % [gut, namen.size()])
 	get_tree().quit(0 if ordner != "" or gut == namen.size() else 1)
+
+
+func _process(delta: float) -> void:
+	if _misst:
+		_bilder_ms.append(delta * 1000.0)
+		_summe += delta * 1000.0
 
 
 func _hin(welt: Node3D, s: CharacterBody3D, p: Vector3, boden := true) -> void:
@@ -97,6 +115,7 @@ func _tuer_auf(welt: Node3D, s: CharacterBody3D, n: String, t: Dictionary, pruef
 
 func _laufen(s: CharacterBody3D, weg: Array) -> int:
 	_taste(KEY_W, true)
+	_misst = DisplayServer.get_name() != "headless"
 	var i := 1
 	var takt := 0
 	var alt := s.global_position
@@ -114,6 +133,7 @@ func _laufen(s: CharacterBody3D, weg: Array) -> int:
 				break
 			takt = 0
 			alt = s.global_position
+	_misst = false
 	_taste(KEY_W, false)
 	await get_tree().process_frame
 	return i

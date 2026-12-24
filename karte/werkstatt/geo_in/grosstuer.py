@@ -97,24 +97,40 @@ def tueren_schneiden(P,*rest):
         R=R2; stat['Großtür geschnitten']+=int(nah.sum())
     return [P.reshape(-1,3)]+[r.reshape(-1,r.shape[2]) for r in R]
 def innen_laden():
-    """Umrisse der fertigen Innenräume (karte/innen/gross/<name>.json) als Prismen aus Dreiecken: [(Punkte 3x2, unten, oben)] in Kartenkoordinaten"""
+    """Umrisse der fertigen Innenräume (karte/innen/gross/<name>.json) als Prismen aus Dreiecken: [(Punkte 3x2, unten, oben, Art)] in Kartenkoordinaten.
+    Art 1: gilt nicht für Fassadenflächen, Art 2: 60 cm schmaler, nur für Fassadenflächen, Art 0: Durchgang an der Tür, gilt für alles. Dazu die Kanten [(Anfang, Richtung, Länge, nach außen)]"""
     from shapely.geometry import Polygon
-    L=[]
+    L=[]; KA=[]
     for n_,o in GROSSORTE.items():
         p=f'{GROSSINNEN}/{n_}.json'
         if 'fremd' in GROSS[n_] or not os.path.exists(p): continue
         q0=np.array([o['o'][0],-o['o'][2]]); a1=np.array([o['e1'][0],-o['e1'][1]]); a2=np.array([-a1[1],a1[0]]); zo=o['o'][1]
-        ein=[dict(ring=[(t['a']+s*(t['breite']/2+.25),b) for s,b in ((-1,0),(1,0),(1,1.8),(-1,1.8))],z0=t['z']-.1,z1=t['z']+t['hoehe']+.2) for t in o['tueren'][:1]]   # Durchgang hinter der Haustür
-        for u in json.load(open(p,encoding='utf8'))['umrisse']+ein:
-            for d in shapely.constrained_delaunay_triangles(Polygon(u['ring']).buffer(0)).geoms: w=np.array(d.exterior.coords)[:3]; w=q0+w[:,:1]*a1+w[:,1:]*a2; w=w if (w[1]-w[0])[0]*(w[2]-w[0])[1]-(w[1]-w[0])[1]*(w[2]-w[0])[0]>0 else w[::-1]; L.append((w,zo+u['z0'],zo+u['z1']))
-    print('Großbau: Prismen',len(L)); return L
+        ein=[dict(ring=[(t['a']+s*(t['breite']/2+.03),b) for s,b in ((-1,0),(1,0),(1,1.8),(-1,1.8))],z0=t['z']-.1,z1=t['z']+t['hoehe']+.2) for t in o['tueren'][:1]]   # Durchgang hinter der Haustür
+        welt=lambda w:q0+w[:,:1]*a1+w[:,1:]*a2
+        def prismen(poly,z0,z1,art):
+            for g_ in getattr(poly,'geoms',[poly]):
+                if g_.is_empty: continue
+                for d in shapely.constrained_delaunay_triangles(g_).geoms: w=welt(np.array(d.exterior.coords)[:3]); w=w if (w[1]-w[0])[0]*(w[2]-w[0])[1]-(w[1]-w[0])[1]*(w[2]-w[0])[0]>0 else w[::-1]; L.append((w,zo+z0,zo+z1,art))
+        for u in ein: prismen(Polygon(u['ring']),u['z0'],u['z1'],0)
+        US=json.load(open(p,encoding='utf8'))['umrisse']
+        for u in US:
+            alle=shapely.unary_union([Polygon(v['ring']).buffer(.15,join_style='mitre') for v in US if v['z0']<u['z1']-.5 and v['z1']>u['z0']+.5]).buffer(-.75,join_style='mitre')   # mehrere Umrisse zusammen, damit Durchgänge dazwischen frei werden
+            q=shapely.geometry.polygon.orient(Polygon(u['ring']).buffer(0)); prismen(q,u['z0'],u['z1'],1); prismen(alle.intersection(q),u['z0'],u['z1'],2); w=welt(np.array(q.exterior.coords))
+            for a,b in zip(w[:-1],w[1:]): l_=float(np.hypot(*(b-a))); r_=(b-a)/max(l_,1e-9); KA.append((a,r_,l_,np.array([r_[1],-r_[0]])))
+    print('Großbau: Prismen',len(L)); return L,KA
 def innen_schneiden(P,*rest):
     """Kollision der Stadt (alte Zwischenwände, Böden) aus dem Inneren der großen Gebäude entfernen. Nicht für Sichtbares: die Umrisse reichen stellenweise bis in die Fassade"""
     global GROSSPRISMEN
     if GROSSPRISMEN is None: GROSSPRISMEN=innen_laden()
     P=np.asarray(P,float).reshape(-1,3,3); V=np.concatenate([P,*[np.asarray(r,float).reshape(len(P),3,-1) for r in rest]],2); br=[np.asarray(r).reshape(len(P)*3,-1).shape[1] for r in rest]
-    for w,z0,z1 in GROSSPRISMEN:
+    def fassade(X):
+        """Senkrechte Flächen, die dicht an einer Kante des Umrisses nach außen schauen: ohne sie liefe man von draußen in die Wand"""
+        n=np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]); n/=np.maximum(np.linalg.norm(n,axis=1),1e-9)[:,None]; ja=np.zeros(len(X),bool)
+        for a,r_,l_,aus_ in GROSSPRISMEN[1]: t=(X[...,:2]-a)@r_; ja|=(np.abs(n[:,2])<.3)&(n[:,:2]@aus_>.7)&(np.abs((X[...,:2]-a)@aus_).max(1)<.62)&(t.min(1)<l_)&(t.max(1)>0)
+        return ja
+    for w,z0,z1,art in GROSSPRISMEN[0]:
         X=V[...,:3]; lo,hi=X.min(1),X.max(1); nah=(lo[:,0]<w[:,0].max())&(hi[:,0]>w[:,0].min())&(lo[:,1]<w[:,1].max())&(hi[:,1]>w[:,1].min())&(lo[:,2]<z1)&(hi[:,2]>z0)
+        if art and nah.any(): nah[nah]=fassade(X[nah])==(art==2)
         if not nah.any(): continue
         eb=[(np.array([w[(i+1)%3][1]-w[i][1],w[i][0]-w[(i+1)%3][0],0.])/np.hypot(*(w[(i+1)%3]-w[i])),w[i]) for i in range(3)]; eb=[(n,float(n[:2]@q)) for n,q in eb]+[(np.array([0,0,1.]),z1),(np.array([0,0,-1.]),-z0)]; neu=[]
         for t in V[nah]:
