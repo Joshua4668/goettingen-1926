@@ -8,6 +8,8 @@ var waffe: Waffe
 var kugeln: Farbkugeln
 var kleckse: Kleckse
 var kruemel: Kruemel
+var klang: Klang
+var vorrat: Label
 var ort: Label
 var ort_takt := 0.0
 var hinweis: Label
@@ -35,7 +37,7 @@ func _ready() -> void:
 	karte.zeit_gewechselt.connect(_zeit_gewechselt)
 
 
-## Waffe, Farbkugeln und Kleckse. Sie kennen sich nicht und reden nur über diese beiden Signale miteinander.
+## Waffe, Farbkugeln, Kleckse und Klang. Sie kennen sich nicht und reden nur über diese Signale miteinander.
 func _waffe() -> void:
 	kugeln = Farbkugeln.new()
 	add_child(kugeln)
@@ -44,10 +46,14 @@ func _waffe() -> void:
 	add_child(kleckse)
 	kruemel = Kruemel.new()
 	add_child(kruemel)
+	klang = Klang.new()
+	add_child(klang)
 	waffe = Waffe.new()
 	waffe.spieler = spieler
 	spieler.add_child(waffe)
 	waffe.geschossen.connect(kugeln.schuss)
+	waffe.geschossen.connect(func(_o, _r, _f, _s, _st): klang.schuss())
+	waffe.geraeusch.connect(klang.spielen)
 	kugeln.getroffen.connect(treffer)
 	Kleckse.schuetzen(spieler)
 	Kleckse.schuetzen(passanten)
@@ -56,6 +62,7 @@ func _waffe() -> void:
 ## Eine Farbkugel ist aufgeschlagen
 func treffer(ort_: Vector3, normale: Vector3, farbe: Color, start: int) -> void:
 	kleckse.klecks(ort_, normale, farbe, start)
+	klang.klecks(ort_)
 	var unten := kugeln.strahl(ort_ + normale * 0.15, ort_ + normale * 0.15 + Vector3.DOWN * 20.0)
 	kruemel.spritzen(ort_, normale, farbe, start, unten.position.y if not unten.is_empty() else ort_.y - 20.0)
 
@@ -93,6 +100,13 @@ func _anzeige() -> void:
 	ort = _text(30, Control.PRESET_TOP_RIGHT)
 	ort.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	ebene.add_child(ort)
+	vorrat = _text(34, Control.PRESET_BOTTOM_RIGHT)
+	vorrat.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	vorrat.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Eine Zeile über den Tasten
+	vorrat.offset_top -= 44.0
+	vorrat.offset_bottom -= 44.0
+	ebene.add_child(vorrat)
 	fps = _text(20, Control.PRESET_TOP_LEFT)
 	fps.grow_horizontal = Control.GROW_DIRECTION_END
 	fps.visible = false
@@ -103,13 +117,17 @@ func _process(delta: float) -> void:
 	var p := spieler.global_position
 	var am_brunnen := Vector2(p.x - Karte.BRUNNEN.x, p.z - Karte.BRUNNEN.z).length() < 3.9 and p.y > 0.55
 	spieler.drinnen = karte.drinnen(p)
+	if klang.drinnen != spieler.drinnen:
+		klang.drinnen = spieler.drinnen
+	vorrat.text = "Lädt nach" if waffe.laedt else "%d / %d" % [waffe.magazin, Waffe.TROMMEL]
+	vorrat.modulate = Color(1.0, 0.45, 0.35) if waffe.magazin <= 10 else Color.WHITE
 	var tuer := karte.tuer(p)
 	if tuer != "":
 		hinweis.text = "E  Tür schließen" if tuer == "auf" else "E  Tür öffnen"
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   2x W rennen   Strg langsam   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Maus frei"
+		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Maus frei"
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""

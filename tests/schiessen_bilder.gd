@@ -9,6 +9,12 @@ var s: CharacterBody3D
 var ordner := ""
 
 
+## Die Trommel bleibt hier immer voll, sonst lädt die Waffe mitten im Bild oder in der Messung nach
+func _process(_delta: float) -> void:
+	if welt and welt.waffe:
+		welt.waffe.magazin = Waffe.TROMMEL
+
+
 func _ready() -> void:
 	ordner = OS.get_cmdline_user_args()[0]
 	welt = load("res://spiel/start.tscn").instantiate()
