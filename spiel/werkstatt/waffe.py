@@ -120,6 +120,10 @@ def stoffe():
 WEGE = {}; stoffe()
 
 # --- Waffe ---
+TEILE = ('Trommel', 'Spanner')   # bewegen sich beim Nachladen und werden nach dem Backen eigene Objekte
+def gehoert_zu(name, vorher):
+    """Alles, was seit vorher dazugekommen ist, gehört zu diesem beweglichen Teil"""
+    for o in set(szene.objects) - vorher: o.vertex_groups.new(name=name).add(range(len(o.data.vertices)), 1., 'REPLACE')
 def kasten_form(h, unten, oben, fase): return [(-h, unten), (h, unten), (h, oben - fase), (h - fase, oben), (fase - h, oben), (-h, oben - fase)]
 def waffe():
     # Gehäuse mit Schlitz für den Spannknopf, Auswurf rechts, flache Mulde links
@@ -127,7 +131,7 @@ def waffe():
     ab(zug(kasten_form(.0268, .028, .0998, .007), -.184, -.114, 'stahl'), kasten((-.03, -.0250), (.060, .078), (-.170, -.132)), kasten((.0250, .03), (.060, .078), (-.170, -.132)))
     zug(kasten_form(.0240, .0345, .0420, .001), -.114, .094, 'stahl'); zug(kasten_form(.0180, .020, .036, .0005), -.086, .098, 'stahl')
     zug(kasten_form(.0185, .046, .094, .005), .092, .099, 'stahl'); gedreht([(.098, .0068), (.1030, .0068), (.1042, .0054)], (0, .076, 0), 'z', n=28)
-    gedreht([(.088, .0032), (.0985, .0032), (.0992, .0050), (.1015, .0063), (.1045, .0066), (.1075, .0058), (.1095, .0036), (.1100, .0008)], (0, 0, -.078), 'y', n=28)
+    vorher = set(szene.objects); gedreht([(.088, .0032), (.0985, .0032), (.0992, .0050), (.1015, .0063), (.1045, .0066), (.1075, .0058), (.1095, .0036), (.1100, .0008)], (0, 0, -.078), 'y', n=28); gehoert_zu('Spanner', vorher)
     # Lauf: Kühlrippen, glattes Rohr, Mündung mit vier Schlitzen
     p = [(-.178, .0215), (-.187, .0215)]
     for i in range(14): z = -.1885 - i * .0084; p += [(z, .0148), (z - .0040, .0148), (z - .0046, .0205), (z - .0078, .0205)]
@@ -142,19 +146,20 @@ def waffe():
         for j in range(10): a, b = 2 * math.pi * i / 48, 2 * math.pi * j / 10; q = .0148 + .0018 * math.cos(b); ring.append((q * math.cos(a), VISIER + q * math.sin(a), .065 + .0024 * math.sin(b))); f.append([i * 10 + j, i * 10 + (j + 1) % 10, ((i + 1) % 48) * 10 + (j + 1) % 10, ((i + 1) % 48) * 10 + j])
     netz('ring', ring, f, 'stahl')
     # Trommel quer zum Lauf: von vorn und hinten sieht man die runde Fläche, von der Seite nur den Rand
-    M = (0, -.042, -.1150); h = [(.0232, .0010), (.0232, .0675), (.0252, .0705), (.0262, .0740), (.0262, .0855), (.0248, .0888), (.0225, .0900), (.0028, .0900), (.0020, .0886)]
+    vorher = set(szene.objects); M = (0, -.042, -.1150); h = [(.0232, .0010), (.0232, .0675), (.0252, .0705), (.0262, .0740), (.0262, .0855), (.0248, .0888), (.0225, .0900), (.0028, .0900), (.0020, .0886)]
     gedreht([(-a, b) for a, b in h] + h[::-1], M, 'z', n=72)
     for s in (-1, 1):
         gedreht([(s * .022, .0205), (s * .0252, .0205), (s * .0262, .0192), (s * .0262, .0110), (s * .0300, .0110), (s * .0310, .0098)], M, 'z', n=36)
         for i in range(8):
             if i in (0, 7): continue   # oben sitzt der Halter
             o = kasten((-.0016, .0016), (.045, .060), (-.0008 + s * .0236, .0008 + s * .0236)); o.data.transform(Matrix.Translation(V(*M)) @ Matrix.Rotation(math.pi * (i + .5) / 4, 4, 'Y'))
+    # Flügelschraube zum Aufziehen, nur vorn
+    o = zug([(-.042, -.0045), (-.038, -.0068), (-.012, -.0085), (.012, -.0085), (.038, -.0068), (.042, -.0045), (.042, .0045), (.038, .0068), (.012, .0085), (-.012, .0085), (-.038, .0068), (-.042, .0045)], -.0335, -.0280, 'stahl'); o.data.transform(Matrix.Translation(V(*M)) @ Matrix.Rotation(.45, 4, 'Y')); runden(o, .0012, 2)
+    gedreht([(-.032, .0080), (-.0365, .0080), (-.0375, .0068)], M, 'z', n=24); gehoert_zu('Trommel', vorher)
+    for s in (-1, 1):
         # Halter: Blech vom Gehäuse herunter auf die Trommel, mit Nieten
         a, b = sorted((M[2] + s * .0225, M[2] + s * .0278)); runden(zug([(-.0175, .040), (.0175, .040), (.0175, -.0040), (.0135, -.0085), (-.0135, -.0085), (-.0175, -.0040)], a, b, 'stahl'), .0010, 2)
         for x, y in ((-.0125, .0020), (.0125, .0020), (-.0125, .0200), (.0125, .0200)): gedreht([(s * .027, .0030), (s * .0285, .0030), (s * .0295, .0018)], (x, y, M[2]), 'z', n=16)
-    # Flügelschraube zum Aufziehen, nur vorn
-    o = zug([(-.042, -.0045), (-.038, -.0068), (-.012, -.0085), (.012, -.0085), (.038, -.0068), (.042, -.0045), (.042, .0045), (.038, .0068), (.012, .0085), (-.012, .0085), (-.038, .0068), (-.042, .0045)], -.0335, -.0280, 'stahl'); o.data.transform(Matrix.Translation(V(*M)) @ Matrix.Rotation(.45, 4, 'Y')); runden(o, .0012, 2)
-    gedreht([(-.032, .0080), (-.0365, .0080), (-.0375, .0068)], M, 'z', n=24)
     # Abzug, Bügel, Hebel, Schrauben
     band([(-.034, .022), (-.034, .006), (-.028, -.008), (-.012, -.0155), (.010, -.0150), (.026, -.0060), (.034, .008), (.036, .022)], .0115, .0026, teile=6); band([(.010, .024), (.0085, .010), (.0035, -.001), (-.0035, -.0085)], .0065, .0042, teile=6)
     for s in (-1, 1):
@@ -239,18 +244,29 @@ def backen(o):
     o.data.materials.clear(); o.data.materials.append(m)
     for f in o.data.polygons: f.material_index = 0
 
+def trennen(o):
+    """Bewegliche Teile herauslösen. Alle behalten dasselbe Bild und denselben Ursprung."""
+    neu = []
+    for name in TEILE:
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; o.vertex_groups.active_index = o.vertex_groups[name].index
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.vertex_group_select(); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
+        n = next(x for x in bpy.context.selected_objects if x != o); n.name = name; n.data.name = name; neu.append(n)
+    for x in [o] + neu: x.vertex_groups.clear()
+    return neu
+
 def vorschau(pfad, hand):
     w = bpy.data.worlds.new('w'); szene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.36, .38, .42, 1)
     for ort, kraft, gr in ((V(-.8, 1.0, -.5), 22, .5), (V(-.5, .5, 1.0), 10, .4), (V(1., .6, 0), 9, .6)):
         l = bpy.data.lights.new('l', 'AREA'); l.energy = kraft; l.size = gr; o = bpy.data.objects.new('l', l); szene.collection.objects.link(o); o.location = ort; o.rotation_euler = (V(0, 0, -.08) - ort).to_track_quat('-Z', 'Y').to_euler()
     k = bpy.data.cameras.new('k'); k.clip_start = .01; o = bpy.data.objects.new('k', k); szene.collection.objects.link(o); szene.camera = o; szene.cycles.samples = 32; szene.cycles.use_denoising = True; szene.render.resolution_x, szene.render.resolution_y = 1600, 800; szene.view_settings.view_transform = 'AgX'
     for name, ort, ziel, brenn, h in (('seite', (-1.5, .10, -.08), (0, .0, -.08), 60, 0), ('vorn', (-.95, .16, -.95), (0, .0, -.09), 60, 0), ('schraeg', (-.62, .42, .50), (0, .01, -.02), 44, 0), ('ego', (-.17, .26, .36), (-.05, .02, -.12), 32, 1), ('visier', (0, VISIER, .31), (0, VISIER, -1), 26, 1)):
-        hand.hide_render = not h; o.location = V(*ort); o.rotation_euler = (V(*ziel) - V(*ort)).to_track_quat('-Z', 'Y').to_euler(); k.lens = brenn; szene.render.filepath = pfad.replace('.png', '_' + name + '.png'); bpy.ops.render.render(write_still=True); zeit('Bild ' + name)
+        for x in hand: x.hide_render = not h
+        o.location = V(*ort); o.rotation_euler = (V(*ziel) - V(*ort)).to_track_quat('-Z', 'Y').to_euler(); k.lens = brenn; szene.render.filepath = pfad.replace('.png', '_' + name + '.png'); bpy.ops.render.render(write_still=True); zeit('Bild ' + name)
 
-waffe(); w = verbinden([o for o in szene.objects if o.type == 'MESH'], 'Waffe'); zeit('Waffe'); h = verbinden(haende(), 'Haende'); zeit('Hände')
-print('Dreiecke', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in (w, h)}, 'Maße', [round(x, 3) for x in w.dimensions])
-backen(w)
+waffe(); w = verbinden([o for o in szene.objects if o.type == 'MESH'], 'Waffe'); zeit('Waffe'); t = haende(); h = [verbinden(t[:2], 'HandR'), verbinden(t[2:], 'HandL')]; zeit('Hände')
+print('Dreiecke', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in [w] + h}, 'Maße', [round(x, 3) for x in w.dimensions])
+backen(w); teile = [w] + trennen(w)
 if VORSCHAU: vorschau(VORSCHAU, h)
-bpy.ops.object.select_all(action='DESELECT'); w.select_set(True); h.select_set(True)
+bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in teile + h]
 bpy.ops.export_scene.gltf(filepath=ZIEL, export_format='GLB', use_selection=True, export_yup=True, export_tangents=True, export_image_format='JPEG', export_image_quality=92, export_animations=False)
 print('Fertig', os.path.getsize(ZIEL) // 1024, 'KB')
