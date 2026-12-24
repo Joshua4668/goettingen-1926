@@ -6,12 +6,19 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| – | gerade nichts | – |
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** 13 große Gebäude sind begehbar: Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater, Reitstall, Paulinerkirche (Bibliothek), Synagoge und
+  fünf Kirchen mit Empore und Orgel. Haustür mit E. (`karte/innen/gross`, `karte/skripte/grossbau.gd`, `karte/werkstatt/gross`)
+- **25.12.2026, Joshua:** Die Waffe hat Ton, draußen mit Nachhall, und eine Trommel mit 50 Schuss. Mit R oder wenn sie leer ist wird die Trommel sichtbar gewechselt,
+  rechts unten steht der Vorrat. (`spiel/waffe.gd`, `spiel/klang.gd`, `tests/schiessen_film.gd`)
+- **24.12.2026, Joshua:** Beim Treffer spritzen Farbtropfen und feiner Nebel weg statt heller Putzkrümel, passend auf Holz und Glas. Die Waffe ist nachts und im Gegenlicht
+  gut zu erkennen. (`spiel/kruemel.gd`, `spiel/waffe.gd`)
+- **24.12.2026, Joshua:** Die Waffe ist jetzt ein richtiges Modell aus schwarzem, zerkratztem Stahl und dunklem Holz, mit echten Händen in der Ego-Ansicht. Farbkleckse sind
+  flach mit Spritzern und dünnen Nasen, die Delle passt auch auf Balken und Glas. (`spiel/waffe.glb`, `spiel/klecks.gd`, `spiel/werkstatt`)
 - **24.12.2026, Joshua:** Man kann schießen: links Schnellfeuer, rechts gehalten schaut man durchs Visier. An Wänden und Boden bleiben Farbkleckse mit kleiner Delle,
-  höchstens 150. Erster Entwurf, die Waffe ist aus einfachen Formen. (`spiel/waffe.gd`, `farbkugel.gd`, `klecks.gd`, `kruemel.gd`, `tests/schiessen.gd`)
+  höchstens 150. (`spiel/waffe.gd`, `farbkugel.gd`, `klecks.gd`, `kruemel.gd`, `tests/schiessen.gd`)
 - **24.12.2026, Joshua:** Die Figur ist fast doppelt so schnell: W läuft, zweimal W rennt, Strg geht langsam, im Haus ist man gebremst. Schritte passen zum Tempo,
   sie lehnt sich beim Rennen vor und federt beim Landen ein. (`spiel/spieler.gd`, `tests/schritte.gd`)
 - **24.12.2026, Joshua:** Plan für schnellere Bewegung und richtige Animationen, mit fertigen Bausteinen und dem Grund, warum die Figur heute rutscht. Mehrspieler erst
@@ -48,10 +55,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   hineinlaufen kann, z. B. St. Johannis. Im Spiel ändert sich noch nichts. (`werkzeuge/fassaden.sh`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Straßenleben neu verteilt: Karren, Bänke, Schilder, Tiere und stehende Leute sind in der ganzen Stadt woanders, Katzen gibt es jetzt auch im Osten.
   Die Häuser sind gleich geblieben. Künftig ändert ein Umbau an einem Haus nur noch dessen Umgebung. (`karte/stadt`, `karte/werkstatt/geo_in/deko_streuen.py`)
-- **23.12.2026, Joshua:** Die Karte lässt sich jetzt auch unter Windows neu bauen und wird dabei dieselbe Stadt. Im Spiel ändert sich dadurch nichts. (`karte/werkstatt/bauen.sh`, `vergleichen.py`)
-- **23.12.2026, Joshua:** Neubau der Karte unter Linux ausprobiert: ergibt praktisch dieselbe Stadt. Für Windows ist noch nichts umgebaut, was dafür fehlt, steht unter „Fassaden, Session A“, Schritt 2. (`STAND.md`)
-- **23.12.2026, Joshua:** Neues Prüfskript für Fassaden: findet Löcher, Wände ohne Kollision, schwebende Teile und Schilder in Wänden, mit Kamerapunkt je Stelle. Erster Lauf: 3492 Löcher (noch viele Fehlalarme), 126 Lücken, 52 Schilder, 13 schwebend, 8 steckend. (`werkzeuge/fassaden.sh`, `tests/fassaden.gd`)
-- **23.12.2026, Joshua:** Regeln um einen Abschnitt für Kartenänderungen ergänzt, automatische Prüfung ausprobiert. (`CLAUDE.md`)
 
 ## Als Nächstes
 
@@ -61,7 +64,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   Abschnitt „Begehbare Häuser“. Die neuen Texturen kommen erst, wenn Joshua die Karte für fertig erklärt.
 - **Bewegung:** Das Tempo ist fertig, als Nächstes Skelett und echte Animationen, Plan in `spiel/BEWEGUNG.md`. Am besten vor Paintball, noch hat niemand angefangen.
 - **Paintball:** Schritt 1 (Waffe, Kugeln, Kleckse) steht als erster Entwurf. Plan, fertige Bausteine und Reihenfolge stehen in `spiel/PAINTBALL.md`. Schritt 2 und 3
-  gehen ohne Änderung an der Karte. An der Waffe fehlen noch ein schönes Modell, Geräusche, begrenzte Munition und Nachladen.
+  gehen ohne Änderung an der Karte.
 - FPS mit F3 messen und hier eintragen, mit Grafikkarte dazu. Bisher: Startplatz in 1080p ohne VSync 104 bis 106 FPS (RTX 4070 Laptop, Joshua).
   Mit Wall und Umland am Netzteil: Innenstadt 90 bis 127 FPS, Wall und Rand 109 bis 207. Auf Akku nur 21 bis 28, also immer am Netzteil messen.
 - **Fassaden, Session A** (Werkstatt, braucht Neubau): 1. Erledigt: `bash werkzeuge/fassaden.sh` prüft die Stadt in 2 Minuten, Innenstadt zuerst. Gut zu wissen:
@@ -86,6 +89,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Bekannte Fehler
 
+- Die Alte Mensa hat außen noch gemalte Ladenfronten („Spielwaren“), innen ist sie Speisesaal und Festsaal. Vor der Tür von St. Marien schwebt ein einzelnes Fenster. (Karte, nur Joshua)
 - Öffnet man eine getroffene Haustür, bleibt der Farbklecks nicht am Türblatt hängen. Auch Scheiben und Holz verlieren beim Treffer Putzkrümel.
 - Die Testversion der neuen Grafik ist einmal mit Grafiktreiber-Fehler abgestürzt, in drei Dauertests danach nicht mehr, Ursache offen, siehe `karte/werkstatt/grafik_neu/README.md`. (Karte, nur Joshua)
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.

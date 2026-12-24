@@ -331,7 +331,7 @@ for p in LAT:
 exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read())
 # ---------- Schreiben
 hz=hz_gelaende
-exec(open('verzug.py').read()); innen_schreiben()
+exec(open('verzug.py').read()); innen_schreiben(); exec(open('grosstuer.py').read()); gross_schreiben()
 if os.environ.get('NUR_INNEN'): sys.exit()   # nur zum Testen: Häuser von innen, ohne Kacheln
 C4=np.array([[1,0,0],[0,0,1],[0,-1,0]]); kl=[]; nt=0; NTM=collections.Counter(); ni=collections.Counter()
 for k in sorted(set(S)|set(INS)):
@@ -340,8 +340,8 @@ for k in sorted(set(S)|set(INS)):
     anlegen(k,netz); schilder_haengen(k,netz); tueren_freilegen(k)
     for mat,v in netz.items():
         if mat=='_boden': P,N,U,C,I=v; ms.append(('boden','boden',P,N,U,C,I)); nt+=len(I)//3; continue
-        P,N,U,C=v; a=np.round(np.c_[P,N,U,C],4); _,f,inv=np.unique(a,axis=0,return_index=True,return_inverse=True); ms.append((mat,mat,P[f],N[f],U[f],C[f],inv.ravel())); nt+=len(P)//3; NTM[mat]+=len(P)//3
-    if KOL[k]: P=np.concatenate(KOL[k]); _,f,inv=np.unique(np.round(P,3),axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); ms.append(('kollision-colonly',None,P[f],None,None,None,inv))
+        P,N,U,C=tueren_schneiden(*v) if len(v[0])%3==0 else v; a=np.round(np.c_[P,N,U,C],4); _,f,inv=np.unique(a,axis=0,return_index=True,return_inverse=True); ms.append((mat,mat,P[f],N[f],U[f],C[f],inv.ravel())); nt+=len(P)//3; NTM[mat]+=len(P)//3
+    if KOL[k]: P=innen_schneiden(tueren_schneiden(np.concatenate([np.asarray(q).reshape(-1,3) for q in KOL[k]]))[0])[0]; _,f,inv=np.unique(np.round(P,3),axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); ms.append(('kollision-colonly',None,P[f],None,None,None,inv))
     n=f'k_{k[0]}_{k[1]}'; schreibe(f'{OUT}/kacheln/{n}.glb',ms); hd=[]; bl=b''
     for typ,a in verzogen(k).items():
         Mx=a[:,:9].reshape(-1,3,3).transpose(0,2,1); Mg=C4@Mx@C4.T; o=a[:,9:12]@C4.T; b=np.zeros((len(a),16),np.float32); b[:,[0,1,2,4,5,6,8,9,10]]=Mg.reshape(-1,9); b[:,[3,7,11]]=o; b[:,12:15]=a[:,12:15]; b[:,15]=1; hd.append([typ,len(a)]); bl+=b.tobytes(); ni[typ]+=len(a)
@@ -349,7 +349,7 @@ for k in sorted(set(S)|set(INS)):
 gs=collections.defaultdict(list); echt={t['name'] for t,l in STR if 'name' in t and t['highway'] in ECHT}; NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t and (t['highway'] in ECHT or t['name'] not in echt)]; [gs[n].append([[round(p[0],1),round(-p[1],1)] for p in l.coords]) for n,l in NAMSTR if ALT.buffer(30).intersects(l)]
 MODERN={'Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passage','Am Wochenmarkt','Reitstallstraße','Alte-Wollenweber-Weg','Berliner Straße','Godehardstraße','Platz der Göttinger Sieben','Bertha-von-Suttner-Platz','Hiroshimaplatz','Willi-Eichler-Straße'}; gs={k_:v for k_,v in gs.items() if k_ not in MODERN}
 gs={{'Goethe-Allee':'Allee (heute Goethe-Allee)'}.get(q,q):v for q,v in gs.items()}
-rand=[[round(x,1),round(-y,1)] for x,y in GRENZE.simplify(.6).exterior.coords]
+rand=[[round(x,1),round(-y,1)] for x,y in rand_weiten(GRENZE,[T['fp'] for T in TEILE]).simplify(.6).exterior.coords]
 json.dump(dict(kachel=K,kacheln=kl,strassen=gs,rand=rand,stat={**stat,'Teile':len(TEILE)}),open(OUT+'/stadt.json','w'),ensure_ascii=False)
 print('Abstand:',{k:int(v) for k,v in sorted(ABST.items())}); print(dict(NTM)); print(len(kl),'Kacheln',nt,'Dreiecke',dict(ni),'Bäume',nb,time.time()-t0); print(round(sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)/2**20),'MB',OUT)
 B={}

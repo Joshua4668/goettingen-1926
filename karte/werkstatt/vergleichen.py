@@ -109,6 +109,7 @@ def main():
         paare += [(p, stadt.parent / 'umland' / p.name) for p in sorted((gen / 'umland_out').iterdir())]
         plan = [{k['n']: k['m'] for k in lesen(p)['kacheln']} for p in (aus / 'stadt.json', stadt / 'stadt.json')]
         innen = stadt.parent / 'innen'; paare += [(p, innen / p.name) for p in sorted((aus / 'innen').iterdir())]   # begehbare Häuser
+        paare += [(aus / 'gross' / 'orte.json', innen / 'gross' / 'orte.json')]   # große Gebäude: Lage und Türen
         for i, p in enumerate((aus / 'innen' / 'haeuser.json', innen / 'haeuser.json')): plan[i].update({n: [[f'{t} in Raum {r}', k] for t, k, *r in h['m']] for n, h in lesen(p).items()} if p.exists() else {})
         for p in sorted(p for e in ('*.glb', '*.bin') for p in (stadt / 'kacheln').glob(e) if not (aus / 'kacheln' / p.name).exists()):
             print(f'  {p.name}: gibt es im Neubau nicht mehr, bitte von Hand löschen')

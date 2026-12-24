@@ -10,6 +10,7 @@ const BRUNNEN := Vector3(63.54, 0.0, 7.2)
 
 var stadt: Node3D
 var innen: Node3D
+var gross: Node3D
 var _orte := {}
 
 
@@ -27,8 +28,14 @@ func _ready() -> void:
 	umland.set_script(load("res://karte/skripte/umland.gd"))
 	umland.stadt = stadt
 	add_child(umland)
+	gross = Node3D.new()
+	gross.set_script(load("res://karte/skripte/grossbau.gd"))
+	gross.stadt = stadt
+	gross.umland = umland
+	add_child(gross)
 	var markt := (load("res://karte/stadt/markt.glb") as PackedScene).instantiate()
 	add_child(markt)
+	gross.markt = markt
 	markt.position = Vector3(47.3, 0.05, 5.2)
 	markt.rotation.y = PI / 2.0
 	Materialien.anwenden(markt)
@@ -44,6 +51,7 @@ func folgen(figur: Node3D) -> void:
 func laden(p: Vector3, umkreis := 130.0) -> void:
 	stadt.sofort(p, umkreis)
 	innen.sofort(p)
+	gross.sofort(p)
 
 
 ## Bodenhöhe, nur wo schon geladen ist.
@@ -75,17 +83,22 @@ func fassade(ort: String) -> Vector3:
 
 ## Steht dieser Punkt in einem begehbaren Haus?
 func drinnen(p: Vector3) -> bool:
-	return innen.drinnen(p)
+	return innen.drinnen(p) or gross.drinnen(p)
 
 
 ## Haustür in Reichweite: "auf" oder "zu", leer wenn keine da ist.
 func tuer(p: Vector3) -> String:
-	var t: Dictionary = innen.tuer_bei(p)
+	var t: Dictionary = gross.tuer_bei(p)
+	if t.is_empty():
+		t = innen.tuer_bei(p)
 	return "" if t.is_empty() else "auf" if t.offen else "zu"
 
 
 ## Öffnet oder schließt die nächste Haustür in Reichweite.
 func tuer_bewegen(p: Vector3) -> void:
+	if not gross.tuer_bei(p).is_empty():
+		gross.tuer_bewegen(p)
+		return
 	innen.tuer_bewegen(p)
 
 

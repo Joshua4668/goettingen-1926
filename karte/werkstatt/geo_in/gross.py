@@ -18,6 +18,11 @@ def scheibe(F,u,z,r,y,mat,col,rahmen=None,rb=.2):
     if rahmen is not None: [F.balken(u+math.sin(t[i])*(r+rb*.4),z+math.cos(t[i])*(r+rb*.4),u+math.sin(t[i+1])*(r+rb*.4),z+math.cos(t[i+1])*(r+rb*.4),rb,y+.10,rahmen,'stein') for i in range(20)]
 def stufen(F,u,n,b0,b1,t0,t1,h,col=(.80,.66,.60)):
     for i in range(n): q=i/max(n-1,1); b=b0+(b1-b0)*q; t=t0+(t1-t0)*q; F.balken(u-b/2,h*(i+.5),u+b/2,h*(i+.5),h,t,col,'stein')
+    rampe(F,u,(b0+b1)/2,t0+(.28 if n<2 else (t0-t1)/(n-1)),t1,0,n*h)
+def rampe(F,u,b,t0,t1,z0,z1):
+    """Unsichtbare Rampe über Freitreppen, damit man hinaufgehen kann: t0 Fuß, t1 Vorderkante oben (Abstand von der Wand)"""
+    q=lambda x,z,y: F.p(u+x*b/2,z,y,0); f=lambda a,b_,c,d: np.array([a,b_,c,a,c,d]); g=min(z0,0)-.4
+    KOL[F.k].append(np.concatenate([f(q(-1,z0,t0),q(1,z0,t0),q(1,z1,t1),q(-1,z1,t1)),f(q(-1,z1,t1),q(1,z1,t1),q(1,z1,0),q(-1,z1,0)),f(q(1,z0,t0),q(1,g,0),q(1,z1,0),q(1,z1,t1)),f(q(-1,z0,t0),q(-1,z1,t1),q(-1,z1,0),q(-1,g,0)),f(q(-1,g,t0),q(1,g,t0),q(1,z0,t0),q(-1,z0,t0))]))
 def fen(F,typ,u,z,b,h,c=(1,1,1),sohl=None,y=.0):
     F.modul(typ,u,z,b,h,c,y=y,t=1.0)
     if sohl is not None: F.balken(u-b/2-.12,z-.07,u+b/2+.12,z-.07,.14,.17,sohl,'stein')
@@ -51,6 +56,7 @@ def aula(F,c,w,he,Q):
     F.modul('tuer',U(0),.96,1.60,1.40,(.30,.42,.45),y=.03); [F.balken(U(s*1.12),.96,U(s*1.12),4.7,.42,.17,GRAU,'stein') for s in(-1,1)]; band(F,U(-1.35),U(1.35),4.75,.36,.20,GRAU); [F.balken(U(s*1.2),4.95,U(s*1.2),5.35,.26,.34,GRAU,'stein') for s in(-1,1)]; band(F,U(-1.6),U(1.6),5.48,.24,.48,GRAU)
     stufen(F,U(0),3,7.6,6.4,3.0,2.4,.16,(.80,.74,.68))
     for i in range(3): F.balken(U(-1.4),.48+.16*(i+.5),U(1.4),.48+.16*(i+.5),.16,1.9-.42*i,(.80,.74,.68),'stein')
+    rampe(F,U(0),2.8,2.32,1.06,.48,.96)
     for s in(-1,1): F.balken(U(s*1.95-.55),.75,U(s*1.95+.55),.75,.56,2.0,ROT_,'stein'); F.modul('kandelaber',U(s*1.95),1.03,1,1,(1,1,1),y=1.35)
     # Obergeschosse
     for u in(-6.2,-3.1,0,3.1,6.2):
@@ -80,7 +86,7 @@ def auditorium(F,c,w,he,Q):
 # --- Stadttheater
 def theater(F,c,w,he,Q):
     U=lambda u:c+u; b=10.0; W_=(.94,.90,.80); H=12.6
-    stufen(F,U(0),2,13.7,12.9,4.6,4.0,.18,(.80,.74,.66)); [F.balken(U(-5.4),.36+.19*(i+.5),U(5.4),.36+.19*(i+.5),.19,3.6-.36*i,(.80,.74,.66),'stein') for i in range(7)]; [F.balken(U(s*5.75),.75,U(s*5.75),.76,1.5,3.7,ROT_,'stein') or F.balken(U(s*5.75-.35),.8,U(s*5.75+.35),.8,1.6,3.7,ROT_,'stein') for s in(-1,1)]
+    stufen(F,U(0),2,13.7,12.9,4.6,4.0,.18,(.80,.74,.66)); [F.balken(U(-5.4),.36+.19*(i+.5),U(5.4),.36+.19*(i+.5),.19,3.6-.36*i,(.80,.74,.66),'stein') for i in range(7)]; rampe(F,U(0),10.8,3.96,1.44,.36,1.69); [F.balken(U(s*5.75),.75,U(s*5.75),.76,1.5,3.7,ROT_,'stein') or F.balken(U(s*5.75-.35),.8,U(s*5.75+.35),.8,1.6,3.7,ROT_,'stein') for s in(-1,1)]
     for i in range(8): z=1.7+.5*i; [F.balken(U(a),z+.23,U(e),z+.23,.46,.06,tuple(np.array(W_)*(1 if i%2 else .96)),'stein') for a,e in (((-b/2,-4.2),(-2.2,-1.0),(1.0,2.2),(4.2,b/2)) if z<4.6 else ((-b/2,b/2),))]
     for u in(-3.2,0,3.2): F.modul('bogentuer',U(u),1.66,1.0,.92,W_,y=.05)
     band(F,U(-b/2-.2),U(b/2+.2),5.85,.36,1.05,W_)
