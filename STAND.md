@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Neue gemalte Grafik ins normale Spiel einbauen (Oberflächen, Himmel, Bäume, Wiese, Häuser, Straßen, Ranken, Läden, Brunnen) | `joshua/karte-neue-grafik` |
 
 ## Zuletzt passiert
 
