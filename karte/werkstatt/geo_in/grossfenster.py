@@ -98,13 +98,13 @@ def grossfenster():
             k,t,i,q=nah[f[0]]
             if i in weg[k,t]: continue   # zwei Innenscheiben hinter einem Fenster
             weg[k,t].add(i); ra,sc=FTAUSCH[t][:2]; INS[k][ra].append(q); INS[k][sc].append(q); GF.append((q[9:12],fenster_kasten(q,t,f[1]+.06))); zahl+=1
-            GFORT[k,sc].append((ins_verziehen(sc,np.array([q]))[0][9:12],n_,s['g'],[round(float(v),3) for v in s['m']],round(f[1],3)))
+            GFORT[k,sc].append((ins_verziehen(sc,np.array([q]))[0][9:12],n_,s['g'],[round(float(v),3) for v in s['m']],round(s['b'],3),round(s['h'],3)))
         for (k,t),l in weg.items(): INS[k][t]=[q for i,q in enumerate(INS[k][t]) if i not in l]
         print('Großfenster',n_,zahl,'von',len(S_),'ohne Fenster außen:',ohne)
 def fenster_merken(k,typ,a):
     """Beim Schreiben der Kachel: die endgültige Nummer jeder Scheibe. a: Zeilen, wie sie in die .bin kommen"""
-    for ort,n_,g,innen,tief in GFORT.get((k,typ),()):
+    for ort,n_,g,innen,b,h in GFORT.get((k,typ),()):
         d=np.linalg.norm(a[:,9:12]-ort,axis=1); i=int(d.argmin())
         if d[i]>.02: print('GROSSFENSTER fehlt in der Kachel',n_,k,typ,innen); continue
-        GFENSTER.setdefault(n_,[]).append(dict(kachel=f'k_{k[0]}_{k[1]}',art=typ,i=i,gruppe=g,innen=innen,tief=tief))
+        GFENSTER.setdefault(n_,[]).append(dict(kachel=f'k_{k[0]}_{k[1]}',art=typ,i=i,gruppe=g,innen=innen,b=b,h=h))
 def fenster_schreiben(): json.dump(GFENSTER,open(OUT+'/gross/fenster.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))

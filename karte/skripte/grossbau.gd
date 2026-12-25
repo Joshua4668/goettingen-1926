@@ -1,7 +1,8 @@
 extends Node3D
 ## Große begehbare Gebäude: Aula, Auditorium, Kirchen, Rathaus und andere.
 ## Gebaut in Blender (karte/werkstatt/gross), das Licht ist schon ausgerechnet. Deshalb gibt es hier keine Lampen und keine Schatten.
-## Gezeichnet wird nur, wo die Kamera steht, und was man von dort sieht. Sind alle Türen zu, wird die Stadt draußen nicht gezeichnet.
+## Gezeichnet wird nur, wo die Kamera steht, und was man von dort sieht. Hat der Raum keine echten Fenster und sind alle Türen zu, wird die Stadt nicht gezeichnet.
+## Echte Fenster stehen in fenster.json (karte/werkstatt/geo_in/grossfenster.py). Klare Scheiben und Bruch macht scheiben.gd wie bei den kleinen Häusern.
 
 const PFAD := "res://karte/innen/gross/"
 const LADEN := 45.0
@@ -18,6 +19,7 @@ var stadt: Node3D
 var offene: Array[Vector3] = []
 var umland: Node3D
 var markt: Node3D
+var scheiben: Scheiben
 var haeuser := {}
 var da := {}
 var wartend := {}
@@ -28,6 +30,9 @@ var _rahmennetze := {}
 
 func _ready() -> void:
 	var orte: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PFAD + "orte.json"))
+	var fenster := {}
+	if FileAccess.file_exists(PFAD + "fenster.json"):
+		fenster = JSON.parse_string(FileAccess.get_file_as_string(PFAD + "fenster.json"))
 	for n: String in orte:
 		if not ResourceLoader.exists(PFAD + n + ".glb"):
 			continue
@@ -51,7 +56,22 @@ func _ready() -> void:
 		for p in alle:
 			h.weite = maxf(h.weite, h.mitte.distance_to(p))
 		haeuser[n] = h
+		_fensterliste(h, fenster.get(n, []))
 		_riegeln(h)
+
+
+## Ordnet die echten Fenster so, wie scheiben.gd und innen.gd sie von den kleinen Häusern kennen
+func _fensterliste(h: Dictionary, liste: Array) -> void:
+	h.fenster = liste
+	h.scheiben = {}
+	h.kacheln = []
+	h.hell = {}   # Raumgruppen mit echten Fenstern
+	var m := _welt(h, h.mitte.x, h.mitte.y, 0.0)
+	h.weltmitte = Vector2(m.x, m.z)
+	for f: Dictionary in liste:
+		h.scheiben.get_or_add(f.kachel, {}).get_or_add(f.art, []).append(int(f.i))
+		h.hell[f.gruppe] = true
+	h.kacheln = h.scheiben.keys()
 
 
 ## Unsichtbare Sperre in jeder Haustür. Sie gilt, bis das Haus geladen ist: vorher ist dahinter noch kein Boden.
@@ -120,8 +140,10 @@ func _process(delta: float) -> void:
 		if da.has(n):
 			if d > WEG:
 				_ausbauen(n)
-			elif da[n].versteckt.is_empty():
-				_tuer_draussen(n)
+			else:
+				if da[n].versteckt.is_empty():
+					_tuer_draussen(n)
+				_fenster_ein(n)
 		elif d < LADEN and not wartend.has(n):
 			wartend[n] = _dateien(n)
 			for f in wartend[n]:
@@ -160,7 +182,7 @@ func _einbauen(n: String) -> void:
 	var w: Node3D = (load(PFAD + n + ".glb") as PackedScene).instantiate()
 	w.transform = h.lage
 	add_child(w)
-	var haus := {"wurzel": w, "gruppen": {}, "tueren": [], "versteckt": [], "rahmen": [], "tuerstoffe": [], "von_innen": false}
+	var haus := {"wurzel": w, "gruppen": {}, "tueren": [], "versteckt": [], "rahmen": [], "tuerstoffe": [], "von_innen": false, "fenster": {}}
 	da[n] = haus
 	for g in h.gruppen:
 		haus.gruppen[g.name] = []
@@ -190,6 +212,89 @@ func _einbauen(n: String) -> void:
 		h.riegel[i].disabled = true
 	_tuer_draussen(n)
 	_fremde_tuer(n, false)
+	_innenscheiben_weg(h, w)
+	_fenster_ein(n)
+
+
+## Klare Scheiben einsetzen, sobald die Kacheln der Fassade stehen
+func _fenster_ein(n: String) -> void:
+	var h: Dictionary = haeuser[n]
+	if h.fenster.is_empty() or scheiben == null or not da[n].fenster.is_empty() or not scheiben.innen._kacheln_da(h):
+		return
+	var aussen := Node3D.new()   # nicht unter dem Haus, das ist gedreht, die Scheiben stehen in Weltmaßen
+	add_child(aussen)
+	da[n].fenster = {"wurzel": aussen, "scheiben": {}, "kaputt": {}, "versteckt": []}
+	scheiben.innen._scheiben(h, da[n].fenster)
+	scheiben.haus_da(n, da[n].fenster)
+
+
+func _fenster_aus(n: String) -> void:
+	var f: Dictionary = da[n].fenster
+	if f.is_empty():
+		return
+	for v: Array in f.versteckt:
+		if is_instance_valid(v[0]):
+			(v[0] as MultiMesh).set_instance_transform(v[1], v[2])
+	f.wurzel.queue_free()
+
+
+## Die hellen, undurchsichtigen Scheiben des Innenraums fallen dort weg, wo jetzt ein echtes Fenster ist
+func _innenscheiben_weg(h: Dictionary, w: Node3D) -> void:
+	for g: String in h.hell:
+		var mi: MeshInstance3D = w.find_child(g + "__leucht", true, false)
+		if mi == null:
+			continue
+		var netz := ArrayMesh.new()
+		var stoffe: Array[Material] = []
+		for s in mi.mesh.get_surface_count():
+			var felder := mi.mesh.surface_get_arrays(s)
+			if mi.mesh.surface_get_material(s).resource_name == "scheibe":
+				var p: PackedVector3Array = felder[Mesh.ARRAY_VERTEX]
+				var ix: PackedInt32Array = felder[Mesh.ARRAY_INDEX]
+				var bleibt := PackedInt32Array()
+				for i in range(0, ix.size(), 3):
+					var m := (p[ix[i]] + p[ix[i + 1]] + p[ix[i + 2]]) / 3.0
+					if not h.fenster.any(func(f: Dictionary) -> bool: return _davor(f, m)):
+						bleibt.append_array([ix[i], ix[i + 1], ix[i + 2]])
+				if bleibt.is_empty():
+					continue
+				felder[Mesh.ARRAY_INDEX] = bleibt
+			netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
+			netz.surface_set_material(netz.get_surface_count() - 1, mi.mesh.surface_get_material(s))
+			stoffe.append(mi.get_surface_override_material(s))
+		mi.mesh = netz
+		for s in stoffe.size():
+			mi.set_surface_override_material(s, stoffe[s])
+
+
+## Gehört dieser Punkt (Maße des Modells) zur Innenscheibe dieses Fensters?
+func _davor(f: Dictionary, p: Vector3) -> bool:
+	var q := Vector3(p.x, -p.z, p.y) - Vector3(f.innen[0], f.innen[1], f.innen[2])
+	return Vector2(q.x, q.y).length() < f.b * 0.5 + 0.03 and q.z > -0.03 and q.z < f.h + 0.03
+
+
+## Raumgruppen, in die man von draußen durch ein Fenster sieht
+func _durchs_fenster(n: String, auge: Vector3) -> Dictionary:
+	var hier := {}
+	if da[n].fenster.is_empty() or _abstand(haeuser[n], auge) > Scheiben.FERN:
+		return hier
+	for f: Dictionary in scheiben.fenster(n):
+		var hin: Vector3 = auge - f.mitte
+		var vorn := hin.dot(f.aus)
+		var klar: float = Scheiben.FERN if scheiben.kaputt.has(f.nr) else scheiben.innen.KLAR + 0.8
+		if vorn > scheiben.innen.FLACH * hin.length() and hin.length() < klar:
+			hier[_gruppe(n, f)] = true
+	return hier
+
+
+## Raumgruppe hinter einer Scheibe. Reihenfolge wie in scheiben.gd: nach Art, dann nach Kachel
+func _gruppe(n: String, f: Dictionary) -> String:
+	var h: Dictionary = haeuser[n]
+	if not h.has("gruppe_von"):
+		h.gruppe_von = {}
+		for e: Dictionary in h.fenster:
+			h.gruppe_von["%s %s %d" % [e.art, e.kachel, int(e.i)]] = e.gruppe
+	return h.gruppe_von["%s %s %d" % [f.art, f.kachel, f.i]]
 
 
 func _tuer(h: Dictionary, haus: Dictionary, w: Node3D, i: int) -> void:
@@ -300,6 +405,7 @@ func _ausbauen(n: String) -> void:
 	for v in da[n].versteckt:
 		if is_instance_valid(v[0]):
 			(v[0] as MultiMesh).set_instance_transform(v[1], v[2])
+	_fenster_aus(n)
 	da[n].wurzel.queue_free()
 	da.erase(n)
 	for riegel: CollisionShape3D in haeuser[n].riegel:
@@ -334,12 +440,19 @@ func _blick() -> void:
 			if hier.is_empty():   # zwischen den Zonen lieber alles zeichnen als nichts
 				for g in h.gruppen:
 					hier[g.name] = true
-			elif not offen:
+			elif not offen and not hier.keys().any(func(g: String) -> bool: return h.hell.has(g)):
 				draussen = false
-		elif offen and _abstand(h, auge) < EINBLICK:
-			hier[h.gruppen[0].name] = true
-			for s in h.gruppen[0].sieht:
-				hier[s] = true
+		else:
+			if offen and _abstand(h, auge) < EINBLICK:
+				hier[h.gruppen[0].name] = true
+				for s in h.gruppen[0].sieht:
+					hier[s] = true
+			var blicke := _durchs_fenster(n, auge)
+			for g in h.gruppen:
+				if blicke.has(g.name):
+					hier[g.name] = true
+					for s in g.sieht:
+						hier[s] = true
 		for g in da[n].gruppen:
 			for mi in da[n].gruppen[g]:
 				mi.visible = hier.has(g)
