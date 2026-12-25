@@ -4,6 +4,8 @@ extends Node3D
 ## Beide arbeiten nur mit einfachen Werten, damit sie später im Mehrspieler auch übers Netz gehen.
 
 signal getroffen(ort: Vector3, normale: Vector3, farbe: Color, start: int)
+## Statt einer Wand wurde ein Mitspieler getroffen
+signal figur_getroffen(wer: Mitspieler, ort: Vector3, normale: Vector3, start: int)
 
 ## Tempo in m/s, bewusst so langsam, dass man die Kugel fliegen sieht
 const TEMPO := 80.0
@@ -14,7 +16,9 @@ const HOECHSTENS := 48
 ## So hohe Kästen sind keine Häuser, sondern die unsichtbare Grenze der Stadt
 const GRENZE_HOCH := 60.0
 
-## Körper, durch die Kugeln hindurchfliegen: vorerst alle Spieler
+## Nur die eigenen Kugeln suchen nach Mitspielern. Ob fremde treffen, sagt der Rechner ihres Schützen.
+var trifft_figuren := false
+## Körper, durch die Kugeln hindurchfliegen: der eigene Spieler und die Grenze der Stadt
 var ausgenommen: Array[RID] = []
 var _kugeln: Array[Dictionary] = []
 var _naechste := 0
@@ -91,26 +95,32 @@ func _physics_process(delta: float) -> void:
 		k.tempo += Vector3.DOWN * SCHWERE * delta
 		var nach: Vector3 = von + k.tempo * delta
 		# Der Strahl vom alten zum neuen Ort findet auch dünne Wände
-		var treffer := strahl(von, nach)
+		var treffer := strahl(von, nach, trifft_figuren)
 		k.vorher = von
 		k.ort = nach
 		k.weg += von.distance_to(nach)
 		if not treffer.is_empty():
 			_ende(k)
+			var wer := (treffer.collider as Node).get_parent() as Mitspieler
+			if wer:
+				figur_getroffen.emit(wer, treffer.position, treffer.normal, k.start)
+				continue
 			getroffen.emit(treffer.position, treffer.normal, k.farbe, k.start)
 		elif k.weg > WEITE:
 			_ende(k)
 
 
-## Was liegt zwischen zwei Punkten? Leer, wenn nichts da ist. Spieler und die Grenze der Stadt zählen nicht.
-func strahl(von: Vector3, nach: Vector3) -> Dictionary:
+## Was liegt zwischen zwei Punkten? Leer, wenn nichts da ist. Der eigene Spieler und die Grenze der Stadt zählen nicht, Mitspieler nur auf Wunsch.
+func strahl(von: Vector3, nach: Vector3, figuren := false) -> Dictionary:
 	var frage := PhysicsRayQueryParameters3D.create(von, nach)
 	frage.exclude = ausgenommen
+	if not figuren:
+		frage.collision_mask &= ~Mitspieler.EBENE_TREFFER
 	var t := get_world_3d().direct_space_state.intersect_ray(frage)
 	if t.is_empty() or not _ist_grenze(t):
 		return t
 	ausgenommen.append(t.rid)
-	return strahl(von, nach)
+	return strahl(von, nach, figuren)
 
 
 func _ist_grenze(t: Dictionary) -> bool:

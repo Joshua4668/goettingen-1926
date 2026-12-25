@@ -6,10 +6,11 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Mehrspieler Stufe 2: Schüsse der anderen, Treffer, Neustart, Punkte, Runden | `joshua/mehrspieler-paintball` |
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** Paintball im Mehrspieler: Man sieht und hört die Schüsse der anderen, ein Treffer reicht, dann Neustart mit kurzem Schutz. Wer zuerst zehn Treffer hat,
+  gewinnt. Der Gastgeber startet die Runde mit Esc im Menü. (`spiel/paintball.gd`, `farbschleier.gd`, `netz.gd`, `mitspieler.gd`, `farbkugel.gd`, `karte/skripte/stadt.gd`)
 - **25.12.2026, Joshua:** Mehrspieler im WLAN, erster Teil: Startmenü mit Name und Farbe, Runde eröffnen oder beitreten, zu viert durch die Stadt laufen. Türen und Tageszeit sind
   für alle gleich, Schüsse noch nicht. Esc öffnet das Menü, offene Türen bleiben offen. (`spiel/netz.gd`, `mitspieler.gd`, `menue.gd`, `koerper.gd`, `addons`, `karte/karte.gd`)
 - **25.12.2026, Joshua:** Die gemalte Grafik ist im normalen Spiel: neue Bäume, Wiesen mit Blumen, Himmel, Pflaster, Efeu, jedes Haus mit eigenem Putz und Dach, passende Waren in den
@@ -55,12 +56,11 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 - **23.12.2026, Joshua:** Hauswände wirken gealterter: dunklerer Sockel und Spritzwasser unten, Regenstreifen und Altersflecken, Putzstruktur und Textur je Haus verschieden. Ohne Neubau, nur im Shader. (`karte/shader/wand.gdshader`, `karte/skripte/materialien.gd`)
 - **23.12.2026, Joshua:** Häuser sind jetzt dicht: fehlende Giebel, Wände und Dachunterseiten ergänzt, Wände stehen am Hang im Boden. Man läuft nicht mehr durch St. Michael,
   Schuppen oder die Rathaus-Laube, auf niedrige Schuppendächer kann man springen. Verdeckte Schilder sind weg. (`karte/stadt`, `karte/werkstatt`, `tests/fassaden.gd`)
-- **23.12.2026, Joshua:** Fachwerkbalken sind nicht mehr stückweise dunkel-hell gestreift, Licht und helle Kanten liegen jetzt gleichmäßig auf dem ganzen Balken. Ursache waren falsch gedrehte Normalen bei gestreckten Bauteilen. (`karte/shader/balken.gdshader`, `schnitz.gdshader`)
 
 ## Als Nächstes
 
 - **Mehrspieler, erster Test zu zweit:** Bisher nur mit zwei Spielen auf einem Rechner geprüft, noch nie mit zwei Rechnern im WLAN und nie mit dem Mac. Anleitung in `README.md`.
-- **Mehrspieler, zweiter Teil:** Schüsse und Kleckse der anderen sehen, Treffer, Neustart, Punkte. Aufbau in `spiel/SPIEL.md`, Regeln in `spiel/PAINTBALL.md`.
+- **Paintball:** Startplätze an den Stadttoren oder wie jetzt näher dran? Danach Kutschen, zerbrechende Scheiben und eigene Köpfe. Regeln in `spiel/PAINTBALL.md`.
 - **Neue Grafik:** auf schwächeren Rechnern und dem Mac messen. Auf der RTX 4070 Laptop kostet sie 1 bis 2 ms je Bild (höchstens 12 ms) und rund 270 MB mehr Bildspeicher.
 - **Mac-Version:** auf dem MacBook testen, Bildrate anpassen, fertige App bauen. Alles Nötige steht in `AUFGABE_MAC.md`.
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,

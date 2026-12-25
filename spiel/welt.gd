@@ -44,7 +44,17 @@ func _ready() -> void:
 	netz.waffe = waffe
 	netz.meldung.connect(zeigen)
 	netz.geaendert.connect(_mitspieler_zeigen)
+	netz.figur_da.connect(_figur_da)
 	add_child(netz)
+	kugeln.trifft_figuren = true
+	kugeln.figur_getroffen.connect(func(wer: Mitspieler, ort_: Vector3, normale: Vector3, start: int) -> void:
+		netz.paintball.melden(wer.nummer, ort_ - wer.global_position, normale, start))
+	var schleier := Farbschleier.new()
+	add_child(schleier)
+	netz.paintball.schleier.connect(schleier.zeigen)
+	netz.paintball.meldung.connect(zeigen)
+	netz.paintball.geaendert.connect(_mitspieler_zeigen)
+	netz.paintball.klatsch.connect(_spritzer)
 
 
 ## Waffe, Farbkugeln, Kleckse und Klang. Sie kennen sich nicht und reden nur über diese Signale miteinander.
@@ -72,9 +82,20 @@ func _waffe() -> void:
 ## Eine Farbkugel ist aufgeschlagen
 func treffer(ort_: Vector3, normale: Vector3, farbe: Color, start: int) -> void:
 	kleckse.klecks(ort_, normale, farbe, start)
+	_spritzer(ort_, normale, farbe, start)
+
+
+func _spritzer(ort_: Vector3, normale: Vector3, farbe: Color, start: int) -> void:
 	klang.klecks(ort_)
 	var unten := kugeln.strahl(ort_ + normale * 0.15, ort_ + normale * 0.15 + Vector3.DOWN * 20.0)
 	kruemel.spritzen(ort_, normale, farbe, start, unten.position.y if not unten.is_empty() else ort_.y - 20.0)
+
+
+## Ein Mitspieler ist da: Seine Kugeln machen hier dieselben Kleckse und Geräusche wie die eigenen
+func _figur_da(f: Mitspieler) -> void:
+	f.kugeln.ausgenommen.append(spieler.get_rid())
+	f.kugeln.getroffen.connect(treffer)
+	f.geschossen.connect(klang.schuss_fern)
 
 
 func _zeit_gewechselt(zeitname: String, nacht: bool) -> void:
@@ -133,9 +154,12 @@ func menue_offen(offen: bool) -> void:
 	anzeige.visible = not offen
 
 
-## Links oben: wer dabei ist und in welcher Straße die anderen gerade sind
+## Links oben: wer dabei ist. Beim Paintball mit Treffern, sonst mit der Straße, in der die anderen gerade sind
 func _mitspieler_zeigen() -> void:
 	var liste := netz.figuren()
+	var spiel := netz.paintball
+	if spiel.laeuft():
+		liste.sort_custom(func(a: Mitspieler, b: Mitspieler) -> bool: return spiel.punkte.get(a.nummer, 0) > spiel.punkte.get(b.nummer, 0))
 	while mitspieler.get_child_count() > liste.size():
 		var l := mitspieler.get_child(-1)
 		mitspieler.remove_child(l)
@@ -147,8 +171,11 @@ func _mitspieler_zeigen() -> void:
 	for i in liste.size():
 		var f := liste[i]
 		var l: Label = mitspieler.get_child(i)
-		var wo := "" if f.ich else karte.strasse(f.global_position)
-		l.text = f.spielername + (" (du)" if f.ich else "  ·  " + wo if wo != "" else "")
+		l.text = f.spielername + (" (du)" if f.ich else "")
+		if spiel.laeuft():
+			l.text = "%d   %s" % [spiel.punkte.get(f.nummer, 0), l.text]
+		elif not f.ich and karte.strasse(f.global_position) != "":
+			l.text += "  ·  " + karte.strasse(f.global_position)
 		l.modulate = Netz.FARBEN[f.farbe].lightened(0.35)
 
 

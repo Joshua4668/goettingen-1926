@@ -83,7 +83,7 @@ func _ready() -> void:
 	_hand = fuer_figur()
 	spieler.figur.add_child(_hand)
 	for w: Node3D in [_vorn, _hand]:
-		_wolke.append(_farbwolke(w))
+		_wolke.append(farbwolke(w, farbe))
 		_teile.append({"trommel": w.get_node("Trommel"), "knopf": w.get_node("Spanner"), "hand": w.get_node_or_null("HandL")})
 	var ebene := CanvasLayer.new()
 	add_child(ebene)
@@ -140,6 +140,9 @@ func loslassen() -> void:
 func _physics_process(delta: float) -> void:
 	_seit_schuss += delta
 	_warten = maxf(_warten - delta, 0.0)
+	if spieler.fest:
+		_klick = false
+		return
 	if laedt:
 		_klick = false
 		_laden(delta)
@@ -161,6 +164,13 @@ func nachladen(zoegern := 0.0) -> void:
 		return
 	laedt = true
 	_lade = -zoegern
+
+
+## Volle Trommel nach einem Neustart
+func voll() -> void:
+	laedt = false
+	magazin = TROMMEL
+	hitze = 0.0
 
 
 func _laden(delta: float) -> void:
@@ -223,9 +233,9 @@ func _process(delta: float) -> void:
 	if not _maus_gefangen() and DisplayServer.get_name() != "headless":
 		loslassen()
 	# Beim Nachladen kommt die Waffe vom Auge herunter
-	var visiert := zielt and not laedt
+	var visiert: bool = zielt and not laedt and not spieler.fest
 	spieler.visier = BLICK_ZIEL if visiert else 0.0
-	spieler.anschlag = zielt or abzug or laedt or _seit_schuss < 1.2
+	spieler.anschlag = not spieler.fest and (zielt or abzug or laedt or _seit_schuss < 1.2)
 	# Erst wenn die Kamera im Kopf angekommen ist, geht die Waffe ans Auge
 	zielen = move_toward(zielen, 1.0 if visiert and spieler.nur_schatten else 0.0, delta / 0.16)
 	_heben = move_toward(_heben, 1.0 if spieler.anschlag else 0.0, delta / 0.12)
@@ -246,7 +256,9 @@ func _process(delta: float) -> void:
 		_teile_stellen(t)
 	if _vorn.visible:
 		_vor_der_kamera(delta)
-	spieler.figur.waffe_halten(_hand, spieler.kopf.rotation, _heben, zielen, _stoss, _weg_hand())
+	_hand.visible = not spieler.figur.liegt
+	if _hand.visible:
+		spieler.figur.waffe_halten(_hand, spieler.kopf.rotation, _heben, zielen, _stoss, _weg_hand())
 	_kreuz.visible = _maus_gefangen() and zielen < 0.5
 	_kreuz.queue_redraw()
 
@@ -317,9 +329,9 @@ func _kreuz_malen() -> void:
 
 
 ## Kurzer Farbnebel vor der Mündung
-func _farbwolke(w: Node3D) -> MeshInstance3D:
+static func farbwolke(w: Node3D, farbe_: Color) -> MeshInstance3D:
 	var stoff := StandardMaterial3D.new()
-	stoff.albedo_color = Color(farbe, 0.4)
+	stoff.albedo_color = Color(farbe_, 0.4)
 	stoff.roughness = 0.9
 	stoff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var form := SphereMesh.new()

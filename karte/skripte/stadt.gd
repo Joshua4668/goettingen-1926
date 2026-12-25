@@ -276,9 +276,9 @@ func strasse(p: Vector3) -> String:
 	return bester
 
 
-## Bodenhöhe per Strahl von oben.
+## Bodenhöhe per Strahl von oben. Mitspieler liegen auf einer anderen Ebene und zählen nicht als Boden.
 func boden(x: float, z: float) -> float:
-	var frage := PhysicsRayQueryParameters3D.create(Vector3(x, 60, z), Vector3(x, -30, z))
+	var frage := PhysicsRayQueryParameters3D.create(Vector3(x, 60, z), Vector3(x, -30, z), 1)
 	var treffer := get_world_3d().direct_space_state.intersect_ray(frage)
 	return treffer.position.y if treffer else 0.0
 

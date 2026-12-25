@@ -4,6 +4,13 @@ extends Node3D
 ## Bei allen anderen spielt sie das nach, eine Zehntelsekunde später, damit sie auch bei ungleichmäßigem WLAN ruhig läuft.
 ## Übers Netz schickt das der eingebaute MultiplayerSynchronizer.
 
+## Ein Schuss dieser Figur, zeitgleich mit ihrem Bild
+signal geschossen(ort: Vector3)
+
+## Nur Farbkugeln achten auf diese Ebene, Spieler laufen durcheinander hindurch
+const EBENE_TREFFER := 1 << 15
+## Weiter weg ist die Stadt um den Schützen hier nicht geladen, seine Kugeln flögen durch Wände
+const KUGELN_BIS := 180.0
 ## So oft je Sekunde wird der Stand verschickt
 const TAKT := 30.0
 ## So viele Millisekunden hinkt die Anzeige hinterher. Reicht für ein verlorenes und ein verspätetes Paket hintereinander
@@ -28,6 +35,8 @@ var spielername := ""
 var farbe := 0
 ## Der Spieler an diesem Rechner, nur bei der eigenen Figur gesetzt
 var ich: CharacterBody3D
+## Fliegende Kugeln dieser Figur, jeder hat seinen eigenen Vorrat
+var kugeln: Farbkugeln
 
 var _abgleich := MultiplayerSynchronizer.new()
 var _puffer: Array[Dictionary] = []
@@ -40,6 +49,10 @@ var _tempo := Vector3.ZERO
 var _heben := 0.0
 var _zielen := 0.0
 var _in_der_luft := false
+var _form: CollisionShape3D
+var _wolke: MeshInstance3D
+var _schuesse: Array[Array] = []
+var _seit_schuss := 10.0
 
 
 func _init() -> void:
@@ -66,6 +79,22 @@ func _ready() -> void:
 	_koerper.hemd(Netz.FARBEN[farbe])
 	_waffe = Waffe.fuer_figur()
 	_koerper.add_child(_waffe)
+	_wolke = Waffe.farbwolke(_waffe, Netz.FARBEN[farbe])
+	kugeln = Farbkugeln.new()
+	kugeln.top_level = true
+	add_child(kugeln)
+	# Daran erkennen fremde Farbkugeln die Figur, siehe farbkugel.gd
+	var ziel := StaticBody3D.new()
+	ziel.collision_layer = EBENE_TREFFER
+	ziel.collision_mask = 0
+	add_child(ziel)
+	var kapsel := CapsuleShape3D.new()
+	kapsel.radius = 0.32
+	kapsel.height = 1.8
+	_form = CollisionShape3D.new()
+	_form.shape = kapsel
+	_form.position.y = 0.9
+	ziel.add_child(_form)
 	Kleckse.schuetzen(self)
 	var schild := Label3D.new()
 	schild.text = spielername
@@ -85,9 +114,38 @@ func _physics_process(_delta: float) -> void:
 		_ablesen()
 
 
+## Aus den Rechenschritten statt von der Uhr, dann sind die Abstände immer gleich
+static func uhr() -> int:
+	return roundi(Engine.get_physics_frames() * 1000.0 / Engine.physics_ticks_per_second)
+
+
+## Die sichtbare Figur dieses Spielers, auch die eigene
+func koerper() -> Koerper:
+	return ich.figur if ich else _koerper
+
+
+func treffbar(an: bool) -> void:
+	if _form:
+		_form.set_deferred("disabled", not an)
+
+
+## Ein Schuss aus dem Netz. Er wartet, bis das Bild der Figur bei seiner Zeit angekommen ist.
+func schuss(wann: int, von: Vector3, richtung: Vector3, start: int, streuung: float) -> void:
+	if _koerper and von.is_finite() and richtung.is_finite() and richtung.length() > 0.5 and _schuesse.size() < 40:
+		_schuesse.append([wann, von, richtung, start, clampf(streuung, 0.0, 5.0)])
+
+
+func _abfeuern(s: Array) -> void:
+	_seit_schuss = 0.0
+	_wolke.rotation.z = randf() * TAU
+	geschossen.emit(s[1])
+	var auge := get_viewport().get_camera_3d()
+	if auge and auge.global_position.distance_to(s[1]) < KUGELN_BIS:
+		kugeln.schuss(s[1], s[2], Netz.FARBEN[farbe], s[3], s[4])
+
+
 func _ablesen() -> void:
-	# Aus den Rechenschritten statt von der Uhr, dann sind die Abstände immer gleich
-	zeit = roundi(Engine.get_physics_frames() * 1000.0 / Engine.physics_ticks_per_second)
+	zeit = uhr()
 	ort = ich.global_position
 	blick = Vector2(ich.kopf.rotation.x, ich.kopf.rotation.y)
 	dreh = ich.figur.rotation.y
@@ -124,6 +182,10 @@ func _process(delta: float) -> void:
 	var t := Time.get_ticks_msec() - _versatz - PUFFER
 	while _puffer.size() > 2 and _puffer[1].zeit <= t:
 		_puffer.pop_front()
+	while not _schuesse.is_empty() and _schuesse[0][0] <= t:
+		_abfeuern(_schuesse.pop_front())
+	_seit_schuss += delta
+	_wolke.visible = _seit_schuss < 0.045
 	var a := _puffer[0]
 	var b := _puffer[mini(1, _puffer.size() - 1)]
 	var anteil := clampf((t - a.zeit) / maxf(b.zeit - a.zeit, 1.0), 0.0, 1.0)
@@ -140,5 +202,7 @@ func _process(delta: float) -> void:
 	_koerper.bewegen(Vector2(_tempo.x, _tempo.z).length(), am_boden, z & RUECKWAERTS != 0, delta)
 	_heben = move_toward(_heben, float(z & ANSCHLAG != 0), delta / 0.12)
 	_zielen = move_toward(_zielen, float(z & ZIELT != 0), delta / 0.16)
-	_koerper.waffe_halten(_waffe, Vector3(lerpf(a.blick.x, b.blick.x, anteil), lerp_angle(a.blick.y, b.blick.y, anteil), 0.0), _heben, _zielen)
+	_waffe.visible = not _koerper.liegt
+	if _waffe.visible:
+		_koerper.waffe_halten(_waffe, Vector3(lerpf(a.blick.x, b.blick.x, anteil), lerp_angle(a.blick.y, b.blick.y, anteil), 0.0), _heben, _zielen, exp(-22.0 * _seit_schuss))
 	visible = true

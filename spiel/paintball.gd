@@ -1,0 +1,329 @@
+class_name Paintball
+extends Node
+## Die Regeln: Vorlauf, Treffer, Neustart, Punkte, Sieg. Kind von netz.gd.
+## Der Gastgeber entscheidet alles und sagt es den anderen, jeder Rechner führt es bei sich aus.
+
+## Punkte, Phase oder Mitspieler haben sich geändert
+signal geaendert
+signal meldung(text: String, dauer: float)
+## Farbe klatscht auf eine Figur
+signal klatsch(ort: Vector3, normale: Vector3, farbe: Color, start: int)
+## Der Spieler an diesem Rechner ist getroffen (Farbe des Schützen) oder wieder im Spiel (durchsichtig)
+signal schleier(farbe: Color)
+
+## FREI: zusammen herumlaufen, Treffer zählen nicht. START: alle stehen am Startplatz. ENDE: Pause nach dem Sieg.
+enum Phase { FREI, START, SPIEL, ENDE }
+
+## So viele Treffer braucht man zum Sieg
+const SIEG := 10
+## Sekunden: Vorlauf, liegen bleiben nach einem Treffer, unverwundbar danach, Pause bis zur nächsten Runde
+const VORLAUF := 4.0
+const LIEGEN := 3.0
+const SCHUTZ := 2.0
+const PAUSE := 12.0
+## Startplätze (x, z) auf der Straße und wohin man schaut, im Kreis sortiert. Von jedem sind es 163 bis 178 m bis zum Gänseliesel.
+const PLAETZE: Array[Array] = [
+	[Vector2(69.6, -143.7), Vector2(72.3, -116.5)],   # Weender Straße
+	[Vector2(171.4, -78.2), Vector2(151.4, -69.6)],   # Barfüßerstraße
+	[Vector2(197.5, -0.1), Vector2(170.2, 11.6)],     # Rote Straße
+	[Vector2(112.8, 125.6), Vector2(87.8, 119.4)],    # Lange-Geismar-Straße
+	[Vector2(14.7, 134.0), Vector2(14.0, 105.0)],     # Nikolaistraße
+	[Vector2(-83.0, 10.7), Vector2(-56.7, 11.6)],     # Johannisstraße
+	[Vector2(-71.0, -49.3), Vector2(-47.0, -47.4)],   # Paulinerstraße
+	[Vector2(-19.2, -100.4), Vector2(-19.1, -71.2)],  # Gotmarstraße
+]
+
+var netz: Netz
+var phase := Phase.FREI
+## Nummer des Spielers und seine Treffer
+var punkte := {}
+## Wer gerade am Boden liegt und wer nach dem Neustart noch geschützt ist
+var raus := {}
+var schutz := {}
+
+## Sekunden bis zur nächsten Phase
+var uhr := 0.0
+var _gezeigt := 0
+var _umzug := 0
+
+
+func _init() -> void:
+	name = "Paintball"
+
+
+func _ready() -> void:
+	netz.geaendert.connect(_wer_ist_da)
+
+
+func laeuft() -> bool:
+	return phase != Phase.FREI
+
+
+# Nur beim Gastgeber
+
+func starten() -> void:
+	var leute := netz.figuren()
+	if not netz.ist_gastgeber() or leute.size() < 2:
+		return
+	# Gleichmäßig im Kreis verteilt, jede Runde an anderer Stelle
+	var plaetze := {}
+	var anfang := randi() % PLAETZE.size()
+	for i in leute.size():
+		@warning_ignore("integer_division")
+		plaetze[leute[i].nummer] = (anfang + i * PLAETZE.size() / leute.size()) % PLAETZE.size()
+	_aufstellen.rpc(plaetze)
+
+
+func beenden() -> void:
+	if netz.ist_gastgeber() and laeuft():
+		_frei.rpc("Paintball ist beendet")
+
+
+## Ein neuer Gast bekommt den Stand und fängt gleich mit an
+func dazu(nummer: int) -> void:
+	if not laeuft():
+		return
+	_stand.rpc_id(nummer, phase, uhr, punkte, raus.keys(), schutz.keys())
+	if phase != Phase.ENDE:
+		_zurueck.rpc(nummer, _bester_platz(nummer), 0)
+
+
+## Wer schießt, ist nicht mehr geschützt
+func hat_geschossen(nummer: int) -> void:
+	if netz.ist_gastgeber() and schutz.has(nummer):
+		_schutz_weg.rpc(nummer)
+
+
+func _process(delta: float) -> void:
+	uhr = maxf(uhr - delta, 0.0)
+	if phase == Phase.START and ceili(uhr) != _gezeigt:
+		_gezeigt = ceili(uhr)
+		if _gezeigt > 0:
+			meldung.emit("Paintball! Wer zuerst %d Treffer hat, gewinnt\n%d" % [SIEG, _gezeigt], 1.5)
+	if not netz.ist_gastgeber() or not laeuft():
+		return
+	if phase == Phase.START and uhr <= 0.0:
+		_los.rpc()
+	elif phase == Phase.ENDE and uhr <= 0.0:
+		starten()
+	for n: int in raus.keys():
+		raus[n] -= delta
+		if raus[n] <= 0.0:
+			_zurueck.rpc(n, _bester_platz(n), punkte.get(n, 0))
+	for n: int in schutz.keys():
+		schutz[n] -= delta
+		if schutz[n] <= 0.0:
+			_schutz_weg.rpc(n)
+
+
+## Der Platz, von dem der nächste Gegner am weitesten weg ist, mit etwas Zufall
+func _bester_platz(nummer: int) -> int:
+	var bester := 0
+	var weite := -1.0
+	for i in PLAETZE.size():
+		var p: Vector2 = PLAETZE[i][0]
+		var nah := 1000.0
+		for f in netz.figuren():
+			if f.nummer != nummer:
+				nah = minf(nah, p.distance_to(Vector2(f.ort.x, f.ort.z)))
+		nah += randf() * 30.0
+		if nah > weite:
+			weite = nah
+			bester = i
+	return bester
+
+
+# Treffer: Der Rechner des Schützen meldet, der Gastgeber wertet
+
+## stelle ist der Ort des Treffers, gemessen von den Füßen der Figur
+func melden(opfer: int, stelle: Vector3, normale: Vector3, start: int) -> void:
+	if netz.ist_gastgeber():
+		_werten(1, opfer, stelle, normale, start)
+	elif netz.aktiv():
+		_treffer.rpc_id(1, opfer, stelle, normale, start)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _treffer(opfer: int, stelle: Vector3, normale: Vector3, start: int) -> void:
+	if netz.ist_gastgeber():
+		_werten(multiplayer.get_remote_sender_id(), opfer, stelle, normale, start)
+
+
+func _werten(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start: int) -> void:
+	if schuetze == opfer or netz.figur(schuetze) == null or netz.figur(opfer) == null:
+		return
+	if not stelle.is_finite() or not normale.is_finite() or stelle.length() > 3.0:
+		return
+	if phase == Phase.FREI:
+		_getroffen.rpc(schuetze, opfer, stelle, normale, start, -1)
+	elif phase == Phase.SPIEL and not raus.has(opfer) and not schutz.has(opfer):
+		# Wer selbst schon liegt, darf mit einer Kugel, die noch flog, trotzdem treffen
+		_getroffen.rpc(schuetze, opfer, stelle, normale, start, int(punkte.get(schuetze, 0)) + 1)
+		if punkte[schuetze] >= SIEG:
+			_sieg.rpc(schuetze)
+
+
+# Ab hier läuft alles auf jedem Rechner
+
+@rpc("authority", "call_local", "reliable")
+func _aufstellen(plaetze: Dictionary) -> void:
+	_leeren()
+	phase = Phase.START
+	uhr = VORLAUF
+	_gezeigt = 0
+	for n: int in plaetze:
+		punkte[n] = 0
+	var ich := netz.eigene()
+	if ich and plaetze.has(ich.nummer):
+		_hinstellen(plaetze[ich.nummer])
+	geaendert.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _los() -> void:
+	phase = Phase.SPIEL
+	netz.spieler.fest = false
+	meldung.emit("Los!", 1.5)
+	geaendert.emit()
+
+
+## stand sind die Treffer des Schützen danach, -1 heißt: zählt nicht, gibt nur Flecken
+@rpc("authority", "call_local", "reliable")
+func _getroffen(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start: int, stand: int) -> void:
+	var a := netz.figur(schuetze)
+	var b := netz.figur(opfer)
+	if a == null or b == null:
+		return
+	var farbe := Netz.FARBEN[a.farbe]
+	var ort := b.global_position + stelle
+	b.koerper().bekleckern(ort, normale, farbe)
+	klatsch.emit(ort, normale, farbe, start)
+	if stand < 0:
+		return
+	punkte[schuetze] = stand
+	raus[opfer] = LIEGEN
+	b.treffbar(false)
+	b.koerper().umfallen()
+	if b.ich:
+		netz.spieler.fest = true
+		schleier.emit(farbe)
+		meldung.emit("Getroffen von " + a.spielername, LIEGEN)
+	elif a.ich:
+		meldung.emit("Du hast %s getroffen!" % b.spielername, 2.0)
+	geaendert.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _zurueck(nummer: int, platz: int, stand: int) -> void:
+	raus.erase(nummer)
+	schutz[nummer] = SCHUTZ
+	punkte[nummer] = stand
+	var f := netz.figur(nummer)
+	if f:
+		f.koerper().aufstehen()
+		f.koerper().durchsichtig(true)
+		f.treffbar(false)
+		if f.ich:
+			schleier.emit(Color.TRANSPARENT)
+			_hinstellen(platz)
+	geaendert.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _schutz_weg(nummer: int) -> void:
+	schutz.erase(nummer)
+	var f := netz.figur(nummer)
+	if f:
+		f.koerper().durchsichtig(false)
+		f.treffbar(not raus.has(nummer))
+
+
+@rpc("authority", "call_local", "reliable")
+func _sieg(nummer: int) -> void:
+	var stand := punkte.duplicate()
+	_leeren()
+	punkte = stand
+	phase = Phase.ENDE
+	uhr = PAUSE
+	var f := netz.figur(nummer)
+	if f:
+		meldung.emit(("Du hast gewonnen!" if f.ich else f.spielername + " hat gewonnen!") + "\nGleich beginnt die nächste Runde", PAUSE - 1.0)
+	geaendert.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _frei(grund: String) -> void:
+	_leeren()
+	meldung.emit(grund, 4.0)
+	geaendert.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _stand(phase_: Phase, uhr_: float, punkte_: Dictionary, liegen: Array, geschuetzt: Array) -> void:
+	phase = phase_
+	uhr = uhr_
+	punkte = punkte_
+	for n: int in liegen:
+		raus[n] = LIEGEN
+		if netz.figur(n):
+			netz.figur(n).koerper().umfallen()
+			netz.figur(n).treffbar(false)
+	for n: int in geschuetzt:
+		schutz[n] = SCHUTZ
+		if netz.figur(n):
+			netz.figur(n).koerper().durchsichtig(true)
+			netz.figur(n).treffbar(false)
+	geaendert.emit()
+
+
+## Alles auf Anfang: niemand liegt, niemand ist geschützt, keine Punkte
+func _leeren() -> void:
+	phase = Phase.FREI
+	punkte = {}
+	raus.clear()
+	schutz.clear()
+	_umzug += 1
+	netz.spieler.fest = false
+	schleier.emit(Color.TRANSPARENT)
+	netz.spieler.figur.aufstehen()
+	netz.spieler.figur.durchsichtig(false)
+	for f in netz.figuren():
+		f.koerper().aufstehen()
+		f.koerper().durchsichtig(false)
+		f.treffbar(true)
+
+
+func _wer_ist_da() -> void:
+	if not laeuft():
+		return
+	if not netz.aktiv():
+		_leeren()
+	for liste: Dictionary in [punkte, raus, schutz]:
+		for n: int in liste.keys():
+			if netz.figur(n) == null:
+				liste.erase(n)
+	if netz.ist_gastgeber() and laeuft() and netz.figuren().size() < 2:
+		_frei.rpc("Paintball ist beendet, du bist allein")
+	geaendert.emit()
+
+
+## Setzt den eigenen Spieler an einen Startplatz, sobald dort der Boden geladen ist
+func _hinstellen(platz: int) -> void:
+	var p: Vector2 = PLAETZE[platz][0]
+	var blick: Vector2 = PLAETZE[platz][1] - p
+	var s := netz.spieler
+	_umzug += 1
+	var nr := _umzug
+	s.fest = true
+	netz.karte.laden(Vector3(p.x, 0.0, p.y))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if nr != _umzug:
+		return
+	s.global_position = Vector3(p.x, netz.karte.boden(p.x, p.y) + 0.1, p.y)
+	s.start = s.global_position
+	s.velocity = Vector3.ZERO
+	s.kopf.rotation = Vector3(0.0, atan2(-blick.x, -blick.y), 0.0)
+	s.figur.rotation.y = s.kopf.rotation.y + PI
+	netz.waffe.voll()
+	s.fest = phase == Phase.START

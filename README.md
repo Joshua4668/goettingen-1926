@@ -31,6 +31,7 @@ E am Brunnen, F3 FPS, Esc Menü.
 ## Zusammen spielen
 
 Alle brauchen denselben Stand (`git pull`) und dasselbe WLAN. Einer klickt „Runde im WLAN eröffnen“, bei den anderen erscheint sie im Menü unter „Offene Runden“.
+Sind alle da, startet der Gastgeber mit Esc im Menü das Paintball: Ein Treffer reicht, wer zuerst zehn hat, gewinnt.
 
 Taucht sie nicht auf oder antwortet der Gastgeber nicht:
 
