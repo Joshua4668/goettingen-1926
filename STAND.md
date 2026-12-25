@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Nicht mehr in Wagen und Treppen steckenbleiben, F halten zum Befreien | `joshua/karte-nicht-steckenbleiben` |
 
 ## Zuletzt passiert
 
