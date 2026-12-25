@@ -15,6 +15,9 @@ func _ready() -> void:
 	var s := CharacterBody3D.new()
 	s.set_script(load("res://spiel/spieler.gd"))
 	add_child(s)
+	for i in 30:
+		await get_tree().physics_frame
+	var knoechel: float = s.figur.knochen("LeftFoot").origin.y - s.global_position.y
 	var gut := true
 	for art in [["langsam", [KEY_CTRL], false], ["laufen", [], false], ["rennen", [], true], ["im Haus", [], true], ["rückwärts", [], false]]:
 		s.drinnen = art[0] == "im Haus"
@@ -37,21 +40,20 @@ func _ready() -> void:
 		var schritte := 0
 		for i in 180:
 			await get_tree().physics_frame
-			var tief := ""
-			for f in ["L", "R"]:
-				# Hüfte senkrecht über dem Fuß heißt: dieses Bein trägt gerade
-				if s.teile["Knie_" + f].rotation.x < 0.12 and absf(s.teile["Bein_" + f].rotation.x) < 0.35:
-					tief = f
-			for f in ["L", "R"]:
-				var fuss: Vector3 = s.teile["Knie_" + f].global_transform * Vector3(0, -0.47, 0)
+			for f: String in ["LeftFoot", "RightFoot"]:
+				# Ein Fuß trägt, wenn der Knöchel so tief ist wie im Stehen
+				var fuss: Vector3 = s.figur.knochen(f).origin
+				var traegt := fuss.y - s.global_position.y < knoechel + 0.012
 				fuss.y = 0.0
-				if f == tief and alt.has(f):
+				if traegt and alt.has(f):
 					rutscht += fuss.distance_to(alt[f]) * 60.0
 					bilder += 1
-				elif f != tief and alt.get("tief", "") == f:
+				elif alt.has(f):
 					schritte += 1
-				alt[f] = fuss
-			alt["tief"] = tief
+				if traegt:
+					alt[f] = fuss
+				else:
+					alt.erase(f)
 		var tempo := weg.distance_to(s.global_position) / 3.0
 		var anteil := rutscht / maxf(bilder, 1.0) / maxf(tempo, 0.01)
 		print("%s: %.1f m/s, Fuß rutscht %d %%, %.1f Schritte je Sekunde, Blickwinkel %d" % [art[0], tempo, roundi(anteil * 100.0), schritte / 3.0, roundi(s.kamera.fov)])

@@ -27,6 +27,9 @@ const ABSPRUNG := 2.6
 ## Nach dem Fenster zieht es die Figur so viel stärker nach unten als sonst. Mit normaler Schwerkraft wirkt der Sprung lahm (Joshua).
 const STURZ := 2.0
 
+## Dafür ist die Bewegung am Fenster gemacht: Höhe der Fensterbank über den Füßen. Andere Höhen gleicht der Weg aus.
+const BANKHOEHE := 0.83
+
 ## So weit dreht man beim Aussteigen den Kopf zur Tür
 const AUSBLICK := 1.15
 
@@ -34,7 +37,6 @@ const AUSBLICK := 1.15
 signal scheibe_beruehrt(nr: int, ort: Vector3, richtung: Vector3)
 
 var figur: Koerper
-var teile := {}
 var kopf: Node3D
 var arm: SpringArm3D
 var kamera: Camera3D
@@ -79,7 +81,6 @@ func _ready() -> void:
 
 	figur = Koerper.new()
 	add_child(figur)
-	teile = figur.teile
 
 	kopf = Node3D.new()
 	kopf.position.y = AUGE
@@ -145,6 +146,14 @@ func hinausspringen(a: Dictionary) -> void:
 		return
 	_sprung = a.duplicate()
 	_sprung.von = global_position
+	# Draußen hängen die Füße so weit unter der Bank wie in der Bewegung, aber nie im Boden
+	var ende: Vector3 = a.draussen
+	ende.y = a.bank.y - BANKHOEHE
+	var frage := PhysicsRayQueryParameters3D.create(a.draussen + Vector3.UP * 0.3, ende, 1, [get_rid()])
+	var t := get_world_3d().direct_space_state.intersect_ray(frage)
+	if t:
+		ende.y = t.position.y + 0.02
+	_sprung.ende = ende
 	kunst = "fenster"
 	kunst_zeit = 0.0
 	rennt = false
@@ -196,16 +205,17 @@ func _durchs_fenster(delta: float) -> void:
 	var t := kunst_zeit / Koerper.DAUER.fenster as float
 	var aus: Vector3 = _sprung.aus
 	var bank: Vector3 = _sprung.bank
-	if not _sprung.has("durch") and t > 0.38:
+	if not _sprung.has("durch") and t > 0.27:
 		_sprung.durch = true
 		scheibe_beruehrt.emit(_sprung.nr, bank + Vector3.UP * 0.55, aus)
-	var rein := bank - aus * 0.42
-	if t < 0.4:
-		var a := smoothstep(0.0, 1.0, t / 0.4)
-		global_position = (_sprung.von as Vector3).lerp(rein, a)
-		global_position.y = lerpf(_sprung.von.y, bank.y, smoothstep(0.0, 0.8, t / 0.4))
-	else:
-		global_position = rein.lerp(_sprung.draussen, minf((t - 0.4) / 0.6, 1.0))
+	# Bei der Hälfte ist die Figur genau im Fenster. Hochziehen und Ducken stecken in der Bewegung.
+	var ende: Vector3 = _sprung.ende
+	var weit := (ende - bank).dot(aus)
+	var ort := bank + aus * (1.2 * (t - 0.5) if t < 0.5 else weit * minf(2.0 * t - 1.0, 1.0))
+	ort = (_sprung.von as Vector3).lerp(ort, smoothstep(0.0, 0.3, t))
+	ort.y = lerpf(_sprung.von.y, bank.y - BANKHOEHE, smoothstep(0.1, 0.36, t))
+	ort.y = lerpf(ort.y, ende.y, smoothstep(0.65, 1.0, t))
+	global_position = ort
 	velocity = aus * ABSPRUNG
 	figur.rotation.y = lerp_angle(figur.rotation.y, atan2(aus.x, aus.z), 1.0 - exp(-14.0 * delta))
 	figur.bewegen(0.0, true, false, delta)
@@ -307,7 +317,7 @@ func _process(delta: float) -> void:
 	var tief := 0.0
 	if kunst != "":
 		var t: float = kunst_zeit / Koerper.DAUER[kunst]
-		tief = smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.75, 1.0, t)) if kunst == "abrollen" else smoothstep(0.0, 0.35, t)
+		tief = smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.75, 1.0, t)) if kunst == "abrollen" else 0.0
 		if kunst == "aussteigen":
 			tief = 0.7 * (1.0 - smoothstep(0.35, 0.75, t))
 	kopf.position.y = lerpf(kopf.position.y, AUGE - tief * (1.0 if kunst == "abrollen" else 0.85), 1.0 - exp(-18.0 * delta))
