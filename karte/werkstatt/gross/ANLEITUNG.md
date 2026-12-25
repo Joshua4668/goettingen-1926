@@ -62,6 +62,11 @@ Der Unterbau wird unterwegs noch besser: ab und zu `git fetch && git merge origi
 - Joshuas Gesicht, E-Mail und private Daten an keinen Dienst. Fremde Fotos nur ansehen: nicht speichern, nicht als Textur.
 - WaveSpeed: Budget je Sitzung in `AUSGABEN.md`, nichts darüber. Ein Blatt mit vier Feldern in 4K kostet rund 0,11 $ (`google/nano-banana-3/edit`). Erst schauen, ob ein
   vorhandener Stoff mit anderer Farbe reicht. Hochgeladen wird nichts Privates.
+- Zwei Flächen nie genau aufeinander legen, sonst blinken sie im Spiel. `entflackern.py` rückt sie beim Bauen von selbst 2,5 mm auseinander, `ART=flackern bash werkzeuge/grossbilder.sh <ordner> <name>` prüft es im Spiel.
+- Lücken in Boden und Wänden findet `blender -b --factory-startup -P karte/werkstatt/gross/durchblick.py -- <name>`. Türschwellen müssen bis zum Fußboden reichen (`bis=` bei `haustuer`), der Umriss bis an die Tür.
+- Von einem Raum aus muss jede Gruppe, die man sehen kann, in `sieht` stehen, sonst ist dort ein Loch zum Himmel: `sichtlinien.py -- <name>` prüft das.
+- Nach einem geänderten Umriss die Kacheln neu bauen. `ragt_hinein.py -- <name>` nennt alte Stadtteile, die im Raum stehen (soll fast 0 sein), mit `--aussen <alter Ordner stadt>` Löcher in Fassade und Dach.
+  Beide laufen in Blender ohne Fenster, wie `durchblick.py`, und brauchen etwa 15 Sekunden je Haus.
 - Offenes Blender nicht anfassen, nur `bauen.sh` benutzen (hat eine Warteschlange). Nur ein Godot mit Fenster zugleich (`grossbilder.sh` wartet von selbst).
   Fremde Programme nicht beenden. Joshua spielt vielleicht nebenher.
 - Langes im Hintergrund laufen lassen, Bilder selbst ansehen und nachbessern, bevor etwas fertig heißt.

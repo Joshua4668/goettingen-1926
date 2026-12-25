@@ -1,7 +1,7 @@
 # ================= Große begehbare Gebäude: Türöffnungen in der Fassade und Lagedaten für karte/werkstatt/gross =================
 # Wird von bauen.py nach verzug.py ausgeführt. gross.json: je Gebäude die Haupttür (ort, n = Richtung nach außen) und weitere Türen.
 # Schneidet je Tür einen Kasten aus Wänden und Kollision. Die gemalte Tür davor bleibt stehen, das Spiel tauscht sie gegen die echte (skripte/grossbau.gd).
-GROSS=json.load(open('gross.json',encoding='utf8')); GT=[]; GROSSORTE={}
+GROSS={n_:g_ for n_,g_ in json.load(open('gross.json',encoding='utf8')).items() if 'ort' not in g_ or im_ausschnitt(*g_['ort'][:2],0)}; GT=[]; GROSSORTE={}
 TMOD=('tuer','bogentuer','portal','reittor','torblatt_rund','torblatt_spitz','torblatt_eckig')
 def _z3(p): return [round(float(p[0]),3),round(float(p[2]),3),round(float(-p[1]),3)]
 TBLATT=dict(tuer=(1.1,2.13),bogentuer=(1.6,2.42),reittor=(3,3.9),torblatt_spitz=(.8,.5),torblatt_rund=(.8,.56),torblatt_eckig=(.8,.91))   # Flügelmaße der Bauteile, bei Bögen bis zum Bogenansatz: das Bogenfeld darüber bleibt gemalt
@@ -151,6 +151,119 @@ def innen_schneiden(P,*rest):
     R=[V[...,:3].reshape(-1,3)]; j=3
     for b in br: R.append(V[...,j:j+b].reshape(-1,b)); j+=b
     return R
+def glb_dreiecke(pfad,ohne=()):
+    """[(Name, Dreiecke (n,3,3) mit z nach oben)] aus einer GLB-Datei"""
+    import struct
+    r=open(pfad,'rb').read(); n=struct.unpack('<I',r[12:16])[0]; j=json.loads(r[20:20+n]); B=r[28+n:]; aus=[]
+    def acc(i):
+        a=j['accessors'][i]; v=j['bufferViews'][a['bufferView']]; t=np.dtype({5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']]); k={'SCALAR':1,'VEC3':3}[a['type']]
+        return np.ndarray((a['count'],k),t,B,v.get('byteOffset',0)+a.get('byteOffset',0),(v.get('byteStride',t.itemsize*k),t.itemsize))
+    for d in j['nodes']:
+        if 'mesh' not in d or any(o in d['name'] for o in ohne): continue
+        for p in j['meshes'][d['mesh']]['primitives']: P=acc(p['attributes']['POSITION'])[acc(p['indices']).ravel()].astype(float).reshape(-1,3,3); aus.append((d['name'],np.stack([P[...,0],-P[...,2],P[...,1]],-1)))
+    return aus
+def baeume_raus(rand=2.4):
+    """Heutige Bäume, die in oder dicht an den großen Gebäuden stehen: Ihre Krone wüchse durch die Wand in den Raum. Mit Stamm in der Kollision, vor umland.py, das dieselben Bäume in der Ferne zeichnet"""
+    from shapely.geometry import Polygon
+    F=[]; Z=[]
+    for n_,o in GROSSORTE.items():
+        p=f'{GROSSINNEN}/{n_}.json'
+        if os.path.exists(p): Z+=[(o['o'][1]+u['z0']-.6,o['o'][1]+u['z1']) for u in json.load(open(p,encoding='utf8'))['umrisse']]; q0=np.array([o['o'][0],-o['o'][2]]); a1=np.array([o['e1'][0],-o['e1'][1]]); a2=np.array([-a1[1],a1[0]]); F+=[Polygon([q0+x*a1+y*a2 for x,y in u['ring']]).buffer(0) for u in json.load(open(p,encoding='utf8'))['umrisse']]
+    R=[(f.buffer(-.1),*z_) for f,z_ in zip(F,Z)]; F=shapely.union_all(F)
+    for k in list(INS):
+        for typ in list(INS[k]):   # Gartensachen im Kirchenraum (Komposthaufen in St. Albani). Ihre Kollision nimmt innen_schneiden heraus
+            if typ in AM_HAUS or typ in('baum','linde','vogel','rauch'): continue
+            drin=[b for b in INS[k][typ] if any(z0<b[11]<z1 and f.contains(shapely.Point(b[9:11])) for f,z0,z1 in R)]
+            if drin: INS[k][typ]=[b for b in INS[k][typ] if not any(b is w for w in drin)]; print('Im Großbau entfernt:',typ,len(drin),np.round(drin[0][9:12],1))
+        for typ in('baum','linde'):
+            weg=[b for b in INS[k].get(typ,[]) if F.distance(shapely.Point(b[9:11]))<rand*np.linalg.norm(b[:3])]
+            if not weg: continue
+            INS[k][typ]=[b for b in INS[k][typ] if not any(b is w for w in weg)]; stat['Bäume am Großbau entfernt']+=len(weg)
+            for b in weg: print('Baum am Großbau entfernt',np.round(b[9:12],1)); KOL[k]=[q for q in KOL[k] if np.abs(np.asarray(q).reshape(-1,3)[:,:2]-b[9:11]).max()>.45]
+# ---------- Außenhüllen: Der Innenraum ist stellenweise größer als das Haus von außen (St. Jacobi reicht über den Vorbau hinaus), alte Wände, Fensterrahmen und Ecksteine der Stadt stünden
+# bei offener Haustür mitten im Raum. Wegschneiden risse außen Löcher. Deshalb kommt alles Sichtbare eines großen Gebäudes in eine eigene Kachel h_<name>, die stadt.gd ausblendet, solange
+# man drinnen steht.
+HUELLEN=None; HUELLNETZ=collections.defaultdict(lambda:collections.defaultdict(list)); HUELLTEIL=collections.defaultdict(lambda:collections.defaultdict(list))
+AM_HAUS={'stein','balken','schnitz','gotik','rundfenster','fenster','fensterstein','fensterrahmen','steinrahmen','scheibe','schauscheibe','auslage','auslagerahmen','rosette','laden','putzloch','first','rinne','rohr',
+ 'gaube','zwerch','erker','erkerfuss','erkerdach','schornstein','wetterfahne','torbogen_spitz','torbogen_rund','torbogen_eckig',*TMOD}
+def huellen_laden():
+    from shapely.geometry import Polygon
+    aus=[]
+    for n_,o in GROSSORTE.items():
+        p=f'{GROSSINNEN}/{n_}.json'
+        if 'fremd' in GROSS[n_] or not os.path.exists(p): continue   # das Alte Rathaus steht in markt.glb, das blendet grossbau.gd schon aus
+        q0=np.array([o['o'][0],-o['o'][2]]); a1=np.array([o['e1'][0],-o['e1'][1]]); a2=np.array([-a1[1],a1[0]]); US=json.load(open(p,encoding='utf8'))['umrisse']
+        ring=lambda u:Polygon([q0+x*a1+y*a2 for x,y in u['ring']]).buffer(0); F=shapely.union_all([ring(u) for u in US]); unten=shapely.union_all([ring(u) for u in US if u['z0']<2])
+        G=[F.buffer(q) for q in(.75,1.3,-.05)]; [shapely.prepare(g) for g in G]; tuer=[[v[2][0],-v[2][2],v[2][1]] for t_ in o['tueren'] for v in t_.get('module',[])]
+        aus.append((n_,*G,np.array(tuer).reshape(-1,3),[g for g in getattr(unten,'geoms',[unten]) if g.area>1]))
+    return aus
+def huelle_abtrennen(mat,P,N,U,C):
+    """Wände und Dächer einer Kachel ohne die der großen Gebäude, die kommen nach HUELLNETZ"""
+    global HUELLEN
+    if HUELLEN is None: HUELLEN=huellen_laden()
+    if mat in ('_boden','boden','bodensaum','schilder2','strschild') or not len(P): return P,N,U,C
+    X=np.asarray(P).reshape(-1,3,3)[...,:2]; frei=np.ones(len(X),bool)
+    for n_,g1,g2,g3,_,_ in HUELLEN:
+        b=g2.bounds; k=np.flatnonzero(frei&(X.max(1)>b[:2]).all(1)&(X.min(1)<b[2:]).all(1))
+        if not len(k): continue
+        m=X[k].mean(1); j=shapely.contains_xy(g1,m[:,0],m[:,1])
+        for i in range(3): j&=shapely.contains_xy(g2,X[k][:,i,0],X[k][:,i,1])
+        for i in range(3): j|=shapely.contains_xy(g3,X[k][:,i,0],X[k][:,i,1])   # auch, was vom Nachbarn hineinragt
+        k=k[j]
+        if len(k): frei[k]=False; HUELLNETZ[n_][mat].append([np.asarray(q)[np.repeat(np.isin(np.arange(len(X)),k),3)] for q in(P,N,U,C)]); stat['Dreiecke in Außenhüllen']+=len(k)
+    return [np.asarray(q)[np.repeat(frei,3)] for q in(P,N,U,C)]
+HUELLNUMMER={}   # (Kachel, Typ) -> neuer Platz [(Kachel, Nummer), ...] jedes Teils, nur wo etwas herausgenommen wurde
+def huellteile_abtrennen(typ,a,kachel):
+    """Bauteile an und in den großen Gebäuden, ohne die Haustüren: die tauscht grossbau.gd in ihrer Kachel gegen echte"""
+    a=np.asarray(a)
+    if not len(a): return a
+    frei=np.ones(len(a),bool); o=a[:,9:12].astype(float); wo=[None]*len(a)
+    for n_,g1,g2,_,tuer,_ in HUELLEN:
+        g=g2 if typ in AM_HAUS else None; j=frei&(shapely.contains_xy(g,o[:,0],o[:,1]) if g is not None else False)
+        if j.any() and len(tuer): j&=np.abs(o[:,None]-tuer[None]).max(2).min(1)>.3
+        if j.any():
+            ab=sum(map(len,HUELLTEIL[n_][typ]))
+            for i,q in enumerate(np.flatnonzero(j)): wo[q]=('h_'+n_,ab+i)
+            frei&=~j; HUELLTEIL[n_][typ].append(a[j]); stat['Teile in Außenhüllen']+=int(j.sum())
+    if not frei.all():
+        for i,q in enumerate(np.flatnonzero(frei)): wo[q]=(kachel,i)
+        HUELLNUMMER[kachel,typ]=wo
+    return a[frei]
+def innen_umnummern():
+    """innen/haeuser.json nennt Scheiben und Türblätter der kleinen begehbaren Häuser nach ihrer Nummer in der Kachel. Durch die Außenhüllen rücken die Nummern"""
+    p=OUT+'/innen/haeuser.json'
+    if not HUELLNUMMER or not os.path.exists(p): return
+    A=json.load(open(p,encoding='utf8')); n=0
+    for h in A.values():
+        neu=collections.defaultdict(lambda:collections.defaultdict(list))
+        for k,T in h['scheiben'].items():
+            for typ,l in T.items():
+                for i in l: q=HUELLNUMMER[k,typ][i] if (k,typ) in HUELLNUMMER else (k,i); neu[q[0]][typ].append(q[1]); n+=q!=(k,i)
+        h['scheiben']=neu
+        for t in h['tueren']:
+            if (t['kachel'],'tuerblatt') in HUELLNUMMER: q=HUELLNUMMER[t['kachel'],'tuerblatt'][t['i']]; n+=q!=(t['kachel'],t['i']); t['kachel'],t['i']=q
+    json.dump(A,open(p,'w'),ensure_ascii=False,separators=(',',':')); print('innen: neue Nummern',n)
+def boden_schneiden(P,N,U,C,I):
+    """Straßenboden unter den großen Gebäuden: Er liegt stellenweise ein paar Zentimeter über ihrem Fußboden (St. Johannis, Reitstall)"""
+    global HUELLEN
+    if HUELLEN is None: HUELLEN=huellen_laden()
+    I=np.asarray(I).ravel(); V=np.concatenate([np.asarray(q)[I].reshape(len(I)//3,3,-1) for q in(P,N,U,C)],2); br=[np.asarray(q).shape[1] for q in(P,N,U,C)]; vor=len(V); neu=[]; weg=np.zeros(len(V),bool)
+    for *_,F in HUELLEN:
+        for g in F:
+            b=g.bounds; k=np.flatnonzero(~weg&(V[...,:2].max(1)>b[:2]).all(1)&(V[...,:2].min(1)<b[2:]).all(1))
+            for i in k:
+                t=shapely.Polygon(V[i,:,:2])
+                if t.area<1e-9 or not t.intersects(g): continue
+                weg[i]=True; rest=t.difference(g); M=np.linalg.inv(np.c_[V[i,:,:2],np.ones(3)])   # Werte an neuen Ecken aus dem alten Dreieck mitteln
+                for q in getattr(rest,'geoms',[rest]):
+                    if q.geom_type=='Polygon' and q.area>1e-4:
+                        for d in shapely.constrained_delaunay_triangles(q).geoms:
+                            e=np.array(d.exterior.coords)[:3]; w=np.c_[e,np.ones(3)]@M@V[i]
+                            if (np.cross(w[1,:3]-w[0,:3],w[2,:3]-w[0,:3])@np.cross(V[i,1,:3]-V[i,0,:3],V[i,2,:3]-V[i,0,:3]))<0: w=w[::-1]
+                            neu.append(w)
+    if not weg.any(): return P,N,U,C,I
+    V=np.concatenate([V[~weg]]+([np.array(neu)] if neu else [])).reshape(-1,sum(br)); _,f,inv=np.unique(np.round(V,4),axis=0,return_index=True,return_inverse=True); V=V[f]; s=np.cumsum([0]+br); stat['Boden unter Großbauten']+=vor
+    return (*(V[:,s[i]:s[i+1]] for i in range(4)),inv.ravel())
 GROSSPRISMEN=None; GROSSINNEN=os.environ.get('GROSSINNEN',OUT+'/../innen/gross')
 def gross_schreiben(): os.makedirs(OUT+'/gross',exist_ok=True); json.dump(GROSSORTE,open(OUT+'/gross/orte.json','w',encoding='utf8'),ensure_ascii=False,indent=1); print('gross',len(GROSSORTE))
 def rand_weiten(grenze,flaechen):

@@ -14,11 +14,12 @@ H.umriss([(-4.35, 15.7), (4.95, 15.7), (4.95, 26.6), (7.35, 26.6), (7.35, 45), (
 
 # ================= 1. Treppenhalle
 A, B0, B1, HO = 5.05, .75, 15.4, 11.9; R = (-A, B0, A, B1)
-H.gruppe('halle', [(-5.4, -1, Z - 1, 5.4, 15.65, 13)], ['wandel', 'sammlung', 'lesesaal', 'fakultaet'], px=4096, tag=1.15)
+H.gruppe('halle', [(-5.4, -1, Z - 1, 5.4, 15.65, 13)], ['wandel', 'sammlung', 'lesesaal', 'fakultaet', 'hoersaal', 'saal'], px=4096, tag=1.15)
 waende(R, Z, Z1 - .001, OCKER, [('v', t['a'], tuer(Z, t['breite'], t['hoehe'], .6)) for t in T] + [('v', t['a'], fe(Z + t['hoehe'] + .34, 1.0, 1.6)) for t in T] + [('l', 1.8, fe(Z + .95, 2.1, 1.1)), ('r', 1.8, fe(Z + .95, 2.1, 1.1)), ('r', 5.0, bogen(Z, 1.9, 3.1, .72)), ('l', 5.0, bogen(Z, 1.9, 3.1, .25)), ('h', 0, tuer(Z, 2.4, 2.25, .52))], sockel=(1.25, TON, 'kalk'))
 waende(R, Z1, HO, OCKER, [('v', a, fe(Z1 + 1.1, 3.2, 1.4)) for a in (-2.95, 0, 2.95)] + [('l', 1.8, fe(Z1 + .95, 2.7)), ('r', 1.8, fe(Z1 + .95, 2.7)), ('r', 5.0, bogen(Z1, 1.9, 3.3, .72)), ('l', 5.0, bogen(Z1, 1.9, 3.3, .72))], sockel=None, gesims=.42)
 H.boden(ring4(R), Z, 'fliesen'); kassetten(R, HO, 3, 5, (.84, .72, .50))
-# blinde Tür links unten: geschlossene Flügel
+# blinde Tür links unten: geschlossene Flügel, davor die Schwelle
+H.boden([(-A - .24, 4.05), (-A + .04, 4.05), (-A + .04, 5.95), (-A - .24, 5.95)], Z + .004, 'stein', STEIN)
 for s_ in (-1, 1): H.quader(-A - .22, 5 + min(0, s_ * .94), Z, -A - .16, 5 + max(0, s_ * .94), Z + 2.2, 'tuerholz', (.42, .30, .22)); H.quader(-A - .17, 5 + s_ * .47 - .3, Z + .25, -A - .14, 5 + s_ * .47 + .3, Z + 1.0, 'tuerholz', (.34, .24, .17)); H.quader(-A - .17, 5 + s_ * .47 - .3, Z + 1.15, -A - .14, 5 + s_ * .47 + .3, Z + 2.0, 'tuerholz', (.34, .24, .17))
 H.quader(-A - .23, 4.0, Z + 2.2, -A - .12, 6.0, Z + 2.32, 'tuerholz', (.34, .24, .17), unten=True); platte('tuerholz', [(-A - .2, 4, Z + 2.3), (-A - .2, 6, Z + 2.3), (-A - .2, 6, Z + 3.2), (-A - .2, 4, Z + 3.2)], (1, 0, 0), (.42, .30, .22)); H.kasten_kol((-A - .1, 4), (-A - .1, 6), Z, Z + 3.2)
 # Galerie im Obergeschoss auf Säulen
@@ -42,7 +43,7 @@ for i in range(3): H.haustuer(i, 2, 'tuerholz', (.38, .25, .17), 3)
 
 # ================= 2. Wandelhalle
 WA, WE, WB, WH = -4.2, 4.8, 15.92, 26.1; R = (WA, WB, WE, WH); K0 = Z + 2.65
-H.gruppe('wandel', [(-4.6, 15.65, Z - 1, 5.2, 26.45, 6.5)], ['halle', 'hoersaal'], px=2048, tag=1.25)
+H.gruppe('wandel', [(-4.6, 15.65, Z - 1, 5.2, 26.45, 6.5)], ['halle', 'hoersaal', 'sammlung'], px=2048, tag=1.25)
 waende(R, Z, 5.7, OCKER, [('v', 0, tuer(Z, 2.4, 2.25)), ('l', 20.6, fe(Z + .95, 2.5, 1.2)), ('r', 20.6, fe(Z + .95, 2.5, 1.2)), ('h', -2.7, tuer(Z, 1.5, 2.4, .72)), ('h', 3.3, tuer(Z, 1.5, 2.4, .72))], sockel=(1.25, TON, 'kalk')); H.boden(ring4(R), Z, 'fliesen')
 for r in ((-1.2, B1, 1.2, WB), (-3.45, WH, -1.95, 26.82), (2.55, WH, 4.05, 26.82)): H.boden(ring4(r), Z + .002, 'stein', STEIN)
 xs, ys = np.linspace(WA, WE, 4), np.linspace(WB, WH, 4)
@@ -56,7 +57,7 @@ H.quader(-.7, WH - .5, Z + .44, 1.3, WH - .08, Z + .5, 'holz', EICHE, unten=True
 
 # ================= 3. Großer Hörsaal: zwölf ansteigende Reihen
 SA, SB, SE, SH = 7.1, 26.82, 44.9, 11.4; R = (-SA, SB, SA, SE); r0, rt, rh, N = 32., .95, .30, 12
-H.gruppe('hoersaal', [(-7.6, 26.45, Z - 1, 7.6, 46, 12.5)], ['wandel'], px=4096)
+H.gruppe('hoersaal', [(-7.6, 26.45, Z - 1, 7.6, 46, 12.5)], ['wandel', 'halle'], px=4096)
 of = [('l', b, fe(6.3, 3.3, 1.5)) for b in (33.8, 36.8, 39.8, 42.8)] + [('r', b, fe(6.3, 3.3, 1.5)) for b in (30.3, 34.6, 37.4, 40.2, 42.9)] + [('h', a, fe(6.3, 3.3, 1.5)) for a in (-5.1, -2.3, 2.4, 5.3)]
 waende(R, Z, 5.8, GRUEN, [('v', -2.7, tuer(Z, 1.5, 2.4)), ('v', 3.3, tuer(Z, 1.5, 2.4))], sockel=(1.3, EICHE, 'holz')); waende(R, 5.8, SH, CREME, of, gesims=.45)
 H.leiste([(-SA, SB, 5.8), (SA, SB, 5.8), (SA, SE, 5.8), (-SA, SE, 5.8)], [(0, -.08), (.05, -.08), (.05, .06), (0, .08)], 'stuck', STEIN, zu=True)
@@ -81,7 +82,7 @@ for x in (-3.4, 3.4):
 
 # ================= 4. Sammlung: Abgüsse, Gefäße, Versteinerungen
 FA, FE, FV, FH = 5.77, 16.0, 3.8, 15.6; GA, GE, GV, GH = 16.6, 28.3, -6.5, 16.1; HS = 5.6; BO = (5.7, 9.7, 13.7)
-H.gruppe('sammlung', [(5.4, 3, Z - 1, 29, 16.6, 5.75), (16.3, -7.5, Z - 1, 29, 3, 5.75)], ['halle'], px=4096)
+H.gruppe('sammlung', [(5.4, 3, Z - 1, 29, 16.6, 5.75), (16.3, -7.5, Z - 1, 29, 3, 5.75)], ['halle', 'wandel', 'fakultaet'], px=4096)
 u = lambda b: fe(Z + .95, 2.3, b); WAND = (.60, .66, .64)
 waende((FA, FV, FE, FH), Z, HS, WAND, [('v', a, u(1.2)) for a in (7.9, 10.9, 13.9)] + [('h', a, u(1.2)) for a in (8, 11, 14)] + [('l', 5.0, bogen(Z, 1.9, 3.1))] + [('r', b, bogen(Z, 3.0, 3.5, .6)) for b in BO], gesims=.3)
 waende((GA, GV, GE, GH), Z, HS, WAND, [('v', a, u(1.2)) for a in (18.9, 22.5, 26.1)] + [('h', a, u(1.2)) for a in (19.1, 22.6, 26.1)] + [('r', b, u(1.2)) for b in (-4.2, -.6, 3, 6.6, 10.2, 13.8)] + [('l', b, u(1.2)) for b in (-4.5, -1.7, 1.1)] + [('l', b, bogen(Z, 3.0, 3.5)) for b in BO], gesims=.3)
@@ -147,7 +148,7 @@ H.dreh(-14.0, 6.0, Z1, [(.34, 0), (.34, .06), (.06, .16), (.05, .55)], 'holz', D
 H.leuchter(-10.9, 9.7, HL, 10.6, 1.1, 10, 600); [H.leuchter(-22.2, b, HL, 10.9, 1.1, 10, 600) for b in (0, 9.4)]
 
 # ================= 6. Fakultätszimmer
-HF = 10.6; R = (FA, FV, FE, FH); H.gruppe('fakultaet', [(5.4, 3, 5.75, 16.3, 16.6, 12)], ['halle', 'saal', 'lesesaal'], px=2048)
+HF = 10.6; R = (FA, FV, FE, FH); H.gruppe('fakultaet', [(5.4, 3, 5.75, 16.3, 16.6, 12)], ['halle', 'saal', 'lesesaal', 'sammlung'], px=2048)
 waende(R, Z1, HF, (.42, .58, .44), [('v', a, lu()) for a in (7.9, 10.9, 13.9)] + [('h', a, lu()) for a in (8, 11, 14)] + [('l', 5.0, bogen(Z1, 1.9, 3.3)), ('r', 13.4, tuer(Z1, 1.6, 2.5, .6))], 'tapete', (1.15, EICHE, 'holz'), .4)
 H.boden(ring4(R), Z1, 'parkett'); kassetten(R, HF, 3, 3, CREME, CREME, .2); H.boden([(A, 4.05), (FA, 4.05), (FA, 5.95), (A, 5.95)], Z1 + .002, 'stein', STEIN); H.boden([(FE, 12.6), (GA, 12.6), (GA, 14.2), (FE, 14.2)], Z1 + .002, 'holz', EICHE)
 H.quader(8.1, 7.4, Z1 + .001, 13.9, 12.0, Z1 + .014, 'stoff', (.52, .17, .14)); H.quader(8.35, 7.65, Z1 + .01, 13.65, 11.75, Z1 + .018, 'stoff', (.74, .56, .34)); H.quader(8.5, 7.8, Z1 + .01, 13.5, 11.6, Z1 + .022, 'stoff', (.52, .17, .14))
@@ -157,7 +158,7 @@ stuhl(13.55, 9.7, math.pi / 2, DUNKEL); H.bild('gemaelde', (FE, 6.4, Z1 + 2.75),
 H.leuchter(11, 9.7, HF, Z1 + 2.7, .95, 10, 420)
 
 # ================= 7. Heller Hörsaal
-R = (GA, GV, GE, GH); H.gruppe('saal', [(16.3, -7.5, 5.75, 29, 16.6, 12)], ['fakultaet'], px=4096)
+R = (GA, GV, GE, GH); H.gruppe('saal', [(16.3, -7.5, 5.75, 29, 16.6, 12)], ['fakultaet', 'halle'], px=4096)
 waende(R, Z1, HF, (.93, .86, .68), [('v', a, lu()) for a in (18.9, 26.1)] + [('h', a, lu()) for a in (19.1, 22.6, 26.1)] + [('r', b, lu()) for b in (-4.2, -.6, 3, 6.6, 10.2, 13.8)] + [('l', b, lu()) for b in (-4.5, -1.7, 1.1)] + [('l', 13.4, tuer(Z1, 1.6, 2.5))], sockel=(.9, (.42, .50, .46), 'kalk'), gesims=.4)
 H.boden(ring4(R), Z1, 'dielen', (.88, .74, .58)); kassetten(R, HF, 3, 6, CREME, CREME, .2)
 for b in np.arange(-1.2, 11.3, 1.0):

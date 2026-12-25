@@ -13,11 +13,12 @@ def tuch(P,frei,col,mat='tuch'):   # P (n,m,3), frei (n,m) 0 fest .. 1 frei
         for j in range(m-1): q.append([P[i,j],P[i,j+1],P[i+1,j+1],P[i+1,j]]); u.append([U[i,j],U[i,j+1],U[i+1,j+1],U[i+1,j]])
     G.add(mat,q,u,col)
 def kiste1(c,s,rot=0,col=H1,voll=None,nf=22):
-    b,t,h=s; G.push(T(*c,rz=rot)); G.box('holz',(0,0,.02),(b,t,.03),.006,col)
+    b,t,h=s; G.push(T(*c,rz=rot)); f_=G.kram('kiste_alt' if col==H2 else 'kiste'); f_.__enter__(); G.box('holz',(0,0,.02),(b,t,.03),.006,col)
     for z in(h*.28,h*.76): [G.box('holz',(0,q*(t/2-.012),z),(b,.022,h*.38),.007,col) for q in(-1,1)]; [G.box('holz',(q*(b/2-.012),0,z),(.022,t-.04,h*.38),.007,tuple(v*.9 for v in col)) for q in(-1,1)]
     [G.box('holz',(q*(b/2-.03),w*(t/2-.035),h/2),(.04,.04,h),.006,tuple(v*.85 for v in col)) for q in(-1,1) for w in(-1,1)]
+    f_.__exit__()
     if voll:
-        for i in range(nf): x,y=rz.uniform(-.42,.42)*b,rz.uniform(-.38,.38)*t; f=voll[i%len(voll)]; kugel('stoff',(x,y,h*.80+rz.uniform(0,.05)),rz.uniform(.038,.055)*(1 if len(voll)>1 else 1.6),tuple(np.array(f)*rz.uniform(.85,1.12)),5)
+        for i in range(nf): x,y=rz.uniform(-.42,.42)*b,rz.uniform(-.38,.38)*t; f=voll[i%len(voll)]; stadt.frucht((x,y,h*.80+rz.uniform(0,.05)),rz.uniform(.038,.055)*(1 if len(voll)>1 else 1.6),6,np.array(f)*rz.uniform(.85,1.12))
     G.pop()
 g=lambda n:setattr(G,'g',n)
 # --- gross
@@ -37,18 +38,18 @@ for x in(-.28,.28):
     for s in(-1,1): G.push(T(x,s*.27,.15,rx=90)); G.lathe('holz',[(.001,.03),(.14,.03),(.14,-.03),(.001,-.03)],n=10,col=(.58,.36,.24)); G.pop()
 cyl('holz',(-.42,0,.28),(-1.05,.05,.62),.018,5,H2); cyl('holz',(-1.05,-.10,.62),(-1.05,.20,.62),.018,5,H2)
 g('kistenstapel'); kiste1((-.33,.0,0),(.60,.42,.32),3,H1,[(.78,.26,.18),(.70,.62,.24)]); kiste1((.34,-.03,0),(.60,.42,.32),-7,H3); kiste1((-.12,.02,.32),(.60,.42,.32),9,H2,[(.50,.64,.30)],9); kiste1((-.05,.0,.64),(.46,.34,.26),-14,H3)
-g('holzstapel')
+g('holzstapel'); f_=G.kram('rinde',deckel='stirn'); f_.__enter__()
 for j in range(7):
     for i in range(12-(j%2)-(2 if j==6 else 0)):
         x=-.84+.152*i+(.076 if j%2 else 0)+rz.uniform(-.01,.01); z=.075+.135*j; q=rz.uniform(.062,.078); G.push(T(x,rz.uniform(-.03,.03),z,rx=90)); c_=np.array((.52,.40,.30))*rz.uniform(.85,1.15); G.lathe('holz',[(q,-.20),(q,.20)],n=7,col=tuple(c_),rot=rz.uniform(0,90)); G.lathe('holz',[(q,.20),(.001,.205)],n=7,col=tuple(np.array((.88,.72,.48))*rz.uniform(.85,1.08))); G.pop()
-[cyl('holz',(s*.95,y,0),(s*.98,y,1.15),.035,6,HD) for s in(-1,1) for y in(-.12,.12)]
-g('regentonne'); G.lathe('holz',[(.27,0),(.31,.45),(.29,.95),(.25,.95),(.25,.86)],n=14,col=H2); G.lathe('wasser',[(.25,.86),(.001,.86)],n=14,col=(.35,.45,.48)); [G.lathe('metall',[(r+.012,z),(r+.012,z+.05)],n=14,col=EI) for z,r in((.10,.283),(.45,.31),(.82,.297))]
+[cyl('holz',(s*.95,y,0),(s*.98,y,1.15),.035,6,HD) for s in(-1,1) for y in(-.12,.12)]; f_.__exit__()
+g('regentonne'); f_=G.kram('tonne',deckel='deckel',mal=2); f_.__enter__(); G.lathe('holz',[(.27,0),(.31,.45),(.29,.95),(.25,.95),(.25,.86)],n=14,col=H2); f_.__exit__(); G.lathe('wasser',[(.25,.86),(.001,.86)],n=14,col=(.35,.45,.48)); f_=G.kram('eisen',mal=2); f_.__enter__(); [G.lathe('metall',[(r+.012,z),(r+.012,z+.05)],n=14,col=EI) for z,r in((.10,.283),(.45,.31),(.82,.297))]; f_.__exit__()
 g('buecherkarren'); BU=[(.60,.24,.19),(.27,.36,.50),(.80,.67,.43),(.34,.46,.35),(.52,.36,.26)]
 for z,y in((.55,-.18),(.86,.10)):
-    G.push(T(0,y,z,rx=22)); G.box('holz',(0,0,-.02),(1.5,.34,.03),.01,(.38,.49,.39)); G.box('holz',(0,-.17,.05),(1.5,.03,.12),.01,(.38,.49,.39)); x=-.70
+    G.push(T(0,y,z,rx=22)); f_=G.kram('wagen'); f_.__enter__(); G.box('holz',(0,0,-.02),(1.5,.34,.03),.01,(.38,.49,.39)); G.box('holz',(0,-.17,.05),(1.5,.03,.12),.01,(.38,.49,.39)); f_.__exit__(); f_=G.kram('buch'); f_.__enter__(); x=-.70
     while x<.68: b,h=rz.uniform(.03,.055),rz.uniform(.17,.25); G.push(T(x+b/2,-.02,0,ry=rz.choice([0,0,0,0,0,0,14]))); c_=BU[int(rz.integers(5))]; G.box('stoff',(0,0,h/2),(b,.17,h),.004,c_); G.pop(); x+=b+.004
-    G.pop()
-[G.box('holz',(s*.72,y,.45),(.05,.05,.9),.01,(.34,.44,.35)) for s in(-1,1) for y in(-.25,.25)]; rad_((-.55,-.32,.16),.13,'y',5); rad_((-.55,.32,.16),.13,'y',5)
+    f_.__exit__(); G.pop()
+f_=G.kram('wagen'); f_.__enter__(); [G.box('holz',(s*.72,y,.45),(.05,.05,.9),.01,(.34,.44,.35)) for s in(-1,1) for y in(-.25,.25)]; f_.__exit__(); rad_((-.55,-.32,.16),.13,'y',5); rad_((-.55,.32,.16),.13,'y',5)
 for nm,ca,cb in(('marktschirm',(.90,.82,.62),(.82,.74,.55)),('marktschirm2',(.36,.52,.44),(.90,.84,.68)),('marktschirm3',(.76,.32,.24),(.90,.84,.68))):
     g(nm); G.push(T(0,0,0,rx=2.5,ry=2)); cyl('holz',(0,0,0),(0,0,2.55),.035,7,H1); [G.box('holz',(0,0,.05),(1.0,.09,.08),.02,HD),G.box('holz',(0,0,.05),(.09,1.0,.08),.02,HD)]
     for i in range(8):
@@ -77,7 +78,7 @@ g('mehlsaecke'); sack((-.2,0,0),8,.64,(.95,.91,.82)); sack((.22,.03,0),-14,.60,(
 g('kohlensaecke'); sack((-.25,0,0),4,.72,(.38,.32,.28)); sack((.26,.03,0),-10,.75,(.34,.29,.26)); sack((.02,-.36,0),20,.70,(.40,.34,.30),(.17,.16,.18),6)
 for nm,f in(('obst_apfel',[(.82,.26,.18),(.78,.60,.24),(.70,.22,.16)]),('obst_kohl',[(.55,.68,.36)]),('obst_zwetschge',[(.36,.24,.46),(.30,.20,.40)])): g(nm); G.push(T(0,0,0,rx=0)); kiste1((0,0,0),(.52,.36,.20),0,H3,f,24 if len(f)>1 else 8); G.pop()
 g('auslagetisch')   # schräge Kisten auf Böcken vor dem Laden
-[G.box('holz',(s*.75,y,.28),(.06,.06,.56),.012,HD) for s in(-1,1) for y in(-.25,.25)]; G.box('holz',(0,0,.55),(1.75,.70,.05),.015,H2)
+f_=G.kram('kiste_alt'); f_.__enter__(); [G.box('holz',(s*.75,y,.28),(.06,.06,.56),.012,HD) for s in(-1,1) for y in(-.25,.25)]; G.box('holz',(0,0,.55),(1.75,.70,.05),.015,H2); f_.__exit__()
 for i,f in enumerate(([(.82,.26,.18),(.78,.60,.24)],[(.55,.68,.36)],[(.36,.24,.46)])): G.push(T(-.56+.56*i,0,.60+.04*(i%2),rx=14,rz=(i-1)*3)); kiste1((0,0,0),(.52,.60,.18),0,H3,f,30 if len(f)>1 or i==2 else 11); G.pop()
 g('zinkwanne'); G.lathe('metall',[(.30,0),(.36,.26),(.375,.28),(.35,.28),(.29,.03)],n=14,col=ZI,sq=(1,.66)); G.lathe('stoff',[(.345,.24),(.25,.29),(.001,.33)],n=12,col=(.96,.97,.97),sq=(1,.66)); [ring('metall',(s*.37,0,.22),.06,.012,ZD,7,'x') for s in(-1,1)]
 g('eimer'); G.lathe('metall',[(.10,0),(.14,.28),(.147,.28),(.135,.27),(.095,.02),(.001,.02)],n=11,col=ZI); ring('metall',(0,-.03,.26),.14,.008,ZD,9,'z',180,360)

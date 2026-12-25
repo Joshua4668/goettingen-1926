@@ -2,6 +2,9 @@ extends Node
 ## Geht in jedes große Gebäude: Haupttür öffnen, den ganzen Weg aus karte/innen/gross/<name>.json ab, wieder hinaus, danach jede weitere Tür.
 ## Mit Namen dahinter nur diese Gebäude: Godot --headless --fixed-fps 60 --path . res://tests/gross.tscn -- aula
 ## Mit "bilder <ordner>" (Fenster nötig): Bilder der Kameras am Tag, am Abend und in der Nacht und die Rechenzeit je Bild.
+## Mit "reste <ordner>" (Fenster nötig): sucht Wände der Stadt, die im Inneren zu sehen sind. Derselbe Blick mit und ohne Stadt bei geschlossenen Türen
+## muss gleich aussehen. Bilder der Stellen, an denen es nicht so ist, landen im Ordner.
+## Mit "flackern <ordner>" (Fenster nötig): Die Kamera rückt um Bruchteile eines Millimeters. Springen dabei Bildpunkte um, liegen zwei Flächen aufeinander.
 ## Mit Fenster und ohne --fixed-fps ist der Gang ein Dauerlauf in Echtzeit, danach steht je Gebäude da, wie lange die Bilder gebraucht haben.
 
 var _misst := false
@@ -25,6 +28,18 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	var gross: Node3D = welt.karte.gross
+	if wahl.size() > 1 and wahl[0] == "reste":
+		var schlecht := 0
+		for n in (Array(wahl.slice(2)) if wahl.size() > 2 else gross.haeuser.keys()):
+			schlecht += await _reste(welt, s, n, gross.haeuser[n], wahl[1])
+		print("Restwände: %d Blicke mit fremden Flächen" % schlecht)
+		get_tree().quit(0 if schlecht == 0 else 1)
+		return
+	if wahl.size() > 1 and wahl[0] == "flackern":
+		for n in (Array(wahl.slice(2)) if wahl.size() > 2 else gross.haeuser.keys()):
+			await _flackern(welt, s, n, gross.haeuser[n], wahl[1])
+		get_tree().quit()
+		return
 	var namen: Array = Array(wahl) if wahl.size() > 0 else gross.haeuser.keys()
 	var gut := 0
 	for n in namen:
@@ -56,7 +71,11 @@ func _hin(welt: Node3D, s: CharacterBody3D, p: Vector3, boden := true) -> void:
 	s.global_position = Vector3(p.x, p.y + 3.0, p.z)   # gleich hin, sonst räumt die Stadt die neuen Kacheln wieder weg
 	for i in 3:
 		await get_tree().physics_frame
+	var schicht := s.collision_layer
+	s.collision_layer = 0   # sonst trifft die Bodenmessung die Figur selbst und stellt sie auf ihren eigenen Kopf
+	await get_tree().physics_frame
 	s.global_position = Vector3(p.x, welt.karte.boden(p.x, p.z) + 0.1 if boden else p.y + 0.05, p.z)
+	s.collision_layer = schicht
 	s.velocity = Vector3.ZERO
 	for i in 10:
 		await get_tree().physics_frame
@@ -195,6 +214,127 @@ func _bilder(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary, ordner:
 			get_viewport().get_texture().get_image().save_jpg("%s/%s_%s_%d.jpg" % [ordner, n, b[0], zeit], 0.9)
 			print("Bild %s %s Zeit %d: %.1f ms" % [n, b[0], zeit, ms])
 	k.queue_free()
+
+
+## Je Kamera acht Bilder mit winzigem Versatz. Gezählt werden Flecken aus Bildpunkten, deren Helligkeit um mehr als 30 von 255 schwankt; das Bild dazu zeigt sie in Rot
+func _flackern(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary, ordner: String) -> void:
+	var gross: Node3D = welt.karte.gross
+	await _hin(welt, s, gross.da[n].tueren[0].ort if gross.da.has(n) else gross._welt(h, 0, -3, 0))
+	s.set_physics_process(false)
+	s.visible = false
+	for c: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		c.visible = false   # eingeblendete Straßennamen zählen nicht
+	var k := Camera3D.new()
+	add_child(k)
+	var summe := 0
+	for b in h.kameras:
+		var von: Vector3 = gross._welt(h, b[1][0], b[1][1], b[1][2])
+		s.global_position = von - Vector3(0, 1.6, 0)
+		k.look_at_from_position(von, gross._welt(h, b[2][0], b[2][1], b[2][2]))
+		k.fov = 2.0 * rad_to_deg(atan(tan(deg_to_rad(b[3]) * 0.5) * 9.0 / 16.0))
+		k.make_current()
+		for i in 40:
+			await get_tree().process_frame
+		var tief := PackedByteArray()
+		var hoch := PackedByteArray()
+		var bild: Image
+		for i in 8:
+			k.global_position = von + Vector3(sin(i * 2.4), cos(i * 1.7), sin(i * 3.1)) * 0.0004
+			for j in 4:
+				await get_tree().process_frame
+			bild = get_viewport().get_texture().get_image()
+			var grau: Image = bild.duplicate()
+			grau.convert(Image.FORMAT_L8)
+			var d := grau.get_data()
+			if i == 0:
+				tief = d.duplicate()
+				hoch = d.duplicate()
+			for q in d.size():
+				if d[q] < tief[q]:
+					tief[q] = d[q]
+				elif d[q] > hoch[q]:
+					hoch[q] = d[q]
+		var zahl := 0
+		var breite := bild.get_width()
+		for q in range(breite + 1, tief.size() - breite - 1):
+			if hoch[q] - tief[q] <= 30:
+				continue
+			var rund := 0   # Kanten springen immer etwas, sind aber nur einen Punkt breit. Ein Fleck hat springende Nachbarn
+			for w: int in [q - breite - 1, q - breite, q - breite + 1, q - 1, q + 1, q + breite - 1, q + breite, q + breite + 1]:
+				if hoch[w] - tief[w] > 30:
+					rund += 1
+			if rund >= 5:
+				zahl += 1
+				bild.set_pixel(q % breite, floori(float(q) / breite), Color.RED)
+		summe += zahl
+		print("Bild Flackern %s %s: %d Punkte" % [n, b[0], zahl])
+		bild.save_jpg("%s/flackern_%s_%s.jpg" % [ordner, n, b[0]], 0.9)
+	print("Bild Flackern %s zusammen: %d Punkte" % [n, summe])
+	k.queue_free()
+
+
+## Blicke entlang des Laufwegs (alle 2,5 m, acht Richtungen, dazu schräg nach oben) und von den Kameras: Anzahl der Blicke, in denen die Stadt durchs Innere ragt
+func _reste(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary, ordner: String) -> int:
+	var gross: Node3D = welt.karte.gross
+	await _hin(welt, s, gross.da[n].tueren[0].ort if gross.da.has(n) else gross._welt(h, 0, -3, 0))
+	s.set_physics_process(false)
+	s.visible = false
+	var blicke := []
+	for b in h.kameras:
+		blicke.append([gross._welt(h, b[1][0], b[1][1], b[1][2]), gross._welt(h, b[2][0], b[2][1], b[2][2])])
+	var weit := 99.0
+	for i in range(1, h.weg.size()):
+		var a := Vector3(h.weg[i - 1][0], h.weg[i - 1][1], h.weg[i - 1][2])
+		var e := Vector3(h.weg[i][0], h.weg[i][1], h.weg[i][2])
+		for k in maxi(1, int(a.distance_to(e) / 0.5)):
+			var q := a.lerp(e, k * 0.5 / maxf(a.distance_to(e), 0.5))
+			weit += 0.5
+			if weit < 2.5 or q.y < 0.6:
+				continue
+			weit = 0.0
+			var von: Vector3 = gross._welt(h, q.x, q.y, q.z + 1.65)
+			for r in 8:
+				blicke.append([von, von + Vector3(cos(r * TAU / 8.0), 0.45 if r % 2 == 1 else 0.0, sin(r * TAU / 8.0))])
+	var kam := Camera3D.new()
+	add_child(kam)
+	kam.fov = 60.0
+	gross.set_process(false)
+	var schlecht := 0
+	for i in blicke.size():
+		var von: Vector3 = blicke[i][0]
+		s.global_position = von - Vector3(0, 1.6, 0)
+		kam.look_at_from_position(von, blicke[i][1])
+		kam.make_current()
+		var paar := []
+		for mit: bool in [true, false]:
+			gross._blick()
+			for w: Node3D in [welt.karte.stadt, gross.umland, gross.markt]:
+				if w:
+					w.visible = mit
+			for k in 3:
+				await get_tree().process_frame
+			var bild := get_viewport().get_texture().get_image()
+			paar.append(bild)
+		var klein := []
+		for bild: Image in paar:
+			var c := bild.duplicate() as Image
+			c.resize(160, 90, Image.INTERPOLATE_BILINEAR)
+			c.convert(Image.FORMAT_RGB8)
+			klein.append(c.get_data())
+		var anders := 0
+		for k in range(0, klein[0].size(), 3):
+			if maxi(absi(klein[0][k] - klein[1][k]), maxi(absi(klein[0][k + 1] - klein[1][k + 1]), absi(klein[0][k + 2] - klein[1][k + 2]))) > 14:
+				anders += 1
+		if anders > 12:
+			schlecht += 1
+			var hier: Vector3 = gross._innen(h, von).snapped(Vector3.ONE * 0.1)
+			print("Rest %s Blick %d: %.1f %% fremd, a,b,z = %s" % [n, i, anders / 144.0, hier])
+			paar[0].save_jpg("%s/%s_%03d_mit.jpg" % [ordner, n, i], 0.85)
+			paar[1].save_jpg("%s/%s_%03d_ohne.jpg" % [ordner, n, i], 0.85)
+	print("Reste %s: %d von %d Blicken" % [n, schlecht, blicke.size()])
+	gross.set_process(true)
+	kam.queue_free()
+	return schlecht
 
 
 func _drehen(s: CharacterBody3D, ziel: Vector2) -> void:

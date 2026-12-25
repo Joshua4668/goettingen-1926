@@ -116,6 +116,17 @@ static func _besonders(n: String) -> Material:
 			if n == "innenwand":
 				m.set_shader_parameter("streifen", load(PFAD % "tapete_streifen"))
 				m.set_shader_parameter("blumen", load(PFAD % "tapete_blumen"))
+		"kram":   # Fässer, Kisten, Bänke, Obst, Bücher: ein gemaltes Sammelblatt mit 4 x 4 Feldern
+			var k := StandardMaterial3D.new()
+			k.vertex_color_use_as_albedo = true
+			k.roughness = 0.82
+			k.metallic_specular = 0.35
+			k.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			k.albedo_texture = load(REIHE % "kram")
+			k.normal_enabled = true
+			k.normal_scale = 0.8
+			k.normal_texture = load(REIHE % "kram_n")
+			return k
 		"laub":
 			m = _shader("laub")
 		"blatt":

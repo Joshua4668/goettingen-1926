@@ -12,8 +12,9 @@ def gehaenge(a, b, n, z, w=1.9, h=3.1, f=SA):
     c0, c1 = p - s * (w / 2 + .1), p + s * (w / 2 + .1) + n * .2; H.quader(min(c0[0], c1[0]), min(c0[1], c1[1]), z + h - .1, max(c0[0], c1[0]), max(c0[1], c1[1]), z + h + .28, 'stoff', f, unten=True); H.quader(min(c0[0], c1[0]), min(c0[1], c1[1]), z + h + .28, max(c0[0], c1[0]), max(c0[1], c1[1]), z + h + .34, 'gold', GOLD, unten=True)
 
 # ---------- Foyer unten und oben
-H.gruppe('foyer', [(-10.8, -1, Z - 1, 10.8, 9.6, 11.6)], ['saal'], px=4096, tag=1.7); V, R = (-4.9, .4, 4.9, 1.65), (-10.3, 1.95, 10.3, 9.35)
+H.gruppe('foyer', [(-10.8, -1, Z - 1, 10.8, 9.6, 11.6)], ['saal', 'buehne'], px=4096, tag=1.7); V, R = (-4.9, .4, 4.9, 1.65), (-10.3, 1.95, 10.3, 9.35)
 waende(V, Z, ZH, OCKER, [('v', a, tuer(Z, T['breite'], T['hoehe'], .3)) for a in (-3.2, 0, 3.2)] + [('h', 0, tuer(Z, 8.6, 2.95, .3))], 'kalk'); [H.quader(a + s_ * .39 - .37, .14, Z, a + s_ * .39 + .37, .22, Z + 2.19, 'tuerholz', (.42, .28, .19)) or H.kasten_kol((a - .8, .3), (a + .8, .3), Z, Z + 2.2) for a in (-3.2, 3.2) for s_ in (-1, 1)]
+for a in (-3.2, 3.2): H.boden([(a - T['breite'] / 2, .12), (a + T['breite'] / 2, .12), (a + T['breite'] / 2, .44), (a - T['breite'] / 2, .44)], Z + .004, 'stein', STEIN); H.quader(a - .04, .22, Z, a + .04, .24, Z + 2.19, 'tuerholz', (.36, .24, .16))   # Schwelle und Schlagleiste der festen Seitentüren
 waende(R, Z, ZH, OCKER, [('v', 0, tuer(Z, 8.6, 2.95)), ('v', -8.9, rf()), ('v', 8.6, rf()), ('r', 4.2, rf()), ('r', 7.0, rf()), ('h', 0, tuer(Z, 2.4, 2.7, .45))], 'kalk', (1.2, HO, 'holz'), .3)
 plattenboden(R[0], R[1], R[2], R[3], Z, .72, ((.93, .88, .80), (.66, .36, .30))); H.boden(ring4((V[0], V[1], V[2], R[1])), Z + .001, 'marmor', (.93, .88, .80)); H.boden([(-1.2, 9.35), (1.2, 9.35), (1.2, 9.8), (-1.2, 9.8)], Z + .002, 'marmor', (.93, .88, .80))
 LO = [[(3.4, 7.6), (8.9, 7.6), (8.9, 9.35), (3.4, 9.35)], [(-8.9, 7.6), (-3.4, 7.6), (-3.4, 9.35), (-8.9, 9.35)]]; H.decke(ring4(R), ZH, 'stuck', WE, LO); H.decke(ring4(V), ZH, 'stuck', WE)
@@ -63,7 +64,7 @@ H.boden([(-PB / 2, 25.0), (PB / 2, 25.0), (PB / 2, 25.9), (-PB / 2, 25.9)], ZS, 
 [H.wandleuchte((s_ * 7.6, 25.0, Z1 + 2.6), (0, -1), 45) for s_ in (-1, 1)]; [ampel(s_ * 8.4, y, ZH - .02, Z + 2.6, 40, .14) for s_ in (-1, 1) for y in (12.5, 18.5)]; [H.fuelllicht((0, y, Z + 5.5), 230, (1., .86, .66), 1.4) for y in (14.5, 20.5)]; [H.fuelllicht((s_ * 8.4, 17, Z + 2.6), 45, (1., .86, .66)) for s_ in (-1, 1)]; H.fuelllicht((0, 10.9, Z + 2.6), 40, (1., .86, .66))
 
 # ---------- Bühne
-H.gruppe('buehne', [(-9.8, 25.4, Z - 1, 9, 39, 12)], ['saal'], px=2048, tag=1.7); B = (-8.8, 25.9, 7.9, 38.4); waende(B, ZS, Z2, (.42, .36, .32), [('v', 0, dict(z=ZS, b=PB, h=PH, tuer=True, tiefe=.01, rahmen=False))], 'kalk'); H.boden(ring4(B), ZS, 'dielen', (.70, .50, .34)); H.decke(ring4(B), Z2, 'holz', (.26, .19, .15))
+H.gruppe('buehne', [(-9.8, 25.4, Z - 1, 9, 39, 12)], ['saal', 'foyer'], px=2048, tag=1.7); B = (-8.8, 25.9, 7.9, 38.4); waende(B, ZS, Z2, (.42, .36, .32), [('v', 0, dict(z=ZS, b=PB, h=PH, tuer=True, tiefe=.01, rahmen=False))], 'kalk'); H.boden(ring4(B), ZS, 'dielen', (.70, .50, .34)); H.decke(ring4(B), Z2, 'holz', (.26, .19, .15))
 KW, KH = 13.6, 6.72; platte('s_kulisse', [(-KW / 2 - .3, 35.2, ZS), (KW / 2 - .3, 35.2, ZS), (KW / 2 - .3, 35.2, ZS + KH), (-KW / 2 - .3, 35.2, ZS + KH)], (0, -1, 0), (1, 1, 1), [(0, 0), (1, 0), (1, 1), (0, 1)], 1); H.kasten_kol((-7.1, 35.2), (6.5, 35.2), ZS, ZS + 3)
 def stoffbahn(a0, a1, b, z0, z1, u0, u1, v0=0., v1=1., n=10, tief=.10, farbe=(1, 1, 1)):
     """Vorhang mit echten Falten, das Bild läuft mit"""

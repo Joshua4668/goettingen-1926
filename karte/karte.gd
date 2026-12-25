@@ -47,6 +47,7 @@ func _ready() -> void:
 	add_child(gross)
 	scheiben.gross = gross
 	add_child(scheiben)   # zählt die Häuser durch, deshalb nach innen und gross
+	stadt.gross = gross
 	var markt := (load("res://karte/stadt/markt.glb") as PackedScene).instantiate()
 	add_child(markt)
 	gross.markt = markt

@@ -34,8 +34,13 @@ const OHNE_SCHATTEN := ["linde_fern", "obstbaum_fern", "hecke_fern", "beet", "be
 
 var spieler: Node3D
 var plan := {}
+## Begehbare große Gebäude (grossbau.gd). Ihre Außenhüllen sind eigene Kacheln h_<name> mit "haus" im Plan
+var gross: Node3D
+## Außenhüllen, die gerade nur Schatten werfen, weil man in diesem Haus steht: Kachelname -> [[Teil, Schatten vorher], ...]
+var drin := {}
 var teile := {}
 var aktiv := {}
+var huellen := []
 ## Fensterläden und Türen aus gestrichenen Brettern statt aus Balkenholz
 const BRETTER := {
 	"laden": "brett", "laden_fern": "brett", "hoftor": "brett", "torblatt_rund": "brett", "torblatt_spitz": "brett",
@@ -54,6 +59,7 @@ var licht_an := false
 
 func _ready() -> void:
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://karte/stadt/stadt.json"))
+	huellen = plan.kacheln.filter(func(k: Dictionary) -> bool: return k.has("haus"))
 	_module_laden("res://karte/stadt/module.glb")
 	_module_laden("res://karte/innen/module.glb")
 	_pflanzen_laden()
@@ -168,6 +174,7 @@ func sofort(p: Vector3, umkreis: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_huellen()
 	takt -= delta
 	if spieler == null:
 		return
@@ -195,6 +202,7 @@ func _pruefen() -> void:
 				aktiv.erase(k.n)
 				bauteile.erase(k.n)
 				lampen.erase(k.n)
+				drin.erase(k.n)
 		elif d < RADIUS and not wartend.has(k.n):
 			neu.append([d, k])
 	neu.sort_custom(func(a, b): return a[0] < b[0])
@@ -203,6 +211,30 @@ func _pruefen() -> void:
 			break
 		wartend[e[1].n] = e[1]
 		ResourceLoader.load_threaded_request("res://karte/stadt/kacheln/%s.glb" % e[1].n)
+
+
+## Drinnen wirft die Außenhülle des Hauses nur noch Schatten. Sonst stünden bei offener Haustür alte Wände, Fensterrahmen und Ecksteine der Fassade im Raum
+func _huellen() -> void:
+	if gross == null:
+		return
+	for k in huellen:
+		if not aktiv.has(k.n):
+			continue
+		var innen: bool = gross.da.has(k.haus) and gross.da[k.haus].von_innen
+		if innen and not drin.has(k.n):
+			drin[k.n] = []
+			for g: GeometryInstance3D in aktiv[k.n].find_children("*", "GeometryInstance3D", true, false):
+				drin[k.n].append([g, g.cast_shadow])
+				if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+					g.visible = false
+				else:
+					g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		elif not innen and drin.has(k.n):
+			for v in drin[k.n]:
+				if is_instance_valid(v[0]):
+					v[0].visible = true
+					v[0].cast_shadow = v[1]
+			drin.erase(k.n)
 
 
 func _einbauen(k: Dictionary, szene: PackedScene) -> void:

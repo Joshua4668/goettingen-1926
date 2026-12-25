@@ -139,8 +139,9 @@ ampel(0, 6.6, HK, Z1 + 3.0, 60, .19); ampel(0, 6.4, Z1 - .34, Z + 3.2, 60, .19);
 H.haustuer(0, 2, 'tuerholz', (.36, .25, .17), 3)
 
 # ================= 2. Akademiesaal im linken Flügel, pompejanisch ausgemalt
-AK = (-21.2, 2.55, -8.5, 8.3); HA = 10.4; H.gruppe('akademie', [(-21.6, 2.3, 5.5, -7.8, 8.75, 11)], ['halle'], px=2048, tag=1.1); af = (-18.9, -15.2, -11.5); OK = (.90, .62, .32)
+AK = (-21.2, 2.55, -8.5, 8.3); HA = 10.4; H.gruppe('akademie', [(-21.6, 2.3, 5.5, -7.8, 8.75, 11)], ['halle', 'kleine'], px=2048, tag=1.1); af = (-18.9, -15.2, -11.5); OK = (.90, .62, .32)
 waende(AK, Z1, HA, OK, [('v', a, fen(Z1 + 1.0, 1.3, 2.7)) for a in af] + [('r', 3.3 + .25, tuer(Z1, 1.7, 2.9, .02))], 'kalk')
+platte('kalk', [(-8.5, 2.40, Z1), (-8.5, 2.75, Z1), (-8.5, 2.75, Z1 + 2.95), (-8.5, 2.40, Z1 + 2.95)], (1, 0, 0), OK)   # der Durchgang aus der Säulenhalle ist 25 cm versetzt
 def musen(p, q, n, felder):
     """Bemalte Wandfelder: ganze Zahl von Feldern zwischen p und q"""
     n_ = np.array(n, float) * .015; p, q = np.array(p, float) + n_, np.array(q, float) + n_
@@ -162,13 +163,13 @@ for a in np.linspace(-17.9, -11.6, 7): armstuhl(a, 4.45, 0); armstuhl(a, 6.45, m
 H.klotz(-18.25, 4.15, -11.25, 4.75, Z1, Z1 + .8); H.klotz(-18.25, 6.15, -11.25, 6.75, Z1, Z1 + .8); [H.leuchter(a, 5.45, HA, Z1 + 2.75, .75, 8, 260) for a in (-17.0, -12.6)]; [H.fuelllicht((a, 6.4, Z1 + 3.0), 55) for a in (-18.5, -11)]
 
 # ================= 3. Kleine Aula
-R = (-A, K0, A, K1); HK2 = 10.25; H.gruppe('kleine', [(-7.8, 8.75, 5.5, 7.8, 15.85, 11)], ['halle', 'saal'], px=2048, tag=1.25)
+R = (-A, K0, A, K1); HK2 = 10.25; H.gruppe('kleine', [(-7.8, 8.75, 5.5, 7.8, 15.85, 11)], ['halle', 'saal', 'akademie', 'hinten'], px=2048, tag=1.25)
 tk = [-4.9, 0, 4.9]; waende(R, Z1, HK2, APR, [('v', 0, tuer(Z1, 1.8, 2.9)), ('h', 0, tuer(Z1, 1.9, 2.95, .58))] + [(w, 13.55, fen(Z1 + 1.05, 1.25, 2.6)) for w in 'lr'], 'stuckmarmor', (.22, PORPHYR, 'hellmarmor'), .3)
 H.boden(ring4(R), Z1, 'parkett', (1., .88, .70)); H.boden([(-.9, S1), (.9, S1), (.9, K0), (-.9, K0)], Z1 + .002, 'holz', EICHE); H.boden([(-.95, K1), (.95, K1), (.95, G0), (-.95, G0)], Z1 + .002, 'holz', EICHE)
 def blaufeld(p, q, n, z0=Z1 + .9, z1=HK2 - .75):
     n_ = np.array(n, float) * .02; p, q = np.array(p, float) + n_, np.array(q, float) + n_; platte('stuck', [(*p, z0), (*q, z0), (*q, z1), (*p, z1)], (*n, 0), BLAU, None, 1); t = (q - p) / np.linalg.norm(q - p); L = [(*p, z0), (*q, z0), (*q, z1), (*p, z1)]
     if n[0] * -(q[1] - p[1]) + n[1] * (q[0] - p[0]) < 0: L = L[::-1]
-    for i in range(4): c, d = np.array(L[i]), np.array(L[(i + 1) % 4]); g = (d - c) / np.linalg.norm(d - c); m_ = np.cross(np.array([*n, 0.]), g); platte('stuck', [c - g * .07 - m_ * .07, d + g * .07 - m_ * .07, d, c], (*n, 0), WEISS);
+    for i in range(4): c, d = np.array(L[i]), np.array(L[(i + 1) % 4]); g = (d - c) / np.linalg.norm(d - c); m_ = np.cross(np.array([*n, 0.]), g); platte('stuck', [c - g * .07 + m_ * .07, d + g * .07 + m_ * .07, d, c], (*n, 0), WEISS);
 for p, q, n in (((-6.9, K0), (-5.9, K0), (0, 1)), ((5.9, K0), (6.9, K0), (0, 1)), ((-3.3, K0), (-1.7, K0), (0, 1)), ((1.7, K0), (3.3, K0), (0, 1)), ((-6.95, K1), (-6.25, K1), (0, -1)), ((6.25, K1), (6.95, K1), (0, -1)), ((-A, 9.5), (-A, 12.2), (1, 0)), ((A, 9.5), (A, 12.2), (-1, 0)), ((-A, 14.55), (-A, 15.2), (1, 0)), ((A, 14.55), (A, 15.2), (-1, 0))): blaufeld(p, q, n)
 for x in (-4.6, 4.6): fluegeltuer((x, K0), (0, 1), Z1, 1.6, 2.9, 2, 5); fluegeltuer((x, K1), (0, -1), Z1, 2.3, 2.95, 3, 5)
 for x in (-2.35, 2.35): bueste(x, K1 - .35, Z1, 1.2, blick=math.pi); bueste(x * 2.9, 12.75, Z1, 1.2, blick=-np.sign(x) * -1.57)
@@ -278,7 +279,7 @@ for x in (-F / 2, F / 2): schale(x, 17.6, ZA, 24); schale(x, 17.6, ZB, 24)
 [H.fuelllicht((0, b, ZG + 1.5), 170, r=1.2) for b in (22, 28, 34)]
 
 # ================= 5. Treppe hinter der Königswand auf die Emporen (geschätzt)
-R = (-A, N0, A, N1); H.gruppe('hinten', [(-7.8, 39.45, 5.5, 7.8, 45, 14.6)], ['saal'], px=2048, tag=1.2)
+R = (-A, N0, A, N1); H.gruppe('hinten', [(-7.8, 39.45, 5.5, 7.8, 45, 14.6)], ['saal', 'kleine'], px=2048, tag=1.2)
 waende(R, Z1, HO, (.95, .84, .62), [('v', -6.1, tuer(Z1, 1.4, 2.7)), ('v', 6.1, tuer(ZG, 1.4, 2.6)), ('h', -1.6, fen(Z1 + 1.1, 1.25, 2.5)), ('h', 2.0, fen(Z1 + 1.1, 1.25, 2.5)), ('h', -1.6, fen(ZG + .95, 1.25, 2.2)), ('h', 2.0, fen(ZG + .95, 1.25, 2.2))], 'kalk', (1.1, PORPHYR, 'kalk'))
 plattenboden(*R, Z1); H.decke(ring4(R), HO, 'stuck', CREME); [H.boden([(x - .7, G1), (x + .7, G1), (x + .7, N0), (x - .7, N0)], z + .002, 'holz', EICHE) for x, z in ((-6.1, Z1), (6.1, ZG))]
 TA = -3.7; TE = TA + 27 * .3; H.treppe((TA, N0 + .87), (1, 0), 1.7, Z1, ZG, .3, 27, 'hellmarmor', (.90, .86, .78)); P0 = [(TE, N0), (A, N0), (A, N1), (TE, N1)]; plattenboden(TE, N0, A, N1, ZG); H.decke(P0, ZG - .3, 'stuck', CREME); H.quader(TE, N0 + 1.72, ZG - .3, TE + .1, N1, ZG - .002, 'stein', STEIN)

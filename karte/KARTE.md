@@ -77,11 +77,14 @@ Paulinerkirche (Bibliothek) und Synagoge. Jedes betritt man durch die Haustür (
 - **Werkstatt:** `werkstatt/gross/bau_<name>.py` baut ein Haus in Blender ohne Fenster und rechnet das Licht für Tag und Nacht in Bilder. Aufruf:
   `bash karte/werkstatt/gross/bauen.sh <name> bild|schnell|fertig`, alles Weitere in `werkstatt/gross/ANLEITUNG.md`. Die gemalten Stoffe sind gekaufte Bilder (`AUSGABEN.md`).
 - **Stadt:** `geo_in/gross.json` nennt Haus und Tür. `geo_in/grosstuer.py` schneidet beim Kartenbau die Haustür frei und nimmt alte Zwischenwände aus der Kollision, so weit der
-  Umriss des Hauses reicht. Sichtbares bleibt stehen, sonst bekommt die Fassade Löcher. Nach einem neuen Umriss also die Kacheln neu bauen.
+  Umriss des Hauses reicht. Nach einem neuen Umriss also die Kacheln neu bauen. Alles Sichtbare von außen (Wände, Dach, Fensterrahmen) liegt in einer eigenen Kachel `h_<name>`.
+  `stadt.gd` blendet sie aus, solange man in dem Haus ist, sonst stünden bei offener Haustür alte Wände der Stadt im Raum. Nichts davon wegschneiden, das reißt außen Löcher.
+  Scheiben und Türen kleiner Häuser können dadurch in `haeuser.json` auf eine Kachel `h_<name>` zeigen, `innen_umnummern()` rechnet das um.
 - **Spiel:** `skripte/grossbau.gd` lädt ein Haus erst in der Nähe und zeichnet nur die Raumgruppen, die man vom eigenen Platz aus sehen kann. Das Licht steckt in den Bildern,
   es leuchten keine echten Lampen. Tag, Abend und Nacht werden daraus gemischt.
 - **Prüfung:** `tests/gross.gd` geht in jedes Haus durch die Haustür, über alle Treppen und wieder hinaus, auch bei `pruefen.sh lauf`. Bilder aus jedem Raum:
   `bash werkzeuge/grossbilder.sh <ordner> [name]`, mit `ART=aussen` davor die Haustüren und die Dächer von draußen.
+  `ART=reste` sucht Wände der Stadt, die in Räume ragen, `ART=flackern` Flächen, die aufeinander liegen und blinken.
 
 ## Abstand von Fenstern, Schildern und Haustüren
 

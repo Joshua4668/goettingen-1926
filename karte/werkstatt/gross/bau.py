@@ -6,6 +6,7 @@ name, art, *rest = sys.argv[sys.argv.index('--') + 1:] + ([] if len(sys.argv) - 
 t0 = time.time(); TMP = os.environ.get('GROSS_TMP', os.path.join(HIER, 'tmp')); os.makedirs(TMP, exist_ok=True)
 ort = json.load(open(os.path.join(ZIEL, 'orte.json'), encoding='utf8'))[name]
 H = Halle(name, ort); exec(compile(open(os.path.join(HIER, f'bau_{name}.py'), encoding='utf8').read(), f'bau_{name}.py', 'exec'))
+from entflackern import entflackern; entflackern(H)   # Flächen in derselben Ebene trennen, sonst blinken sie
 bpy.ops.wm.read_factory_settings(use_empty=True); sz = bpy.context.scene; sz.render.engine = 'CYCLES'; cy = sz.cycles
 try:
     pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices(); [setattr(d, 'use', d.type == 'OPTIX') for d in pr.devices]; cy.device = 'GPU'
@@ -92,6 +93,7 @@ def tuerteile(t, k):
     """Ein Flügel: Brett mit Kassetten, x von der Angel weg, y nach innen"""
     alt = H.g; H.g = Gruppe('t', [], [], 0, 1, 1); b = t['w'] / t['n'] - .01; h = t['h'] - .02; d = .035; c = tuple(x * 1.0 for x in t['farbe'])
     H.quader(0, -d, 0.01, b, d, h, t['stoff'], c, unten=True)
+    if t['n'] == 2 and k == 0: H.quader(b - .03, d, .01, b + .04, d + .02, h, t['stoff'], tuple(x * .85 for x in c), unten=True)   # Schlagleiste über dem Spalt zwischen den Flügeln
     n = t['kassetten']; hh = (h - .16) / n
     for y in (-1, 1):
         for i in range(n):
