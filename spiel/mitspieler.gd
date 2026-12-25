@@ -209,9 +209,7 @@ func _process(delta: float) -> void:
 	_kunststueck("fenster" if z & FENSTER else "abrollen" if z & ROLLT else "aussteigen" if z & STEIGT_AUS else "fallen" if not am_boden and _tempo.y < -5.5 else "", delta)
 	_heben = move_toward(_heben, float(z & ANSCHLAG != 0), delta / 0.12)
 	_zielen = move_toward(_zielen, float(z & ZIELT != 0), delta / 0.16)
-	_waffe.visible = not _koerper.liegt
-	if _waffe.visible:
-		_koerper.waffe_halten(_waffe, Vector3(lerpf(a.blick.x, b.blick.x, anteil), lerp_angle(a.blick.y, b.blick.y, anteil), 0.0), _heben, _zielen, exp(-22.0 * _seit_schuss))
+	_koerper.waffe_halten(_waffe, Vector3(lerpf(a.blick.x, b.blick.x, anteil), lerp_angle(a.blick.y, b.blick.y, anteil), 0.0), _heben, _zielen, exp(-22.0 * _seit_schuss))
 	visible = true
 
 

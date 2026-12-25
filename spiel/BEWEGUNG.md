@@ -1,6 +1,6 @@
 # Bewegung und Animation der Spielfigur: Plan und fertige Bausteine
 
-Für alle drei und jedes Claude. Stand 24.12.2026. **Schritt 1 ist gebaut, der Rest noch nicht.** Gehört zum Plan in `PAINTBALL.md`.
+Für alle drei und jedes Claude. Stand 25.12.2026. **Die Schritte 1 bis 3 und 5 sind gebaut,** mit eigenen Bewegungen statt der Bibliothek. Gehört zum Plan in `PAINTBALL.md`.
 
 **Wunsch von Joshua:** schneller, und eine richtig coole Animation. Vorher fühlte es sich sehr langsam und unecht an.
 
@@ -8,7 +8,7 @@ Für alle drei und jedes Claude. Stand 24.12.2026. **Schritt 1 ist gebaut, der R
 
 - **Normal war Gehen:** Mit W ging die Figur 2,6 m/s, schneller nur mit zweimal W.
 - **Die Füße rutschten beim Gehen,** gemessen 24 % des Tempos, beim Rennen nur 7 %. Eine frühere Fassung dieser Datei nannte 42 und 33 %, das war falsch gerechnet.
-- **Es gibt keine echte Animation:** Zehn Körperteile schwingen nach einer Formel, ohne Skelett. Das ist weiterhin so.
+- **Es gibt keine echte Animation:** Zehn Körperteile schwingen nach einer Formel, ohne Skelett. Seit 25.12.2026 hat die Figur eins.
 
 ## Schritt 1, gebaut in `spieler.gd`
 
@@ -16,12 +16,12 @@ Gemessen mit `tests/schritte.gd`:
 
 | | vorher | jetzt | Fuß rutscht jetzt |
 |---|---|---|---|
-| Langsam gehen, Strg halten | – | 2,0 m/s | 14 % |
-| Laufen mit W | 2,6 m/s | 5,0 m/s | 8 % |
-| Rennen, zweimal W | 6,0 m/s | 7,5 m/s | 8 % |
-| Im Haus höchstens | 6,0 m/s | 3,5 m/s | 8 % |
+| Langsam gehen, Strg halten | – | 2,0 m/s | 6 % |
+| Laufen mit W | 2,6 m/s | 5,0 m/s | 2 % |
+| Rennen, zweimal W | 6,0 m/s | 7,5 m/s | 2 % |
+| Im Haus höchstens | 6,0 m/s | 3,5 m/s | 5 % |
 
-- Die Beine schwingen so schnell, wie es das Tempo verlangt. Neues Tempo: nur die Zahlen oben in `spieler.gd` und `koerper.gd` ändern. Die Schritte selbst stehen in `koerper.gd`.
+- Die Beine schwingen so schnell, wie es das Tempo verlangt. Neues Tempo: nur die Zahlen oben in `spieler.gd` und `koerper.gd` ändern. Wie weit ein Doppelschritt reicht, steht in `Koerper.WEITE`.
 - Dazu Vorlage beim Rennen, Neigen in Kurven, eigene Haltung in der Luft, Einfedern beim Landen. Rückwärts laufen auch die Beine rückwärts.
 - Beim Rennen weitet sich der Blick von 68 auf 76 Grad und die Kamera fällt etwas zurück. Für das Zielen setzt die Waffe `spieler.visier` auf ihren Blickwinkel, 0 heißt kein Zielen.
 
@@ -41,7 +41,9 @@ Lizenz und Pflege am 24.12.2026 nachgesehen, **noch keiner in unserem Projekt au
 
 Offen: Welche Waffenbewegungen im kostenlosen Teil stecken, steht nicht auf der Seite. Vor dem Kauf erst den kostenlosen Teil ausprobieren.
 
-## Was dafür umgebaut werden muss
+## Was dafür umgebaut werden musste
+
+Erledigt am 25.12.2026, Aufbau der neuen Figur in `figuren/FIGUREN.md`. So war es geplant:
 
 - **Die Figur braucht ein Skelett.** Alle fertigen Bewegungen setzen eins voraus. In `figuren/werkstatt/figur.py` bekommt jedes Körperteil einen Knochen mit den Namen aus
   Godots `SkeletonProfileHumanoid`. Hände, Füße, Hals und ein geteilter Rumpf kommen dazu, sonst wirkt es steif.
@@ -55,9 +57,8 @@ Offen: Welche Waffenbewegungen im kostenlosen Teil stecken, steht nicht auf der 
 | Schritt | Inhalt | Größe |
 |---|---|---|
 | 1 | Tempo, Blickwinkel und passende Schrittlänge mit der heutigen Figur | erledigt |
-| 2 | Skelett für die Figur, Laufen und Rennen aus der Bibliothek | mittel |
-| 3 | Zielen und Schießen im Laufen, Springen, Landen, Abrollen | mittel |
-| 4 | Füße auf Stufen, Neigen in Kurven, wippende Kleidung | klein |
-| 5 | Durchs Fenster quetschen | mittel |
+| 2 | Skelett für die Figur, Gehen, Rennen, Sprinten | erledigt, eigene Bewegungen |
+| 3 | Zielen und Schießen im Laufen, Landen, Abrollen | erledigt, ein eigener Absprung fehlt |
+| 4 | Füße auf Stufen, seitwärts laufen | offen. Neigen in Kurven und wehender Mantel sind da |
+| 5 | Durchs Fenster quetschen | erledigt |
 
-Schritt 1 und 2 sollten vor der Waffe kommen, weil Zielen und Schießen auf dem Skelett aufbauen.

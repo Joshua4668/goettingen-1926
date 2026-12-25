@@ -126,7 +126,7 @@ func _sprung(f: Dictionary, fuss: Vector3, stock: int) -> void:
 	if ordner != "":
 		aussen = Camera3D.new()
 		welt.add_child(aussen)
-		aussen.look_at_from_position(f.mitte + f.aus * 4.5 + f.quer * 1.5 + Vector3.UP * 0.3, f.mitte)
+		aussen.look_at_from_position(f.mitte + f.aus * 2.4 + f.quer * 2.2 + Vector3.UP * 0.3, f.mitte)
 		aussen.make_current()
 	s.hinausspringen(a)
 	var gerollt := false
@@ -137,6 +137,9 @@ func _sprung(f: Dictionary, fuss: Vector3, stock: int) -> void:
 		if aussen:
 			aussen.look_at(s.global_position + Vector3.UP * 0.7)
 			aussen.global_position.y = lerpf(aussen.global_position.y, maxf(s.global_position.y + 1.2, 1.5), 0.08)
+			# Im Haus sieht man die eigene Figur sonst nicht
+			for m: GeometryInstance3D in s.figur.find_children("*", "GeometryInstance3D", true, false):
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			if i % 7 == 4 and bild < 24:
 				await _foto("sprung%d_%02d" % [stock, bild])
 				bild += 1

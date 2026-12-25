@@ -36,6 +36,9 @@ func _ready() -> void:
 		if i == 0:
 			for b in 8:
 				aussen.make_current()
+				# Von innen gesehen ist die eigene Figur sonst unsichtbar
+				for m: GeometryInstance3D in s.figur.find_children("*", "GeometryInstance3D", true, false):
+					m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				await get_tree().process_frame
 				await _foto("steigt_%02d" % (b * 2))
 				s.kamera.make_current()

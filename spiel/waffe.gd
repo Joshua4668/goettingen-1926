@@ -38,6 +38,9 @@ const ZUM_KNOPF := Vector3(-0.025, 0.118, 0.190)
 const LAGE_HUEFTE := Vector3(0.15, -0.21, -0.40)
 const LAGE_ZIEL := Vector3(0.0, -VISIER, -0.31)
 
+## Haut und Ärmel in der Ego-Ansicht, passend zur Figur jeder Farbe in Netz.FARBEN
+const HAENDE := [["daa187", "473e38"], ["daa187", "606363"], ["daa187", "6f4d38"], ["8f5f57", "313343"]]
+
 var spieler: CharacterBody3D
 var farbe := Color("0fa3b1")
 var abzug := false
@@ -85,6 +88,7 @@ func _ready() -> void:
 	for w: Node3D in [_vorn, _hand]:
 		_wolke.append(farbwolke(w, farbe))
 		_teile.append({"trommel": w.get_node("Trommel"), "knopf": w.get_node("Spanner"), "hand": w.get_node_or_null("HandL")})
+	_haende_faerben()
 	var ebene := CanvasLayer.new()
 	add_child(ebene)
 	_kreuz = Control.new()
@@ -107,6 +111,17 @@ func faerben(neu: Color) -> void:
 	farbe = neu
 	for w in _wolke:
 		(w.material_override as StandardMaterial3D).albedo_color = Color(neu, 0.4)
+	_haende_faerben()
+
+
+func _haende_faerben() -> void:
+	var farben: Array = HAENDE[maxi(Netz.FARBEN.find(farbe), 0)]
+	for n: String in ["HandL", "HandR"]:
+		var hand: MeshInstance3D = _vorn.get_node(n)
+		for i in 2:
+			var stoff: BaseMaterial3D = hand.mesh.surface_get_material(i).duplicate()
+			stoff.albedo_color = Color(farben[i])
+			hand.set_surface_override_material(i, stoff)
 
 
 func _maus_gefangen() -> bool:
@@ -257,9 +272,7 @@ func _process(delta: float) -> void:
 		_teile_stellen(t)
 	if _vorn.visible:
 		_vor_der_kamera(delta)
-	_hand.visible = not spieler.figur.liegt
-	if _hand.visible:
-		spieler.figur.waffe_halten(_hand, spieler.kopf.rotation, _heben, zielen, _stoss, _weg_hand())
+	spieler.figur.waffe_halten(_hand, spieler.kopf.rotation, _heben, zielen, _stoss, _weg_hand())
 	_kreuz.visible = _maus_gefangen() and zielen < 0.5
 	_kreuz.queue_redraw()
 

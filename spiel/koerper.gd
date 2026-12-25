@@ -1,76 +1,166 @@
 class_name Koerper
 extends Node3D
-## Die sichtbare Spielfigur: Körperteile, Gesicht, Schritte und Haltung der Waffe.
+## Die sichtbare Spielfigur: Skelett, Bewegungen und die Hände an der Waffe.
 ## Benutzt vom eigenen Spieler (spieler.gd) und von Mitspielern im Netz (mitspieler.gd), damit sich alle gleich bewegen.
+## Die Bewegungen stecken in spieler.glb und werden mit Godots AnimationTree überblendet. Hier steht nur, wann welche läuft.
 
 ## Tempo in m/s zwischen Gehen und Rennen
 const LANGSAM := 2.0
 const RENNEN := 7.5
-## Länge der Beine von der Hüfte bis zur Sohle, daraus ergibt sich, wie schnell sie schwingen müssen
-const BEIN := 0.88
-## Wie eckig die Beine schwingen: je größer, desto gleichmäßiger zieht der stehende Fuß nach hinten
-const ZUG := 0.8
-## So sind Hemd und Ärmel in student.glb gefärbt
-const HEMD := Color("decaa4")
+## So viele Meter schafft ein Doppelschritt in jeder Gangart. Daraus ergibt sich, wie schnell die Beine laufen müssen
+const WEITE := {"Gehen": 1.29, "Rennen": 2.83, "Sprint": 4.0}
+## Wie lange ein Kunststück dauert, in Sekunden. Danach richten sich Spieler und Mitspieler.
+const DAUER := {"fenster": 0.9, "abrollen": 0.8, "aussteigen": 1.5}
+const UMFALLEN := 0.8
+## So lange steht die Figur, bis sie sich die Waffe lässig über die Schulter wirft
+const GEDULD := 6.0
+## Im Schatten der Häuser wäre die dunkle Kleidung sonst fast schwarz
+const HELLER := Color(1.35, 1.35, 1.35)
+const ORDNER := "res://figuren/spieler/"
+## Figur zu jeder Farbe in Netz.FARBEN, passend zur Weste: türkis, gelb, rot, violett
+const FIGUR := [1, 3, 2, 4]
+## Jede Bewegung liegt über den vorigen, was weiter hinten steht, verdeckt sie
+const SCHICHTEN := ["Gehen", "Rennen", "Sprint", "Zielen", "Laessig", "Schultern", "Oberkoerper", "Fallen", "Fenster", "Abrollen", "Aussteigen", "Umfallen"]
+const KUNST := ["fenster", "abrollen", "aussteigen"]
+const RUECKEN := ["Spine", "Chest", "UpperChest"]
+const ARME := ["LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand"]
+## Lage der Waffe in der rechten Hand, in allen Bewegungen gleich (spielfigur_neu/LIESMICH.md)
+const IN_DER_HAND := Transform3D(Vector3(1.0507, -0.3848, -0.0485), Vector3(-0.0223, -0.1997, 1.1018), Vector3(-0.3872, -1.0327, -0.1950), Vector3(0.0030, 0.1701, 0.0528))
 
+## Körperteile zum Anhängen und Nachmessen: Rumpf und Kopf
 var teile := {}
-var gesicht: Gesicht
 ## Wie weit die Figur nach einem Sprung noch in den Knien steckt, 1 bis 0
 var landung := 0.0
 ## Getroffen und am Boden
 var liegt := false
-## Wie lange ein Kunststück dauert, in Sekunden. Danach richten sich Spieler und Mitspieler.
-const DAUER := {"fenster": 0.9, "abrollen": 0.8, "aussteigen": 1.5}
-var _kunst := false
+## Welche der vier Figuren es ist, 1 bis 4
+var figur := 0
 var _modell: Node3D
-var _kippen: Tween
+var _skelett: Skeleton3D
+var _haut: MeshInstance3D
+var _baum := AnimationTree.new()
+var _knochen := {}
+var _laenge := {}
 var _flecken: Array[Decal] = []
-var _huefte := 0.0
+## Wie stark jede Schicht gerade wirkt und bei welcher Sekunde sie steht
+var _staerke := {}
+var _zeit := {}
+var _kunst := ""
+var _anteil := 0.0
+var _v := 0.0
 var _schritt := 0.0
 var _neigung := 0.0
 var _dreh := PI
-## Netz mit der ursprünglichen Hemdfarbe je Körperteil
-var _hemden := {}
+var _uhr := 0.0
+var _still := 0.0
+var _heben := 0.0
+var _gefallen := 0.0
+## Drehung von Rücken und Armen, wie die Bewegung sie vorgibt, bevor sie sich zum Ziel drehen
+var _vorgabe := {}
+## Beim Zielen geradeaus: Drehung der Brust und Lage der linken Hand an der Waffe
+static var _brust := Basis.IDENTITY
+static var _links := Transform3D.IDENTITY
+static var _gemessen := false
+static var _stoffe := {}
 
 
 func _init() -> void:
-	_modell = (load("res://figuren/student.glb") as PackedScene).instantiate()
+	_modell = (load(ORDNER + "spieler.glb") as PackedScene).instantiate()
 	add_child(_modell)
 	rotation.y = PI
-	for n in ["Rumpf", "Kopf", "Arm_L", "Arm_R", "Ellbogen_L", "Ellbogen_R", "Bein_L", "Bein_R", "Knie_L", "Knie_R"]:
-		teile[n] = _modell.find_child(n, true, false)
-	_huefte = teile["Rumpf"].position.y
-	for m: MeshInstance3D in _modell.find_children("*_stoff", "MeshInstance3D", true, false):
-		_hemden[m] = m.mesh
-	gesicht = Gesicht.new()
-	teile["Kopf"].add_child(gesicht)
+	_skelett = _modell.find_child("Skeleton3D", true, false)
+	_haut = _modell.find_child("Koerper", true, false)
+	for i in _skelett.get_bone_count():
+		_knochen[_skelett.get_bone_name(i)] = i
+	for t: Array in [["Rumpf", "Chest"], ["Kopf", "Head"]]:
+		var halter := BoneAttachment3D.new()
+		halter.name = t[0]
+		_skelett.add_child(halter)
+		halter.bone_name = t[1]
+		teile[t[0]] = halter
+	_baum_bauen()
+	hemd()
 
 
-## Hemd in der Farbe des Spielers. Ohne Angabe wieder wie im Modell.
-func hemd(farbe := HEMD) -> void:
-	for m: MeshInstance3D in _hemden:
-		m.mesh = _hemden[m] if farbe == HEMD else _gefaerbt(_hemden[m], farbe)
+func _baum_bauen() -> void:
+	var spieler: AnimationPlayer = _modell.find_child("AnimationPlayer", true, false)
+	var plan := AnimationNodeBlendTree.new()
+	_schicht(plan, spieler, "Stehen", "Stehen")
+	var unten := "Zeit_Stehen"
+	for s: String in SCHICHTEN:
+		_schicht(plan, spieler, s, "Zielen" if s == "Oberkoerper" else s)
+		var misch := AnimationNodeBlend2.new()
+		if s == "Oberkoerper":
+			# Beim Laufen und Zielen kommen nur Rücken, Kopf und Arme vom Zielen
+			misch.filter_enabled = true
+			for i in _skelett.get_bone_count():
+				if _unter(i, _knochen["Spine"]):
+					misch.set_filter_path(NodePath("%s:%s" % [_modell.get_path_to(_skelett), _skelett.get_bone_name(i)]), true)
+		plan.add_node("Misch_" + s, misch)
+		plan.connect_node("Misch_" + s, 0, unten)
+		plan.connect_node("Misch_" + s, 1, "Zeit_" + s)
+		unten = "Misch_" + s
+		_staerke[s] = 0.0
+	plan.connect_node("output", 0, unten)
+	_baum.tree_root = plan
+	_baum.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_modell.add_child(_baum)
+	_baum.anim_player = _baum.get_path_to(spieler)
+	_baum.active = true
 
 
-func _gefaerbt(netz: ArrayMesh, farbe: Color) -> ArrayMesh:
-	var neu := ArrayMesh.new()
-	for i in netz.get_surface_count():
-		var a := netz.surface_get_arrays(i)
-		var farben: PackedColorArray = a[Mesh.ARRAY_COLOR]
-		for k in farben.size():
-			if absf(farben[k].r - HEMD.r) + absf(farben[k].g - HEMD.g) + absf(farben[k].b - HEMD.b) < 0.03:
-				farben[k] = farbe.srgb_to_linear()
-		a[Mesh.ARRAY_COLOR] = farben
-		neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		neu.surface_set_material(i, netz.surface_get_material(i))
-	return neu
+func _schicht(plan: AnimationNodeBlendTree, spieler: AnimationPlayer, name_: String, bewegung: String) -> void:
+	var a := AnimationNodeAnimation.new()
+	a.animation = bewegung
+	plan.add_node("Film_" + name_, a)
+	plan.add_node("Zeit_" + name_, AnimationNodeTimeSeek.new())
+	plan.connect_node("Zeit_" + name_, 0, "Film_" + name_)
+	_laenge[name_] = spieler.get_animation(bewegung).length
+	_zeit[name_] = 0.0
 
 
-## Fällt getroffen nach hinten um. Ein Skelett gibt es nicht, deshalb kippt die ganze Figur.
+func _unter(i: int, oben: int) -> bool:
+	while i >= 0:
+		if i == oben:
+			return true
+		i = _skelett.get_bone_parent(i)
+	return false
+
+
+func _ready() -> void:
+	if not _gemessen:
+		_gemessen = true
+		_staerke["Zielen"] = 1.0
+		_abspielen()
+		_brust = _lage("UpperChest").basis.orthonormalized()
+		_links = (_lage("RightHand") * IN_DER_HAND).affine_inverse() * _lage("LeftHand")
+		_staerke["Zielen"] = 0.0
+	_abspielen()
+
+
+## Die Figur in der Farbe des Spielers. Ohne Angabe die erste.
+func hemd(farbe := Color.TRANSPARENT) -> void:
+	var nr: int = FIGUR[maxi(Netz.FARBEN.find(farbe), 0)]
+	if nr == figur:
+		return
+	figur = nr
+	if not _stoffe.has(nr):
+		var stoff: BaseMaterial3D = _haut.mesh.surface_get_material(0).duplicate()
+		# Mit Glanz spiegelt der Stoff das Umgebungslicht (SDFGI) und schimmert an Hose und Futter weißlich
+		stoff.metallic_specular = 0.0
+		stoff.albedo_color = HELLER
+		if nr > 1:
+			stoff.albedo_texture = load(ORDNER + "spieler_farbe_%d.jpg" % nr)
+		_stoffe[nr] = stoff
+	_haut.set_surface_override_material(0, _stoffe[nr])
+	_haut.set_blend_shape_value(_haut.find_blend_shape_by_name("Bart"), 1.0 if nr == 2 else 0.0)
+
+
+## Fällt getroffen nach hinten um
 func umfallen() -> void:
 	if not liegt:
 		liegt = true
-		_kippe(-1.5, 0.12, 0.75, Tween.TRANS_BOUNCE)
+		_gefallen = 0.0
 
 
 ## Steht wieder, sauber und sofort
@@ -79,59 +169,22 @@ func aufstehen() -> void:
 		if is_instance_valid(d):
 			d.queue_free()
 	_flecken.clear()
-	if liegt:
-		liegt = false
-		_kippe(0.0, 0.0, 0.01, Tween.TRANS_LINEAR)
+	liegt = false
+	_staerke["Umfallen"] = 0.0
 
 
-func _kippe(winkel: float, hoehe: float, dauer: float, art: Tween.TransitionType) -> void:
-	if _kippen:
-		_kippen.kill()
-	_kippen = create_tween().set_parallel().set_trans(art).set_ease(Tween.EASE_OUT)
-	_kippen.tween_property(_modell, "rotation:x", winkel, dauer)
-	_kippen.tween_property(_modell, "position:y", hoehe, dauer)
-
-
-## Durchs Fenster quetschen, fallen, abrollen oder aus der Kutsche steigen, jedes Bild nach bewegen() aufrufen. anteil geht von 0 bis 1, name_ "" hört auf.
+## Durchs Fenster springen, fallen, abrollen oder aus der Kutsche steigen, jedes Bild nach bewegen() aufrufen.
+## anteil geht von 0 bis 1, name_ "" hört auf. Zu sehen ist es beim nächsten bewegen().
 func kunststueck(name_: String, anteil := 0.0) -> void:
-	if liegt or (name_ == "" and not _kunst):
-		return
-	_kunst = true
-	if name_ == "" or name_ == "fallen":
-		# Aus der Hocke wieder strecken
-		_modell.position = _modell.position.lerp(Vector3.ZERO, 0.16)
-		_modell.rotation = Vector3(0.0, lerpf(_modell.rotation.y, 0.0, 0.16), 0.0)
-		if name_ == "" and _modell.position.length() < 0.004:
-			_modell.transform = Transform3D.IDENTITY
-			_kunst = false
-	if name_ == "fallen":
-		for s: String in ["L", "R"]:
-			var z := sin(anteil * TAU + (0.0 if s == "L" else 2.0)) * 0.25
-			teile["Bein_" + s].rotation.x = -0.55 + z
-			teile["Knie_" + s].rotation.x = 0.95 - z
-			teile["Arm_" + s].rotation.x = -0.9 - z
-		return
-	if name_ == "":
-		return
-	# Zusammengekauert: w sagt, wie sehr
-	var w := smoothstep(0.0, 0.25, anteil)
-	if name_ == "abrollen":
-		w *= 1.0 - smoothstep(0.78, 1.0, anteil)
-	elif name_ == "aussteigen":
-		w = 1.0 - smoothstep(0.35, 0.7, anteil)
-	for s: String in ["L", "R"]:
-		teile["Bein_" + s].rotation.x = lerpf(teile["Bein_" + s].rotation.x, -2.1, w)
-		teile["Knie_" + s].rotation.x = lerpf(teile["Knie_" + s].rotation.x, 2.3, w)
-	teile["Rumpf"].rotation.x = lerpf(teile["Rumpf"].rotation.x, 0.65, w)
-	if name_ != "abrollen":
-		# Die Beine sind angezogen, der Körper sitzt also tiefer
-		_modell.position = Vector3(0.0, -0.48 * w, 0.0)
-		_modell.rotation = Vector3(0.0, 0.55 * w if name_ == "fenster" else 0.0, 0.0)
-	else:
-		var dreh := TAU * smoothstep(0.04, 0.88, anteil)
-		var mitte := Vector3(0.0, 1.0, 0.12)
-		_modell.rotation = Vector3(dreh, 0.0, 0.0)
-		_modell.position = (Vector3(0.0, 0.50, 0.0) - Basis(Vector3.RIGHT, dreh) * mitte) * w
+	if name_ != _kunst:
+		if _kunst == "fenster":
+			# Die Bewegung endet genau in der Haltung, in der das Fallen anfängt
+			_staerke["Fallen"] = 1.0
+			_zeit["Fallen"] = 0.0
+		elif _kunst == "abrollen":
+			_schritt = 0.0
+	_kunst = name_
+	_anteil = anteil
 
 
 ## Farbfleck auf der Kleidung, bleibt bis zum Aufstehen oder höchstens acht Sekunden
@@ -163,95 +216,168 @@ func landen(tempo: float) -> void:
 	landung = clampf(tempo / 9.0, 0.0, 1.0)
 
 
-func _drehen(teil: String, winkel: float, k: float) -> void:
-	var n: Node3D = teile[teil]
-	if n:
-		n.rotation.x = lerpf(n.rotation.x, winkel, k)
+## Ort und Drehung eines Knochens in der Welt, Namen wie in Godots SkeletonProfileHumanoid
+func knochen(name_: String) -> Transform3D:
+	return _skelett.global_transform * _lage(name_)
 
 
 ## Ein Bild weiter: v ist das Tempo über den Boden in m/s
 func bewegen(v: float, am_boden: bool, rueckwaerts: bool, delta: float) -> void:
+	if delta <= 0.0:
+		return
 	# In Kurven legt sich die Figur hinein, je schneller desto mehr
 	var kurve := angle_difference(_dreh, rotation.y) / delta * v
 	_dreh = rotation.y
-	_neigung = lerpf(_neigung, clampf(-kurve * 0.008, -0.22, 0.22), 1.0 - exp(-8.0 * delta))
-	var k := 1.0 - exp(-16.0 * delta)
-	gesicht.steht = v < 0.1
+	_neigung = lerpf(_neigung, clampf(-kurve * 0.008, -0.22, 0.22) if am_boden and _kunst == "" and not liegt else 0.0, 1.0 - exp(-8.0 * delta))
+	_modell.rotation.z = _neigung
 	landung = move_toward(landung, 0.0, delta * 3.5)
-	var rumpf: Node3D = teile["Rumpf"]
-	# 0 = gehen, 1 = rennen
-	var renn := clampf((v - LANGSAM) / (RENNEN - LANGSAM), 0.0, 1.0)
-	var weite := lerpf(0.42, 1.0, renn) * clampf(v / LANGSAM, 0.0, 1.0)
-	# Die Beine schwingen genau so schnell, dass der stehende Fuß am Boden bleibt
-	var takt := v * asin(ZUG) / (ZUG * BEIN * maxf(weite, 0.12))
-	_schritt = fposmod(_schritt + delta * takt * (-1.0 if rueckwaerts else 1.0), TAU)
-	if not am_boden:
-		_drehen("Bein_L", -0.9, k)
-		_drehen("Bein_R", 0.35, k)
-		_drehen("Knie_L", 1.2, k)
-		_drehen("Knie_R", 0.7, k)
-		_drehen("Arm_L", 0.5, k)
-		_drehen("Arm_R", -0.7, k)
-		rumpf.position.y = lerpf(rumpf.position.y, _huefte, k)
-		return
-	var s := asin(ZUG * sin(_schritt)) / asin(ZUG)
-	var c := cos(_schritt) * (-1.0 if rueckwaerts else 1.0)
-	var vor := (0.04 + renn * 0.20) * minf(v, 1.0) * (-0.5 if rueckwaerts else 1.0)
-	var hocke := landung * 0.7
-	# Negativer Winkel schwingt nach vorn. Die Beine hängen am Rumpf und gleichen dessen Vorlage aus
-	_drehen("Bein_L", -s * weite - vor - hocke, 1.0)
-	_drehen("Bein_R", s * weite - vor - hocke, 1.0)
-	_drehen("Knie_L", maxf(0.0, c) * weite * lerpf(1.3, 1.7, renn) + hocke * 2.0, 1.0)
-	_drehen("Knie_R", maxf(0.0, -c) * weite * lerpf(1.3, 1.7, renn) + hocke * 2.0, 1.0)
-	_drehen("Arm_L", s * weite * 0.85, k)
-	_drehen("Arm_R", -s * weite * 0.85, k)
-	_drehen("Ellbogen_L", -lerpf(0.15, 1.5, renn) + s * weite * 0.25, k)
-	_drehen("Ellbogen_R", -lerpf(0.15, 1.5, renn) - s * weite * 0.25, k)
-	_drehen("Rumpf", vor, k)
-	rumpf.rotation.y = lerpf(rumpf.rotation.y, s * weite * 0.10, k)
-	rumpf.rotation.z = _neigung
-	# Beim Gehen sinkt die Hüfte bei weitem Schritt, beim Rennen hebt der Körper dabei ab
-	var hoch := lerpf(-0.07, 0.06, renn) * s * s * minf(v, 1.0) - BEIN * (1.0 - cos(hocke))
-	rumpf.position.y = lerpf(rumpf.position.y, _huefte + hoch, k)
+	_uhr += delta
+	_v = lerpf(_v, v, 1.0 - exp(-14.0 * delta))
+	# Alle Gangarten setzen den linken Fuß im selben Augenblick auf, deshalb haben sie eine gemeinsame Uhr
+	var renn := smoothstep(1.6, 4.2, _v)
+	var sprint := smoothstep(4.6, RENNEN - 0.2, _v)
+	var weite := lerpf(lerpf(WEITE.Gehen, WEITE.Rennen, renn), WEITE.Sprint, sprint)
+	_schritt = fposmod(_schritt + delta * v / weite * (-1.0 if rueckwaerts else 1.0), 1.0)
+	var geht := smoothstep(0.0, 0.9, _v)
+	_staerke["Gehen"] = geht
+	_staerke["Rennen"] = renn
+	_staerke["Sprint"] = sprint
+	for g: String in WEITE:
+		_zeit[g] = _schritt * _laenge[g]
+	_zeit["Stehen"] = fmod(_uhr, _laenge["Stehen"])
+	_zeit["Zielen"] = fmod(_uhr, _laenge["Zielen"])
+	_zeit["Oberkoerper"] = _zeit["Zielen"]
+	# Im Stand zielt der ganze Körper, im Laufen nur der Oberkörper
+	_staerke["Oberkoerper"] = _heben
+	_staerke["Zielen"] = _heben * (1.0 - geht)
+	_ausruhen(v < 0.1 and am_boden and _heben <= 0.0 and _kunst == "" and not liegt, delta)
+	_kunst_mischen(am_boden, delta)
+	_abspielen()
+	if landung > 0.0 and _kunst == "" and not liegt:
+		_einfedern(0.24 * smoothstep(0.0, 1.0, landung))
+	for n: String in RUECKEN + ARME:
+		_vorgabe[n] = _skelett.get_bone_pose_rotation(_knochen[n])
 
 
-## Die Figur hat kein Skelett: Waffe hinstellen, dann Ober- und Unterarme so drehen, dass die Hände daran liegen.
-## blick ist die Drehung des Kopfes, heben 0 = vor dem Bauch und 1 = im Anschlag, weg_hand der Weg der linken Hand beim Nachladen.
-func waffe_halten(waffe: Node3D, blick: Vector3, heben: float, zielen := 0.0, stoss := 0.0, weg_hand := Vector3.ZERO) -> void:
-	var rumpf: Node3D = teile["Rumpf"]
-	var b := Basis(Vector3.UP, blick.y) * Basis(Vector3.RIGHT, clampf(blick.x, -1.1, 1.0))
-	var schulter := rumpf.global_transform * Vector3(0.0, 0.50, 0.0)
-	var hoch := lerpf(-0.17, -0.10, zielen)
-	var anschlag := Transform3D(b, schulter + b * Vector3(0.10, hoch, -0.21 + stoss * 0.04))
-	# In Ruhe liegt die Waffe schräg vor dem Bauch
-	var f: Basis = _modell.global_basis * Basis(Vector3.UP, PI)
-	var ruhe := Transform3D(f * Basis.from_euler(Vector3(-0.45, 0.75, 0.0)), schulter + f * Vector3(0.13, -0.31, -0.19))
-	waffe.global_transform = ruhe.interpolate_with(anschlag, smoothstep(0.0, 1.0, heben))
-	_arm("R", waffe.global_transform * Waffe.GRIFF)
-	_arm("L", waffe.global_transform * (Waffe.GRIFF_VORN + Vector3(0.0, 0.0, 0.02) + weg_hand))
+## Wer eine Weile steht, wirft sich die Waffe über die Schulter
+func _ausruhen(steht: bool, delta: float) -> void:
+	_still = _still + delta if steht else 0.0
+	var wurf := _still - GEDULD
+	if wurf >= _laenge["Schultern"]:
+		_staerke["Laessig"] = 1.0
+		_zeit["Laessig"] = fmod(wurf - _laenge["Schultern"], _laenge["Laessig"])
+		_staerke["Schultern"] = 0.0
+	elif wurf > 0.0:
+		_staerke["Schultern"] = minf(wurf / 0.25, 1.0)
+		_zeit["Schultern"] = wurf
+	else:
+		for s: String in ["Laessig", "Schultern"]:
+			_staerke[s] = move_toward(_staerke[s], 0.0, delta / 0.22)
 
 
-func _arm(seite: String, hand: Vector3) -> void:
-	var oben: Node3D = teile["Arm_" + seite]
-	var unten: Node3D = teile["Ellbogen_" + seite]
-	if oben == null or unten == null:
-		return
-	var a := unten.position.length()
-	var u := 0.27
-	var weg := hand - oben.global_position
-	var l := clampf(weg.length(), 0.08, a + u - 0.002)
+## Überblendet zwischen Laufen, Fallen und den Kunststücken
+func _kunst_mischen(am_boden: bool, delta: float) -> void:
+	var luft := 1.0 if _kunst == "fallen" else 0.7 if not am_boden and _kunst == "" else 0.0
+	if _staerke["Fallen"] < 0.01:
+		_zeit["Fallen"] = 0.0
+	# Beim Aufkommen bleibt das Fallen darunter liegen, bis das Abrollen ganz da ist
+	if luft == 0.0 and _kunst == "abrollen" and _staerke["Abrollen"] < 1.0:
+		luft = _staerke["Fallen"]
+	# Aus dem Fenster heraus ist sie schon in der Haltung, vom Bordstein aus soll man fast nichts sehen
+	luft = maxf(luft, _staerke["Fallen"]) if not am_boden and _kunst != "aussteigen" else luft
+	_staerke["Fallen"] = move_toward(_staerke["Fallen"], luft, delta / (0.3 if luft > 0.0 else 0.12))
+	_zeit["Fallen"] = fmod(_zeit["Fallen"] + delta, _laenge["Fallen"])
+	for k: String in KUNST:
+		var s := k.capitalize()
+		# Das Aussteigen beginnt in der Kutsche schon im Sitzen
+		_staerke[s] = move_toward(_staerke[s], float(k == _kunst), 1.0 if k == "aussteigen" and k == _kunst else delta / 0.09)
+		if k == _kunst:
+			_zeit[s] = _anteil * _laenge[s]
+	if liegt:
+		_gefallen += delta
+		_zeit["Umfallen"] = minf(_gefallen / UMFALLEN, 1.0) * _laenge["Umfallen"]
+		_staerke["Umfallen"] = move_toward(_staerke["Umfallen"], 1.0, delta / 0.08)
+
+
+func _abspielen() -> void:
+	_baum.set("parameters/Zeit_Stehen/seek_request", _zeit["Stehen"])
+	for s: String in SCHICHTEN:
+		_baum.set("parameters/Misch_%s/blend_amount" % s, _staerke[s])
+		if _staerke[s] > 0.0:
+			_baum.set("parameters/Zeit_%s/seek_request" % s, _zeit[s])
+	_baum.advance(0.0)
+
+
+## Die Hüfte sinkt, die Füße bleiben, wo sie sind
+func _einfedern(tief: float) -> void:
+	var fuesse := [_lage("LeftFoot"), _lage("RightFoot")]
+	var h: int = _knochen["Hips"]
+	_skelett.set_bone_pose_position(h, _skelett.get_bone_pose_position(h) + Vector3.DOWN * tief)
+	_glied("LeftUpperLeg", "LeftLowerLeg", "LeftFoot", fuesse[0])
+	_glied("RightUpperLeg", "RightLowerLeg", "RightFoot", fuesse[1])
+
+
+## Hält die Waffe und dreht Rücken und Arme zum Ziel. Jedes Bild nach bewegen() aufrufen.
+## blick ist die Drehung des Kopfes, heben 0 = wie die Bewegung sie trägt und 1 = im Anschlag, weg_hand der Weg der linken Hand beim Nachladen.
+func waffe_halten(waffe: Node3D, blick: Vector3, heben: float, _zielen := 0.0, stoss := 0.0, weg_hand := Vector3.ZERO) -> void:
+	# Wer umfällt, hält die Waffe nur noch fest
+	_heben = 0.0 if liegt else heben
+	for n: String in _vorgabe:
+		_skelett.set_bone_pose_rotation(_knochen[n], _vorgabe[n])
+	var h := smoothstep(0.0, 1.0, _heben)
+	var ziel := Basis.IDENTITY
+	if h > 0.0:
+		ziel = _skelett.global_basis.orthonormalized().inverse() * Basis(Vector3.UP, blick.y) * Basis(Vector3.RIGHT, clampf(blick.x, -1.1, 1.0))
+		_ruecken_drehen(ziel * Basis(Vector3.UP, PI) * _brust, h)
+	var w := _lage("RightHand") * IN_DER_HAND
+	if h > 0.0:
+		# Der Lauf zeigt genau zum Ziel, gedreht wird um den Griff
+		var griff := w * Waffe.GRIFF
+		var gross := w.basis.get_scale().x
+		w.basis = Basis(w.basis.get_rotation_quaternion().slerp(ziel.get_rotation_quaternion(), h)).scaled(Vector3.ONE * gross)
+		w.origin = griff - w.basis * Waffe.GRIFF + ziel.z * 0.04 * stoss * h
+		_glied("RightUpperArm", "RightLowerArm", "RightHand", w * IN_DER_HAND.affine_inverse())
+		var links := w * _links
+		links.origin += w.basis * weg_hand
+		_glied("LeftUpperArm", "LeftLowerArm", "LeftHand", _lage("LeftHand").interpolate_with(links, h))
+	waffe.global_transform = _skelett.global_transform * w
+
+
+## Dreht den Oberkörper so, dass die Brust am Ende richtig steht, verteilt auf drei Wirbel
+func _ruecken_drehen(brust: Basis, h: float) -> void:
+	var vorher := RUECKEN.map(func(n: String) -> Basis: return _lage(n).basis)
+	var weg := (brust * (vorher[2] as Basis).inverse()).get_rotation_quaternion()
+	for i in 3:
+		_drehen(RUECKEN[i], Basis(Quaternion.IDENTITY.slerp(weg, h * (i + 1) / 3.0)) * vorher[i])
+
+
+func _lage(name_: String) -> Transform3D:
+	return _skelett.get_bone_global_pose(_knochen[name_])
+
+
+## Dreht einen Knochen so, dass er im Raum der Figur die Drehung b hat
+func _drehen(name_: String, b: Basis) -> void:
+	var i: int = _knochen[name_]
+	var oben := _skelett.get_bone_global_pose(_skelett.get_bone_parent(i)).basis
+	_skelett.set_bone_pose_rotation(i, (oben.inverse() * b).get_rotation_quaternion())
+
+
+## Streckt oder beugt einen Arm oder ein Bein, bis Hand oder Fuß bei ziel ist. Ellbogen und Knie bleiben auf ihrer Seite.
+func _glied(oben: String, unten: String, ende: String, ziel: Transform3D) -> void:
+	var a := _lage(oben)
+	var m := _lage(unten)
+	var e := _lage(ende)
+	var la := a.origin.distance_to(m.origin)
+	var lb := m.origin.distance_to(e.origin)
+	var weg := ziel.origin - a.origin
+	var l := clampf(weg.length(), absf(la - lb) + 0.01, la + lb - 0.001)
 	var r := weg.normalized()
-	var aussen: Vector3 = global_basis.x * (0.5 if seite == "L" else -0.5)
-	var pol := Vector3.DOWN + aussen
+	var pol := m.origin - a.origin
 	pol = (pol - r * pol.dot(r)).normalized()
-	var winkel := acos(clampf((a * a + l * l - u * u) / (2.0 * a * l), -1.0, 1.0))
-	var ellbogen := oben.global_position + (r * cos(winkel) + pol * sin(winkel)) * a
-	oben.global_basis = _knochen(ellbogen - oben.global_position, pol)
-	unten.global_basis = _knochen(oben.global_position + r * l - ellbogen, pol)
-
-
-## Ein Arm hängt nach -y, der Ellbogen zeigt nach hinten (-z)
-func _knochen(richtung: Vector3, pol: Vector3) -> Basis:
-	var y := -richtung.normalized()
-	var x := y.cross(-pol).normalized()
-	return Basis(x, y, x.cross(y))
+	var winkel := acos(clampf((la * la + l * l - lb * lb) / (2.0 * la * l), -1.0, 1.0))
+	var gelenk := a.origin + (r * cos(winkel) + pol * sin(winkel)) * la
+	_drehen(oben, Basis(Quaternion((m.origin - a.origin).normalized(), (gelenk - a.origin).normalized())) * a.basis)
+	m = _lage(unten)
+	e = _lage(ende)
+	_drehen(unten, Basis(Quaternion((e.origin - m.origin).normalized(), (a.origin + r * l - m.origin).normalized())) * m.basis)
+	_drehen(ende, ziel.basis)
