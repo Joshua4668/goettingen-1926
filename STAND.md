@@ -9,6 +9,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Bänke, Bücherkarren, Auslagen, Kübel und Obst sind jetzt gemalt wie der Rest der Stadt, Obst ist rund und oben zu.
+  In St. Albani ragen kein Komposthaufen und kein Strauch mehr aus dem Boden. (`karte/material/kram.webp`, `karte/stadt`, `karte/werkstatt/gen`, `tests/stecken.gd`)
 - **25.12.2026, Joshua:** Die großen Gebäude sind aufgeräumt: keine alten Wände mehr in den Räumen, nichts blinkt, keine Lücken an den Türschwellen, und man sieht nirgends mehr durch einen
   fehlenden Raum in den Himmel. Am Alten Rathaus sind die unteren Steine nicht mehr lang gezogen. (`karte/innen/gross`, `karte/stadt`, `karte/skripte/stadt.gd`, `karte/werkstatt/gross`)
 - **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Kübel, Auslagetische und Bänke sind fest: Man kann sich dahinter hinhocken, Farbkugeln bleiben darin stecken,
@@ -56,8 +58,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   und wird danach nachgeholt. Im Spiel ändert sich nichts. (`werkzeuge/uebernehmen.sh`, `CLAUDE.md`)
 - **24.12.2026, Joshua:** Breitere Straßen haben jetzt echte Bürgersteige mit Bordsteinkante, die Fahrbahn liegt 11 cm tiefer. Markt und Wilhelmsplatz haben eine erhöhte Mitte,
   enge Gassen bleiben flach. Häuser und Türen sind unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/bordstein.py`, `deko_streuen.py`)
-- **24.12.2026, Joshua:** Die Spielfigur hat jetzt Joshuas Gesicht: Sie blinzelt, schaut umher und bewegt beim Stehen die Miene. Am besten zu sehen, wenn man stehen bleibt und die
-  Kamera herumdreht. (`figuren/kopf`, `figuren/student.glb`, `spiel/spieler.gd`, `tests/spielfigur.gd`)
 
 ## Als Nächstes
 

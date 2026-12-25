@@ -14,7 +14,9 @@ Das Spiel selbst liest nichts aus diesem Ordner.
 - Bilder, Messwerte, Dauerlauf: `karte/werkstatt/grafik/probe.sh` (Aufruf steht oben im Skript)
 - `LIESMICH.md`, `NOTIZ_*.md`: wie die Teile entstanden sind und was dabei auffiel. Sie beschreiben die Testversion vom 24.12.2026, Testskripte darin gibt es nicht mehr.
 - `BILDREZEPT.md`: Stil und WaveSpeed, `AUSGABEN.md`: Kosten
-- In den Notizen heißt dieser Ordner `texturen_neu`. Die 27 Rohbilder von WaveSpeed (572 MB, `*blatt*.png`) liegen nur dort auf Joshuas Rechner,
+- **Gegenstände auf der Straße** (Fässer, Kisten, Holzstapel, Regentonnen, Bänke, Bücherkarren, Auslagen, Kübel, Obst): ein einziges Blatt mit 4 x 4 Feldern, `kram.webp`, Stoff `kram`.
+  Zugeschnitten von `gen/krambild.py`, verteilt in `gen/geo.py`: Was in `with G.kram('kiste'):` gebaut wird, bekommt dieses Feld. Danach reicht `bauen.sh module` (Sekunden).
+- In den Notizen heißt dieser Ordner `texturen_neu`. Die 28 Rohbilder von WaveSpeed (572 MB, `*blatt*.png`) liegen nur dort auf Joshuas Rechner,
   gebraucht werden sie nur, um Bilder neu zuzuschneiden. Also dort nicht löschen.
 - Ändert sich die Rasenformel in `boden.gdshader`, muss `bodenfarbe` in `wiese.gdshaderinc` mitgeändert werden.
 

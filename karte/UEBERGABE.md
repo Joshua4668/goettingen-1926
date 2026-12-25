@@ -47,6 +47,7 @@ Für sich gemessen trat es in vier Durchgängen nicht mehr auf. Die Ursache ist 
 - **Einzelfälle:** St. Marien neben dem Turm auf beiden Seiten (`marken.py`), Hardenberger Hof und Auditorium (`gross.py`), Tor bei (82, -544) und Brücke bei
   (-167, 331) (`walldeko.py`), Firste der Schuppen (`bauen.py`).
 - **Handwagen:** `wagen_kol()` in `deko_streuen.py`, samt Deckel, damit man beim Hinaufspringen nicht hineinfällt.
+- **Große Gebäude:** `frei()` in `walldeko.py` hält ihre Räume frei (`GROSSRAUM`). In St. Albani ragte bei (466, -88) ein Komposthaufen aus dem Boden.
 - **Fässer und Kisten am Hang:** `einsinken()` in `deko_streuen.py`. Das Fass bei (440, -141) hing an der Talseite 0,79 m in der Luft.
 - **Beule im Pflaster:** lag bei (383, 113). `HUEGEL` und `einebnen()` in `stadtwall.py`.
 - **Naht im Himmel:** Sonnenrichtung in `shader/himmel.gdshader` neu gerechnet.

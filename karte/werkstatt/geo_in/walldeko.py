@@ -8,10 +8,21 @@ _stufen=unary_union([t['l'].buffer(1.9) for t in TREPPEN]); _mauer=unary_union([
 _kanal=(wasser>.25); KANAL=unary_union([LineString(g) for t,g,i in W if t.get('waterway')=='canal' and len(g)>1])
 def m_(M,p): a,b=int(round(p[0]-org[0])),int(round(p[1]-org[1])); return M[a,b] if 0<=a<M.shape[0] and 0<=b<M.shape[1] else 0
 def haus_ab(p,r): q=Point(p[0],p[1]); return min([r]+[FP[j].distance(q) for j in TF.query(q.buffer(r))])
+def _grossraum():
+    """Grundrisse der begehbaren großen Gebäude. Ihre Räume reichen stellenweise über den Umriss aus den Stadtdaten hinaus (Chor von St. Albani)."""
+    w=os.environ.get('GROSSINNEN',''); aus=[]
+    if not os.path.exists(f'{w}/orte.json'): return Polygon()
+    for n_,o in json.load(open(f'{w}/orte.json',encoding='utf8')).items():
+        if not os.path.exists(f'{w}/{n_}.json'): continue
+        q0=np.array([o['o'][0],-o['o'][2]]); a1=np.array([o['e1'][0],-o['e1'][1]]); a2=np.array([-a1[1],a1[0]])
+        aus+=[Polygon([q0+a*a1+b*a2 for a,b in u['ring']]).buffer(0) for u in json.load(open(f'{w}/{n_}.json',encoding='utf8'))['umrisse'] if u['z0']<2]
+    return unary_union(aus)
+GROSSRAUM=_grossraum(); shapely.prepare(GROSSRAUM)
 def frei(p,r,haus=None,strasse=True,merken=True):
     """Ist rund um p Platz? Häuser, Straßen, Wasser, Treppen, Mauern und schon Gesetztes zählen."""
     p=(float(p[0]),float(p[1])); q=Point(p)
     if not im_ausschnitt(*p) or haus_ab(p,(haus or r)+.1)<(haus or r) or _stufen.distance(q)<r*.7 or _mauer.distance(q)<min(r,1.2): return False
+    if not GROSSRAUM.is_empty and GROSSRAUM.distance(q)<.4: return False
     if strasse and any(m_(stm,(p[0]+r*x,p[1]+r*y))>0 for x,y in((0,0),(1,0),(-1,0),(0,1),(0,-1))): return False
     z_=hz(np.array([p[0],p[0]+.6,p[0]-.6,p[0],p[0]]),np.array([p[1],p[1],p[1],p[1]+.6,p[1]-.6]))
     if z_.max()-z_.min()>1.15: return False   # Kante, dort stünde alles schief

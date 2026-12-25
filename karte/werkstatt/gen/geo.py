@@ -36,7 +36,8 @@ def _tpl():
     return S,I,fix(Q),fix(Tn)
 _S,_I,_Q,_T=_tpl()
 class Geo:
-    def __init__(s): s.d={}; s.W=np.eye(4); s.L=[np.eye(4)]; s.warp=None; s.g='welt'; s.rng=np.random.default_rng(5); s.shade=None
+    def __init__(s): s.d={}; s.W=np.eye(4); s.L=[np.eye(4)]; s.warp=None; s.g='welt'; s.rng=np.random.default_rng(5); s.shade=None; s.feld=None
+    def kram(s,feld,**k): return Kram(s,feld,**k)
     def push(s,M): s.L.append(s.L[-1]@M)
     def pop(s): s.L.pop()
     def add(s,mat,P,uv=None,col=(1,1,1),along=None):
@@ -69,6 +70,12 @@ class Geo:
         if mat=='holz' and along is None: along=int(np.argmax(sz))
         if R is not None: s.push(np.vstack([np.hstack([R,np.asarray(c,float)[:,None]]),[0,0,0,1]]))
         else: V=V+np.asarray(c,float)
+        if s.feld is not None:
+            V0=_S*(h-_I*b)
+            for F in(_Q,_T): uv,c_=s.feld.kasten(V0,F,h); s.add('kram',V[F],uv,c_)
+            if along is not None: s.rng.random(2); s.rng.random(2)   # Zufallsfolge der übrigen Teile bleibt gleich
+            if R is not None: s.pop()
+            return
         s.add(mat,V[_Q],None,col,along); s.add(mat,V[_T],None,col,along)
         if R is not None: s.pop()
     def beam(s,a,b,w,d,mat='holz',col=(1,1,1),bev=.025,up=(0,-1,0)):
@@ -83,6 +90,16 @@ class Geo:
         U=np.stack(np.broadcast_arrays((np.arange(n+1)/n*max(1,round(2*np.pi*R/t)))[None],(ln/t)[:,None]),2)
         f=lambda A:np.stack([A[:-1,:-1],A[:-1,1:],A[1:,1:],A[1:,:-1]],2).reshape(-1,4,A.shape[2])
         P,Q=f(V),f(U); area=np.linalg.norm(np.cross(P[:,2]-P[:,0],P[:,3]-P[:,1]),axis=1)>1e-7
+        if s.feld is not None:
+            i=np.tile(np.arange(n),len(pr)-1); j=np.repeat(np.arange(len(pr)-1),n); r,_,k,z0,dz,_=s.feld.rund(P,n); R0=pr[:,0].max(); c0=np.asarray(c,float); A=np.empty((len(P),4,2)); kugel=getattr(s,'_kugel',False)
+            for q in range(len(P)):
+                a,b=j[q],i[q]%k; flach=not kugel and abs(pr[a+1,1]-pr[a,1])<abs(pr[a+1,0]-pr[a,0])
+                if flach: A[q]=s.feld.uv(s.feld.deckel,.5+.48*(P[q,:,0]-c0[0])/R0,.5+.48*(P[q,:,1]-c0[1])/R0)
+                else: A[q]=s.feld.uv(s.feld.feld,np.array([b,b+1,b+1,b])/k,(P[q,:,2]-z0)/dz if s.feld.feld!='eisen' else .4+.12*(P[q,:,2]-z0)/dz)
+            c_=s.feld.farbe(r); oben=np.linalg.norm(P[:,2]-P[:,3],axis=1)<1e-3; unten=np.linalg.norm(P[:,0]-P[:,1],axis=1)<1e-3; voll=area&~oben&~unten   # an den Polen Dreiecke, Vierecke mit doppelter Ecke fallen sonst weg und die Kugel ist offen
+            for w,e in((voll,[0,1,2,3]),(oben&~unten,[0,1,2]),(unten&~oben,[0,2,3])):
+                if w.any(): s.add('kram',P[w][:,e],A[w][:,e],c_)
+            return
         s.add(mat,P[area],Q[area],col)
     def tube(s,mat,pts,r,n=6,col=(1,1,1),cap=False):
         if mat=='sandstein': mat='stein'
@@ -92,9 +109,11 @@ class Geo:
             u=u-t[i]*(u@t[i]); u/=np.linalg.norm(u)+1e-9; w=np.cross(t[i],u); a=np.arange(n+1)/n*2*np.pi
             V.append(p[i]+r[i]*(np.cos(a)[:,None]*u+np.sin(a)[:,None]*w))
         V=np.array(V); U=np.stack(np.broadcast_arrays((ln/TILE[mat])[:,None],(np.arange(n+1)/n*.4)[None]),2)
-        f=lambda A:np.stack([A[:-1,:-1],A[:-1,1:],A[1:,1:],A[1:,:-1]],2).reshape(-1,4,A.shape[2]); s.add(mat,f(V),f(U),col)
+        f=lambda A:np.stack([A[:-1,:-1],A[:-1,1:],A[1:,1:],A[1:,:-1]],2).reshape(-1,4,A.shape[2])
+        if s.feld is not None: g=f(U); g=g/np.maximum(g.reshape(-1,2).max(0),1e-6); s.add('kram',f(V),s.feld.uv(s.feld.feld,g[...,0],g[...,1]*.3+.35),s.feld.farbe(s.feld.zufall())); return
+        s.add(mat,f(V),f(U),col)
     def ball(s,mat,c,r,n=10,col=(1,1,1),sq=(1,1,1)):
-        a=np.linspace(-np.pi/2,np.pi/2,n//2+2); s.push(T(*c)@np.diag([*sq,1])); s.lathe(mat,np.stack([np.cos(a)*r+1e-5,np.sin(a)*r],1),n=n,col=col); s.pop()
+        a=np.linspace(-np.pi/2,np.pi/2,n//2+2); s.push(T(*c)@np.diag([*sq,1])); s._kugel=True; s.lathe(mat,np.stack([np.cos(a)*r+1e-5,np.sin(a)*r],1),n=n,col=col); s._kugel=False; s.pop()
     def leaves(s,c,r,n,size,cols,flat=.0,mat='blatt'):
         g=s.rng; u=g.normal(size=(n,3)); u/=np.linalg.norm(u,axis=1)[:,None]; r=np.broadcast_to(r,3)
         p=u*r*(g.uniform(.62,1.04,(n,1)))+c; nn=u+g.normal(0,.45,(n,3)); nn/=np.linalg.norm(nn,axis=1)[:,None]
@@ -149,7 +168,39 @@ class Geo:
         q=.06+sag*1.15; auf=np.cross(B-A,D+C-A-B)[2]>0; s.add('holz',[[A-N*q,D-N*q,C-N*q,B-N*q] if auf else [A-N*q,B-N*q,C-N*q,D-N*q]],None,(.25,.17,.12))
         lw=P(0,0,J[0]); lu=A+(B-A)*sg[:,None]-N*q   # Stirnbretter an Traufe und Seiten, sonst sieht man zwischen Ziegeln und Unterseite durch
         R=[*np.stack([lu[:-1],lu[1:],lw[1:],lw[:-1]],1),np.array([B-N*q,C-N*q,C,B]),np.array([D-N*q,A-N*q,A,D])]; s.add('holz',[r if auf else r[::-1] for r in R],None,(.25,.17,.12))
+# ---------- Gemaltes Sammelblatt kram.webp: 4 x 4 Felder für Fässer, Kisten, Bänke und andere Deckung (gen/krambild.py)
+# with G.kram('kiste'): legt alles darin auf dieses Feld. Bretterfelder haben 4 Bretter übereinander, Dauben laufen um das Fass.
+KRAM=['dauben','deckel','kiste','kiste_alt','stirn','rinde','bank','eisen','tonne','apfel','kohl','pflaume','buch','papier','sandstein','wagen']
+BUCH=[(.004,.160),(.172,.318),(.332,.460),(.474,.672),(.684,.822),(.834,.990)]   # linker und rechter Rand der sechs gemalten Buchrücken
+BRETTER=('kiste','kiste_alt','bank','wagen')
+class Kram:
+    def __init__(s,G,feld,deckel=None,mal=1,ton=(1,1,1),teil=(0,1,0,1)): s.teil=teil; s.G=G; s.feld=feld; s.deckel=deckel or feld; s.mal=mal; s.ton=np.array(ton,float); s.nr=0
+    def __enter__(s): s.alt=s.G.feld; s.G.feld=s; return s
+    def __exit__(s,*a): s.G.feld=s.alt
+    def uv(s,feld,u,v):
+        i=KRAM.index(feld); r=.018; a,b,c,d=s.teil; u=a+(b-a)*np.clip(u,0,1); v=c+(d-c)*np.clip(v,0,1); return np.stack([(i%4+r+(1-2*r)*np.clip(u,0,1))/4,(3-i//4+r+(1-2*r)*np.clip(v,0,1))/4],-1)
+    def zufall(s): s.nr+=1; return np.random.default_rng([s.nr,KRAM.index(s.feld),*map(ord,s.G.g)])   # eigene Folge, damit sich andere Bauteile nicht ändern
+    def farbe(s,r): return s.ton*r.uniform(.88,1.)
+    def kasten(s,V,F,h):
+        """Flächen eines Kastens: Die lange Seite liegt längs im Feld, ein schmales Brett bekommt eines der vier gemalten"""
+        r=s.zufall() if F is _Q else np.random.default_rng([s.nr,KRAM.index(s.feld),*map(ord,s.G.g)]); P=V[F]; n=np.abs(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0])); c=s.farbe(r); reihe=int(r.integers(8)); L=int(np.argmax(h)); uv=np.empty((*P.shape[:2],2))
+        for i,(p,a) in enumerate(zip(P,n.argmax(1))):
+            q=(p+h)/(2*h)   # 0..1 je Achse
+            if s.feld=='buch': x,z=[k for k in range(3) if k!=a] if a!=2 else (0,1); l_,r_=BUCH[reihe%6]; uv[i]=s.uv('buch',l_+(r_-l_)*(.05+.9*q[:,x]),.02+.88*q[:,2]) if a!=2 else s.uv('papier',q[:,1],.3+.1*q[:,0]); continue
+            if a==L: b,d=[k for k in range(3) if k!=L]; u,v,breit=.12+q[:,b]*.1,q[:,d],0.
+            else: b=3-L-a; u,v=q[:,L],q[:,b]; breit=h[b]/h[L]; v=.5+(v-.5)*min(1,h[b]/np.sort(h)[1]) if breit<.5 else v
+            if s.feld in BRETTER and breit<.5: v=(reihe%4+.05+.90*v)/4; u=1-u if reihe>3 else u
+            uv[i]=s.uv(s.feld,u,v)
+        return uv,c
+    def rund(s,P,n):
+        """Gedrehte Teile: Wand rundum mal-fach wiederholt, waagerechte Flächen von oben auf das Deckelfeld"""
+        r=s.zufall(); m=len(P)//n; k=n//s.mal; assert n%s.mal==0; Z=P[...,2]; z0,z1=Z.min(),Z.max(); R=np.abs(P[...,:2]).max(); return r,m,k,z0,max(z1-z0,1e-6),R
 STEIN=[.88,.95,.82]
+def obst_rund(me):
+    """Obst bekommt weiche Kanten, sonst sehen die einfachen Kugeln wie Würfel aus"""
+    n=len(me.loops); uv=np.empty(2*n,np.float32); me.uv_layers[0].data.foreach_get('uv',uv); e=np.empty(n,np.int32); me.loops.foreach_get('edge_index',e); i=np.floor(uv.reshape(-1,2)*4); feld=(3-i[:,1])*4+i[:,0]
+    if 'sharp_edge' not in me.attributes: return
+    s=np.empty(len(me.edges),bool); me.attributes['sharp_edge'].data.foreach_get('value',s); s[e[np.isin(feld,[KRAM.index(q) for q in('apfel','kohl','pflaume')])]]=False; me.attributes['sharp_edge'].data.foreach_set('value',s)
 MATS={}
 def material(name):
     if name in MATS: return MATS[name]
@@ -157,7 +208,7 @@ def material(name):
     ro=dict(glas=.12,wasser=.05,metall=.45,bronze=.38,ziegel=.8,pflaster=.72,schilder=.5).get(name,.88); b.inputs['Roughness'].default_value=ro
     if name in('metall','bronze'): b.inputs['Metallic'].default_value=.75
     vc=nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name='Col'
-    texn=dict(stoff='neutral',stoffhell='neutral',blatt=None,glas=None,wasser=None,metall='neutral',bronze='neutral',licht=None,**{k:None for k in('saum','schauglas','bleiglas','glasklar','laub','tuch','pholz','pmetall','rauch','dampf','wirbel','vogel')}).get(name,name)
+    texn=dict(stoff='neutral',stoffhell='neutral',blatt=None,glas=None,wasser=None,metall='neutral',bronze='neutral',licht=None,**{k:None for k in('kram','saum','schauglas','bleiglas','glasklar','laub','tuch','pholz','pmetall','rauch','dampf','wirbel','vogel')}).get(name,name)
     if texn:
         t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(os.path.abspath(f'tex/{texn}.png'),check_existing=True)
         mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1
@@ -179,6 +230,6 @@ def build(geo,only=None):
         me.loops.add(len(inv)); me.loops.foreach_set('vertex_index',inv.astype(np.int32)); me.polygons.add(len(K)); me.polygons.foreach_set('loop_start',np.r_[0,np.cumsum(K)[:-1]].astype(np.int32))
         me.update(calc_edges=True); uvl=me.uv_layers.new(name='UVMap'); uvl.data.foreach_set('uv',U.astype(np.float32).ravel())
         ca=me.color_attributes.new('Col','FLOAT_COLOR','CORNER'); ca.data.foreach_set('color',np.c_[np.clip(C,0,1)**2.2,np.ones(len(C))].astype(np.float32).ravel())
-        me.polygons.foreach_set('use_smooth',np.ones(len(K),bool)); me.set_sharp_from_angle(angle=38*D2); me.materials.append(material(mat))
+        me.polygons.foreach_set('use_smooth',np.ones(len(K),bool)); me.set_sharp_from_angle(angle=38*D2); mat=='kram' and obst_rund(me); me.materials.append(material(mat))
         o=bpy.data.objects.new(f'{g}_{mat}',me); bpy.context.scene.collection.objects.link(o); objs.append(o)
     return objs
