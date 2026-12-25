@@ -75,8 +75,7 @@ Nicht nehmen:
 - Die Bewegung gehört in `figuren/passant.gdshader`. Die vier Werte in `INSTANCE_CUSTOM` sind belegt, frei ist der Alphawert der Instanzfarbe.
 - Aus nächster Nähe ist die Kugel schneller als die Bewegung. Sie fliegt immer durch, auch wenn das Ausweichen noch läuft.
 
-**Figur.** Hat kein Skelett, `spieler.gd` dreht die Körperteile. Durchquetschen, Abrollen und Zielen werden also auch dort gebaut, fertige Animationen passen nicht.
-Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf ist Joshuas echtes Gesicht und darf nicht in eine öffentliche Fassung.
+**Figur.** Erledigt am 25.12.2026: Skelett, Durchquetschen, Abrollen, Zielen, und jede Spielerfarbe hat eine eigene Figur (`figuren/FIGUREN.md`).
 
 **Eingänge.** Weg über die Straßen bis zum Gänseliesel, gerannt mit 7,5 m/s. Die Orte fehlen noch in `karte.orte()`.
 

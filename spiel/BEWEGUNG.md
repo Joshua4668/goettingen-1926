@@ -45,9 +45,8 @@ Offen: Welche Waffenbewegungen im kostenlosen Teil stecken, steht nicht auf der 
 
 Erledigt am 25.12.2026, Aufbau der neuen Figur in `figuren/FIGUREN.md`. So war es geplant:
 
-- **Die Figur braucht ein Skelett.** Alle fertigen Bewegungen setzen eins voraus. In `figuren/werkstatt/figur.py` bekommt jedes Körperteil einen Knochen mit den Namen aus
+- **Die Figur braucht ein Skelett.** Alle fertigen Bewegungen setzen eins voraus. Jedes Körperteil bekommt einen Knochen mit den Namen aus
   Godots `SkeletonProfileHumanoid`. Hände, Füße, Hals und ein geteilter Rumpf kommen dazu, sonst wirkt es steif.
-- **Der Kopf bleibt:** `Gesicht` hängt danach am Kopfknochen statt am Gelenk `Kopf`.
 - **Selbst machen:** durchs Fenster quetschen. Klettern und Rutschen aus Teil 2 sind ein guter Anfang.
 - **Passanten** behalten ihren Shader. Das Ausweichen wird dort gebaut, siehe `PAINTBALL.md`.
 - **Mehrspieler:** Übers Netz gehen nur Ort, Blickrichtung und Zustand (läuft, zielt, klettert). Jeder Rechner spielt die Bewegung selbst ab.
