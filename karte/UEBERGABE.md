@@ -57,7 +57,7 @@ Für sich gemessen trat es in vier Durchgängen nicht mehr auf. Die Ursache ist 
    (-266, -411), (-94, 108) und (-90, 109), Haarrisse bei (67, -418), (-268, -406) und (422, -242). Bei (407, -96) steht ein Stück Zwerchhauswand frei vor dem Dach,
    bei (180, -537) schaut ein kleines rotes Dach durch ein blaues. An den Türmen der Synagoge (-205, -389) fehlt dem Gesims die Unterseite,
    von unten sieht man dort einen schmalen Streifen Himmel (`syn_rest()` in `geo_in/gross.py`, Ring bei Höhe 13,0).
-2. **Kleinteile ohne Kollision:** Kisten, Bänke, Büsche.
+2. **Kleinteile ohne Kollision:** Säcke, Körbe, Stühle, Büsche. Fässer, Kisten und Bänke sind seit dem 25.12.2026 fest (`deckung.py`).
 3. **Himmel nach einer Stunde Spielzeit:** Godot setzt `TIME` nach 3600 s zurück, die Wolken könnten dann einmal springen. Nur aus dem Code hergeleitet, nicht beobachtet.
 4. **Schräg am Hang:** Bank bei (-102, -427) mit einem Ende rund 1,2 m über dem Boden, Holzstapel bei (412, 177) und (-188, 279), Bank bei (154, 345).
    Nur gerechnet, nicht angesehen. Sie kommen vermutlich aus `gaerten.py` oder `walldeko.py`.

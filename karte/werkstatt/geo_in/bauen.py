@@ -331,7 +331,7 @@ gut=[]
 for p in LAT:
     if all(math.hypot(p[0]-q[0],p[1]-q[1])>17 for q in gut) and not MARKT.contains(Point(p)): gut.append(p); ins(kach(*p),'laterne',(1,0,0),(0,1,0),(0,0,1),(*p,float(hz([p[0]],[p[1]])[0])))
 # ---------- Straßenleben
-exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read())
+exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read()); exec(open('deckung.py').read())
 # ---------- Schreiben
 hz=hz_gelaende
 exec(open('verzug.py').read()); innen_schreiben(); exec(open('grosstuer.py').read()); gross_schreiben()

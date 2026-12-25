@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **23.12.2026, Joshua:** Erstes begehbares Haus: Kornmarkt Ecke Rote Straße, mit E durch die Haustür. Laden, Wohnungen, Treppen bis unters Dach, alles möbliert, Fenster zum Hinaus-
+  und Hineinschauen. Drinnen gilt die Ego-Ansicht. (`karte/innen`, `karte/skripte/innen.gd`, `spiel/welt.gd`, `spiel/spieler.gd`)
 - **23.12.2026, Joshua:** Rund 25 Löcher in Giebeln, Dächern und Kirchenwänden sind zu, z. B. an St. Marien. Um Handwagen laufen alle herum, statt hindurch. Der Himmel hat keine Naht mehr,
   der Pflasterbuckel am östlichen Wall ist weg, Fässer stehen am Hang auf dem Boden. (`karte/stadt`, `karte/werkstatt`, `karte/shader/himmel.gdshader`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Der Wall ist jetzt ein richtiger Spazierweg mit Lindenallee, Bänken, Mauern, Brücken und Gärten. Am äußeren Fuß ist Schluss (Zäune, Hecken,

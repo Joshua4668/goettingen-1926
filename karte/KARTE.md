@@ -125,6 +125,8 @@ sich auf feste Abstände zu verlassen. Damit klebt nichts ineinander, auch wenn 
 Flächen halten nur von ihrer Vorderseite. Liegt eine verkehrt herum, sinkt die Figur ein und klemmt.
 
 - **Kästen** (Wagen, Pumpen, Stände) immer mit `kasten_kol()` oder `kasten_k()` anlegen: rundum und oben zu, Seiten nach außen.
+- **Deckung:** `deckung.py` läuft zuletzt und macht Fässer, Kisten, Holzstapel, Bücherkarren, Auslagetische, Regentonnen, Kübel und Bänke fest, mit den Maßen des Bauteils.
+  Frei bleibt, was schon einen Kasten hat, auf einem Wagen liegt oder den Durchgang auf unter 1,20 m verengen würde (`GASSE`). Neue Arten kommen in die Liste `DECKUNG`.
 - **Laufflächen** mit `nach_oben()` anlegen, das dreht sie richtig herum.
 - **Treppen am Wall:** eine glatte Rampe über den Stufen samt Wangen, an beiden Enden 70 cm Anlauf ins Gelände.
 - **Prüfung:** `tests/stecken.gd` lässt die Figur auf Wagen fallen und über alle Walltreppen laufen, auch bei `pruefen.sh lauf`. Mit `-- 0 1 umher x z` läuft sie
