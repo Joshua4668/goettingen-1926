@@ -84,7 +84,7 @@ Paulinerkirche (Bibliothek) und Synagoge. Jedes betritt man durch die Haustür (
   es leuchten keine echten Lampen. Tag, Abend und Nacht werden daraus gemischt.
 - **Prüfung:** `tests/gross.gd` geht in jedes Haus durch die Haustür, über alle Treppen und wieder hinaus, auch bei `pruefen.sh lauf`. Bilder aus jedem Raum:
   `bash werkzeuge/grossbilder.sh <ordner> [name]`, mit `ART=aussen` davor die Haustüren und die Dächer von draußen.
-  `ART=reste` sucht Wände der Stadt, die in Räume ragen, `ART=flackern` Flächen, die aufeinander liegen und blinken.
+  `ART=reste` sucht Wände der Stadt, die in Räume ragen, `ART=flackern` Flächen, die aufeinander liegen und blinken. An echten Fenstern zählen beide auch, was draußen zu sehen ist (Stadt, bewegtes Laub): Bilder ansehen.
 - **Echte Fenster:** Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater und Reitstall haben klare, zerbrechliche Fenster wie die kleinen Häuser: Man sieht hinein und hinaus und kann
   hinausspringen. Kirchen, Paulinerkirche und Synagoge behalten ihre bunten Fenster. `werkstatt/geo_in/grossfenster.py` nimmt beim Kartenbau jede Scheibe (`scheibe`) des fertigen
   Innenraums, sucht das gemalte Fenster davor, tauscht es gegen Rahmen und Scheibe, schneidet die Wand auf und verkleidet den Spalt dazwischen. An der Mensa passten außen und innen
