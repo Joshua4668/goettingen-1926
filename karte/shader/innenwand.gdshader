@@ -2,6 +2,8 @@ shader_type spatial;
 // Wände und Decken im Haus. UV in Metern, y ab dem Fußboden, u + 64 je Stil:
 // 0 gestrichener Sockel, 1 Streifentapete, 2 Tapete mit Blumen, 3 Holzpaneel, 4 nur gekalkt
 uniform sampler2D gross : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D streifen : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D blumen : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D holz : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 
 float strich(float x, float a, float b, float w) { return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
@@ -21,22 +23,9 @@ void fragment() {
 		f = mix(f, COLOR.rgb * vec3(0.34, 0.20, 0.15), strich(p.y, 1.25, 1.28, w));
 		rau = p.y < 1.25 ? 0.6 : 0.92;
 	} else if (stil < 1.5) {
-		float s = fract(p.x / 0.17);
-		f *= mix(1.0, 0.80, strich(s, 0.30, 0.70, w * 6.0));
-		f = mix(f, f * vec3(1.35, 1.28, 1.10), strich(s, 0.46, 0.54, w * 6.0));
+		f *= pow(texture(streifen, p / vec2(0.62, -0.62)).rgb / 0.72, vec3(1.7));
 	} else if (stil < 2.5) {
-		// versetzte Blüten mit Ranken
-		vec2 q = p / vec2(0.26, 0.34);
-		q.x += 0.5 * mod(floor(q.y), 2.0);
-		vec2 l = fract(q) - 0.5;
-		float r = length(l * vec2(1.0, 1.25));
-		float a = atan(l.y, l.x);
-		float weich = clamp(w * 4.0, 0.02, 0.5);
-		float bluete = smoothstep(weich, -weich, r - 0.17 - 0.05 * cos(a * 5.0));
-		float ranke = smoothstep(weich, -weich, abs(l.x - 0.13 * sin(l.y * 6.283)) - 0.022);
-		f *= 1.0 + 0.30 * ranke * (1.0 - bluete);
-		f = mix(f, f * vec3(1.65, 1.45, 1.20), bluete * 0.75);
-		f = mix(f, f * 0.6, smoothstep(weich, -weich, r - 0.05));
+		f *= pow(texture(blumen, p / vec2(0.72, -0.72)).rgb / 0.72, vec3(1.7));
 	}
 	if (stil > 0.5 && stil < 3.5) {
 		// über der Bilderleiste nur noch Kalkfarbe

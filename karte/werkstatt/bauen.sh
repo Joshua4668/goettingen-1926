@@ -25,12 +25,18 @@ if ! cmp -s "$W/pakete.txt" "$V/pakete.txt"; then echo "Pakete installieren, ein
   "$PY" -m pip install -q --disable-pip-version-check --only-binary :all: -r "$W/pakete.txt"; cp "$W/pakete.txt" "$V/pakete.txt"; fi
 
 mkdir -p "$H/gen/tex" "$H/geo_in" "$H/recherche" "$H/fonts"; rm -f "$H/gen/stadt_module.glb" "$H/gen/stadt_markt.glb"
-for o in gen geo_in recherche fonts; do cp "$W/$o"/*.* "$H/$o/"; done; cp "$R"/karte/material/*.png "$H/gen/tex/"
+for o in gen geo_in recherche fonts; do cp "$W/$o"/*.* "$H/$o/"; done; cp "$R"/karte/material/*.png "$W"/gen/tex/*.png "$H/gen/tex/"   # gen/tex: ältere Bilder, die nur noch die Werkstatt braucht
 bau() { echo "$3 bauen ..."; (cd "$H/$1" && "$PY" "$2" > bau.log 2>&1) || { tail -20 "$H/$1/bau.log"; echo "FEHLER, ganzes Protokoll: $H/$1/bau.log"; exit 1; }; }
 export BAUTEILE="../gen/stadt_module.glb"; if [ "$WAS" = kacheln ]; then BAUTEILE="$R/karte/stadt/module.glb"; fi   # Maße der Bauteile für abstand.py
 if [ "$WAS" != kacheln ]; then bau gen module.py "Bauteile und Markt"; fi
 bau gen innenmod.py "Möbel und Türen"   # immer: die Kacheln brauchen die Maße der Möbel
 export GROSSINNEN="$R/karte/innen/gross"   # Umrisse der begehbaren großen Gebäude: dort entfallen alte Zwischenwände
-if [ "$WAS" != module ]; then bau geo_in bauen.py "Kacheln"; fi
+cd "$R"; export PYTHONDONTWRITEBYTECODE=1
+if [ "$WAS" != module ]; then bau geo_in bauen.py "Kacheln"
+  "$PY" -W ignore "$W/grafik/ladenkarte.py" "$H/gen/stadt_out" > "$H/gen/laden.log"; fi   # Warenart je Schaufenster
 "$PY" "$W/vergleichen.py" "$H/gen" "$R/karte/stadt" "$WAS" $WIE
+if [ "$WAS$WIE" = alles ] || [ "$WAS$WIE" = kacheln ]; then echo "Wiese, Straßenkram, Ranken und Wasser verteilen ..."   # liest die fertigen Kacheln
+  G="$H/gen/grafik"; mkdir -p "$G"; for k in wiesen strassen ranken wasser; do "$PY" -W ignore "$W/grafik/${k}karte.py" "$G" > "$G/$k.log" 2>&1 & eval "p_$k=$!"; done
+  for k in wiesen strassen ranken wasser; do v="p_$k"; wait "${!v}" || { tail -20 "$G/$k.log"; echo "FEHLER in ${k}karte.py"; exit 1; }; done
+  cp "$G"/*.bin "$G"/*.json "$R/karte/stadt/"; cp "$G"/*.png "$R/karte/material/"; fi
 if [ -z "$WIE" ]; then echo "Fertig. Jetzt: KARTE_ERLAUBT=1 bash werkzeuge/pruefen.sh"; fi

@@ -4,6 +4,7 @@ render_mode diffuse_burley;
 // UV: Wand = Fensterachse und Geschoss (ab 100 mit Fachwerk), Dach x = -10, Boden x = -100, Laub x = -200
 uniform sampler2D gras : source_color, filter_linear_mipmap, repeat_enable;
 global uniform float abend;
+uniform sampler2D wellen : filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 welt;
 
 void vertex() {
@@ -24,6 +25,14 @@ void fragment() {
 		float g = texture(gras, welt.xz / 37.0).g;
 		float f = texture(gras, welt.xz / 9.0).g;
 		c *= (0.72 + 0.62 * g) * mix(1.0, 0.75 + 0.55 * f, exp(VERTEX.z / 260.0));
+		float nass = smoothstep(0.0, 0.022, COLOR.b - COLOR.r);
+		if (nass > 0.0) {
+			vec2 wh = texture(wellen, welt.xz / 9.0 + vec2(0.014, 0.010) * TIME).rg + texture(wellen, welt.zx / 14.0 - vec2(0.009, 0.013) * TIME).rg - 1.0;
+			NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(normalize(vec3(-wh.x * 0.10, 1.0, -wh.y * 0.10)), 0.0)).xyz, nass));
+			c = mix(c, vec3(0.018, 0.052, 0.050), nass);
+			ROUGHNESS = mix(0.92, 0.10, nass);
+			SPECULAR = mix(0.2, 0.6, nass);
+		}
 	} else if (UV.x > -5.0) {
 		float fach = step(50.0, UV.y);
 		vec2 w = vec2(UV.x, UV.y - 100.0 * fach);

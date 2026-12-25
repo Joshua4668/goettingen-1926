@@ -10,7 +10,8 @@ exec(open('vorstadt.py').read())
 # ---------- Sammler je Kachel
 S=collections.defaultdict(lambda:collections.defaultdict(list)); INS=collections.defaultdict(lambda:collections.defaultdict(list)); KOL=collections.defaultdict(list)
 kach=lambda x,y:(int(math.floor(x/K)),int(math.floor(y/K)))
-def tri(k,mat,P,N,U,C): S[k][mat].append((np.asarray(P,float).reshape(-1,3),np.broadcast_to(N,(len(P),3)),np.asarray(U,float),np.broadcast_to(np.asarray(C,float),(len(P),3))))
+HA_AKT=[0]; HA_NR={}   # Hausnummer der laufenden Wand, siehe hausart.py
+def tri(k,mat,P,N,U,C): C=np.asarray(C,float)+[10.*HA_AKT[0],0,0]; S[k][mat].append((np.asarray(P,float).reshape(-1,3),np.broadcast_to(N,(len(P),3)),np.asarray(U,float),np.broadcast_to(np.asarray(C,float),(len(P),3))))
 def ins(k,typ,x,y,z,o,c=(1,1,1)): INS[k][typ].append(np.r_[x,y,z,o,c])
 TILE=dict(klinker=1.5,sandstein=2.4,backstein=1.5,stein=2.0,putz=3.2,bruchstein=2.6,ziegel=1.6,neutral=1.5,holz=1.6,schiefer=1.3)
 def ear(q): # Shapely-Polygon -> Dreiecke
@@ -266,11 +267,13 @@ for T in TEILE:
         for p,q in zip(w[0],np.roll(w[0],-1,0)): KANTEN[T['id']][tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))]+=1
 for i,T in enumerate(TEILE):
     if not im_ausschnitt(*T['fp'].centroid.coords[0]): continue
+    HA_AKT[0]=HA_NR.setdefault(T['id'],len(HA_NR)+1)
     if T['nr'] in BEGEHBAR: OFFEN,SPAET=[],[]
     for w in waende_von(T): wand(T,w,T['st'])
     offen_,OFFEN,SPAET=(OFFEN,SPAET),None,None
     for w in T['roof']: dach(T,w,T['st'])
     if offen_[0]: haus_innen(T,*offen_)
+HA_AKT[0]=0; exec(open('hausart.py').read()); hausarten()
 johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_rest()
 for T in TEILE:
     if 'gang' in T:
@@ -340,11 +343,11 @@ for k in sorted(set(S)|set(INS)):
     anlegen(k,netz); schilder_haengen(k,netz); tueren_freilegen(k)
     for mat,v in netz.items():
         if mat=='_boden': P,N,U,C,I=v; ms.append(('boden','boden',P,N,U,C,I)); nt+=len(I)//3; continue
-        P,N,U,C=tueren_schneiden(*v) if len(v[0])%3==0 else v; a=np.round(np.c_[P,N,U,C],4); _,f,inv=np.unique(a,axis=0,return_index=True,return_inverse=True); ms.append((mat,mat,P[f],N[f],U[f],C[f],inv.ravel())); nt+=len(P)//3; NTM[mat]+=len(P)//3
+        P,N,U,C=tueren_schneiden(*v) if len(v[0])%3==0 else v; C=hausart_ecken(C); a=np.round(np.c_[P,N,U,C],4); _,f,inv=np.unique(a,axis=0,return_index=True,return_inverse=True); ms.append((mat,mat,P[f],N[f],U[f],C[f],inv.ravel())); nt+=len(P)//3; NTM[mat]+=len(P)//3
     if KOL[k]: P=innen_schneiden(tueren_schneiden(np.concatenate([np.asarray(q).reshape(-1,3) for q in KOL[k]]))[0])[0]; _,f,inv=np.unique(np.round(P,3),axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); ms.append(('kollision-colonly',None,P[f],None,None,None,inv))
     n=f'k_{k[0]}_{k[1]}'; schreibe(f'{OUT}/kacheln/{n}.glb',ms); hd=[]; bl=b''
     for typ,a in verzogen(k).items():
-        Mx=a[:,:9].reshape(-1,3,3).transpose(0,2,1); Mg=C4@Mx@C4.T; o=a[:,9:12]@C4.T; b=np.zeros((len(a),16),np.float32); b[:,[0,1,2,4,5,6,8,9,10]]=Mg.reshape(-1,9); b[:,[3,7,11]]=o; b[:,12:15]=a[:,12:15]; b[:,15]=1; hd.append([typ,len(a)]); bl+=b.tobytes(); ni[typ]+=len(a)
+        Mx=a[:,:9].reshape(-1,3,3).transpose(0,2,1); Mg=C4@Mx@C4.T; o=a[:,9:12]@C4.T; b=np.zeros((len(a),16),np.float32); b[:,[0,1,2,4,5,6,8,9,10]]=Mg.reshape(-1,9); b[:,[3,7,11]]=o; b[:,12:15]=a[:,12:15]; b[:,15]=hausart_teile(typ,a[:,9:12],a[:,12:15]); hd.append([typ,len(a)]); bl+=b.tobytes(); ni[typ]+=len(a)
     open(f'{OUT}/kacheln/{n}.bin','wb').write(bl); zc=[float(ZZ.min()),float(ZZ.max())]; kl.append(dict(n=n,x=(k[0]+.5)*K,z=-(k[1]+.5)*K,m=hd))
 gs=collections.defaultdict(list); echt={t['name'] for t,l in STR if 'name' in t and t['highway'] in ECHT}; NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t and (t['highway'] in ECHT or t['name'] not in echt)]; [gs[n].append([[round(p[0],1),round(-p[1],1)] for p in l.coords]) for n,l in NAMSTR if ALT.buffer(30).intersects(l)]
 MODERN={'Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passage','Am Wochenmarkt','Reitstallstraße','Alte-Wollenweber-Weg','Berliner Straße','Godehardstraße','Platz der Göttinger Sieben','Bertha-von-Suttner-Platz','Hiroshimaplatz','Willi-Eichler-Straße'}; gs={k_:v for k_,v in gs.items() if k_ not in MODERN}

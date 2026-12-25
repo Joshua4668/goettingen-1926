@@ -14,6 +14,7 @@ func _ready() -> void:
 	var stoff := ShaderMaterial.new()
 	stoff.shader = load("res://karte/shader/umland.gdshader")
 	stoff.set_shader_parameter("gras", load("res://karte/material/gras.png"))
+	stoff.set_shader_parameter("wellen", load("res://karte/material/wasser_wellen.png"))
 	for datei in ["nah", "fern"]:
 		var szene := (load(PFAD + datei + ".glb") as PackedScene).instantiate()
 		add_child(szene)
