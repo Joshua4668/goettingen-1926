@@ -103,7 +103,7 @@ static func _besonders(n: String) -> Material:
 			m.set_shader_parameter("gardinen", n == "glas")
 			m.set_shader_parameter("deko", load(PFAD % "gardinen"))
 			m.set_shader_parameter("waren", load(PFAD % "waren"))
-		"scheibe", "schauscheibe":
+		"scheibe", "schauscheibe", "rundscheibe":
 			m = _shader("scheibe")
 			m.set_shader_parameter("gross", load(PFAD % "gras"))
 			m.set_shader_parameter("schau", n == "schauscheibe")

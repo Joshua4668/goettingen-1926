@@ -144,14 +144,14 @@ def haus(M,w,d,ng,infill,holz,laden=None,erd='laden',schild=None,ecol=(.2,.32,.2
     G.warp=None;G.shade=None;G.W=np.eye(4)
 def rathaus():
     G.g='rathaus'; G.W=np.eye(4); G.shade=lambda X:np.clip(.72+X[...,2]*.10,.72,1); B='bruchstein'; S='sandstein'; X0,XM,X1=-20,-4,16; DP=14
-    def kreuz(x,z,w,h,y,lad=None):
+    def kreuz(x,z,w,h,y,echt=False):   # echt: Glas und Holzrahmen kommen aus geo_in/grossfenster.py, damit man hineinsehen und hinausspringen kann
         for sx in(-1,1): G.box(S,(x+sx*(w/2+.12),y-.03,z+h/2),(.28,.34,h+.5),.04,(.93,.70,.62))
         G.box(S,(x,y-.05,z+h+.14),(w+.5,.40,.30),.04,(.93,.70,.62)); G.box(S,(x,y-.10,z-.13),(w+.62,.50,.24),.05,(.93,.70,.62)); [G.box(S,(x+sx*w/6,y+.05,z+h/2),(.16,.24,h),.04,(.95,.74,.66)) for sx in(-1,1)]; G.box(S,(x,y+.05,z+h*.64),(w,.24,.18),.04,(.95,.74,.66))
-        for sx in(-1,0,1): fenster(x+sx*w/3,z,w/3-.12,h,y+.18,(.30,.20,.15),teil=1 if w<2 else 2,quer=4)
+        for sx in() if echt else(-1,0,1): fenster(x+sx*w/3,z,w/3-.12,h,y+.18,(.30,.20,.15),teil=1 if w<2 else 2,quer=4)
     # Nordbau
     HN=11.6; ups=[-.9,4.0,8.9,13.1]; low=[(-.9,2.2,2.6),(4.0,2.2,2.6),(13.1,2.2,2.6)]
     ops=[(x-1.05,x+1.05,7.5,10.1) for x in ups]+[(x-1.05,x+1.05,3.6,6.1) for x,_,_ in low]+[(7.9,10.1,2.3,6.0,'spitz')]
-    G.wall(B,XM,X1,0,HN,0,ops,.35); [kreuz(x,7.5,2.1,2.6,.0) for x in ups]; [kreuz(x,3.6,2.1,2.5,.0) for x,_,_ in low]
+    G.wall(B,XM,X1,0,HN,0,ops,.35); [kreuz(x,7.5,2.1,2.6,.0,True) for x in ups]; [kreuz(x,3.6,2.1,2.5,.0,True) for x,_,_ in low]
     G.g='rathaustuer'; G.box('holz',(9,.4,4.1),(2.2,.1,3.7),.02,(.30,.17,.10),along=2)
     for q in(8.45,9,9.55): G.box('metall',(q,.33,3.0),(.42,.03,.06),.01,(.12,.12,.12)); G.box('metall',(q,.33,4.7),(.42,.03,.06),.01,(.12,.12,.12))
     G.g='rathaus'
@@ -182,7 +182,7 @@ def rathaus():
     G.box('ziegel',((xr+XM)/2,ym,zs),(XM-xr,.35,.2),.06)
     st=(zs-ez)/(ym+.7)
     for x in(-16.6,-7): gaube(x,ez+1.6,1.6/st-.7,1.3,(.96,.86,.72),OX,st,(.96,.9,.88))
-    G.push(T(X1,0,0,rz=90)); nops=[(a-.9,a+.9,z,z+2.5) for a in(3,7,11) for z in(3.6,7.5)]; G.wall(B,0,DP,0,HN,0,nops,.35); [kreuz(a,z,1.8,2.5,0) for a in(3,7,11) for z in(3.6,7.5)]; G.pop(); G.push(T(X1,DP,0,rz=180)); G.wall(B,0,X1-X0,0,HS,0,(),.1); G.wall(B,0,X1-XM,HS,HN,0,(),.1); G.pop()
+    G.push(T(X1,0,0,rz=90)); nops=[(a-.9,a+.9,z,z+2.5) for a in(3,7,11) for z in(3.6,7.5)]; G.wall(B,0,DP,0,HN,0,nops,.35); [kreuz(a,z,1.8,2.5,0,(a,z)!=(11,3.6)) for a in(3,7,11) for z in(3.6,7.5)]; G.pop(); G.push(T(X1,DP,0,rz=180)); G.wall(B,0,X1-X0,0,HS,0,(),.1); G.wall(B,0,X1-XM,HS,HN,0,(),.1); G.pop()
     # Rampe und Laube (1926: flaches Steindach, kein Giebel)
     zt=2.25; ya=-3.2; ko=[(x-.85,x+.85,.35,1.75,'flach') for x in(-9.6,-6.6,-2,2.2,6.4)]+[(8.9,11.1,0,1.95,'flach')]
     G.wall(B,-15.5,12.5,0,zt,ya,ko,.45,(1,.95,.92),S,(.93,.72,.64)); G.add('platten',[[(-15.5,ya,zt),(12.5,ya,zt),(12.5,0,zt),(-15.5,0,zt)]])

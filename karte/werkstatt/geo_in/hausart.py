@@ -3,7 +3,7 @@
 HA_DACH={'alt':{2:.27,0:.20,3:.20,4:.20,1:.13},'neu':{1:.45,2:.25,0:.15,4:.10,3:.05}}
 HA_WAND={'fach':{1:.32,5:.20,6:.28,7:.20},'verputzt':{2:.27,5:.20,0:.20,1:.20,3:.24},'klein':{2:.30,3:.22,5:.24,0:.24},'edel':{4:.38,1:.40,5:.12,0:.10},'stein':{1:.28,0:.22,2:.22,4:.20,3:.07}}
 HA_HOLZ={'alt':{0:.45,1:.40,2:.10,3:.05},'neu':{0:.10,1:.12,2:.40,3:.38}}
-HA_TEILE=('balken','first','gaube','zwerch','erker','fenster','fensterstein','rundfenster','scheibe','schnitz')
+HA_TEILE=('balken','first','gaube','zwerch','erker','fenster','fensterstein','rundfenster','scheibe','rundscheibe','schnitz')
 def hausarten():
     """Legt HA_NR (Haus -> Nummer), HA_BYTE (Nummer -> Byte) und die Tabellen für die Bauteile an"""
     global HA_BYTE,HA_FP,HA_BAUM,HA_TON,HA_TB

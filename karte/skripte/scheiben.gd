@@ -1,6 +1,6 @@
 class_name Scheiben
 extends Node3D
-## Fensterscheiben der begehbaren Häuser: finden, zerbrechen, wieder heil machen und hinaussteigen.
+## Fensterscheiben der begehbaren Häuser und der großen Gebäude: finden, zerbrechen, wieder heil machen und hinaussteigen.
 ## Jede Scheibe hat eine feste Nummer, die auf allen Rechnern gleich ist. In den Öffnungen liegt unsichtbare Kollision,
 ## deshalb gehen Strahlen für Kugeln durch strahl(), das an einer Scheibe einfach dahinter weitermacht.
 
@@ -9,21 +9,29 @@ const FERN := 120.0
 ## Tiefe der Öffnung vor und hinter der Scheibe in Metern, so dick sind die dicksten Mauern
 const VORN := 0.52
 const HINTEN := 0.72
+## So viel dicker sind die Mauern der großen Gebäude
+const DICKER := 0.62
 ## Kleiner darf eine Öffnung nicht sein, sonst passt niemand hindurch: Breite, Höhe
 const DURCH := Vector2(0.66, 0.85)
 ## So hoch über dem Fußboden darf die Unterkante höchstens liegen
 const BANK := 1.25
+## In den hohen Sälen der großen Gebäude darf man klettern
+const BANK_GROSS := 1.6
 ## Sekunden, bis die Splitter weg sind
 const SPLITTER := 6.0
-const RAHMEN := {"scheibe": ["fensterrahmen", "steinrahmen"], "schauscheibe": ["auslagerahmen"]}
+const RAHMEN := {"scheibe": ["fensterrahmen", "steinrahmen", "kreuzrahmen"], "schauscheibe": ["auslagerahmen"], "rundscheibe": ["rundrahmen"]}
 ## Innenseite des Rahmens in Anteilen des Fensters, wie OEFF in karte/werkstatt/geo_in/innen.py
-const GLAS := {"scheibe": Rect2(-0.455, 0.04, 0.91, 0.92), "schauscheibe": Rect2(-0.47, 0.035, 0.94, 0.93)}
+const GLAS := {"scheibe": Rect2(-0.455, 0.04, 0.91, 0.92), "schauscheibe": Rect2(-0.47, 0.035, 0.94, 0.93), "rundscheibe": Rect2(-0.47, 0.02, 0.94, 0.965)}
+## Bogenansatz der Rundbogenfenster in Anteilen der Höhe, wie in karte/werkstatt/geo_in/grossfenster.py
+const BOGEN := 0.776
 
 ## Die Scheiben der laufenden Stadt, für alle Strahlen im Spiel
 static var hier: Scheiben
 
 var stadt: Node3D
 var innen: Node3D
+## Große Gebäude, siehe grossbau.gd. Ihre Nummern kommen nach denen der kleinen Häuser.
+var gross: Node3D
 ## Nummern aller zerbrochenen Scheiben
 var kaputt := {}
 
@@ -43,10 +51,34 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_namen = innen.haeuser.keys()
+	if gross:
+		_namen.append_array(gross.haeuser.keys().filter(func(n: String) -> bool: return not gross.haeuser[n].scheiben.is_empty()))
 	_glas.shader = load("res://karte/shader/splitter.gdshader")
 	for arten: Array in RAHMEN.values():
 		for typ: String in arten:
-			stadt.teile[typ + "_leer"] = _ohne_sprossen(stadt.teile[typ])
+			stadt.teile[typ + "_leer"] = _ohne_sprossen(stadt.teile[typ], typ == "rundrahmen")
+
+
+## Daten eines Hauses, egal ob klein oder groß
+func _haus(n: String) -> Dictionary:
+	return innen.haeuser[n] if innen.haeuser.has(n) else gross.haeuser[n]
+
+
+## Das eingerichtete Haus mit seinen Scheiben, leer solange es nicht geladen ist
+func _da(n: String) -> Dictionary:
+	if innen.haeuser.has(n):
+		return innen.da.get(n, {})
+	return gross.da[n].fenster if gross.da.has(n) else {}
+
+
+## Namen aller Häuser, deren Scheiben gerade eingebaut sind
+func _alle_da() -> Array:
+	return _namen.filter(func(n: String) -> bool: return not _da(n).is_empty())
+
+
+## Mitte im Grundriss der Welt. Große Gebäude rechnen sonst in Hausmaßen.
+func _mitte(h: Dictionary) -> Vector2:
+	return h.get("weltmitte", h.mitte)
 
 
 ## Gibt es diese Nummer? Auch für Häuser, die gerade nicht geladen sind
@@ -56,7 +88,7 @@ func gibt_es(nr: int) -> bool:
 	if nr < 0 or haus >= _namen.size():
 		return false
 	var zahl := 0
-	for arten: Dictionary in innen.haeuser[_namen[haus]].scheiben.values():
+	for arten: Dictionary in _haus(_namen[haus]).scheiben.values():
 		for liste: Array in arten.values():
 			zahl += liste.size()
 	return nr % 1000 < zahl
@@ -66,11 +98,11 @@ func gibt_es(nr: int) -> bool:
 func fenster(n: String) -> Array:
 	if _liste.has(n):
 		return _liste[n]
-	var h: Dictionary = innen.haeuser[n]
+	var h: Dictionary = _haus(n)
 	if not innen._kacheln_da(h):
 		return []
 	var liste := []
-	for art: String in ["scheibe", "schauscheibe"]:
+	for art: String in GLAS:
 		var stelle := 0
 		for kachel: String in h.scheiben:
 			for i in h.scheiben[kachel].get(art, []):
@@ -79,7 +111,7 @@ func fenster(n: String) -> Array:
 				var unten := lage * Vector3(0.0, glas.position.y, 0.0)
 				var oben := lage * Vector3(0.0, glas.end.y, 0.0)
 				liste.append({
-					"nr": _namen.find(n) * 1000 + liste.size(), "haus": n, "art": art, "kachel": kachel, "stelle": stelle,
+					"nr": _namen.find(n) * 1000 + liste.size(), "haus": n, "art": art, "kachel": kachel, "stelle": stelle, "i": int(i),
 					"lage": lage, "zurueck": lage.affine_inverse(), "aus": lage.basis.z.normalized(), "quer": lage.basis.x.normalized(),
 					"mitte": (unten + oben) * 0.5, "breite": lage.basis.x.length() * glas.size.x, "hoehe": oben.y - unten.y
 				})
@@ -99,12 +131,13 @@ func _finden(nr: int) -> Dictionary:
 func bei(p: Vector3, normale: Vector3) -> int:
 	var flach := Vector2(p.x, p.z)
 	for n: String in _namen:
-		var h: Dictionary = innen.haeuser[n]
-		if flach.distance_squared_to(h.mitte) > (h.weite + 0.6) * (h.weite + 0.6):
+		var h: Dictionary = _haus(n)
+		if flach.distance_squared_to(_mitte(h)) > (h.weite + 0.6) * (h.weite + 0.6):
 			continue
+		var hinten := HINTEN + (0.0 if innen.haeuser.has(n) else DICKER)
 		for f: Dictionary in fenster(n):
 			var tief: float = (p - f.mitte).dot(f.aus)
-			if tief < VORN and tief > -HINTEN and absf(normale.dot(f.aus)) > 0.85:
+			if tief < VORN and tief > -hinten and absf(normale.dot(f.aus)) > 0.85:
 				var q: Vector3 = f.zurueck * p
 				if (GLAS[f.art] as Rect2).has_point(Vector2(q.x, q.y)):
 					return f.nr
@@ -115,9 +148,9 @@ func bei(p: Vector3, normale: Vector3) -> int:
 func gekreuzt(von: Vector3, nach: Vector3) -> Array[int]:
 	var nummern: Array[int] = []
 	var flach := Vector2(von.x, von.z)
-	for n: String in innen.da:
-		var h: Dictionary = innen.haeuser[n]
-		if flach.distance_to(h.mitte) > h.weite + von.distance_to(nach):
+	for n: String in _alle_da():
+		var h: Dictionary = _haus(n)
+		if flach.distance_to(_mitte(h)) > h.weite + von.distance_to(nach):
 			continue
 		for f: Dictionary in fenster(n):
 			var a: float = (von - f.mitte).dot(f.aus)
@@ -138,7 +171,7 @@ func ort(nr: int) -> Vector3:
 ## Steht das Haus dieser Scheibe mit Zimmern da, oder nur seine Fassade?
 func eingerichtet(nr: int) -> bool:
 	@warning_ignore("integer_division")
-	return innen.da.has(_namen[nr / 1000])
+	return not _da(_namen[nr / 1000]).is_empty()
 
 
 ## Wie intersect_ray, aber Fensteröffnungen halten nichts auf. In durch landen die Nummern der Scheiben unterwegs.
@@ -169,8 +202,8 @@ func brechen(nr: int, ort_ := Vector3.INF, richtung := Vector3.ZERO) -> void:
 	if f.is_empty():
 		return
 	_luecken(f.haus)
-	if innen.da.has(f.haus):
-		_oeffnen(f, innen.da[f.haus])
+	if not _da(f.haus).is_empty():
+		_oeffnen(f, _da(f.haus))
 	if ort_.is_finite():
 		_splittern(f, ort_, richtung)
 
@@ -182,8 +215,8 @@ func heilen(nr: int) -> void:
 	if f.is_empty():
 		return
 	_luecken(f.haus)
-	if innen.da.has(f.haus):
-		_schliessen(f, innen.da[f.haus])
+	if not _da(f.haus).is_empty():
+		_schliessen(f, _da(f.haus))
 
 
 ## Ein Haus wurde eingerichtet, siehe innen.gd
@@ -196,7 +229,9 @@ func haus_da(n: String, haus: Dictionary) -> void:
 
 ## Merkt im Haus, durch welche Öffnungen man von weit hineinsieht
 func _luecken(n: String) -> void:
-	var h: Dictionary = innen.haeuser[n]
+	var h: Dictionary = _haus(n)
+	if not innen.haeuser.has(n):
+		return   # große Gebäude fragen in grossbau.gd selbst nach kaputten Scheiben
 	var luecken := {}
 	for f: Dictionary in fenster(n):
 		if not kaputt.has(f.nr):
@@ -230,7 +265,7 @@ func _oeffnen(f: Dictionary, haus: Dictionary) -> void:
 		for i in puffer.size() / 16:
 			if absf(puffer[i * 16 + 3] - o.x) + absf(puffer[i * 16 + 7] - o.y) + absf(puffer[i * 16 + 11] - o.z) > 0.01:
 				continue
-			for mm: MultiMesh in [teil.mm, teil.fern]:
+			for mm: MultiMesh in ([teil.mm, teil.fern] if teil.has("fern") else [teil.mm]):
 				versteckt.append([mm, i, innen._lage(puffer, i)])
 				mm.set_instance_transform(i, weg)
 			var leer: MultiMeshInstance3D = stadt.multimesh(rest, typ + "_leer", 1, puffer.slice(i * 16, i * 16 + 16), 0.0, 0.0)
@@ -262,8 +297,9 @@ func _gerade(f: Dictionary) -> Transform3D:
 	return Transform3D(Basis(f.quer, Vector3.UP, (f.quer as Vector3).cross(Vector3.UP)), f.mitte)
 
 
-## Ein Rahmen ohne die Sprossen in der Mitte: Alles fällt weg, was den äußeren Rand nicht berührt
-func _ohne_sprossen(netz: ArrayMesh) -> ArrayMesh:
+## Ein Rahmen ohne die Sprossen in der Mitte: Alles fällt weg, was den äußeren Rand nicht berührt.
+## Ein Rundbogen besteht aus vielen kurzen Stücken, dort fallen die Teile weg, die senkrecht in der Mitte stehen oder quer hinüberreichen.
+func _ohne_sprossen(netz: ArrayMesh, rund: bool) -> ArrayMesh:
 	var neu := ArrayMesh.new()
 	for s in netz.get_surface_count():
 		var a := netz.surface_get_arrays(s)
@@ -293,9 +329,19 @@ func _ohne_sprossen(netz: ArrayMesh) -> ArrayMesh:
 						teil[m] = k
 						offen.append(m)
 		var rand := {}
+		var kasten := {}
 		for i in ix:
-			if absf(p[i].x) > 0.49 or p[i].y < 0.005:
-				rand[teil[punkt[i]]] = true
+			var k: int = teil[punkt[i]]
+			kasten[k] = (kasten[k] as AABB).expand(p[i]) if kasten.has(k) else AABB(p[i], Vector3.ZERO)
+			if not rund and (absf(p[i].x) > 0.49 or p[i].y < 0.005):
+				rand[k] = true
+		if rund:
+			for k: int in kasten:
+				var b: AABB = kasten[k]
+				var mitte := b.position.x > -0.1 and b.end.x < 0.1 and b.position.y < 0.5
+				var quer := b.position.x < -0.4 and b.end.x > 0.4 and b.position.y > 0.02
+				if not mitte and not quer:
+					rand[k] = true
 		var bleibt := PackedInt32Array()
 		for i in ix:
 			if rand.has(teil[punkt[i]]):
@@ -308,16 +354,29 @@ func _ohne_sprossen(netz: ArrayMesh) -> ArrayMesh:
 	return neu
 
 
+## Rand der Scheibe in Metern um ihre Mitte, gegen den Uhrzeigersinn
+func _rand(f: Dictionary) -> PackedVector2Array:
+	var h := Vector2(f.breite, f.hoehe) * 0.5
+	var rand := PackedVector2Array([-h, Vector2(h.x, -h.y)])
+	if f.art != "rundscheibe":
+		rand.append_array([h, Vector2(-h.x, h.y)])
+		return rand
+	var glas: Rect2 = GLAS[f.art]
+	var ansatz: float = -h.y + f.hoehe * (BOGEN - glas.position.y) / glas.size.y
+	for i in 11:
+		rand.append(Vector2(cos(PI * i / 10.0) * h.x, ansatz + sin(PI * i / 10.0) * (h.y - ansatz)))
+	return rand
+
+
 ## Spitze Glasreste rundum im Rahmen, bei jeder Scheibe anders, aber auf allen Rechnern gleich
 func _zacken(f: Dictionary) -> ArrayMesh:
 	var zufall := RandomNumberGenerator.new()
 	zufall.seed = f.nr
 	var st := _netz()
-	var h := Vector2(f.breite, f.hoehe) * 0.5
-	var ecken: Array[Vector2] = [Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y)]
-	for k in 4:
+	var ecken := _rand(f)
+	for k in ecken.size():
 		var a := ecken[k]
-		var b := ecken[(k + 1) % 4]
+		var b := ecken[(k + 1) % ecken.size()]
 		var d := (b - a).normalized()
 		var hinein := Vector2(-d.y, d.x)
 		var x := 0.0
@@ -358,7 +417,7 @@ func _splittern(f: Dictionary, ort_: Vector3, richtung: Vector3) -> void:
 	var q := lage.affine_inverse() * ort_
 	var c := Vector2(clampf(q.x, -h.x * 0.9, h.x * 0.9), clampf(q.y, -h.y * 0.9, h.y * 0.9))
 	var hin := 1.0 if richtung.dot(lage.basis.z) >= 0.0 else -1.0
-	var rand := PackedVector2Array([-h, Vector2(h.x, -h.y), h, Vector2(-h.x, h.y)])
+	var rand := _rand(f)
 	var strahlen := 13
 	var winkel: Array[float] = []
 	for i in strahlen:
@@ -403,16 +462,18 @@ func _splittern(f: Dictionary, ort_: Vector3, richtung: Vector3) -> void:
 ## Gibt nr, bank (Punkt auf der Fensterbank), draussen (Füße dahinter) und aus (Richtung hinaus) zurück, oder nichts.
 func ausstieg(p: Vector3, blick: Vector3) -> Dictionary:
 	var flach := Vector3(blick.x, 0.0, blick.z).normalized()
-	for n: String in innen.da:
-		var h: Dictionary = innen.haeuser[n]
-		if not innen._im_haus(h, p):
+	for n: String in _alle_da():
+		var h: Dictionary = _haus(n)
+		if not (innen if innen.haeuser.has(n) else gross)._im_haus(h, p):
 			continue
+		var nah := 1.35 + (0.0 if innen.haeuser.has(n) else DICKER)
+		var hoechstens := BANK if innen.haeuser.has(n) else BANK_GROSS
 		for f: Dictionary in fenster(n):
 			var hin: Vector3 = f.mitte - p
 			var weit: float = hin.dot(f.aus)
 			var seite: float = hin.dot(f.quer)
 			var hoch: float = hin.y - f.hoehe * 0.5
-			if weit < 0.1 or weit > 1.35 or absf(seite) > f.breite * 0.5 + 0.1 or hoch < -0.3 or hoch > BANK:
+			if weit < 0.1 or weit > nah or absf(seite) > f.breite * 0.5 + 0.1 or hoch < -0.3 or hoch > hoechstens:
 				continue
 			if flach.dot(f.aus) < 0.6 or f.breite < DURCH.x or f.hoehe < DURCH.y:
 				continue

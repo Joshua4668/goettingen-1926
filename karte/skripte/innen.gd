@@ -268,7 +268,7 @@ func _herausnehmen(kachel: String, typ: String, i: int, haus: Dictionary) -> Tra
 
 ## Die gemalten Scheiben der Kachel gegen solche tauschen, die von nahem klar werden
 func _scheiben(h: Dictionary, haus: Dictionary) -> void:
-	for art in ["scheibe", "schauscheibe"]:
+	for art: String in Scheiben.GLAS:
 		var lagen: Array[Transform3D] = []
 		var farben: Array[Color] = []
 		for kachel in h.scheiben:

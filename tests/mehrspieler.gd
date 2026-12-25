@@ -240,10 +240,10 @@ func _gast() -> void:
 	_pruefen(gruende.size() == 3 and gruende[2].contains("Runde ist zu Ende") and netz.figuren().is_empty(), "Gastgeber weg: Runde endet mit Hinweis")
 
 
-## Zwei Scheiben, die nicht am Startplatz liegen, auf jedem Rechner dieselben
+## Zwei Scheiben, die nicht am Startplatz liegen, auf jedem Rechner dieselben. Die zweite gehört zu einem großen Gebäude, die haben die höchsten Nummern
 func _scheiben() -> Array[int]:
 	var liste: Array[int] = []
-	for n: String in welt.karte.innen.haeuser:
+	for n: String in welt.karte.innen.haeuser.keys() + welt.karte.gross.haeuser.keys():
 		for f: Dictionary in welt.karte.scheiben.fenster(n):
 			var weit := (f.mitte as Vector3).distance_to(Karte.START)
 			if weit > 40.0 and weit < 70.0:

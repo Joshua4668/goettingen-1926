@@ -221,6 +221,7 @@ def huellteile_abtrennen(typ,a,kachel):
     for n_,g1,g2,_,tuer,_ in HUELLEN:
         g=g2 if typ in AM_HAUS else None; j=frei&(shapely.contains_xy(g,o[:,0],o[:,1]) if g is not None else False)
         if j.any() and len(tuer): j&=np.abs(o[:,None]-tuer[None]).max(2).min(1)>.3
+        if j.any() and typ in GFTEILE and GF: j&=np.abs(o[:,None]-np.array([q for q,_ in GF])[None]).max(2).min(1)>.35   # echte Fenster bleiben in der Kachel, damit man ihre Rahmen auch von innen sieht
         if j.any():
             ab=sum(map(len,HUELLTEIL[n_][typ]))
             for i,q in enumerate(np.flatnonzero(j)): wo[q]=('h_'+n_,ab+i)

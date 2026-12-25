@@ -34,7 +34,6 @@ func _ready() -> void:
 	scheiben.stadt = stadt
 	scheiben.innen = innen
 	innen.scheiben = scheiben
-	add_child(scheiben)
 	var umland := Node3D.new()
 	umland.set_script(load("res://karte/skripte/umland.gd"))
 	umland.stadt = stadt
@@ -44,7 +43,10 @@ func _ready() -> void:
 	gross.stadt = stadt
 	gross.offene = _offene
 	gross.umland = umland
+	gross.scheiben = scheiben
 	add_child(gross)
+	scheiben.gross = gross
+	add_child(scheiben)   # zählt die Häuser durch, deshalb nach innen und gross
 	stadt.gross = gross
 	var markt := (load("res://karte/stadt/markt.glb") as PackedScene).instantiate()
 	add_child(markt)
