@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Fenster zerbrechen und hinausspringen, Kutschen an den Startplätzen | `joshua/fenster-kutschen` |
 
 ## Zuletzt passiert
 
