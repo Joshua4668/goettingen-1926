@@ -25,6 +25,9 @@ const TIEF := 5.5
 const ROLLTEMPO := 5.5
 const ABSPRUNG := 2.6
 
+## So weit dreht man beim Aussteigen den Kopf zur Tür
+const AUSBLICK := 1.15
+
 ## Der Sprung hat die Scheibe erreicht
 signal scheibe_beruehrt(nr: int, ort: Vector3, richtung: Vector3)
 
@@ -38,7 +41,7 @@ var ego := false
 var gesperrt := false
 ## Vor dem Start und nach einem Treffer: umschauen ja, laufen und schießen nein. Setzt paintball.gd
 var fest := false
-## Läuft gerade ein Kunststück? "fenster" oder "abrollen", sonst leer. Solange hört die Figur auf keine Taste.
+## Läuft gerade ein Kunststück? "fenster", "abrollen" oder "aussteigen", sonst leer. Solange hört die Figur auf keine Taste.
 var kunst := ""
 var kunst_zeit := 0.0
 var _sprung := {}
@@ -121,7 +124,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Kamera im Kopf: Ego-Ansicht, im Haus und beim Blick durchs Visier
 func im_kopf() -> bool:
-	return not figur.liegt and (ego or drinnen or visier > 0.0)
+	return not figur.liegt and (kunst == "aussteigen" or ego or drinnen or visier > 0.0)
 
 
 func _taste(k: Key) -> bool:
@@ -141,6 +144,38 @@ func hinausspringen(a: Dictionary) -> void:
 	kunst = "fenster"
 	kunst_zeit = 0.0
 	rennt = false
+
+
+## Steigt aus der Kutsche: vom Sitz über den Tritt auf die Straße. seite 1 heißt, die Tür liegt rechts.
+func aussteigen(sitz: Vector3, tritt: Vector3, ziel: Vector3, seite: float) -> void:
+	_sprung = {"von": sitz, "tritt": tritt, "ziel": ziel, "seite": seite, "dreh": 1.0}
+	kunst = "aussteigen"
+	kunst_zeit = 0.0
+	kopf.rotation.y -= seite * AUSBLICK
+	global_position = sitz
+	figur.rotation.y = kopf.rotation.y + PI
+
+
+func _aus_der_kutsche(delta: float) -> void:
+	kunst_zeit += delta
+	var t := kunst_zeit / Koerper.DAUER.aussteigen as float
+	if t < 0.65:
+		global_position = (_sprung.von as Vector3).lerp(_sprung.tritt, smoothstep(0.25, 0.65, t))
+		global_position.y = lerpf(_sprung.von.y, _sprung.tritt.y, smoothstep(0.45, 0.65, t))
+	else:
+		var a := smoothstep(0.65, 1.0, t)
+		global_position = (_sprung.tritt as Vector3).lerp(_sprung.ziel, a)
+	# Erst schaut man zur Tür hinaus, dann die Straße entlang. Die Maus darf dabei mitdrehen.
+	var dreh := 1.0 - smoothstep(0.45, 0.95, t)
+	kopf.rotation.y += _sprung.seite * AUSBLICK * (_sprung.dreh - dreh)
+	_sprung.dreh = dreh
+	velocity = Vector3.ZERO
+	figur.rotation.y = lerp_angle(figur.rotation.y, kopf.rotation.y + PI, 1.0 - exp(-10.0 * delta))
+	figur.bewegen(1.2 if t > 0.3 else 0.0, true, false, delta)
+	figur.kunststueck("aussteigen", minf(t, 1.0))
+	if t >= 1.0:
+		kunst = ""
+		fall = 0.0
 
 
 ## Bricht ein Kunststück ab, zum Beispiel beim Neustart
@@ -179,6 +214,9 @@ func _durchs_fenster(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if kunst == "fenster":
 		_durchs_fenster(delta)
+		return
+	if kunst == "aussteigen":
+		_aus_der_kutsche(delta)
 		return
 	var eingabe := Vector3(_achse(KEY_A, KEY_D), 0.0, _achse(KEY_W, KEY_S))
 	var richtung := eingabe.normalized().rotated(Vector3.UP, kopf.rotation.y)
@@ -261,6 +299,8 @@ func _process(delta: float) -> void:
 	if kunst != "":
 		var t: float = kunst_zeit / Koerper.DAUER[kunst]
 		tief = smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.75, 1.0, t)) if kunst == "abrollen" else smoothstep(0.0, 0.35, t)
+		if kunst == "aussteigen":
+			tief = 0.7 * (1.0 - smoothstep(0.35, 0.75, t))
 	kopf.position.y = lerpf(kopf.position.y, AUGE - tief * (1.0 if kunst == "abrollen" else 0.85), 1.0 - exp(-18.0 * delta))
 	if visier > 0.0:
 		k = 1.0 - exp(-20.0 * delta)

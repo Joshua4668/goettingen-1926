@@ -20,7 +20,7 @@ var landung := 0.0
 ## Getroffen und am Boden
 var liegt := false
 ## Wie lange ein Kunststück dauert, in Sekunden. Danach richten sich Spieler und Mitspieler.
-const DAUER := {"fenster": 0.9, "abrollen": 0.8}
+const DAUER := {"fenster": 0.9, "abrollen": 0.8, "aussteigen": 1.5}
 var _kunst := false
 var _modell: Node3D
 var _kippen: Tween
@@ -92,7 +92,7 @@ func _kippe(winkel: float, hoehe: float, dauer: float, art: Tween.TransitionType
 	_kippen.tween_property(_modell, "position:y", hoehe, dauer)
 
 
-## Durchs Fenster quetschen, fallen oder abrollen, jedes Bild nach bewegen() aufrufen. anteil geht von 0 bis 1, name_ "" hört auf.
+## Durchs Fenster quetschen, fallen, abrollen oder aus der Kutsche steigen, jedes Bild nach bewegen() aufrufen. anteil geht von 0 bis 1, name_ "" hört auf.
 func kunststueck(name_: String, anteil := 0.0) -> void:
 	if liegt or (name_ == "" and not _kunst):
 		return
@@ -117,14 +117,16 @@ func kunststueck(name_: String, anteil := 0.0) -> void:
 	var w := smoothstep(0.0, 0.25, anteil)
 	if name_ == "abrollen":
 		w *= 1.0 - smoothstep(0.78, 1.0, anteil)
+	elif name_ == "aussteigen":
+		w = 1.0 - smoothstep(0.35, 0.7, anteil)
 	for s: String in ["L", "R"]:
 		teile["Bein_" + s].rotation.x = lerpf(teile["Bein_" + s].rotation.x, -2.1, w)
 		teile["Knie_" + s].rotation.x = lerpf(teile["Knie_" + s].rotation.x, 2.3, w)
 	teile["Rumpf"].rotation.x = lerpf(teile["Rumpf"].rotation.x, 0.65, w)
-	if name_ == "fenster":
+	if name_ != "abrollen":
 		# Die Beine sind angezogen, der Körper sitzt also tiefer
 		_modell.position = Vector3(0.0, -0.48 * w, 0.0)
-		_modell.rotation = Vector3(0.0, 0.55 * w, 0.0)
+		_modell.rotation = Vector3(0.0, 0.55 * w if name_ == "fenster" else 0.0, 0.0)
 	else:
 		var dreh := TAU * smoothstep(0.04, 0.88, anteil)
 		var mitte := Vector3(0.0, 1.0, 0.12)

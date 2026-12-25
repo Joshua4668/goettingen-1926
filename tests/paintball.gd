@@ -51,7 +51,9 @@ func _gastgeber() -> void:
 	_pruefen(s.fest and s.figur.liegt and s.figur._flecken.size() > 0, "Getroffener liegt mit Farbe auf der Jacke am Boden")
 	var alt: Vector3 = s.global_position
 	await _bis(func() -> bool: return not spiel.raus.has(1), 5.0)
-	await _sekunden(0.3)
+	await _bis(func() -> bool: return s.kunst == "aussteigen", 2.0)
+	_pruefen(s.kunst == "aussteigen" and spiel.kutschen.size() >= 2, "Er steigt aus seiner Kutsche")
+	await _sekunden(1.7)
 	_pruefen(not s.fest and not s.figur.liegt and _platz(s.global_position) >= 0 and s.global_position.distance_to(alt) > 20.0, "Neustart an einem anderen Platz")
 	_pruefen(spiel.schutz.has(1), "Nach dem Neustart kurz geschützt")
 	spiel._werten(anna, 1, Vector3(0.0, 1.2, 0.3), Vector3.BACK, 1)
@@ -147,7 +149,7 @@ func _spaet() -> void:
 ## Nummer des Startplatzes, an dem dieser Ort liegt, sonst -1
 func _platz(ort: Vector3) -> int:
 	for i in Paintball.PLAETZE.size():
-		if (Paintball.PLAETZE[i][0] as Vector2).distance_to(Vector2(ort.x, ort.z)) < 1.5:
+		if (Paintball.PLAETZE[i][0] as Vector2).distance_to(Vector2(ort.x, ort.z)) < 2.3:
 			return i
 	return -1
 

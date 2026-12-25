@@ -60,6 +60,7 @@ func _ready() -> void:
 	netz.paintball.meldung.connect(zeigen)
 	netz.paintball.geaendert.connect(_mitspieler_zeigen)
 	netz.paintball.klatsch.connect(_spritzer)
+	netz.paintball.kutsche_weg.connect(func(ort_: Vector3) -> void: kleckse.abwischen(ort_, 2.6))
 
 
 ## Waffe, Farbkugeln, Kleckse und Klang. Sie kennen sich nicht und reden nur über diese Signale miteinander.

@@ -24,6 +24,7 @@ const ANSCHLAG := 4
 const ZIELT := 8
 const FENSTER := 16
 const ROLLT := 32
+const STEIGT_AUS := 64
 
 ## Diese fünf gehen übers Netz
 var zeit := 0
@@ -154,7 +155,7 @@ func _ablesen() -> void:
 	blick = Vector2(ich.kopf.rotation.x, ich.kopf.rotation.y)
 	dreh = ich.figur.rotation.y
 	zustand = BODEN * int(ich.is_on_floor()) | RUECKWAERTS * int(ich.rueckwaerts) | ANSCHLAG * int(ich.anschlag) | ZIELT * int(ich.visier > 0.0) \
-		| FENSTER * int(ich.kunst == "fenster") | ROLLT * int(ich.kunst == "abrollen")
+		| FENSTER * int(ich.kunst == "fenster") | ROLLT * int(ich.kunst == "abrollen") | STEIGT_AUS * int(ich.kunst == "aussteigen")
 	global_position = ort
 
 
@@ -205,7 +206,7 @@ func _process(delta: float) -> void:
 		_koerper.landen(-_tempo.y)
 	_in_der_luft = not am_boden
 	_koerper.bewegen(Vector2(_tempo.x, _tempo.z).length(), am_boden, z & RUECKWAERTS != 0, delta)
-	_kunststueck("fenster" if z & FENSTER else "abrollen" if z & ROLLT else "fallen" if not am_boden and _tempo.y < -5.5 else "", delta)
+	_kunststueck("fenster" if z & FENSTER else "abrollen" if z & ROLLT else "aussteigen" if z & STEIGT_AUS else "fallen" if not am_boden and _tempo.y < -5.5 else "", delta)
 	_heben = move_toward(_heben, float(z & ANSCHLAG != 0), delta / 0.12)
 	_zielen = move_toward(_zielen, float(z & ZIELT != 0), delta / 0.16)
 	_waffe.visible = not _koerper.liegt
@@ -219,7 +220,7 @@ func _kunststueck(neu: String, delta: float) -> void:
 	_kunst_zeit = _kunst_zeit + delta if neu == _kunst else 0.0
 	if neu != _kunst:
 		_kunst = neu
-		var geduckt := neu == "fenster" or neu == "abrollen"
+		var geduckt := Koerper.DAUER.has(neu)
 		(_form.shape as CapsuleShape3D).height = 1.1 if geduckt else 1.8
 		_form.position.y = 0.55 if geduckt else 0.9
 	_koerper.kunststueck(neu, _kunst_zeit if neu == "fallen" else minf(_kunst_zeit / Koerper.DAUER.get(neu, 1.0), 1.0))
