@@ -19,11 +19,13 @@ const ABSTAND := 3.4
 
 ## Schneller Aufprall in m/s, ab dem man sich abrollt, das sind gut zwei Meter Fall
 const ABROLLEN := 6.8
-## Tempo beim Abrollen und beim Absprung aus dem Fenster
 ## Schneller fallend rudert die Figur mit den Armen
 const TIEF := 5.5
+## Tempo beim Abrollen und beim Absprung aus dem Fenster
 const ROLLTEMPO := 5.5
 const ABSPRUNG := 2.6
+## Nach dem Fenster zieht es die Figur so viel stärker nach unten als sonst. Mit normaler Schwerkraft wirkt der Sprung lahm (Joshua).
+const STURZ := 2.0
 
 ## So weit dreht man beim Aussteigen den Kopf zur Tür
 const AUSBLICK := 1.15
@@ -46,6 +48,8 @@ var kunst := ""
 var kunst_zeit := 0.0
 var _sprung := {}
 var _fallzeit := 0.0
+## Fällt gerade aus einem Fenster
+var _stuerzt := false
 ## Im Haus ist es für die Verfolgerkamera zu eng, dort gilt immer die Ego-Ansicht
 var drinnen := false
 var start := Vector3.ZERO
@@ -182,6 +186,7 @@ func _aus_der_kutsche(delta: float) -> void:
 func aufhoeren() -> void:
 	kunst = ""
 	fall = 0.0
+	_stuerzt = false
 	figur.kunststueck("")
 
 
@@ -208,7 +213,8 @@ func _durchs_fenster(delta: float) -> void:
 	if t >= 1.0:
 		kunst = ""
 		fall = 0.0
-		velocity = aus * ABSPRUNG + Vector3.UP * 0.8
+		velocity = aus * ABSPRUNG + Vector3.DOWN
+		_stuerzt = true
 
 
 func _physics_process(delta: float) -> void:
@@ -233,23 +239,26 @@ func _physics_process(delta: float) -> void:
 		ziel = richtung * ROLLTEMPO
 		if kunst_zeit >= Koerper.DAUER.abrollen or fest:
 			kunst = ""
-	var zug := 12.0 if is_on_floor() else 3.0
+	# Beim Sturz aus dem Fenster behält sie ihren Schwung
+	var zug := 12.0 if is_on_floor() else 0.5 if _stuerzt else 3.0
 	velocity.x = lerpf(velocity.x, ziel.x, 1.0 - exp(-zug * delta))
 	velocity.z = lerpf(velocity.z, ziel.z, 1.0 - exp(-zug * delta))
 	if is_on_floor():
 		if _taste(KEY_SPACE) and kunst == "":
 			velocity.y = SPRUNG
 	else:
-		velocity.y -= schwerkraft * delta
+		velocity.y -= schwerkraft * (STURZ if _stuerzt else 1.0) * delta
 	var in_der_luft := not is_on_floor()
 	if in_der_luft:
-		fall = -velocity.y
+		# Umgerechnet auf normale Schwerkraft, damit für das Abrollen nur die Höhe zählt
+		fall = -velocity.y / (sqrt(STURZ) if _stuerzt else 1.0)
 	var ort := global_position
 	move_and_slide()
 	# Steckt die Figur durch Rundung einen Hauch im Boden, lässt Godot sie nicht weiter: ein wenig anheben
 	if is_on_floor() and not is_on_wall() and Vector2(velocity.x, velocity.z).length() > 0.5 and ort.distance_to(global_position) < 0.0005:
 		global_position.y += 0.003
 	if in_der_luft and is_on_floor():
+		_stuerzt = false
 		if fall > ABROLLEN and not fest:
 			kunst = "abrollen"
 			kunst_zeit = 0.0
