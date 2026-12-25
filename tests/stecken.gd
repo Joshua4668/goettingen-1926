@@ -81,6 +81,8 @@ func _hin(p: Vector3) -> void:
 
 
 func _kasten(art: String, mitte: Vector3) -> void:
+	# Erst hinstellen, dann laden: Was weit weg von der Figur liegt, räumt die Karte sonst gleich wieder weg
+	_hin(mitte + Vector3.UP * 2.4)
 	welt.karte.laden(mitte, 75.0)
 	for i in 2:
 		await get_tree().physics_frame
@@ -118,6 +120,7 @@ func _weg(von: Vector3, weit: float, springen := true) -> bool:
 func _treppe(t: Array) -> void:
 	var u := Vector3(t[0], 0.0, t[1])
 	var o := Vector3(t[2], 0.0, t[3])
+	_hin(u + Vector3.UP * 3.0)
 	welt.karte.laden(u, 90.0)
 	for i in 2:
 		await get_tree().physics_frame

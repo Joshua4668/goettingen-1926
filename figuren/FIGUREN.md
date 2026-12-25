@@ -23,7 +23,7 @@ Maße: Figuren stehen im Ursprung, 1 Einheit = 1 Meter, Blick nach +Z in Godot.
 
 - **Eine Datei für alle vier:** gleicher Körper, gleiche Bewegungen, nur das Farbbild wechselt. Der Bart von Figur 2 ist eine Form (`Bart`). Zuordnung zur Spielerfarbe: `Koerper.FIGUR`.
 - **Knochen** heißen wie in Godots `SkeletonProfileHumanoid`, dazu `Mantel…` und `Kette…`. Blick nach +Z, Ursprung zwischen den Füßen.
-- **Bewegungen:** Stehen, Schultern, Laessig, Gehen, Rennen, Sprint, Zielen, Fenster, Fallen, Abrollen, Umfallen, Aussteigen. `Koerper` überblendet sie mit einem `AnimationTree`.
+- **Bewegungen:** Stehen, Schultern, Laessig, Gehen, Rennen, Sprint, Hocken, Hockgang, Knien, Zielen, Fenster, Fallen, Abrollen, Umfallen, Aussteigen. `Koerper` überblendet sie mit einem `AnimationTree`.
 - **Beim Import muss „Remove Immutable Tracks“ aus sein,** sonst bleibt nach dem Rennen die Schuhspitze oben.
 - **Kein Glanz auf dem Stoff** (`metallic_specular = 0`), sonst schimmern Hose und Mantelfutter im Umgebungslicht weißlich.
 - **Quelle:** Blender-Dateien und Skripte liegen bei Joshua im Ordner `spielfigur_neu`, nicht im Projekt. Für Änderungen Joshua fragen.

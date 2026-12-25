@@ -20,6 +20,7 @@ Gemessen mit `tests/schritte.gd`:
 | Laufen mit W | 2,6 m/s | 5,0 m/s | 2 % |
 | Rennen, zweimal W | 6,0 m/s | 7,5 m/s | 2 % |
 | Im Haus höchstens | 6,0 m/s | 3,5 m/s | 5 % |
+| Geduckt gehen, C | – | 1,7 m/s | 4 % |
 
 - Die Beine schwingen so schnell, wie es das Tempo verlangt. Neues Tempo: nur die Zahlen oben in `spieler.gd` und `koerper.gd` ändern. Wie weit ein Doppelschritt reicht, steht in `Koerper.WEITE`.
 - Dazu Vorlage beim Rennen, Neigen in Kurven, eigene Haltung in der Luft, Einfedern beim Landen. Rückwärts laufen auch die Beine rückwärts.
@@ -60,4 +61,5 @@ Erledigt am 25.12.2026, Aufbau der neuen Figur in `figuren/FIGUREN.md`. So war e
 | 3 | Zielen und Schießen im Laufen, Landen, Abrollen | erledigt, ein eigener Absprung fehlt |
 | 4 | Füße auf Stufen, seitwärts laufen | offen. Neigen in Kurven und wehender Mantel sind da |
 | 5 | Durchs Fenster quetschen | erledigt |
+| 6 | Hocken, geduckt gehen, kniend zielen | erledigt |
 

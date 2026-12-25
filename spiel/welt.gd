@@ -85,6 +85,7 @@ func _waffe() -> void:
 	waffe.geschossen.connect(kugeln.schuss)
 	waffe.geschossen.connect(func(_o, _r, _f, _s, _st): klang.schuss())
 	waffe.geraeusch.connect(klang.spielen)
+	spieler.figur.aufgetreten.connect(func(weit: float) -> void: klang.schritt_eigen(weit, _untergrund(spieler.global_position)))
 	kugeln.getroffen.connect(treffer)
 	Kleckse.schuetzen(spieler)
 	Kleckse.schuetzen(passanten)
@@ -107,6 +108,14 @@ func _figur_da(f: Mitspieler) -> void:
 	f.kugeln.ausgenommen.append(spieler.get_rid())
 	f.kugeln.getroffen.connect(treffer)
 	f.geschossen.connect(klang.schuss_fern)
+	f.koerper().aufgetreten.connect(func(weit: float) -> void:
+		if f.visible:
+			klang.schritt(f.global_position, weit, _untergrund(f.global_position)))
+
+
+## Worauf jemand läuft, danach richtet sich der Klang der Schritte
+func _untergrund(p: Vector3) -> String:
+	return "holz" if karte.drinnen(p) else "stein"
 
 
 func _zeit_gewechselt(zeitname: String, nacht: bool) -> void:
@@ -207,7 +216,7 @@ func _process(delta: float) -> void:
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
+		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   C hocken   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""

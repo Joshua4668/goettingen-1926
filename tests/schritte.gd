@@ -5,6 +5,8 @@ extends Node
 ## So viel vom Tempo darf der Fuß im Mittel rutschen, während er am Boden ist
 const ERLAUBT := 0.2
 
+var gehoert: Array[float] = []
+
 
 func _ready() -> void:
 	var boden := StaticBody3D.new()
@@ -19,7 +21,8 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	var knoechel: float = s.figur.knochen("LeftFoot").origin.y - s.global_position.y
 	var gut := true
-	for art in [["langsam", [KEY_CTRL], false], ["laufen", [], false], ["rennen", [], true], ["im Haus", [], true], ["rückwärts", [], false]]:
+	s.figur.aufgetreten.connect(func(weit: float) -> void: gehoert.append(weit))
+	for art in [["langsam", [KEY_CTRL], false], ["laufen", [], false], ["rennen", [], true], ["im Haus", [], true], ["rückwärts", [], false], ["geduckt", [], false]]:
 		s.drinnen = art[0] == "im Haus"
 		s.global_position = Vector3.ZERO
 		s.velocity = Vector3.ZERO
@@ -27,6 +30,9 @@ func _ready() -> void:
 		for t in art[1]:
 			_taste(t, true)
 		s.letztes_w = -10000
+		if art[0] == "geduckt":
+			_taste(KEY_C, true)
+			_taste(KEY_C, false)
 		_taste(vor, true)
 		if art[2]:
 			_taste(vor, false)
@@ -38,6 +44,7 @@ func _ready() -> void:
 		var rutscht := 0.0
 		var bilder := 0
 		var schritte := 0
+		gehoert.clear()
 		for i in 180:
 			await get_tree().physics_frame
 			for f: String in ["LeftFoot", "RightFoot"]:
@@ -56,8 +63,8 @@ func _ready() -> void:
 					alt.erase(f)
 		var tempo := weg.distance_to(s.global_position) / 3.0
 		var anteil := rutscht / maxf(bilder, 1.0) / maxf(tempo, 0.01)
-		print("%s: %.1f m/s, Fuß rutscht %d %%, %.1f Schritte je Sekunde, Blickwinkel %d" % [art[0], tempo, roundi(anteil * 100.0), schritte / 3.0, roundi(s.kamera.fov)])
-		gut = gut and anteil < ERLAUBT and bilder > 20
+		print("%s: %.1f m/s, Fuß rutscht %d %%, %.1f Schritte je Sekunde, Blickwinkel %d, %d Schritte %d m weit zu hören" % [art[0], tempo, roundi(anteil * 100.0), schritte / 3.0, roundi(s.kamera.fov), gehoert.size(), roundi(gehoert[0]) if gehoert else 0])
+		gut = gut and anteil < ERLAUBT and bilder > 20 and absi(gehoert.size() - schritte) <= 2
 		_taste(vor, false)
 		for t in art[1]:
 			_taste(t, false)

@@ -251,7 +251,9 @@ func _process(delta: float) -> void:
 	# Beim Nachladen kommt die Waffe vom Auge herunter
 	var visiert: bool = zielt and not laedt and not spieler.fest and spieler.kunst == ""
 	spieler.visier = BLICK_ZIEL if visiert else 0.0
-	spieler.anschlag = not spieler.fest and spieler.kunst == "" and (zielt or abzug or laedt or _seit_schuss < 1.2)
+	# In der Hocke lädt man unten nach, zum Schießen kommt man hoch
+	var bereit: bool = zielt or abzug or _seit_schuss < 1.2
+	spieler.anschlag = not spieler.fest and spieler.kunst == "" and (bereit and not laedt if spieler.hockt else bereit or laedt)
 	# Erst wenn die Kamera im Kopf angekommen ist, geht die Waffe ans Auge
 	zielen = move_toward(zielen, 1.0 if visiert and spieler.nur_schatten else 0.0, delta / 0.16)
 	_heben = move_toward(_heben, 1.0 if spieler.anschlag else 0.0, delta / 0.12)
