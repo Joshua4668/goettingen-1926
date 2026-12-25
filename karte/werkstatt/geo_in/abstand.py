@@ -20,9 +20,9 @@ ANLIEGEN=dict(fenster=(-.5,.5,0,1),fensterstein=(-.6,.6,-.05,1.05),auslage=(-.5,
 MIT_FENSTER=('laden','blumen')
 KEINE_WAND=('_boden','boden','bodensaum','schilder2','strschild')
 # Was hinter einem Schild sein kann, und was von der Wand weit absteht und nicht hindurchstechen darf
-HART=('balken','stein','schnitz','fenster','fensterstein','auslage','tuer','portal','rundfenster','gotik','bogentuer','hoftor','reittor','fensterrahmen','steinrahmen','auslagerahmen','tuerrahmen','tuerblatt','scheibe','schauscheibe',
+HART=('balken','stein','schnitz','fenster','fensterstein','auslage','tuer','portal','rundfenster','gotik','bogentuer','hoftor','reittor','fensterrahmen','steinrahmen','auslagerahmen','tuerrahmen','tuerblatt','scheibe','schauscheibe','rundrahmen','rundscheibe','kreuzrahmen',
     'laden','blumen','erker','erkerfuss','rosette','putzloch','rohr','kellerfenster','figur_nische','koenigswappen','palmette','aushang','efeu','statue_baldachin')
-OFFENBAR=('fenster','fensterstein','auslage','tuer','portal','rundfenster','gotik','bogentuer','hoftor','reittor','scheibe','schauscheibe','tuerblatt','fensterrahmen','steinrahmen','auslagerahmen','erker')   # soll ein Schild nicht zudecken
+OFFENBAR=('fenster','fensterstein','auslage','tuer','portal','rundfenster','gotik','bogentuer','hoftor','reittor','scheibe','schauscheibe','tuerblatt','fensterrahmen','steinrahmen','auslagerahmen','rundrahmen','rundscheibe','kreuzrahmen','erker')   # soll ein Schild nicht zudecken
 DURCH=('ausleger','zunftarm','wandlampe'); DACH=('markise',)   # Arme, die an der Wand anfangen, und Dächer, hinter denen man das Schild nicht sähe
 # Je Schildart: Reihenfolge, Größen, wie weit es nach unten/oben und zur Seite rücken darf, Rand des Bretts (None: dünne Tafel ohne Brett)
 ARTEN=dict(fest=(0,(1,),(0,0),0,.05),laden=(1,(1,.92,.84,.76,.68,.6),(-.6,.45),.4,.05),strasse=(2,(1,.9),(-1.1,.5),1.0,None),wappen=(3,(1,.9,.8),(-.6,.6),.8,.04),ins=(4,(1,.9,.8,.7,.6),(-.2,.75),.5,.04),

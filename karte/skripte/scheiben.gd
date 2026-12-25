@@ -9,13 +9,15 @@ const FERN := 120.0
 ## Tiefe der Öffnung vor und hinter der Scheibe in Metern, so dick sind die dicksten Mauern
 const VORN := 0.52
 const HINTEN := 0.72
+## So viel dicker sind die Mauern der großen Gebäude
+const DICKER := 0.62
 ## Kleiner darf eine Öffnung nicht sein, sonst passt niemand hindurch: Breite, Höhe
 const DURCH := Vector2(0.66, 0.85)
 ## So hoch über dem Fußboden darf die Unterkante höchstens liegen
 const BANK := 1.25
 ## Sekunden, bis die Splitter weg sind
 const SPLITTER := 6.0
-const RAHMEN := {"scheibe": ["fensterrahmen", "steinrahmen"], "schauscheibe": ["auslagerahmen"], "rundscheibe": ["rundrahmen"]}
+const RAHMEN := {"scheibe": ["fensterrahmen", "steinrahmen", "kreuzrahmen"], "schauscheibe": ["auslagerahmen"], "rundscheibe": ["rundrahmen"]}
 ## Innenseite des Rahmens in Anteilen des Fensters, wie OEFF in karte/werkstatt/geo_in/innen.py
 const GLAS := {"scheibe": Rect2(-0.455, 0.04, 0.91, 0.92), "schauscheibe": Rect2(-0.47, 0.035, 0.94, 0.93), "rundscheibe": Rect2(-0.47, 0.02, 0.94, 0.965)}
 ## Bogenansatz der Rundbogenfenster in Anteilen der Höhe, wie in karte/werkstatt/geo_in/grossfenster.py
@@ -130,9 +132,10 @@ func bei(p: Vector3, normale: Vector3) -> int:
 		var h: Dictionary = _haus(n)
 		if flach.distance_squared_to(_mitte(h)) > (h.weite + 0.6) * (h.weite + 0.6):
 			continue
+		var hinten := HINTEN + (0.0 if innen.haeuser.has(n) else DICKER)
 		for f: Dictionary in fenster(n):
 			var tief: float = (p - f.mitte).dot(f.aus)
-			if tief < VORN and tief > -HINTEN and absf(normale.dot(f.aus)) > 0.85:
+			if tief < VORN and tief > -hinten and absf(normale.dot(f.aus)) > 0.85:
 				var q: Vector3 = f.zurueck * p
 				if (GLAS[f.art] as Rect2).has_point(Vector2(q.x, q.y)):
 					return f.nr
@@ -450,12 +453,13 @@ func ausstieg(p: Vector3, blick: Vector3) -> Dictionary:
 		var h: Dictionary = _haus(n)
 		if not (innen if innen.haeuser.has(n) else gross)._im_haus(h, p):
 			continue
+		var nah := 1.35 + (0.0 if innen.haeuser.has(n) else DICKER)
 		for f: Dictionary in fenster(n):
 			var hin: Vector3 = f.mitte - p
 			var weit: float = hin.dot(f.aus)
 			var seite: float = hin.dot(f.quer)
 			var hoch: float = hin.y - f.hoehe * 0.5
-			if weit < 0.1 or weit > 1.35 or absf(seite) > f.breite * 0.5 + 0.1 or hoch < -0.3 or hoch > BANK:
+			if weit < 0.1 or weit > nah or absf(seite) > f.breite * 0.5 + 0.1 or hoch < -0.3 or hoch > BANK:
 				continue
 			if flach.dot(f.aus) < 0.6 or f.breite < DURCH.x or f.hoehe < DURCH.y:
 				continue

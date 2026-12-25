@@ -49,6 +49,7 @@ def rahmen(b, h, t, d):
 GLAS = [(.07, .12, .16)] * 2 + [(.34, .46, .54)] * 2
 teil('fensterrahmen'); einheit(.84, 1.36); rahmen(.84, 1.36, .075, .075); G.box('holz', (0, -.03, .68), (.055, .05, 1.3), .01, EN)
 [G.box('holz', (0, -.025, z), (.76, .035, .035), .006, EN) for z in (.47, .90)]; G.box('holz', (0, -.07, -.0), (.94, .15, .06), .012, EN); G.pop()
+teil('kreuzrahmen'); einheit(.84, 1.36); rahmen(.84, 1.36, .075, .075); G.pop()   # ohne Sprossen, sitzt hinter den Steinkreuzen des Alten Rathauses
 teil('scheibe'); einheit(.84, 1.36); G.quad('glas', [(-.40, -.012, .04), (.40, -.012, .04), (.40, -.012, 1.32), (-.40, -.012, 1.32)], None, GLAS); G.pop()
 teil('fensterrahmen_fern')
 for mat, x0, x1, z0, z1, y, c in [('holz', s * .455 - .045, s * .455 + .045, 0, 1, .07, EN) for s in (-1, 1)] + [('holz', -.5, .5, z, z + .055, .07, EN) for z in (0, .945)] + [('holz', -.035, .035, .05, .95, .05, EN)]:

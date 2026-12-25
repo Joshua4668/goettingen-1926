@@ -5,8 +5,9 @@
 # Die Kollision bleibt in der Öffnung stehen wie bei den kleinen Häusern: Kugeln und Sprünge gehen über skripte/scheiben.gd hindurch.
 import struct
 # gemaltes Bauteil: (Rahmen, Scheibe, halbe Glasbreite, Glas unten, Glas oben, Bogenansatz) in Einheiten des Bauteils, wie in gen/innenmod.py
-FTAUSCH=dict(fenster=('fensterrahmen','scheibe',.455,.04,.96,None),fensterstein=('steinrahmen','scheibe',.455,.04,.96,None),rundfenster=('rundrahmen','rundscheibe',.47,.02,.985,.776))
-GF=[]; GFORT=collections.defaultdict(list); GFENSTER={}
+FTAUSCH=dict(fenster=('fensterrahmen','scheibe',.455,.04,.96,None),fensterstein=('steinrahmen','scheibe',.455,.04,.96,None),rundfenster=('rundrahmen','rundscheibe',.47,.02,.985,.776),kreuz=('kreuzrahmen','scheibe',.455,.04,.96,None))
+GFHAEUSER=('aula','auditorium','rathaus','mensa','theater','reitstall')   # Kirchen, Paulinerkirche und Synagoge behalten ihre Fenster
+GFTEILE={t for q in FTAUSCH.values() for t in q[:2]}; GF=[]; GFORT=collections.defaultdict(list); GFENSTER={}
 def scheiben_lesen(pfad,stoff='scheibe'):
     """Scheiben eines Innenraums in Hausmaßen: [dict(m Mitte unten (a,b,z), b Breite, h Höhe, r Richtung in der Wand (a,b), g Raumgruppe)]"""
     r=open(pfad,'rb').read(); n=struct.unpack('<I',r[12:16])[0]; j=json.loads(r[20:20+n]); B=r[28+n:]; aus=[]
@@ -114,28 +115,51 @@ def laibung(k,q,typ,tief,farbe=(.86,.82,.74)):
 def fenster_laibungen(k):
     """Die Laibungen einer Kachel als ein Netz (P,N,U,C) oder None. Nach fenster_schneiden() anhängen, sonst schneidet es sie wieder weg"""
     return tuple(np.concatenate(x) for x in zip(*GFLAI[k])) if GFLAI.get(k) else None
+def platz_machen(m,r,n,hb,h):
+    """Gesimse und Balken, die quer über ein neues Fenster liefen, enden an seinem Rahmen. Schaufenster, Regenrohre und Kleinkram davor fallen weg"""
+    for v in INS.values():
+        for typ in('auslage','rohr','putzloch','laden','blumen','kellerfenster'):
+            if typ in v: v[typ]=[q for q in(np.asarray(w,float) for w in v[typ]) if not(abs((q[9:12]-m)@n)<.8 and abs((q[9:12]-m)@r)<hb+np.linalg.norm(q[:3])/2 and q[11]-m[2]<h and q[11]+np.linalg.norm(q[6:9])>m[2])]
+        for typ in('stein','balken'):
+            if typ not in v: continue
+            neu=[]
+            for q in v[typ]:
+                q=np.asarray(q,float); d=q[9:12]-m; x,z=q[:3],q[6:9]; lx,lz=np.linalg.norm(x),np.linalg.norm(z); quer=abs(x@r)>.98*lx and abs(z@UP)>.98*lz; hoch=abs(x@UP)>.98*lx and abs(z@r)>.98*lz
+                la,lh=(lx,lz) if quer else (lz,lx); ca,cz=d@r,d[2]; a0,a1,z0,z1=ca-la/2,ca+la/2,cz-lh/2,cz+lh/2; u,o=-.1*h/2,1.06*h
+                if not(quer or hoch) or abs(d@n)>.8 or a0>hb-.03 or a1<-hb+.03 or z0>o-.03 or z1<u+.03: neu.append(q); continue
+                for p0,p1,y0,y1 in((a0,-hb,z0,z1),(hb,a1,z0,z1),(max(a0,-hb),min(a1,hb),o,z1),(max(a0,-hb),min(a1,hb),z0,u)):
+                    if p1-p0<.04 or y1-y0<.04: continue
+                    e=q.copy(); e[:3]*=(p1-p0 if quer else y1-y0)/lx; e[6:9]*=(y1-y0 if quer else p1-p0)/lz; e[9:12]=q[9:12]+r*((p0+p1)/2-ca)+UP*((y0+y1)/2-cz); neu.append(e)
+            v[typ]=neu
 def grossfenster():
     for n_,o in GROSSORTE.items():
         p=f'{GROSSINNEN}/{n_}.glb'
-        if 'fremd' in GROSS[n_] or not os.path.exists(p): continue
+        if n_ not in GFHAEUSER or not os.path.exists(p): continue
         S_=scheiben_lesen(p)
         if not S_: continue
         q0=np.array([o['o'][0],-o['o'][2],o['o'][1]]); a1=np.array([o['e1'][0],-o['e1'][1],0]); a2=np.array([-a1[1],a1[0],0]); ohne=[]; zahl=neu=0
         # Zuordnen und Schneiden nach dem Verzug, in INS stehen die Zeilen davor
         nah=[(k,t,i,np.asarray(q,float),ins_verziehen(t,np.array([q]))[0]) for k,v in INS.items() if abs((k[0]+.5)*K-q0[0])<2*K and abs((k[1]+.5)*K-q0[1])<2*K for t in FTAUSCH for i,q in enumerate(v.get(t,()))]; weg=collections.defaultdict(set); dazu=[]
         def setzen(k,t,q,v,tief,s):
-            ra,sc=FTAUSCH[t][:2]; dazu.append((k,ra,q)); dazu.append((k,sc,q)); GF.append((v[9:12],fenster_kasten(v,t,tief+.06))); laibung(k,v,t,tief); GFORT[k,sc].append((v[9:12],n_,s['g'],[round(float(w),3) for w in s['m']],round(s['b'],3),round(s['h'],3)))
+            ra,sc=FTAUSCH[t][:2]; dazu.append((k,ra,q)); dazu.append((k,sc,q)); GFORT[k,sc].append((v[9:12],n_,s['g'],[round(float(w),3) for w in s['m']],round(s['b'],3),round(s['h'],3)))
+            if n_!='rathaus': GF.append((v[9:12],fenster_kasten(v,t,tief+.06))); laibung(k,v,t,tief)
         for s in S_:
             m=q0+a1*s['m'][0]+a2*s['m'][1]+UP*s['m'][2]; r=a1*s['r'][0]+a2*s['r'][1]; f=partner(m,s['b'],s['h'],r,[(t,v) for _,t,_,_,v in nah])
-            if n_ in NEU:
-                c=m+UP*s['h']/2; W=waende_um(c); l=[(d,n) for n in(np.cross(r,UP),-np.cross(r,UP)) for d in[wand_vor(c,n,W)] if d is not None]
-                if not l: ohne.append([round(float(v),1) for v in s['m']]); continue
-                d,n=min(l,key=lambda x:x[0]); t='rundfenster' if s['h']>3 else 'fensterstein'; _,_,hb,zu,zo,_=FTAUSCH[t]; b,h=s['b']/(2*hb),s['h']/(zo-zu); x=r if np.cross(r,-n)@UP*DREH(nah)>0 else -r
-                v=np.r_[x*b,-n,UP*h,m+n*d-UP*zu*h,(1,1,1)]; k=(int(v[9]//K),int(v[10]//K)); q=v.copy()
+            if n_=='rathaus' or n_ in NEU:
+                if n_=='rathaus': n,d,t=(-a2 if abs(s['r'][0])>.7 else a1),-.16,'kreuz'   # Fassade aus gen/stadt.py: Die Wand ist dort schon offen, der Rahmen sitzt hinter dem Steinkreuz
+                else:
+                    c=m+UP*s['h']/2; W=waende_um(c); l=[(d,n) for n in(np.cross(r,UP),-np.cross(r,UP)) for d in[wand_vor(c,n,W)] if d is not None]
+                    if not l: ohne.append([round(float(v),1) for v in s['m']]); continue
+                    d,n=min(l,key=lambda x:x[0]); t='rundfenster' if s['h']>3 else 'fensterstein'
+                _,_,hb,zu,zo,_=FTAUSCH[t]; b,h=s['b']/(2*hb),s['h']/(zo-zu); x=r if np.cross(r,-n)@UP*DREH(nah)>0 else -r
+                v=np.r_[x*b,-n,UP*h,m+n*d-UP*zu*h,((.45,.33,.26) if n_=='rathaus' else (1,1,1))]; k=(int(v[9]//K),int(v[10]//K)); q=v.copy()
                 for _ in range(3): q[9:12]+=v[9:12]-ins_verziehen(t,q[None])[0][9:12]   # Zeile vor dem Verzug, die nach ihm hier landet
                 for k2,t2,i,_,w in nah:
                     e=w[9:12]-m; hw=np.linalg.norm(w[6:9])
                     if abs(e@n-d)<.6 and abs(e@r)<(s['b']+np.linalg.norm(w[:3]))/2+.12 and -hw-.15<e[2]<s['h']+.15: weg[k2,t2].add(i)
+                if n_ in NEU:
+                    if t=='fensterstein': q[12:15]=min(nah,key=lambda w:np.linalg.norm(w[4][9:12]-m)+9*(w[1]!=t))[3][12:15]   # Farbe der Nachbarn
+                    platz_machen(m+n*d,r,n,s['b']/(2*hb)*.6,s['h'])
                 setzen(k,t,q,ins_verziehen(t,q[None])[0],d,s); neu+=1; continue
             if f is None: ohne.append([round(float(v),1) for v in s['m']]); continue
             k,t,i,q,v=nah[f[0]]
@@ -143,14 +167,16 @@ def grossfenster():
             weg[k,t].add(i); setzen(k,t,q,v,f[1],s); zahl+=1
         for (k,t),l in weg.items(): INS[k][t]=[q for i,q in enumerate(INS[k][t]) if i not in l]
         for k,t,q in dazu: INS[k][t].append(q)
-        print('Großfenster',n_,zahl,'getauscht',neu,'neu von',len(S_),'ohne Fenster außen:',ohne)
+        VERZ.clear(); print('Großfenster',n_,zahl,'getauscht',neu,'neu von',len(S_),'ohne Fenster außen:',ohne)
 def DREH(nah):
     """Drehsinn der Fensterzeilen (Breite, nach innen), bei allen gleich"""
     q=nah[0][3]; return 1 if np.cross(q[:3],q[3:6])@UP>0 else -1
 def fenster_merken(k,typ,a):
     """Beim Schreiben der Kachel: die endgültige Nummer jeder Scheibe. a: Zeilen, wie sie in die .bin kommen (anlegen() rückt manche noch etwas vor)"""
     for ort,n_,g,innen,b,h in GFORT.get((k,typ),()):
+        if not len(a): print('GROSSFENSTER fehlt in der Kachel',n_,k,typ,innen); continue
         d=np.linalg.norm(a[:,9:12]-ort,axis=1); i=int(d.argmin())
         if d[i]>.35: print('GROSSFENSTER fehlt in der Kachel',n_,k,typ,innen); continue
         GFENSTER.setdefault(n_,[]).append(dict(kachel=f'k_{k[0]}_{k[1]}',art=typ,i=i,gruppe=g,innen=innen,b=b,h=h))
+    return a
 def fenster_schreiben(): json.dump(GFENSTER,open(OUT+'/gross/fenster.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
