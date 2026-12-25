@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Echte, zerbrechliche Fenster in den großen Gebäuden (Kirchen bleiben, wie sie sind). Baut die Kacheln erst neu, wenn `joshua/karte-restwaende` und Pull Request 36 in `main` sind | `joshua/karte-grosse-fenster` |
 
 ## Zuletzt passiert
 
