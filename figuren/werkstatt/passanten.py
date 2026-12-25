@@ -2,7 +2,7 @@
 import os
 # Passanten der 20er Jahre: je Figur ein Netz; UV.x = Körperteil (0 Rumpf, 1/2 Beine, 3/4 Arme, 5 Rock), 1-UV.y = einfärbbar
 import bpy,math,numpy as np; from geo import *
-from figur import export
+from ausgabe import export
 bpy.ops.wm.read_factory_settings(use_empty=True); G=Geo(); FERT=set()
 def teil(nr,farbe=0):
     for kk,v in G.d.items():

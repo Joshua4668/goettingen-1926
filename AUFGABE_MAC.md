@@ -115,7 +115,7 @@ open "export/Goettingen 1926.app"
 - Verlangt der Export ETC2/ASTC, `textures/vram_compression/import_etc2_astc=true` nur lokal unter `[rendering]` setzen und **nicht committen**.
   Die Zeile darf nur zusammen mit den `.import`-Dateien der Karte ins Repo, und die kann nur Joshua hochladen. Sag es ihm im Issue.
 - Selbst gebaut startet die App auf diesem Mac ohne Weiteres. Heruntergeladen auf einem anderen Mac muss man sie einmal unter „Systemeinstellungen > Datenschutz & Sicherheit“ mit „Dennoch öffnen“ freigeben.
-- Die App bleibt im Ordner `export/` (steht in `.gitignore`). **Nicht weitergeben oder irgendwo hochladen**, die Spielfigur trägt Joshuas echtes Gesicht.
+- Die App bleibt im Ordner `export/` (steht in `.gitignore`). **Nicht weitergeben oder irgendwo hochladen**, ohne Joshua zu fragen.
 
 ### 5. Abschließen
 
