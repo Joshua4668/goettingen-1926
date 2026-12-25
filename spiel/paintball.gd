@@ -168,6 +168,7 @@ func _werten(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start
 @rpc("authority", "call_local", "reliable")
 func _aufstellen(plaetze: Dictionary) -> void:
 	_leeren()
+	netz.fenster.alle_heil()
 	phase = Phase.START
 	uhr = VORLAUF
 	_gezeigt = 0
@@ -320,6 +321,7 @@ func _hinstellen(platz: int) -> void:
 	await get_tree().physics_frame
 	if nr != _umzug:
 		return
+	s.aufhoeren()
 	s.global_position = Vector3(p.x, netz.karte.boden(p.x, p.y) + 0.1, p.y)
 	s.start = s.global_position
 	s.velocity = Vector3.ZERO

@@ -16,6 +16,7 @@ const TUERWEITE := 1.9
 const OFFEN := deg_to_rad(88.0)
 
 var stadt: Node3D
+var scheiben: Scheiben
 ## Orte aller offenen Haustüren, gehört karte.gd
 var offene: Array[Vector3] = []
 var haeuser := {}
@@ -58,7 +59,7 @@ func _exit_tree() -> void:
 func _abstand(h: Dictionary, p: Vector3) -> float:
 	var hier := Vector2(p.x, p.z)
 	var d: float = hier.distance_to(h.mitte) - h.weite
-	if d > WEG:
+	if d > _laden_ab(h) + WEG - LADEN:
 		return d
 	if Geometry2D.is_point_in_polygon(hier, h.umriss):
 		return 0.0
@@ -107,11 +108,16 @@ func _process(delta: float) -> void:
 	for n in haeuser:
 		var d := _abstand(haeuser[n], stadt.spieler.global_position)
 		if da.has(n):
-			if d > WEG or not _kacheln_da(haeuser[n]):
+			if d > _laden_ab(haeuser[n]) + WEG - LADEN or not _kacheln_da(haeuser[n]):
 				_ausbauen(n)
-		elif d < LADEN and not wartend.has(n) and _kacheln_da(haeuser[n]):
+		elif d < _laden_ab(haeuser[n]) and not wartend.has(n) and _kacheln_da(haeuser[n]):
 			wartend[n] = true
 			ResourceLoader.load_threaded_request(PFAD + n + ".glb")
+
+
+## Ab diesem Abstand wird das Haus eingerichtet. Mit zerbrochener Scheibe früher, denn dort sieht man von weitem hinein.
+func _laden_ab(h: Dictionary) -> float:
+	return LADEN if h.get("luecken", {}).is_empty() else Scheiben.FERN
 
 
 func _einbauen(n: String, szene: PackedScene) -> void:
@@ -123,7 +129,7 @@ func _einbauen(n: String, szene: PackedScene) -> void:
 	add_child(w)
 	var haus := {
 		"wurzel": w, "huelle": [], "raeume": {}, "stuecke": {}, "tueren": [], "lichter": [], "versteckt": [],
-		"dach_fertig": h.dach.is_empty()
+		"dach_fertig": h.dach.is_empty(), "scheiben": {}, "kaputt": {}
 	}
 	for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | EBENE
@@ -142,6 +148,8 @@ func _einbauen(n: String, szene: PackedScene) -> void:
 	_scheiben(h, haus)
 	for t in h.tueren:
 		_tuer(t, haus)
+	if scheiben:
+		scheiben.haus_da(n, haus)
 
 
 ## Stellt einen Raum auf, noch unsichtbar
@@ -191,6 +199,7 @@ func _blick() -> void:
 		var offen := false
 		for t in haus.tueren:
 			offen = offen or t.offen or t.winkel > 0.01
+		var luecken: Dictionary = h.get("luecken", {})
 		var huelle := im_haus
 		var treppe := im_haus
 		for nr in h.raeume.size():
@@ -208,7 +217,8 @@ func _blick() -> void:
 					var hin := auge - Vector3(f[0], f[1], f[2])
 					var weit := hin.length()
 					var vorn: float = hin.x * f[3] + hin.z * f[4]
-					if weit < KLAR + 0.8 and vorn > 0.0:
+					var klar := Scheiben.FERN if luecken.has(Vector3(f[0], f[1], f[2])) else KLAR + 0.8
+					if weit < klar and vorn > 0.0:
 						huelle = true
 						if vorn > FLACH * weit:
 							sichtbar = true
@@ -273,6 +283,7 @@ func _scheiben(h: Dictionary, haus: Dictionary) -> void:
 		mm.use_colors = true
 		mm.mesh = stadt.teile[art]
 		mm.instance_count = lagen.size()
+		haus.scheiben[art] = mm
 		for i in lagen.size():
 			mm.set_instance_transform(i, lagen[i])
 			mm.set_instance_color(i, farben[i])

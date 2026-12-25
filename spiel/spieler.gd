@@ -13,7 +13,20 @@ const BLICK_RENNEN := 76.0
 const DOPPELT := 300
 const SPRUNG := 4.6
 const MAUS := 0.0022
+## Höhe der Augen über den Füßen
+const AUGE := 1.68
 const ABSTAND := 3.4
+
+## Schneller Aufprall in m/s, ab dem man sich abrollt, das sind gut zwei Meter Fall
+const ABROLLEN := 6.8
+## Tempo beim Abrollen und beim Absprung aus dem Fenster
+## Schneller fallend rudert die Figur mit den Armen
+const TIEF := 5.5
+const ROLLTEMPO := 5.5
+const ABSPRUNG := 2.6
+
+## Der Sprung hat die Scheibe erreicht
+signal scheibe_beruehrt(nr: int, ort: Vector3, richtung: Vector3)
 
 var figur: Koerper
 var teile := {}
@@ -25,6 +38,11 @@ var ego := false
 var gesperrt := false
 ## Vor dem Start und nach einem Treffer: umschauen ja, laufen und schießen nein. Setzt paintball.gd
 var fest := false
+## Läuft gerade ein Kunststück? "fenster" oder "abrollen", sonst leer. Solange hört die Figur auf keine Taste.
+var kunst := ""
+var kunst_zeit := 0.0
+var _sprung := {}
+var _fallzeit := 0.0
 ## Im Haus ist es für die Verfolgerkamera zu eng, dort gilt immer die Ego-Ansicht
 var drinnen := false
 var start := Vector3.ZERO
@@ -57,7 +75,7 @@ func _ready() -> void:
 	teile = figur.teile
 
 	kopf = Node3D.new()
-	kopf.position.y = 1.68
+	kopf.position.y = AUGE
 	add_child(kopf)
 	arm = SpringArm3D.new()
 	var kugel := SphereShape3D.new()
@@ -114,7 +132,54 @@ func _achse(minus: Key, plus: Key) -> float:
 	return float(_taste(plus)) - float(_taste(minus))
 
 
+## Springt aus einem Fenster, a kommt von karte.ausstieg()
+func hinausspringen(a: Dictionary) -> void:
+	if fest or kunst != "" or a.is_empty():
+		return
+	_sprung = a.duplicate()
+	_sprung.von = global_position
+	kunst = "fenster"
+	kunst_zeit = 0.0
+	rennt = false
+
+
+## Bricht ein Kunststück ab, zum Beispiel beim Neustart
+func aufhoeren() -> void:
+	kunst = ""
+	fall = 0.0
+	figur.kunststueck("")
+
+
+## Auf die Fensterbank, hindurch und hinaus. Die Öffnung ist für die Kollision zu, deshalb wird die Figur geführt.
+func _durchs_fenster(delta: float) -> void:
+	kunst_zeit += delta
+	var t := kunst_zeit / Koerper.DAUER.fenster as float
+	var aus: Vector3 = _sprung.aus
+	var bank: Vector3 = _sprung.bank
+	if not _sprung.has("durch") and t > 0.38:
+		_sprung.durch = true
+		scheibe_beruehrt.emit(_sprung.nr, bank + Vector3.UP * 0.55, aus)
+	var rein := bank - aus * 0.42
+	if t < 0.4:
+		var a := smoothstep(0.0, 1.0, t / 0.4)
+		global_position = (_sprung.von as Vector3).lerp(rein, a)
+		global_position.y = lerpf(_sprung.von.y, bank.y, smoothstep(0.0, 0.8, t / 0.4))
+	else:
+		global_position = rein.lerp(_sprung.draussen, minf((t - 0.4) / 0.6, 1.0))
+	velocity = aus * ABSPRUNG
+	figur.rotation.y = lerp_angle(figur.rotation.y, atan2(aus.x, aus.z), 1.0 - exp(-14.0 * delta))
+	figur.bewegen(0.0, true, false, delta)
+	figur.kunststueck("fenster", minf(t, 1.0))
+	if t >= 1.0:
+		kunst = ""
+		fall = 0.0
+		velocity = aus * ABSPRUNG + Vector3.UP * 0.8
+
+
 func _physics_process(delta: float) -> void:
+	if kunst == "fenster":
+		_durchs_fenster(delta)
+		return
 	var eingabe := Vector3(_achse(KEY_A, KEY_D), 0.0, _achse(KEY_W, KEY_S))
 	var richtung := eingabe.normalized().rotated(Vector3.UP, kopf.rotation.y)
 	# Gerannt wird, bis W losgelassen wird
@@ -124,11 +189,17 @@ func _physics_process(delta: float) -> void:
 	if drinnen or visier > 0.0:
 		tempo = minf(tempo, IM_HAUS)
 	var ziel := richtung * tempo
+	if kunst == "abrollen":
+		kunst_zeit += delta
+		richtung = Vector3(sin(figur.rotation.y), 0.0, cos(figur.rotation.y))
+		ziel = richtung * ROLLTEMPO
+		if kunst_zeit >= Koerper.DAUER.abrollen or fest:
+			kunst = ""
 	var zug := 12.0 if is_on_floor() else 3.0
 	velocity.x = lerpf(velocity.x, ziel.x, 1.0 - exp(-zug * delta))
 	velocity.z = lerpf(velocity.z, ziel.z, 1.0 - exp(-zug * delta))
 	if is_on_floor():
-		if _taste(KEY_SPACE):
+		if _taste(KEY_SPACE) and kunst == "":
 			velocity.y = SPRUNG
 	else:
 		velocity.y -= schwerkraft * delta
@@ -141,7 +212,14 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not is_on_wall() and Vector2(velocity.x, velocity.z).length() > 0.5 and ort.distance_to(global_position) < 0.0005:
 		global_position.y += 0.003
 	if in_der_luft and is_on_floor():
-		figur.landen(fall)
+		if fall > ABROLLEN and not fest:
+			kunst = "abrollen"
+			kunst_zeit = 0.0
+			var flach := Vector3(velocity.x, 0.0, velocity.z)
+			if flach.length() > 0.5:
+				figur.rotation.y = atan2(flach.x, flach.z)
+		else:
+			figur.landen(fall)
 	if global_position.y < -25.0:
 		global_position = start
 		velocity = Vector3.ZERO
@@ -160,9 +238,16 @@ func _physics_process(delta: float) -> void:
 			blick = wohin
 	if anschlag:
 		blick = kopf.rotation.y + PI + clampf(angle_difference(kopf.rotation.y + PI, blick), -0.7, 0.7)
-	if im_kopf() or anschlag or richtung.length() > 0.1:
+	if kunst == "" and (im_kopf() or anschlag or richtung.length() > 0.1):
 		figur.rotation.y = lerp_angle(figur.rotation.y, blick, 1.0 - exp(-12.0 * delta))
 	figur.bewegen(Vector2(velocity.x, velocity.z).length(), is_on_floor(), rueckwaerts, delta)
+	if kunst == "abrollen":
+		figur.kunststueck(kunst, kunst_zeit / Koerper.DAUER.abrollen)
+	elif not is_on_floor() and velocity.y < -TIEF:
+		_fallzeit += delta
+		figur.kunststueck("fallen", _fallzeit)
+	else:
+		figur.kunststueck("")
 
 
 func _process(delta: float) -> void:
@@ -171,6 +256,12 @@ func _process(delta: float) -> void:
 	var eile := smoothstep(LAUFEN, RENNEN, Vector2(velocity.x, velocity.z).length())
 	kamera.fov = lerpf(kamera.fov, visier if visier > 0.0 else lerpf(BLICK, BLICK_RENNEN, eile), 1.0 - exp(-(16.0 if visier > 0.0 else 6.0) * delta))
 	kamera.position.y = -0.10 * figur.landung
+	# Durchs Fenster und beim Abrollen geht der Kopf hinunter
+	var tief := 0.0
+	if kunst != "":
+		var t: float = kunst_zeit / Koerper.DAUER[kunst]
+		tief = smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.75, 1.0, t)) if kunst == "abrollen" else smoothstep(0.0, 0.35, t)
+	kopf.position.y = lerpf(kopf.position.y, AUGE - tief * (1.0 if kunst == "abrollen" else 0.85), 1.0 - exp(-18.0 * delta))
 	if visier > 0.0:
 		k = 1.0 - exp(-20.0 * delta)
 	arm.spring_length = lerpf(arm.spring_length, 0.0 if im_kopf() else abstand + 0.35 * eile, k)

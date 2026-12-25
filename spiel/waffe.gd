@@ -140,7 +140,7 @@ func loslassen() -> void:
 func _physics_process(delta: float) -> void:
 	_seit_schuss += delta
 	_warten = maxf(_warten - delta, 0.0)
-	if spieler.fest:
+	if spieler.fest or spieler.kunst != "":
 		_klick = false
 		return
 	if laedt:
@@ -223,19 +223,20 @@ func zielpunkt() -> Vector3:
 	return ende if t.is_empty() else t.position
 
 
-func _strahl(von: Vector3, nach: Vector3) -> Dictionary:
+## Gezielt wird durch Fensterscheiben hindurch. Mit nur_kaputte halten heile Scheiben auf.
+func _strahl(von: Vector3, nach: Vector3, nur_kaputte := false) -> Dictionary:
 	var frage := PhysicsRayQueryParameters3D.create(von, nach)
 	frage.exclude = [spieler.get_rid()]
-	return get_world_3d().direct_space_state.intersect_ray(frage)
+	return Scheiben.strahl(get_world_3d().direct_space_state, frage, [], nur_kaputte)
 
 
 func _process(delta: float) -> void:
 	if not _maus_gefangen() and DisplayServer.get_name() != "headless":
 		loslassen()
 	# Beim Nachladen kommt die Waffe vom Auge herunter
-	var visiert: bool = zielt and not laedt and not spieler.fest
+	var visiert: bool = zielt and not laedt and not spieler.fest and spieler.kunst == ""
 	spieler.visier = BLICK_ZIEL if visiert else 0.0
-	spieler.anschlag = not spieler.fest and (zielt or abzug or laedt or _seit_schuss < 1.2)
+	spieler.anschlag = not spieler.fest and spieler.kunst == "" and (zielt or abzug or laedt or _seit_schuss < 1.2)
 	# Erst wenn die Kamera im Kopf angekommen ist, geht die Waffe ans Auge
 	zielen = move_toward(zielen, 1.0 if visiert and spieler.nur_schatten else 0.0, delta / 0.16)
 	_heben = move_toward(_heben, 1.0 if spieler.anschlag else 0.0, delta / 0.12)
@@ -270,7 +271,7 @@ func _vor_der_kamera(delta: float) -> void:
 	var weg := minf(tempo / 5.0, 1.2) * (1.0 - z * 0.85) * float(spieler.is_on_floor())
 	var kamera: Camera3D = spieler.kamera
 	# Dicht vor einer Wand wird die Waffe zurückgezogen, damit der Lauf nicht hineinragt
-	var t := _strahl(kamera.global_position, kamera.global_position - kamera.global_basis.z * 0.95)
+	var t := _strahl(kamera.global_position, kamera.global_position - kamera.global_basis.z * 0.95, true)
 	var nah := 0.0 if t.is_empty() else 0.95 - kamera.global_position.distance_to(t.position)
 	_wand = lerpf(_wand, nah, 1.0 - exp(-18.0 * delta))
 	_vorn.position = LAGE_HUEFTE.lerp(LAGE_ZIEL, z) + Vector3(
