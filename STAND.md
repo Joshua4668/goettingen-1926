@@ -6,9 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| niemand | | |
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** Fenster zerbrechen beim Schießen, man kann aus den oberen Stockwerken hinausschießen und mit E hinausspringen, unten rollt man sich ab. Im Paintball hat jeder
+  eine Kutsche in seiner Farbe und steigt dort beim Neustart aus. Neu in der Karte: `scheibe_brechen()`, `ausstieg()`. (`karte/skripte/scheiben.gd`, `spiel/fenster.gd`, `kutsche.gd`)
 - **25.12.2026, Joshua:** Man bleibt nicht mehr stecken: Wagen, Karren und Pumpen haben oben eine feste Fläche, die Treppen und Mauern am Wall tragen richtig. Klemmt es doch einmal,
   F gedrückt halten, dann steht man wieder frei, meist zwei bis fünf Meter weiter. (`spiel/befreien.gd`, `karte/stadt`, `karte/werkstatt/geo_in`, `tests/stecken.gd`)
 - **25.12.2026, Joshua:** Paintball im Mehrspieler: Man sieht und hört die Schüsse der anderen, ein Treffer reicht, dann Neustart mit kurzem Schutz. Wer zuerst zehn Treffer hat,
@@ -55,12 +58,11 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 - **23.12.2026, Joshua:** Der Wall ist jetzt ein richtiger Spazierweg mit Lindenallee, Bänken, Mauern, Brücken und Gärten. Am äußeren Fuß ist Schluss (Zäune, Hecken,
   Straßensperren), dahinter sieht man die weitere Stadt bis zu den Bergen. Plätze am Altstadtrand sind belebter. (`karte/`, `spiel/spieler.gd`, `spiel/passanten.gd`, `tests/grenze.gd`)
 - **23.12.2026, Joshua:** Rennen geht jetzt mit zweimal schnell W, beim zweiten Mal gedrückt halten. Shift hat keine Funktion mehr. (`spiel/spieler.gd`, `tests/lauf.gd`)
-- **23.12.2026, Joshua:** Hauswände wirken gealterter: dunklerer Sockel und Spritzwasser unten, Regenstreifen und Altersflecken, Putzstruktur und Textur je Haus verschieden. Ohne Neubau, nur im Shader. (`karte/shader/wand.gdshader`, `karte/skripte/materialien.gd`)
 
 ## Als Nächstes
 
 - **Mehrspieler, erster Test zu zweit:** Bisher nur mit zwei Spielen auf einem Rechner geprüft, noch nie mit zwei Rechnern im WLAN und nie mit dem Mac. Anleitung in `README.md`.
-- **Paintball:** Startplätze bleiben nah an der Mitte (entschieden). Als Nächstes Kutschen, zerbrechende Scheiben und eigene Köpfe. Regeln in `spiel/PAINTBALL.md`.
+- **Paintball:** Startplätze bleiben nah an der Mitte (entschieden). Kutschen und zerbrechende Fenster sind fertig, als Nächstes eigene Köpfe. Die Kutschen haben noch kein Pferd. Regeln in `spiel/PAINTBALL.md`.
 - **Neue Grafik:** auf schwächeren Rechnern und dem Mac messen. Auf der RTX 4070 Laptop kostet sie 1 bis 2 ms je Bild (höchstens 12 ms) und rund 270 MB mehr Bildspeicher.
 - **Mac-Version:** auf dem MacBook testen, Bildrate anpassen, fertige App bauen. Alles Nötige steht in `AUFGABE_MAC.md`.
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,

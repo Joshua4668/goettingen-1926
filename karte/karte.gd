@@ -12,6 +12,7 @@ const BRUNNEN := Vector3(63.54, 0.0, 7.2)
 
 var stadt: Node3D
 var innen: Node3D
+var scheiben: Scheiben
 var gross: Node3D
 var wiese: Node3D
 var _orte := {}
@@ -29,6 +30,11 @@ func _ready() -> void:
 	innen.stadt = stadt
 	innen.offene = _offene
 	add_child(innen)
+	scheiben = Scheiben.new()
+	scheiben.stadt = stadt
+	scheiben.innen = innen
+	innen.scheiben = scheiben
+	add_child(scheiben)
 	var umland := Node3D.new()
 	umland.set_script(load("res://karte/skripte/umland.gd"))
 	umland.stadt = stadt
@@ -137,6 +143,25 @@ func offene_tueren() -> Array[Vector3]:
 ## Liegt einer dieser Orte genau hier? Mit etwas Spiel, weil andere Rechner anders runden.
 static func ist_dabei(orte_: Array, ort: Vector3) -> bool:
 	return orte_.any(func(o: Vector3) -> bool: return o.distance_to(ort) < 0.3)
+
+
+## Aus welchem Fenster kann man hier springen? Siehe scheiben.gd, leer wenn aus keinem.
+func ausstieg(p: Vector3, blick: Vector3) -> Dictionary:
+	return scheiben.ausstieg(p, blick)
+
+
+## Zerbricht eine Fensterscheibe. Ohne ort fallen keine Splitter, dann ist sie einfach weg.
+func scheibe_brechen(nr: int, ort := Vector3.INF, richtung := Vector3.ZERO) -> void:
+	scheiben.brechen(nr, ort, richtung)
+
+
+func scheibe_heilen(nr: int) -> void:
+	scheiben.heilen(nr)
+
+
+## Nummern aller zerbrochenen Scheiben
+func kaputte_scheiben() -> Array:
+	return scheiben.kaputt.keys()
 
 
 func ist_nacht() -> bool:

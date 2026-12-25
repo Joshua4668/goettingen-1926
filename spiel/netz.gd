@@ -16,7 +16,7 @@ signal getrennt(grund: String)
 const PORT := 19260
 const SPIELER := 4
 ## Bei jeder Änderung an dem, was übers Netz geht, um eins erhöhen. Nur gleiche Fassungen spielen zusammen.
-const FASSUNG := 2
+const FASSUNG := 3
 const KENNUNG := "goettingen-1926"
 const FARBEN: Array[Color] = [Color("0fa3b1"), Color("f2b705"), Color("d81e5b"), Color("5b3fd6")]
 const FARBNAMEN: Array[String] = ["Türkis", "Sonnengelb", "Himbeere", "Blauviolett"]
@@ -30,6 +30,7 @@ var waffe: Waffe
 ## Ruft offene Runden aus und findet sie
 var suche := LanDiscovery.new()
 var paintball := Paintball.new()
+var fenster := Fensterbruch.new()
 
 var _figuren := Node3D.new()
 var _spawner := MultiplayerSpawner.new()
@@ -52,6 +53,8 @@ func _init() -> void:
 	add_child(suche)
 	paintball.netz = self
 	add_child(paintball)
+	fenster.netz = self
+	add_child(fenster)
 
 
 func _ready() -> void:
@@ -225,6 +228,7 @@ func _gekommen(id: int) -> void:
 	_gemeldet.erase(id)
 	_aufstellen(id, g.name, g.farbe)
 	_welt.rpc_id(id, karte.zeit, karte.offene_tueren())
+	fenster.dazu(id)
 	paintball.dazu(id)
 	suche.update_info(_aushang())
 

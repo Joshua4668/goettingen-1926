@@ -54,6 +54,14 @@ func anzahl() -> int:
 	return _liste.size()
 
 
+## Entfernt alle Kleckse rund um einen Ort, zum Beispiel auf einer Kutsche, die wegfährt
+func abwischen(ort: Vector3, umkreis: float) -> void:
+	for i in range(_liste.size() - 1, -1, -1):
+		if (_liste[i].ort as Vector3).distance_to(ort) < umkreis:
+			_liste[i].fleck.queue_free()
+			_liste.remove_at(i)
+
+
 func leeren() -> void:
 	for e in _liste:
 		e.fleck.queue_free()

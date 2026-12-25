@@ -19,6 +19,9 @@ var gesicht: Gesicht
 var landung := 0.0
 ## Getroffen und am Boden
 var liegt := false
+## Wie lange ein Kunststück dauert, in Sekunden. Danach richten sich Spieler und Mitspieler.
+const DAUER := {"fenster": 0.9, "abrollen": 0.8, "aussteigen": 1.5}
+var _kunst := false
 var _modell: Node3D
 var _kippen: Tween
 var _flecken: Array[Decal] = []
@@ -87,6 +90,48 @@ func _kippe(winkel: float, hoehe: float, dauer: float, art: Tween.TransitionType
 	_kippen = create_tween().set_parallel().set_trans(art).set_ease(Tween.EASE_OUT)
 	_kippen.tween_property(_modell, "rotation:x", winkel, dauer)
 	_kippen.tween_property(_modell, "position:y", hoehe, dauer)
+
+
+## Durchs Fenster quetschen, fallen, abrollen oder aus der Kutsche steigen, jedes Bild nach bewegen() aufrufen. anteil geht von 0 bis 1, name_ "" hört auf.
+func kunststueck(name_: String, anteil := 0.0) -> void:
+	if liegt or (name_ == "" and not _kunst):
+		return
+	_kunst = true
+	if name_ == "" or name_ == "fallen":
+		# Aus der Hocke wieder strecken
+		_modell.position = _modell.position.lerp(Vector3.ZERO, 0.16)
+		_modell.rotation = Vector3(0.0, lerpf(_modell.rotation.y, 0.0, 0.16), 0.0)
+		if name_ == "" and _modell.position.length() < 0.004:
+			_modell.transform = Transform3D.IDENTITY
+			_kunst = false
+	if name_ == "fallen":
+		for s: String in ["L", "R"]:
+			var z := sin(anteil * TAU + (0.0 if s == "L" else 2.0)) * 0.25
+			teile["Bein_" + s].rotation.x = -0.55 + z
+			teile["Knie_" + s].rotation.x = 0.95 - z
+			teile["Arm_" + s].rotation.x = -0.9 - z
+		return
+	if name_ == "":
+		return
+	# Zusammengekauert: w sagt, wie sehr
+	var w := smoothstep(0.0, 0.25, anteil)
+	if name_ == "abrollen":
+		w *= 1.0 - smoothstep(0.78, 1.0, anteil)
+	elif name_ == "aussteigen":
+		w = 1.0 - smoothstep(0.35, 0.7, anteil)
+	for s: String in ["L", "R"]:
+		teile["Bein_" + s].rotation.x = lerpf(teile["Bein_" + s].rotation.x, -2.1, w)
+		teile["Knie_" + s].rotation.x = lerpf(teile["Knie_" + s].rotation.x, 2.3, w)
+	teile["Rumpf"].rotation.x = lerpf(teile["Rumpf"].rotation.x, 0.65, w)
+	if name_ != "abrollen":
+		# Die Beine sind angezogen, der Körper sitzt also tiefer
+		_modell.position = Vector3(0.0, -0.48 * w, 0.0)
+		_modell.rotation = Vector3(0.0, 0.55 * w if name_ == "fenster" else 0.0, 0.0)
+	else:
+		var dreh := TAU * smoothstep(0.04, 0.88, anteil)
+		var mitte := Vector3(0.0, 1.0, 0.12)
+		_modell.rotation = Vector3(dreh, 0.0, 0.0)
+		_modell.position = (Vector3(0.0, 0.50, 0.0) - Basis(Vector3.RIGHT, dreh) * mitte) * w
 
 
 ## Farbfleck auf der Kleidung, bleibt bis zum Aufstehen oder höchstens acht Sekunden
@@ -179,7 +224,7 @@ func waffe_halten(waffe: Node3D, blick: Vector3, heben: float, zielen := 0.0, st
 	var hoch := lerpf(-0.17, -0.10, zielen)
 	var anschlag := Transform3D(b, schulter + b * Vector3(0.10, hoch, -0.21 + stoss * 0.04))
 	# In Ruhe liegt die Waffe schräg vor dem Bauch
-	var f: Basis = global_basis * Basis(Vector3.UP, PI)
+	var f: Basis = _modell.global_basis * Basis(Vector3.UP, PI)
 	var ruhe := Transform3D(f * Basis.from_euler(Vector3(-0.45, 0.75, 0.0)), schulter + f * Vector3(0.13, -0.31, -0.19))
 	waffe.global_transform = ruhe.interpolate_with(anschlag, smoothstep(0.0, 1.0, heben))
 	_arm("R", waffe.global_transform * Waffe.GRIFF)

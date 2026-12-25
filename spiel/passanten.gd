@@ -6,6 +6,8 @@ const GEHER := 60
 const NAH := 95.0
 const FREI := 22
 const ERWACHSEN := ["herr", "herr", "bart", "arbeiter", "student", "dame", "dame", "marktfrau", "sommer"]
+## So weit von der Mitte einer Kutsche gehen sie vorbei
+const NEBEN_KUTSCHE := 1.5
 const GROESSE := {"junge": 0.74, "maedchen": 0.72}
 
 var spieler: Node3D
@@ -137,20 +139,43 @@ func _process(delta: float) -> void:
 		var v: float = g.tempo * g.staerke
 		g.ort += r * v * delta
 		g.phase = fmod(g.phase + v * delta * 4.4 / float(GROESSE.get(g.art, 1.0)), TAU)
-		g.dreh = lerp_angle(g.dreh, atan2(r.x, r.z), 1.0 - exp(-6.0 * delta))
-		_zeigen(g, zahl, g.phase, g.staerke)
+		var hier := umgehen(g.ort)
+		var schritt: Vector3 = hier - (g.get("hier", hier) as Vector3)
+		g.hier = hier
+		if schritt.length_squared() < 0.000001 or schritt.length_squared() > 0.25:
+			schritt = r
+		g.dreh = lerp_angle(g.dreh, atan2(schritt.x, schritt.z), 1.0 - exp(-6.0 * delta))
+		_zeigen(g, zahl, g.phase, g.staerke, hier)
 	for s in stehende:
 		if (s.ort as Vector3).distance_squared_to(p) < NAH * NAH and (not nacht or s.zufall < 0.35):
-			_zeigen(s, zahl, 0.0, 0.0)
+			_zeigen(s, zahl, 0.0, 0.0, s.ort)
 	for art in netze:
 		netze[art].visible_instance_count = zahl[art]
 
 
-func _zeigen(g: Dictionary, zahl: Dictionary, phase: float, staerke: float) -> void:
+## Schiebt einen Punkt auf dem Gehweg seitlich um die Kutschen herum, siehe kutsche.gd
+func umgehen(p: Vector3) -> Vector3:
+	for k: Node3D in get_tree().get_nodes_in_group("kutschen"):
+		if k.global_position.distance_squared_to(p) > 64.0:
+			continue
+		var o := k.to_local(p)
+		var weit := NEBEN_KUTSCHE * smoothstep(-6.8, -4.0, o.z) * (1.0 - smoothstep(1.5, 4.3, o.z))
+		if absf(o.x) >= weit:
+			continue
+		o.x = weit if o.x >= 0.0 else -weit
+		var neu := k.to_global(o)
+		var t := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+			Vector3(neu.x, p.y + 1.0, neu.z), Vector3(neu.x, p.y - 1.0, neu.z), 1))
+		neu.y = p.y if t.is_empty() else (t.position as Vector3).y
+		return neu
+	return p
+
+
+func _zeigen(g: Dictionary, zahl: Dictionary, phase: float, staerke: float, ort: Vector3) -> void:
 	var mm: MultiMesh = netze[g.art]
 	var i: int = zahl[g.art]
 	if i >= mm.instance_count:
 		return
-	mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, g.dreh), g.ort))
+	mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, g.dreh), ort))
 	mm.set_instance_custom_data(i, Color(phase, staerke, g.farbe, g.zufall))
 	zahl[g.art] = i + 1

@@ -8,6 +8,8 @@ signal geaendert
 signal meldung(text: String, dauer: float)
 ## Farbe klatscht auf eine Figur
 signal klatsch(ort: Vector3, normale: Vector3, farbe: Color, start: int)
+## Eine Kutsche fährt hier weg, Farbkleckse auf ihr müssen mit verschwinden
+signal kutsche_weg(ort: Vector3)
 ## Der Spieler an diesem Rechner ist getroffen (Farbe des Schützen) oder wieder im Spiel (durchsichtig)
 signal schleier(farbe: Color)
 
@@ -19,18 +21,19 @@ const SIEG := 10
 ## Sekunden: Vorlauf, liegen bleiben nach einem Treffer, unverwundbar danach, Pause bis zur nächsten Runde
 const VORLAUF := 4.0
 const LIEGEN := 3.0
-const SCHUTZ := 2.0
+const SCHUTZ := 3.0
 const PAUSE := 12.0
-## Startplätze (x, z) auf der Straße und wohin man schaut, im Kreis sortiert. Von jedem sind es 163 bis 178 m bis zum Gänseliesel.
+## Startplätze (x, z) auf der Straße und wohin man schaut, dazu die Seite der Kutsche: 1 rechts, -1 links.
+## Im Kreis sortiert. Von jedem sind es 163 bis 178 m bis zum Gänseliesel.
 const PLAETZE: Array[Array] = [
-	[Vector2(69.6, -143.7), Vector2(72.3, -116.5)],   # Weender Straße
-	[Vector2(171.4, -78.2), Vector2(151.4, -69.6)],   # Barfüßerstraße
-	[Vector2(197.5, -0.1), Vector2(170.2, 11.6)],     # Rote Straße
-	[Vector2(112.8, 125.6), Vector2(87.8, 119.4)],    # Lange-Geismar-Straße
-	[Vector2(14.7, 134.0), Vector2(14.0, 105.0)],     # Nikolaistraße
-	[Vector2(-83.0, 10.7), Vector2(-56.7, 11.6)],     # Johannisstraße
-	[Vector2(-71.0, -49.3), Vector2(-47.0, -47.4)],   # Paulinerstraße
-	[Vector2(-19.2, -100.4), Vector2(-19.1, -71.2)],  # Gotmarstraße
+	[Vector2(69.6, -143.7), Vector2(72.3, -116.5), -1.0],   # Weender Straße
+	[Vector2(171.4, -78.2), Vector2(151.4, -69.6), 1.0],   # Barfüßerstraße
+	[Vector2(197.5, -0.1), Vector2(170.2, 11.6), 1.0],     # Rote Straße
+	[Vector2(112.8, 125.6), Vector2(87.8, 119.4), -1.0],    # Lange-Geismar-Straße
+	[Vector2(14.7, 134.0), Vector2(14.0, 105.0), -1.0],     # Nikolaistraße
+	[Vector2(-83.0, 10.7), Vector2(-56.7, 11.6), 1.0],     # Johannisstraße
+	[Vector2(-71.0, -49.3), Vector2(-47.0, -47.4), -1.0],   # Paulinerstraße
+	[Vector2(-19.2, -100.4), Vector2(-19.1, -71.2), 1.0],  # Gotmarstraße
 ]
 
 var netz: Netz
@@ -40,6 +43,9 @@ var punkte := {}
 ## Wer gerade am Boden liegt und wer nach dem Neustart noch geschützt ist
 var raus := {}
 var schutz := {}
+## Wessen Kutsche an welchem Startplatz steht, und die Kutschen selbst
+var wagen := {}
+var kutschen := {}
 
 ## Sekunden bis zur nächsten Phase
 var uhr := 0.0
@@ -83,7 +89,7 @@ func beenden() -> void:
 func dazu(nummer: int) -> void:
 	if not laeuft():
 		return
-	_stand.rpc_id(nummer, phase, uhr, punkte, raus.keys(), schutz.keys())
+	_stand.rpc_id(nummer, phase, uhr, punkte, raus.keys(), schutz.keys(), wagen)
 	if phase != Phase.ENDE:
 		_zurueck.rpc(nummer, _bester_platz(nummer), 0)
 
@@ -116,12 +122,14 @@ func _process(delta: float) -> void:
 			_schutz_weg.rpc(n)
 
 
-## Der Platz, von dem der nächste Gegner am weitesten weg ist, mit etwas Zufall
+## Der Platz, von dem der nächste Gegner am weitesten weg ist, mit etwas Zufall. Wo eine fremde Kutsche steht, geht es nicht.
 func _bester_platz(nummer: int) -> int:
 	var bester := 0
 	var weite := -1.0
 	for i in PLAETZE.size():
 		var p: Vector2 = PLAETZE[i][0]
+		if wagen.keys().any(func(n: int) -> bool: return n != nummer and wagen[n] == i):
+			continue
 		var nah := 1000.0
 		for f in netz.figuren():
 			if f.nummer != nummer:
@@ -168,11 +176,13 @@ func _werten(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start
 @rpc("authority", "call_local", "reliable")
 func _aufstellen(plaetze: Dictionary) -> void:
 	_leeren()
+	netz.fenster.alle_heil()
 	phase = Phase.START
 	uhr = VORLAUF
 	_gezeigt = 0
 	for n: int in plaetze:
 		punkte[n] = 0
+		_vorfahren(n, plaetze[n], true)
 	var ich := netz.eigene()
 	if ich and plaetze.has(ich.nummer):
 		_hinstellen(plaetze[ich.nummer])
@@ -218,6 +228,7 @@ func _zurueck(nummer: int, platz: int, stand: int) -> void:
 	raus.erase(nummer)
 	schutz[nummer] = SCHUTZ
 	punkte[nummer] = stand
+	_vorfahren(nummer, platz, true)
 	var f := netz.figur(nummer)
 	if f:
 		f.koerper().aufstehen()
@@ -241,8 +252,11 @@ func _schutz_weg(nummer: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func _sieg(nummer: int) -> void:
 	var stand := punkte.duplicate()
+	var plaetze := wagen.duplicate()
 	_leeren()
 	punkte = stand
+	for n: int in plaetze:
+		_vorfahren(n, plaetze[n], false)
 	phase = Phase.ENDE
 	uhr = PAUSE
 	var f := netz.figur(nummer)
@@ -259,10 +273,12 @@ func _frei(grund: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _stand(phase_: Phase, uhr_: float, punkte_: Dictionary, liegen: Array, geschuetzt: Array) -> void:
+func _stand(phase_: Phase, uhr_: float, punkte_: Dictionary, liegen: Array, geschuetzt: Array, plaetze: Dictionary) -> void:
 	phase = phase_
 	uhr = uhr_
 	punkte = punkte_
+	for n: int in plaetze:
+		_vorfahren(n, plaetze[n], false)
 	for n: int in liegen:
 		raus[n] = LIEGEN
 		if netz.figur(n):
@@ -282,6 +298,8 @@ func _leeren() -> void:
 	punkte = {}
 	raus.clear()
 	schutz.clear()
+	for n: int in wagen.keys():
+		_wegfahren(n)
 	_umzug += 1
 	netz.spieler.fest = false
 	schleier.emit(Color.TRANSPARENT)
@@ -302,12 +320,40 @@ func _wer_ist_da() -> void:
 		for n: int in liste.keys():
 			if netz.figur(n) == null:
 				liste.erase(n)
+	for n: int in wagen.keys():
+		if netz.figur(n) == null:
+			_wegfahren(n)
 	if netz.ist_gastgeber() and laeuft() and netz.figuren().size() < 2:
 		_frei.rpc("Paintball ist beendet, du bist allein")
 	geaendert.emit()
 
 
-## Setzt den eigenen Spieler an einen Startplatz, sobald dort der Boden geladen ist
+## Stellt die Kutsche eines Spielers neben seinen Startplatz
+func _vorfahren(nummer: int, platz: int, aussteigen: bool) -> void:
+	var f := netz.figur(nummer)
+	if f == null:
+		return
+	if wagen.get(nummer, -1) != platz:
+		_wegfahren(nummer)
+		var k := Kutsche.new()
+		k.farbe = Netz.FARBEN[f.farbe]
+		add_child(k)
+		k.vorfahren(PLAETZE[platz])
+		kutschen[nummer] = k
+		wagen[nummer] = platz
+	if aussteigen:
+		(kutschen[nummer] as Kutsche).oeffnen(-PLAETZE[platz][2])
+
+
+func _wegfahren(nummer: int) -> void:
+	if kutschen.has(nummer):
+		kutsche_weg.emit((kutschen[nummer] as Kutsche).position)
+		kutschen[nummer].queue_free()
+	kutschen.erase(nummer)
+	wagen.erase(nummer)
+
+
+## Setzt den eigenen Spieler in seine Kutsche am Startplatz, sobald dort der Boden geladen ist, und lässt ihn aussteigen
 func _hinstellen(platz: int) -> void:
 	var p: Vector2 = PLAETZE[platz][0]
 	var blick: Vector2 = PLAETZE[platz][1] - p
@@ -320,10 +366,15 @@ func _hinstellen(platz: int) -> void:
 	await get_tree().physics_frame
 	if nr != _umzug:
 		return
+	s.aufhoeren()
 	s.global_position = Vector3(p.x, netz.karte.boden(p.x, p.y) + 0.1, p.y)
 	s.start = s.global_position
 	s.velocity = Vector3.ZERO
 	s.kopf.rotation = Vector3(0.0, atan2(-blick.x, -blick.y), 0.0)
 	s.figur.rotation.y = s.kopf.rotation.y + PI
 	netz.waffe.voll()
+	var seite: float = -PLAETZE[platz][2]
+	var k := Kutsche.lage(PLAETZE[platz])
+	k.origin.y = s.global_position.y - 0.1
+	s.aussteigen(k * Kutsche.SITZ, k * (Kutsche.TRITT * Vector3(seite, 1.0, 1.0)), s.global_position, seite)
 	s.fest = phase == Phase.START

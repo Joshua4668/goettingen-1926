@@ -11,6 +11,8 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `netz.gd` | Mehrspieler: Runde eröffnen, finden, beitreten, Türen und Tageszeit abgleichen |
 | `mitspieler.gd` | Eine Figur im Netz: verschickt den eigenen Stand, spielt den der anderen ab |
 | `paintball.gd` | Regeln der Runde: Vorlauf, Treffer, Neustart, Schutz, Punkte, Sieg. Zahlen und Startplätze stehen oben |
+| `fenster.gd` | Zerbrochene Fenster im Mehrspieler abgleichen, nach 90 Sekunden wieder heil machen |
+| `kutsche.gd`, `kutsche.glb`, `werkstatt/kutsche.py` | Droschke in Spielerfarbe am Startplatz, Tür geht auf und zu. Das Skript baut das Modell in Blender |
 | `farbschleier.gd` | Farbspritzer auf dem Bildschirm, wenn man getroffen ist |
 | `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
 | `befreien.gd` | F gedrückt halten: Wer feststeckt, steht wieder auf seinem eigenen Weg, meist zwei bis drei Meter zurück |
@@ -20,7 +22,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `klecks.gd` | Farbflecken mit kleiner Delle: `klecks(ort, normale, farbe, start)`, höchstens 300, danach verschwindet der älteste |
 | `kruemel.gd` | Farbtropfen und Sprühnebel beim Treffer |
 | `bilder/`, `werkstatt/klecks.py` | Bilder der Kleckse und das Skript, das sie malt |
-| `klang.gd`, `klang/`, `werkstatt/klang.py` | Geräusche: `spielen(name)` an der eigenen Waffe, `klecks(ort)` in der Welt. Eigener Tonkanal „Waffe“ mit Zimmerhall und Lautstärkegrenze. Das Skript mischt die Klänge aus `werkstatt/klang_roh/` |
+| `klang.gd`, `klang/`, `werkstatt/klang.py` | Geräusche: `spielen(name)` an der eigenen Waffe, `klecks(ort)` in der Welt. `klirren(ort)` für Scheiben (`werkstatt/glas.py`). Eigener Tonkanal „Waffe“ mit Zimmerhall und Lautstärkegrenze. Das Skript mischt die Klänge aus `werkstatt/klang_roh/` |
 | `passanten.gd` | Wer wo läuft, Anzahl in `GEHER` (Tag) und `FREI` (Nacht) |
 
 ## So baut man etwas dazu
@@ -52,6 +54,16 @@ p.y = karte.boden(p.x, p.z)
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/schiessen.tscn`, ohne `--headless` mit echten Mausklicks. Bilder und Bildrate: `tests/schiessen_bilder.gd`, Film mit Ton: `tests/schiessen_film.gd`.
 - **Leistung:** Bildrate im Dauerfeuer mit 135 Klecksen im Bild fast unverändert (82 und 80 FPS, Jüdenstraße, 1080p, RTX 4070 Laptop).
 
+## Fenster und Kunststücke
+
+- **Scheiben** gehören zur Karte (`karte/skripte/scheiben.gd`), jede hat eine feste Nummer. Trifft eine Kugel Glas, meldet `farbkugel.gd` `scheibe_getroffen` und fliegt weiter.
+  Kaputt sind nur Fenster der begehbaren Häuser, die anderen sind gemalt.
+- **Ablauf:** `netz.fenster.treffen(nr, ort, richtung)` zerbricht sofort beim Schützen, der Gastgeber sagt es allen. Heil wird eine Scheibe nur, wenn niemand näher als 6 m ist.
+- **Springen:** Mit E am Fenster (`spieler.hinausspringen`). Während der Bewegung ist die Kollision aus, die Figur wird geführt. Danach fällt sie, ab dem ersten Stock rollt sie sich ab.
+- **Kunststücke** heißen `fenster`, `fallen`, `abrollen` und `aussteigen`. Dauer in `Koerper.DAUER`, Haltung in `Koerper.kunststueck(name, anteil)`, `spieler.kunst` sagt, was gerade läuft.
+  Solange kann man nicht schießen. Bekommt die Figur ein Skelett, wird nur `kunststueck()` ersetzt.
+- **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/fenster.tscn`: Von 344 Fenstern fliegen durch 343 Kugeln, aus 339 kann man springen. Bilder: `--windowed` und Zielordner hinter `--`.
+
 ## Mehrspieler
 
 Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber startet im Menü das Paintball.
@@ -64,16 +76,18 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 - **Schüsse** gehen einzeln hinaus (`netz.gd`), mit Startzahl für die Streuung. So fliegt jede Kugel überall gleich und macht dieselben Kleckse. Jede Figur hat ihren eigenen Vorrat an Kugeln.
 - **Treffer** prüft der Rechner des Schützen, denn er sieht, worauf er zielt. Der Gastgeber zählt sie (`paintball.gd`, `_werten`) und sagt allen Bescheid. Figuren liegen dafür auf
   der Ebene `Mitspieler.EBENE_TREFFER`, die nur Kugeln und Zielstrahl beachten.
-- **Regeln:** Ein Treffer reicht, 3 Sekunden liegen, Neustart weit weg von den anderen, 2 Sekunden Schutz (endet beim ersten eigenen Schuss). Wer zuerst 10 Treffer hat, gewinnt,
+- **Regeln:** Ein Treffer reicht, 3 Sekunden liegen, Neustart weit weg von den anderen, 3 Sekunden Schutz (endet beim ersten eigenen Schuss). Wer zuerst 10 Treffer hat, gewinnt,
   nach 12 Sekunden beginnt die nächste Runde. Ohne gestartetes Paintball gibt ein Treffer nur Flecken.
 - **Startplätze:** acht Stellen, je 163 bis 178 m Weg bis zum Gänseliesel, in `Paintball.PLAETZE`.
+- **Kutschen:** Jeder hat eine, sie steht 2 m neben seinem Startplatz und zieht beim Neustart mit um. Passanten laufen um sie herum (`passanten.gd`, `umgehen`).
+  Neue Startplätze prüft `tests/paintball.gd`, auch auf Platz für die Kutsche. Bilder von allen acht: `tests/kutsche_bilder.gd`.
 - **Neues übers Netz:** Funktion mit `@rpc` in `netz.gd` oder `paintball.gd`. Danach `Netz.FASSUNG` um eins erhöhen, dann lehnt das Spiel ungleiche Fassungen mit einem Hinweis ab.
 - Haben zwei nicht denselben Stand aus Git, kommt beim Beitreten ein Hinweis, gespielt werden kann trotzdem.
 - **Anschlüsse:** UDP 19260 für die Runde, UDP 4576 für die Suche. Die Firewall des Gastgebers muss Godot hereinlassen, siehe `README.md`.
 - **Tests:** `Godot --headless --path . res://tests/mehrspieler.tscn` (zwei Spiele, Verbindung) und `res://tests/paintball.tscn` (drei Spiele, eine ganze Runde), je unter einer Minute.
   Nacheinander starten, und es darf keine andere Runde auf dem Rechner laufen. Bilder und Bildrate zu viert: `tests/paintball_bilder.gd`.
-- **Leistung:** zu viert 77 FPS in Ruhe und 77, wenn alle dauernd schießen, mit 300 Klecksen (1080p, RTX 4070 Laptop, die drei anderen nachgestellt).
+- **Leistung:** zu viert mit Kutschen 75 FPS in Ruhe, 70, wenn alle dauernd schießen, mit 300 Klecksen, und 55 bis 64 mit rund 500 zerbrochenen Scheiben (1080p, RTX 4070 Laptop, die drei anderen nachgestellt).
 
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen und an Haustüren (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

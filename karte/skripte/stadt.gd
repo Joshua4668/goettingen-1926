@@ -43,7 +43,7 @@ const BRETTER := {
 }
 ## Große Eingangstüren in der Fassade, die grossbau.gd gegen echte tauscht
 const GROSSTUER := ["tuer", "bogentuer", "portal", "reittor", "torblatt_rund", "torblatt_spitz", "torblatt_eckig"]
-## Scheiben, Türblätter und Dachaufbauten je Kachel, die innen.gd bei begehbaren Häusern austauscht
+## Scheiben, Rahmen, Türblätter und Dachaufbauten je Kachel, die innen.gd und scheiben.gd bei begehbaren Häusern austauschen
 var bauteile := {}
 var wartend := {}
 var takt := 0.0
@@ -223,7 +223,9 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 			var nah := multimesh(w, typ, anzahl, puffer, 0.0, WEITE[typ][0])
 			if typ in GROSSTUER:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": nah.multimesh, "puffer": puffer}
-			multimesh(w, typ + "_fern", anzahl, puffer, WEITE[typ][0], WEITE[typ][1])
+			var fern := multimesh(w, typ + "_fern", anzahl, puffer, WEITE[typ][0], WEITE[typ][1])
+			if typ in ["fensterrahmen", "steinrahmen", "auslagerahmen"]:
+				bauteile.get_or_add(k.n, {})[typ] = {"mm": nah.multimesh, "fern": fern.multimesh, "puffer": puffer}
 			if typ == "balken":
 				multimesh(w, "balken_saum", anzahl, puffer, 0.0, 75.0)
 		elif typ in GROSSBAU:

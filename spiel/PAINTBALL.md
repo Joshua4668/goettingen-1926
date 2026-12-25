@@ -1,6 +1,6 @@
 # Paintball: Plan und fertige Bausteine
 
-Für alle drei und jedes Claude. Stand 25.12.2026. **Gebaut sind Schritt 1, 3 und 6**, Aufbau in `SPIEL.md`, Abschnitte „Schießen“ und „Mehrspieler“.
+Für alle drei und jedes Claude. Stand 25.12.2026. **Gebaut sind Schritt 1 und 3 bis 6**, Aufbau in `SPIEL.md`.
 „Festgelegt“ kommt von Joshua, „Vorschlag“ ist offen und darf geändert werden.
 
 ## Festgelegt
@@ -9,21 +9,20 @@ Für alle drei und jedes Claude. Stand 25.12.2026. **Gebaut sind Schritt 1, 3 un
 - **Zuerst ein offenes Spiel,** jeder schießt auf jeden. Capture the Flag kommt später.
 - **Ein Treffer reicht,** dann startet man neu.
 - **Start und Neustart nah an der Mitte:** acht Plätze, je rund 170 m Weg bis zum Gänseliesel (Joshua, 25.12.2026). Von den Stadttoren aus wären es 67 bis 93 Sekunden Rennen, Tabelle unten.
-  Ob es dort Kutschen gibt, ist offen.
+- **Kutschen (gebaut, Joshua, 25.12.2026):** Jeder steigt beim Neustart aus einer Kutsche in seiner Farbe. Ein Pferd hat sie noch nicht, die Schere liegt am Boden.
 - **Bewegung:** schneller und mit richtig coolen Animationen, Plan dazu in `BEWEGUNG.md`.
 - **Waffe:** eine alte Maschinenpistole mit Trommelmagazin im Mafia-Stil der Zwanziger (Vorbild Tommy Gun, gab es ab 1921), mit Schnellfeuer, aber sie verschießt nur Farbe.
 - **Passanten kann man nicht treffen.** Sie weichen lässig aus, zum Beispiel weit nach hinten gelehnt wie in Matrix.
-- **Fenster:** In allen 131 begehbaren Häusern kann man oben hinausschießen, die Scheibe zerbricht. Man kann auch hinausspringen.
+- **Fenster (gebaut):** In allen 131 begehbaren Häusern kann man oben hinausschießen, die Scheibe zerbricht. Man kann auch hinausspringen.
   Weil die Fenster klein sind, quetscht sich die Figur mit einer Animation hindurch.
 
 ## Vorschläge, noch nicht entschieden
 
 - Farben der Spieler: Türkis, Sonnengelb, Himbeere, Blauviolett. Die Waffe selbst bleibt schwarz.
-- Beim Neustart steigt die Figur aus ihrer Kutsche, die Kutsche ist in der Farbe des Teams lackiert.
 - Schnellfeuer und „ein Treffer reicht“ zusammen sind stark. Zum Ausgleich: Streuung bei Dauerfeuer, sichtbar langsame Farbkugeln, Trommel mit 50 Schuss und spürbares Nachladen.
-- Kein Fallschaden, stattdessen abrollen. Beim Durchquetschen ist man angreifbar.
-- Gebaut: zwei Sekunden Schutz nach dem Neustart, damit niemand an der Kutsche abgefangen wird.
-- Die Scheibe ist nach einer Weile wieder heil.
+- Gebaut: kein Fallschaden, stattdessen abrollen. Beim Durchquetschen ist man angreifbar.
+- Gebaut: drei Sekunden Schutz nach dem Neustart, damit niemand an der Kutsche abgefangen wird.
+- Gebaut: Die Scheibe ist nach 90 Sekunden wieder heil, wenn niemand daneben steht.
 - Bei Capture the Flag klaut man sich statt einer Flagge eine Gans vom Gänseliesel.
 
 ## Fertige Bausteine
@@ -40,7 +39,8 @@ Lizenz und letzte Änderung am 24.12.2026 auf GitHub nachgesehen. **Keiner ist b
 | Capture the Flag | [Fatal Contact](https://github.com/zees-games/game-fatal-contact), Godot 4.7 | MIT | **Später lesen.** Sieben Spielarten, hängt aber an vielen eigenen Add-ons |
 | Farbkleckse | In Godot eingebaut: `Decal` | Godot | **Nehmen.** Haftet an Wand und Boden, ohne die Karte zu ändern. Lampen und Kleckse im Bild zusammen höchstens 512, bei Schnellfeuer also die ältesten wieder löschen |
 | Spur der Kugel | In Godot 4.8 eingebaut: `Trail3D` | Godot | **Nehmen** |
-| Glassplitter | [VoronoiShatter](https://github.com/robertvaradan/voronoishatter) | MIT | **Nehmen, nur im Editor.** Einmal eine Scheibe in Splitter zerlegen, das Ergebnis speichern und für alle Fenster benutzen. Nennt sich selbst sehr experimentell |
+| Glassplitter | Selbst gebaut: `karte/skripte/scheiben.gd` | eigen | **Fertig.** [VoronoiShatter](https://github.com/robertvaradan/voronoishatter) nennt sich sehr experimentell und wurde nicht gebraucht |
+| Kutsche | Selbst gebaut: `spiel/werkstatt/kutsche.py` | eigen | **Fertig.** Freie Modelle waren ein Bollerwagen und ein Planwagen, keins passte |
 | Waffe als Modell | Selbst gebaut: `spiel/werkstatt/waffe.py` | eigen | **Fertig.** Schwarzer Stahl, dunkles Holz. Im Spiel keinen Markennamen verwenden |
 
 Nicht nehmen:
@@ -57,7 +57,7 @@ Nicht nehmen:
 
 **Kollision.** Godot erledigt das selbst, dafür braucht es kein Add-on. Stadt, Häuser und Spieler haben Kollision, Passanten nicht.
 
-**Fenster (gemessen, 131 Häuser, 3.754 Fenster).**
+**Fenster (gemessen vor dem Bau, 131 Häuser, 3.754 Fenster). Inzwischen gebaut, siehe `SPIEL.md`.**
 
 - Keins davon ist offen: Bei allen steht unsichtbare Kollision in der Öffnung, meist zwei Schichten (Fassade und Innenwand). `karte/werkstatt/geo_in/innen.py` schneidet sie nur bei Türen aus.
 - Ein Neubau der Karte ist trotzdem nicht nötig. **Kugel:** Trifft sie innerhalb einer zerbrochenen Scheibe, fliegt sie dahinter weiter.
@@ -67,7 +67,6 @@ Nicht nehmen:
 - Fall bis zur Straße, Mitte aller Fenster: 1. Stock 4,2 m, 2. Stock 7,0 m, 3. Stock 9,8 m, 4. Stock 12,4 m.
 - **Sicht:** Scheiben sind ab 18 m Abstand gemalt, Räume dahinter werden dann nicht gezeichnet. Einen Schützen am Fenster sähe man von weiter weg also nicht.
   Für zerbrochene Scheiben muss diese Grenze weg, sonst ist es unfair.
-- **Dafür braucht es Joshua,** weil es in `karte/` liegt: neue Funktionen in `karte.gd`, etwa `scheibe_bei(p)`, `scheibe_brechen(nr)` und `scheibe_heilen(nr)`, dazu die Sicht.
 
 **Passanten.** 60 Leute, jeder nur ein Eintrag in `passanten.gd`, gezeichnet als MultiMesh.
 
@@ -79,7 +78,7 @@ Nicht nehmen:
 **Figur.** Hat kein Skelett, `spieler.gd` dreht die Körperteile. Durchquetschen, Abrollen und Zielen werden also auch dort gebaut, fertige Animationen passen nicht.
 Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf ist Joshuas echtes Gesicht und darf nicht in eine öffentliche Fassung.
 
-**Eingänge.** Weg über die Straßen bis zum Gänseliesel, gerannt mit 7,5 m/s. Die Orte fehlen noch in `karte.orte()`. Ein Kutschenmodell gibt es noch nicht, nur Karren, Leiter- und Pritschenwagen.
+**Eingänge.** Weg über die Straßen bis zum Gänseliesel, gerannt mit 7,5 m/s. Die Orte fehlen noch in `karte.orte()`.
 
 | Eingang | Straße | Punkt (x, z) | Weg | Rennen |
 |---|---|---|---|---|
@@ -107,9 +106,9 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 |---|---|---|---|
 | 1 | **Fertig:** Waffe mit Schnellfeuer und Visier, Kugel mit Flugbahn, Kleckse, richtiges Modell, Geräusche, Trommel mit 50 Schuss und Nachladen | klein | `spiel/` |
 | 2 | **Als Nächstes, auf später verschoben:** Passanten weichen aus, wenn man schießt oder auf sie zurennt | mittel, vor allem die Bewegung | `spiel/`, `figuren/` |
-| 3 | **Fertig:** Treffer, Neustart, Schutzzeit, Punkte, Sieg. Die Kutsche fehlt noch | klein | `spiel/` |
-| 4 | Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
-| 5 | Durchs Fenster quetschen, springen, abrollen | mittel | `spiel/`, `figuren/` |
+| 3 | **Fertig:** Treffer, Neustart, Schutzzeit, Punkte, Sieg, Kutschen | klein | `spiel/` |
+| 4 | **Fertig:** Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
+| 5 | **Fertig:** Durchs Fenster quetschen, springen, abrollen | mittel | `spiel/`, `figuren/` |
 | 6 | Mehrspieler im WLAN. **Fertig**, Aufbau in `SPIEL.md`. Zwischen zwei Rechnern noch nicht ausprobiert | groß | `spiel/` |
 | 7 | Capture the Flag | klein, wenn 6 steht | `spiel/` |
 

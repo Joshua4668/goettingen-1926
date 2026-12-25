@@ -6,6 +6,8 @@ extends Node3D
 signal getroffen(ort: Vector3, normale: Vector3, farbe: Color, start: int)
 ## Statt einer Wand wurde ein Mitspieler getroffen
 signal figur_getroffen(wer: Mitspieler, ort: Vector3, normale: Vector3, start: int)
+## Die Kugel ist durch eine heile Fensterscheibe geflogen, nur bei eigenen Kugeln
+signal scheibe_getroffen(nr: int, ort: Vector3, richtung: Vector3)
 
 ## Tempo in m/s, bewusst so langsam, dass man die Kugel fliegen sieht
 const TEMPO := 80.0
@@ -13,6 +15,8 @@ const TEMPO := 80.0
 const SCHWERE := 1.5
 const WEITE := 250.0
 const HOECHSTENS := 48
+## So weit fliegt eine Kugel noch durch ein Haus, dessen Zimmer gerade nicht geladen sind
+const IM_LEEREN := 9.0
 ## So hohe Kästen sind keine Häuser, sondern die unsichtbare Grenze der Stadt
 const GRENZE_HOCH := 60.0
 
@@ -62,6 +66,7 @@ func schuss(ort: Vector3, richtung: Vector3, farbe: Color, start: int, streuung 
 	k.farbe = farbe
 	k.start = start
 	k.weg = 0.0
+	k.weite = WEITE
 	k.stoff.albedo_color = farbe
 	k.bild.global_position = ort
 	k.bild.visible = true
@@ -95,7 +100,17 @@ func _physics_process(delta: float) -> void:
 		k.tempo += Vector3.DOWN * SCHWERE * delta
 		var nach: Vector3 = von + k.tempo * delta
 		# Der Strahl vom alten zum neuen Ort findet auch dünne Wände
-		var treffer := strahl(von, nach, trifft_figuren)
+		var durch: Array[int] = []
+		var treffer := strahl(von, nach, trifft_figuren, durch)
+		for nr in Scheiben.hier.gekreuzt(von, nach if treffer.is_empty() else treffer.position):
+			if not durch.has(nr):
+				durch.append(nr)
+		for nr in durch:
+			var scheibe := Scheiben.hier.ort(nr)
+			if trifft_figuren and not Scheiben.hier.kaputt.has(nr):
+				scheibe_getroffen.emit(nr, _auf_scheibe(von, nach, scheibe), k.tempo)
+			if not Scheiben.hier.eingerichtet(nr):
+				k.weite = minf(k.weite, k.weg + von.distance_to(scheibe) + IM_LEEREN)
 		k.vorher = von
 		k.ort = nach
 		k.weg += von.distance_to(nach)
@@ -106,21 +121,27 @@ func _physics_process(delta: float) -> void:
 				figur_getroffen.emit(wer, treffer.position, treffer.normal, k.start)
 				continue
 			getroffen.emit(treffer.position, treffer.normal, k.farbe, k.start)
-		elif k.weg > WEITE:
+		elif k.weg > k.weite:
 			_ende(k)
 
 
+## Punkt der Flugbahn, der der Mitte der Scheibe am nächsten ist
+func _auf_scheibe(von: Vector3, nach: Vector3, mitte: Vector3) -> Vector3:
+	return Geometry3D.get_closest_point_to_segment(mitte, von, nach)
+
+
 ## Was liegt zwischen zwei Punkten? Leer, wenn nichts da ist. Der eigene Spieler und die Grenze der Stadt zählen nicht, Mitspieler nur auf Wunsch.
-func strahl(von: Vector3, nach: Vector3, figuren := false) -> Dictionary:
+## Fensterscheiben halten nichts auf, ihre Nummern landen in durch.
+func strahl(von: Vector3, nach: Vector3, figuren := false, durch: Array[int] = []) -> Dictionary:
 	var frage := PhysicsRayQueryParameters3D.create(von, nach)
 	frage.exclude = ausgenommen
 	if not figuren:
 		frage.collision_mask &= ~Mitspieler.EBENE_TREFFER
-	var t := get_world_3d().direct_space_state.intersect_ray(frage)
+	var t := Scheiben.strahl(get_world_3d().direct_space_state, frage, durch)
 	if t.is_empty() or not _ist_grenze(t):
 		return t
 	ausgenommen.append(t.rid)
-	return strahl(von, nach, figuren)
+	return strahl(von, nach, figuren, durch)
 
 
 func _ist_grenze(t: Dictionary) -> bool:

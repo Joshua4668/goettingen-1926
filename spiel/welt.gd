@@ -16,6 +16,8 @@ var vorrat: Label
 var ort: Label
 var ort_takt := 0.0
 var hinweis: Label
+## Fenster, aus dem man hier springen könnte
+var ausstieg := {}
 var meldung: Label
 var fps: Label
 var meldung_zeit := 0.0
@@ -49,12 +51,16 @@ func _ready() -> void:
 	kugeln.trifft_figuren = true
 	kugeln.figur_getroffen.connect(func(wer: Mitspieler, ort_: Vector3, normale: Vector3, start: int) -> void:
 		netz.paintball.melden(wer.nummer, ort_ - wer.global_position, normale, start))
+	kugeln.scheibe_getroffen.connect(netz.fenster.treffen)
+	spieler.scheibe_beruehrt.connect(netz.fenster.treffen)
+	netz.fenster.zerbrochen.connect(klang.klirren)
 	var schleier := Farbschleier.new()
 	add_child(schleier)
 	netz.paintball.schleier.connect(schleier.zeigen)
 	netz.paintball.meldung.connect(zeigen)
 	netz.paintball.geaendert.connect(_mitspieler_zeigen)
 	netz.paintball.klatsch.connect(_spritzer)
+	netz.paintball.kutsche_weg.connect(func(ort_: Vector3) -> void: kleckse.abwischen(ort_, 2.6))
 	var befreien := Befreien.new()
 	befreien.spieler = spieler
 	befreien.karte = karte
@@ -193,7 +199,10 @@ func _process(delta: float) -> void:
 	vorrat.text = "Lädt nach" if waffe.laedt else "%d / %d" % [waffe.magazin, Waffe.TROMMEL]
 	vorrat.modulate = Color(1.0, 0.45, 0.35) if waffe.magazin <= 10 else Color.WHITE
 	var tuer := karte.tuer(p)
-	if tuer != "":
+	ausstieg = karte.ausstieg(p, -spieler.kamera.global_basis.z) if spieler.drinnen and spieler.kunst == "" and spieler.is_on_floor() else {}
+	if not ausstieg.is_empty():
+		hinweis.text = "E  Aus dem Fenster springen"
+	elif tuer != "":
 		hinweis.text = "E  Tür schließen" if tuer == "auf" else "E  Tür öffnen"
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
@@ -220,6 +229,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			karte.zeit_setzen(karte.zeit + 1)
 	elif event.physical_keycode == KEY_F3:
 		fps.visible = not fps.visible
+	elif event.physical_keycode == KEY_E and not ausstieg.is_empty():
+		spieler.hinausspringen(ausstieg)
 	elif event.physical_keycode == KEY_E and hinweis.text.begins_with("E  Tür"):
 		karte.tuer_bewegen(spieler.global_position)
 	elif event.physical_keycode == KEY_E and hinweis.text.begins_with("E "):

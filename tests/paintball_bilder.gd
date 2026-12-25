@@ -101,6 +101,15 @@ func _messen() -> void:
 	welt.waffe.abzug = false
 	await _bilder(60)
 	print("  Danach: ", await _rate(3.0))
+	var zahl := 0
+	for n: String in welt.karte.innen.haeuser:
+		for f: Dictionary in welt.karte.scheiben.fenster(n):
+			if (f.mitte as Vector3).distance_to(s.global_position) < 90.0:
+				welt.karte.scheibe_brechen(f.nr)
+				zahl += 1
+	await _bilder(120)
+	print("  Dazu %d zerbrochene Scheiben: " % zahl, await _rate(4.0))
+	await _foto("scheiben")
 
 
 func _rate(dauer: float) -> String:

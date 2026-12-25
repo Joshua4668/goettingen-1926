@@ -59,6 +59,8 @@ func _gastgeber() -> void:
 	await _schlechtes_wlan()
 	welt.karte.zeit_setzen(2)
 	welt.karte.tuer_setzen(tueren[0], true)
+	var scheiben := _scheiben()
+	netz.fenster.treffen(scheiben[0], welt.karte.scheiben.ort(scheiben[0]), Vector3.RIGHT)
 	_pruefen(netz.eroeffnen("  Berta\n", 0, true) == "", "Runde eröffnet")
 	_pruefen(netz.figuren().size() == 1 and netz.figuren()[0].spielername == "Berta", "Gastgeber steht in der Liste, Name ist sauber")
 	# Volle Runde vortäuschen
@@ -88,6 +90,14 @@ func _gastgeber() -> void:
 	_pruefen(Karte.ist_dabei(welt.karte.offene_tueren(), tueren[1]), "Tür vom Gast ist auch hier offen")
 	await _bis(func() -> bool: return welt.karte.tuer(tueren[1]) != "", 15.0)
 	_pruefen(welt.karte.tuer(tueren[1]) == "auf", "Das Haus lädt hier mit offener Tür")
+	# Der Gast springt aus einem Fenster
+	await _bis(func() -> bool: return anna._kunst == "fenster", 15.0)
+	_pruefen(anna._kunst == "fenster", "Gast quetscht sich hier sichtbar durchs Fenster")
+	await _bis(func() -> bool: return welt.karte.kaputte_scheiben().has(scheiben[1]), 3.0)
+	_pruefen(welt.karte.kaputte_scheiben().has(scheiben[1]), "Seine Scheibe ist auch hier zerbrochen")
+	await _sekunden(1.0)
+	netz.fenster._seit[scheiben[1]] = Fensterbruch.HEIL
+	await _warten("gesprungen")
 	welt.karte.tuer_bewegen(tueren[1])
 	_pruefen(not Karte.ist_dabei(welt.karte.offene_tueren(), tueren[1]), "Gastgeber schließt sie wieder")
 	welt.karte.zeit_setzen(0)
@@ -175,6 +185,8 @@ func _gast() -> void:
 	_pruefen(welt.karte.zeit == 2, "Tageszeit vom Gastgeber übernommen")
 	_pruefen(Karte.ist_dabei(welt.karte.offene_tueren(), tueren[0]), "Offene Tür vom Gastgeber übernommen")
 	_pruefen(welt.waffe.farbe == Netz.FARBEN[1], "Eigene Farbe übernommen")
+	var scheiben := _scheiben()
+	_pruefen(welt.karte.kaputte_scheiben() == [scheiben[0]], "Zerbrochene Scheibe vom Gastgeber übernommen")
 	var s: CharacterBody3D = welt.spieler
 	s.kopf.rotation.y = PI / 2.0 - 0.1
 	_melden("laeuft", true)
@@ -191,6 +203,16 @@ func _gast() -> void:
 	welt.karte.tuer_bewegen(tueren[1])
 	_pruefen(welt.karte.tuer(tueren[1]) == "auf", "Gast öffnet eine Haustür")
 	_melden("tuer_auf", true)
+	await _sekunden(2.0)
+	var hier := s.global_position
+	s.hinausspringen({"nr": scheiben[1], "bank": hier + Vector3(0.6, 0.8, 0.0), "draussen": hier + Vector3(1.2, 0.8, 0.0), "aus": Vector3.RIGHT})
+	await _sekunden(0.6)
+	_pruefen(welt.karte.kaputte_scheiben().has(scheiben[1]), "Beim Sprung ist die Scheibe zerbrochen")
+	await _sekunden(0.6)
+	s.global_position = welt.karte.scheiben.ort(scheiben[1]) + Vector3(30.0, 0.0, 0.0)
+	await _bis(func() -> bool: return not welt.karte.kaputte_scheiben().has(scheiben[1]), 15.0)
+	_pruefen(not welt.karte.kaputte_scheiben().has(scheiben[1]), "Der Gastgeber lässt sie überall wieder heil werden")
+	_melden("gesprungen", true)
 	var p: Array = await _warten("umgestellt")
 	await _sekunden(0.4)
 	_pruefen(welt.karte.tuer(tueren[1]) == "zu", "Gastgeber hat sie geschlossen, sie ist hier auch zu")
@@ -205,6 +227,18 @@ func _gast() -> void:
 	await _bis(func() -> bool: return netz.figuren().size() == 2, 10.0)
 	await _bis(func() -> bool: return gruende.size() == 3, 15.0)
 	_pruefen(gruende.size() == 3 and gruende[2].contains("Runde ist zu Ende") and netz.figuren().is_empty(), "Gastgeber weg: Runde endet mit Hinweis")
+
+
+## Zwei Scheiben, die nicht am Startplatz liegen, auf jedem Rechner dieselben
+func _scheiben() -> Array[int]:
+	var liste: Array[int] = []
+	for n: String in welt.karte.innen.haeuser:
+		for f: Dictionary in welt.karte.scheiben.fenster(n):
+			var weit := (f.mitte as Vector3).distance_to(Karte.START)
+			if weit > 40.0 and weit < 70.0:
+				liste.append(f.nr)
+	liste.sort()
+	return [liste[0], liste[-1]]
 
 
 ## Zwei Haustüren nahe am Start, auf jedem Rechner dieselben

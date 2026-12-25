@@ -22,6 +22,7 @@ var _kleckse: Array[AudioStreamPlayer3D] = []
 var _naechster := 0
 var _ferne: Array[AudioStreamPlayer3D] = []
 var _naechste_ferne := 0
+var _glas: Array[AudioStreamPlayer3D] = []
 
 
 func _ready() -> void:
@@ -55,7 +56,25 @@ func _ready() -> void:
 		a.bus = BUS
 		add_child(a)
 		_ferne.append(a)
+	for i in 4:
+		var a := AudioStreamPlayer3D.new()
+		a.stream = _mischung("glas", 3, 1.08)
+		a.volume_db = -2.0
+		a.unit_size = 9.0
+		a.max_distance = 140.0
+		a.bus = BUS
+		add_child(a)
+		_glas.append(a)
 	drinnen = false
+
+
+## Eine Fensterscheibe zerspringt
+func klirren(ort: Vector3) -> void:
+	var a: AudioStreamPlayer3D = _glas.pop_front()
+	_glas.append(a)
+	a.global_position = ort
+	a.play()
+	gespielt["glas"] = gespielt.get("glas", 0) + 1
 
 
 ## Geräusch an der eigenen Waffe
