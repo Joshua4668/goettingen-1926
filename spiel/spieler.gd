@@ -15,6 +15,8 @@ const SPRUNG := 4.6
 const MAUS := 0.0022
 ## Höhe der Augen über den Füßen
 const AUGE := 1.68
+## In der Hocke bleibt die Verfolgerkamera so hoch, damit man über seine Deckung schauen kann
+const AUGE_VERFOLGER := 1.25
 const ABSTAND := 3.4
 
 ## Schneller Aufprall in m/s, ab dem man sich abrollt, das sind gut zwei Meter Fall
@@ -64,6 +66,8 @@ var visier := 0.0
 ## Waffe im Anschlag: Der Körper bleibt dem Ziel zugewandt. Setzt die Waffe
 var anschlag := false
 var rueckwaerts := false
+## Geduckt, mit C an und aus. Zum Zielen und Schießen kommt die Figur von selbst höher.
+var hockt := false
 var fall := 0.0
 var schwerkraft: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -121,6 +125,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			var jetzt := Time.get_ticks_msec()
 			rennt = jetzt - letztes_w < DOPPELT
 			letztes_w = jetzt
+			# Losrennen und Springen richten die Figur auf
+			if rennt:
+				hockt = false
+		elif event.physical_keycode == KEY_C:
+			hockt = not hockt and not fest and kunst == ""
+			rennt = rennt and not hockt
 		elif event.physical_keycode == KEY_V:
 			ego = not ego
 		elif event.physical_keycode == KEY_ESCAPE:
@@ -155,6 +165,7 @@ func hinausspringen(a: Dictionary) -> void:
 		ende.y = t.position.y + 0.02
 	_sprung.ende = ende
 	kunst = "fenster"
+	hockt = false
 	kunst_zeit = 0.0
 	rennt = false
 
@@ -163,6 +174,7 @@ func hinausspringen(a: Dictionary) -> void:
 func aussteigen(sitz: Vector3, tritt: Vector3, ziel: Vector3, seite: float) -> void:
 	_sprung = {"von": sitz, "tritt": tritt, "ziel": ziel, "seite": seite, "dreh": 1.0}
 	kunst = "aussteigen"
+	hockt = false
 	kunst_zeit = 0.0
 	kopf.rotation.y -= seite * AUSBLICK
 	global_position = sitz
@@ -194,6 +206,7 @@ func _aus_der_kutsche(delta: float) -> void:
 ## Bricht ein Kunststück ab, zum Beispiel beim Neustart
 func aufhoeren() -> void:
 	kunst = ""
+	hockt = false
 	fall = 0.0
 	_stuerzt = false
 	figur.kunststueck("")
@@ -242,6 +255,8 @@ func _physics_process(delta: float) -> void:
 	var tempo := LANGSAM if _taste(KEY_CTRL) else RENNEN if rennt else LAUFEN
 	if drinnen or visier > 0.0:
 		tempo = minf(tempo, IM_HAUS)
+	if hockt:
+		tempo = minf(tempo, Koerper.HOCKEN)
 	var ziel := richtung * tempo
 	if kunst == "abrollen":
 		kunst_zeit += delta
@@ -256,6 +271,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if _taste(KEY_SPACE) and kunst == "":
 			velocity.y = SPRUNG
+			hockt = false
 	else:
 		velocity.y -= schwerkraft * (STURZ if _stuerzt else 1.0) * delta
 	var in_der_luft := not is_on_floor()
@@ -297,7 +313,7 @@ func _physics_process(delta: float) -> void:
 		blick = kopf.rotation.y + PI + clampf(angle_difference(kopf.rotation.y + PI, blick), -0.7, 0.7)
 	if kunst == "" and (im_kopf() or anschlag or richtung.length() > 0.1):
 		figur.rotation.y = lerp_angle(figur.rotation.y, blick, 1.0 - exp(-12.0 * delta))
-	figur.bewegen(Vector2(velocity.x, velocity.z).length(), is_on_floor(), rueckwaerts, delta)
+	figur.bewegen(Vector2(velocity.x, velocity.z).length(), is_on_floor(), rueckwaerts, delta, hockt)
 	if kunst == "abrollen":
 		figur.kunststueck(kunst, kunst_zeit / Koerper.DAUER.abrollen)
 	elif not is_on_floor() and velocity.y < -TIEF:
@@ -320,7 +336,10 @@ func _process(delta: float) -> void:
 		tief = smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.75, 1.0, t)) if kunst == "abrollen" else 0.0
 		if kunst == "aussteigen":
 			tief = 0.7 * (1.0 - smoothstep(0.35, 0.75, t))
-	kopf.position.y = lerpf(kopf.position.y, AUGE - tief * (1.0 if kunst == "abrollen" else 0.85), 1.0 - exp(-18.0 * delta))
+	var auge := AUGE
+	if hockt and kunst == "":
+		auge = Koerper.geduckt(Vector2(velocity.x, velocity.z).length(), anschlag).y if im_kopf() else AUGE_VERFOLGER
+	kopf.position.y = lerpf(kopf.position.y, auge - tief * (1.0 if kunst == "abrollen" else 0.85), 1.0 - exp(-18.0 * delta))
 	if visier > 0.0:
 		k = 1.0 - exp(-20.0 * delta)
 	arm.spring_length = lerpf(arm.spring_length, 0.0 if im_kopf() else abstand + 0.35 * eile, k)

@@ -1,9 +1,15 @@
 class_name Klang
 extends Node3D
-## Alle Geräusche der Waffe und der Farbkugeln. Bekommt nur gesagt, was wo passiert, siehe welt.gd.
-## Die Klänge mischt spiel/werkstatt/klang.py.
+## Alle Geräusche: Waffe, Farbkugeln, Scheiben und Schritte. Bekommt nur gesagt, was wo passiert, siehe welt.gd.
+## Die Klänge mischt spiel/werkstatt/klang.py, die Schritte spiel/werkstatt/schritte.py.
 
 const BUS := "Waffe"
+## Schritte im Freien und Schritte hinter einer Wand, die sind dumpf und leiser
+const BUS_SCHRITTE := "Schritte"
+const BUS_DUMPF := "SchritteDumpf"
+## Hinter einer Wand hört man nur noch so viel der Entfernung weit
+const DURCH_WAND := 0.6
+const BOEDEN: Array[String] = ["stein", "holz"]
 ## So viele Kleckse können gleichzeitig zu hören sein
 const STIMMEN := 8
 ## Lautstärke in Dezibel
@@ -23,6 +29,9 @@ var _naechster := 0
 var _ferne: Array[AudioStreamPlayer3D] = []
 var _naechste_ferne := 0
 var _glas: Array[AudioStreamPlayer3D] = []
+var _schritte: Array[AudioStreamPlayer3D] = []
+var _eigene := AudioStreamPlayer.new()
+var _boden := {}
 
 
 func _ready() -> void:
@@ -65,7 +74,48 @@ func _ready() -> void:
 		a.bus = BUS
 		add_child(a)
 		_glas.append(a)
+	for b in BOEDEN:
+		_boden[b] = _mischung("schritt_" + b, 5, 1.08)
+	for i in 12:
+		var a := AudioStreamPlayer3D.new()
+		add_child(a)
+		_schritte.append(a)
+	_eigene.max_polyphony = 3
+	_eigene.bus = BUS_SCHRITTE
+	add_child(_eigene)
 	drinnen = false
+
+
+## Der eigene Schritt, leise, damit man die anderen noch hört
+func schritt_eigen(weit: float, boden: String) -> void:
+	_eigene.stream = _boden[boden]
+	_eigene.volume_db = lerpf(-30.0, -15.0, clampf(weit / 45.0, 0.0, 1.0))
+	_eigene.play()
+	gespielt["schritt_eigen"] = gespielt.get("schritt_eigen", 0) + 1
+
+
+## Ein Mitspieler tritt auf, weit sagt, wie viele Meter weit man das hört. Gibt zurück, ob es hier zu hören ist.
+func schritt(ort: Vector3, weit: float, boden: String) -> bool:
+	var ohr := get_viewport().get_camera_3d()
+	if ohr == null or ohr.global_position.distance_to(ort) > weit:
+		return false
+	# Heile Scheiben dämpfen wie eine Wand, durch zerbrochene hört man alles
+	var frage := PhysicsRayQueryParameters3D.create(ohr.global_position, ort + Vector3.UP * 1.2, 1)
+	var dumpf := not Scheiben.strahl(get_world_3d().direct_space_state, frage, [], true).is_empty()
+	if dumpf:
+		weit *= DURCH_WAND
+		if ohr.global_position.distance_to(ort) > weit:
+			return false
+	var a: AudioStreamPlayer3D = _schritte.pop_front()
+	_schritte.append(a)
+	a.stream = _boden[boden]
+	a.bus = BUS_DUMPF if dumpf else BUS_SCHRITTE
+	a.max_distance = weit
+	a.unit_size = weit * 0.22
+	a.global_position = ort
+	a.play()
+	gespielt["schritt_dumpf" if dumpf else "schritt"] = gespielt.get("schritt_dumpf" if dumpf else "schritt", 0) + 1
+	return true
 
 
 ## Eine Fensterscheibe zerspringt
@@ -134,3 +184,10 @@ func _bus_anlegen() -> void:
 	var grenze := AudioEffectHardLimiter.new()
 	grenze.ceiling_db = -1.0
 	AudioServer.add_bus_effect(i, grenze)
+	for n in [BUS_SCHRITTE, BUS_DUMPF]:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, n)
+	var wand := AudioEffectLowPassFilter.new()
+	wand.cutoff_hz = 650.0
+	AudioServer.add_bus_effect(AudioServer.bus_count - 1, wand)
+	AudioServer.set_bus_volume_db(AudioServer.bus_count - 1, -4.0)

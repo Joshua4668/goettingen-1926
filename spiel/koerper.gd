@@ -4,11 +4,21 @@ extends Node3D
 ## Benutzt vom eigenen Spieler (spieler.gd) und von Mitspielern im Netz (mitspieler.gd), damit sich alle gleich bewegen.
 ## Die Bewegungen stecken in spieler.glb und werden mit Godots AnimationTree überblendet. Hier steht nur, wann welche läuft.
 
+## Ein Fuß setzt auf oder die Figur landet. weit sagt, wie viele Meter weit man das hört
+signal aufgetreten(weit: float)
+
 ## Tempo in m/s zwischen Gehen und Rennen
 const LANGSAM := 2.0
 const RENNEN := 7.5
+## So schnell geht man geduckt
+const HOCKEN := 1.7
+## So viele Meter weit hört man die Schritte beim langsamen Gehen, Laufen und Rennen, dazwischen gleitend. Und geduckt.
+const HOERWEITE := [[2.0, 8.0], [5.0, 25.0], [7.5, 45.0]]
+const HOERWEITE_GEDUCKT := 3.0
+## Höhe von Scheitel und Augen in Metern: ganz klein in der Hocke, im Hockgang und kniend beim Zielen
+const KLEIN := {"hocken": Vector2(0.88, 0.72), "hockgang": Vector2(1.16, 1.0), "knien": Vector2(1.33, 1.19)}
 ## So viele Meter schafft ein Doppelschritt in jeder Gangart. Daraus ergibt sich, wie schnell die Beine laufen müssen
-const WEITE := {"Gehen": 1.29, "Rennen": 2.83, "Sprint": 4.0}
+const WEITE := {"Gehen": 1.29, "Rennen": 2.83, "Sprint": 4.0, "Hockgang": 1.3}
 ## Wie lange ein Kunststück dauert, in Sekunden. Danach richten sich Spieler und Mitspieler.
 const DAUER := {"fenster": 0.9, "abrollen": 0.8, "aussteigen": 1.5}
 const UMFALLEN := 0.8
@@ -20,7 +30,7 @@ const ORDNER := "res://figuren/spieler/"
 ## Figur zu jeder Farbe in Netz.FARBEN, passend zur Weste: türkis, gelb, rot, violett
 const FIGUR := [1, 3, 2, 4]
 ## Jede Bewegung liegt über den vorigen, was weiter hinten steht, verdeckt sie
-const SCHICHTEN := ["Gehen", "Rennen", "Sprint", "Zielen", "Laessig", "Schultern", "Oberkoerper", "Fallen", "Fenster", "Abrollen", "Aussteigen", "Umfallen"]
+const SCHICHTEN := ["Gehen", "Rennen", "Sprint", "Hockgang", "Hocken", "Knien", "Zielen", "Laessig", "Schultern", "Oberkoerper", "Fallen", "Fenster", "Abrollen", "Aussteigen", "Umfallen"]
 const KUNST := ["fenster", "abrollen", "aussteigen"]
 const RUECKEN := ["Spine", "Chest", "UpperChest"]
 const ARME := ["LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand"]
@@ -54,6 +64,8 @@ var _dreh := PI
 var _uhr := 0.0
 var _still := 0.0
 var _heben := 0.0
+## Wie weit die Figur in der Hocke ist, 0 bis 1
+var _hocke := 0.0
 var _gefallen := 0.0
 ## Drehung von Rücken und Armen, wie die Bewegung sie vorgibt, bevor sie sich zum Ziel drehen
 var _vorgabe := {}
@@ -181,6 +193,8 @@ func kunststueck(name_: String, anteil := 0.0) -> void:
 			# Die Bewegung endet genau in der Haltung, in der das Fallen anfängt
 			_staerke["Fallen"] = 1.0
 			_zeit["Fallen"] = 0.0
+		elif name_ == "abrollen":
+			aufgetreten.emit(HOERWEITE[2][1])
 		elif _kunst == "abrollen":
 			_schritt = 0.0
 	_kunst = name_
@@ -214,6 +228,24 @@ func durchsichtig(an: bool) -> void:
 
 func landen(tempo: float) -> void:
 	landung = clampf(tempo / 9.0, 0.0, 1.0)
+	# Kleine Hüpfer vom Bordstein hört man nicht
+	if tempo > 2.5:
+		aufgetreten.emit(remap(minf(tempo, 9.0), 2.5, 9.0, 12.0, HOERWEITE[2][1]))
+
+
+## Wie viele Meter weit man einen Schritt bei diesem Tempo hört
+static func hoerweite(v: float, geduckt: bool) -> float:
+	if geduckt:
+		return HOERWEITE_GEDUCKT
+	var weit: float = HOERWEITE[0][1]
+	for i in 2:
+		weit = lerpf(weit, HOERWEITE[i + 1][1], clampf(inverse_lerp(HOERWEITE[i][0], HOERWEITE[i + 1][0], v), 0.0, 1.0))
+	return weit
+
+
+## Scheitel (x) und Augen (y) über den Füßen, solange die Figur hockt. hoch heißt, sie zielt über die Deckung.
+static func geduckt(v: float, hoch: bool) -> Vector2:
+	return KLEIN.knien if hoch else (KLEIN.hocken as Vector2).lerp(KLEIN.hockgang, smoothstep(0.0, 0.9, v))
 
 
 ## Ort und Drehung eines Knochens in der Welt, Namen wie in Godots SkeletonProfileHumanoid
@@ -222,7 +254,7 @@ func knochen(name_: String) -> Transform3D:
 
 
 ## Ein Bild weiter: v ist das Tempo über den Boden in m/s
-func bewegen(v: float, am_boden: bool, rueckwaerts: bool, delta: float) -> void:
+func bewegen(v: float, am_boden: bool, rueckwaerts: bool, delta: float, hockt := false) -> void:
 	if delta <= 0.0:
 		return
 	# In Kurven legt sich die Figur hinein, je schneller desto mehr
@@ -237,7 +269,13 @@ func bewegen(v: float, am_boden: bool, rueckwaerts: bool, delta: float) -> void:
 	var renn := smoothstep(1.6, 4.2, _v)
 	var sprint := smoothstep(4.6, RENNEN - 0.2, _v)
 	var weite := lerpf(lerpf(WEITE.Gehen, WEITE.Rennen, renn), WEITE.Sprint, sprint)
+	_hocke = move_toward(_hocke, float(hockt and am_boden and _kunst == "" and not liegt), delta / 0.2)
+	weite = lerpf(weite, WEITE.Hockgang, _hocke)
+	# Der linke Fuß setzt bei 0 auf, der rechte bei der Hälfte
+	var vorher := floori(_schritt * 2.0)
 	_schritt = fposmod(_schritt + delta * v / weite * (-1.0 if rueckwaerts else 1.0), 1.0)
+	if floori(_schritt * 2.0) != vorher and v > 0.4 and am_boden and _kunst == "" and not liegt:
+		aufgetreten.emit(hoerweite(v, hockt))
 	var geht := smoothstep(0.0, 0.9, _v)
 	_staerke["Gehen"] = geht
 	_staerke["Rennen"] = renn
@@ -246,15 +284,20 @@ func bewegen(v: float, am_boden: bool, rueckwaerts: bool, delta: float) -> void:
 		_zeit[g] = _schritt * _laenge[g]
 	_zeit["Stehen"] = fmod(_uhr, _laenge["Stehen"])
 	_zeit["Zielen"] = fmod(_uhr, _laenge["Zielen"])
+	_zeit["Hocken"] = fmod(_uhr, _laenge["Hocken"])
+	_zeit["Knien"] = fmod(_uhr, _laenge["Knien"])
+	_staerke["Hockgang"] = _hocke
+	_staerke["Hocken"] = _hocke * (1.0 - geht)
+	_staerke["Knien"] = _hocke * _heben * (1.0 - geht)
 	_zeit["Oberkoerper"] = _zeit["Zielen"]
 	# Im Stand zielt der ganze Körper, im Laufen nur der Oberkörper
 	_staerke["Oberkoerper"] = _heben
-	_staerke["Zielen"] = _heben * (1.0 - geht)
-	_ausruhen(v < 0.1 and am_boden and _heben <= 0.0 and _kunst == "" and not liegt, delta)
+	_staerke["Zielen"] = _heben * (1.0 - geht) * (1.0 - _hocke)
+	_ausruhen(v < 0.1 and am_boden and _heben <= 0.0 and _hocke <= 0.0 and _kunst == "" and not liegt, delta)
 	_kunst_mischen(am_boden, delta)
 	_abspielen()
-	if landung > 0.0 and _kunst == "" and not liegt:
-		_einfedern(0.24 * smoothstep(0.0, 1.0, landung))
+	if landung > 0.0 and _hocke < 1.0 and _kunst == "" and not liegt:
+		_einfedern(0.24 * smoothstep(0.0, 1.0, landung) * (1.0 - _hocke))
 	for n: String in RUECKEN + ARME:
 		_vorgabe[n] = _skelett.get_bone_pose_rotation(_knochen[n])
 
