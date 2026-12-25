@@ -157,6 +157,7 @@ func _platz(ort: Vector3) -> int:
 ## Jeder Startplatz liegt frei auf der Straße, und man kann von dort losgehen
 func _plaetze() -> void:
 	var schlecht: Array[String] = []
+	var durch := {}
 	var frage := PhysicsShapeQueryParameters3D.new()
 	var form := CapsuleShape3D.new()
 	form.radius = 0.6
@@ -169,10 +170,46 @@ func _plaetze() -> void:
 		welt.karte.laden(Vector3(p.x, 0.0, p.y), 40.0)
 		await get_tree().physics_frame
 		await get_tree().physics_frame
+		# Mit Kutsche daneben: Sie steht frei auf der Straße, und die Passanten laufen um sie herum
+		var k := Kutsche.new()
+		add_child(k)
+		k.vorfahren(Paintball.PLAETZE[i])
+		if not k.visible or absf(rad_to_deg(k.rotation.x)) > 6.0 or not _steht_frei(k):
+			schlecht.append("Kutsche %d" % i)
+		for kette: PackedVector3Array in welt.passanten.ketten:
+			for j in kette.size() - 1:
+				if kette[j].distance_to(k.position) > 40.0:
+					continue
+				for u in 40:
+					var weg := kette[j].lerp(kette[j + 1], u / 40.0)
+					var o: Vector3 = k.to_local(welt.passanten.umgehen(weg))
+					if absf(o.y) < 2.0 and absf(o.x) < 1.2 and o.z > -3.9 and o.z < 1.4:
+						durch[i] = true
+					if absf(welt.passanten.umgehen(weg).y - weg.y) > 0.3:
+						schlecht.append("Höhe neben Kutsche %d" % i)
+		await get_tree().physics_frame
 		for m in [0.0, 1.5, 3.0, 5.0]:
 			var q: Vector2 = p + vorn * m
 			var h: float = welt.karte.boden(q.x, q.y)
 			frage.transform.origin = Vector3(q.x, h + 1.25, q.y)
 			if absf(h) > 5.0 or not (welt as Node3D).get_world_3d().direct_space_state.intersect_shape(frage, 1).is_empty():
 				schlecht.append("%d nach %.1f m, Boden %.1f" % [i, m, h])
-	_pruefen(schlecht.is_empty(), "Alle Startplätze sind frei " + ", ".join(schlecht))
+		var zweite := Kutsche.new()
+		add_child(zweite)
+		zweite.vorfahren(Paintball.PLAETZE[i])
+		if absf(zweite.position.y - k.position.y) > 0.05:
+			schlecht.append("Kutsche %d schwebt" % i)
+		zweite.queue_free()
+		k.queue_free()
+	_pruefen(schlecht.is_empty(), "Alle Startplätze sind frei, auch mit Kutsche " + ", ".join(schlecht))
+	_pruefen(durch.is_empty(), "Passanten laufen um die Kutschen herum %s" % [durch.keys() if durch else ""])
+
+
+func _steht_frei(k: Kutsche) -> bool:
+	var frage := PhysicsShapeQueryParameters3D.new()
+	var form := BoxShape3D.new()
+	form.size = Vector3(1.9, 1.5, 3.0)
+	frage.shape = form
+	frage.exclude = [k._koerper.get_rid(), welt.spieler.get_rid()]
+	frage.transform = k.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, -0.2))
+	return k.get_world_3d().direct_space_state.intersect_shape(frage, 1).is_empty()

@@ -118,6 +118,11 @@ func _weg(weg: bool) -> void:
 	_steht = not weg
 	visible = not weg
 	_koerper.collision_layer = 0 if weg else 1
+	# Darum laufen die Passanten herum
+	if weg:
+		remove_from_group("kutschen")
+	else:
+		add_to_group("kutschen")
 
 
 func _physics_process(delta: float) -> void:
@@ -131,11 +136,15 @@ func _physics_process(delta: float) -> void:
 
 ## Setzt die Räder auf die Straße
 func _aufsetzen() -> void:
+	# Andere Kutschen zählen nicht als Boden, auch keine, die gerade wegfährt
+	var ohne: Array[RID] = [_koerper.get_rid()]
+	for k: Node in get_tree().get_nodes_in_group("kutschen"):
+		ohne.append((k as Kutsche)._koerper.get_rid())
 	var hoehen: Array[float] = []
 	for z: float in [HINTEN, VORN]:
 		for x: float in [-0.8, 0.8]:
 			var o := Transform3D(Basis(Vector3.UP, rotation.y), Vector3(position.x, 0.0, position.z)) * Vector3(x, 0.0, z)
-			var t := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3.UP * 60.0, o + Vector3.DOWN * 30.0, 1, [_koerper.get_rid()]))
+			var t := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3.UP * 60.0, o + Vector3.DOWN * 30.0, 1, ohne))
 			if t.is_empty():
 				return
 			hoehen.append(t.position.y)

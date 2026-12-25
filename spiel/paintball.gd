@@ -347,7 +347,7 @@ func _vorfahren(nummer: int, platz: int, aussteigen: bool) -> void:
 
 func _wegfahren(nummer: int) -> void:
 	if kutschen.has(nummer):
-		kutsche_weg.emit((kutschen[nummer] as Kutsche).global_position)
+		kutsche_weg.emit((kutschen[nummer] as Kutsche).position)
 		kutschen[nummer].queue_free()
 	kutschen.erase(nummer)
 	wagen.erase(nummer)
