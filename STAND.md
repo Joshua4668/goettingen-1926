@@ -92,6 +92,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Bekannte Fehler
 
+- In schmalen Spalten kann man beim Springen selten noch klemmen, z. B. zwischen Kompost und Hauswand bei (-343, 220) oder oben auf den Mauern am Wall. F halten hilft. (Karte, nur Joshua)
 - Die Alte Mensa hat außen noch gemalte Ladenfronten („Spielwaren“), innen ist sie Speisesaal und Festsaal. Vor der Tür von St. Marien schwebt ein einzelnes Fenster. (Karte, nur Joshua)
 - Öffnet man eine getroffene Haustür, bleibt der Farbklecks nicht am Türblatt hängen. Auch Scheiben und Holz verlieren beim Treffer Putzkrümel.
 - Die neue Grafik ist als Testversion am 24.12. einmal mit Grafiktreiber-Fehler abgestürzt, danach nie wieder, Ursache offen. Passiert es dir, bitte Ort und Zeit notieren:
