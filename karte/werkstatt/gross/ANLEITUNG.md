@@ -43,6 +43,8 @@ Pflicht in jedem Gebäude:
 - `H.weg(...)`: Punkte (a, b, z) eines Rundgangs durch alle Räume und alle Stockwerke, zurück bis kurz hinter die Haustür. Die Laufprobe geht ihn ab.
 - `H.kamera(...)`: je Raum ein bis zwei Blicke in Augenhöhe (1,65 m über dem Boden).
 - Fensteröffnungen dort, wo außen Fenster sind (`glas='scheibe'`), damit Innen und Außen zusammenpassen. Die Scheibe ist hell und undurchsichtig.
+  Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater und Reitstall bekommen daraus beim Kartenbau echte Fenster (`geo_in/grossfenster.py`): Wer dort Scheiben
+  verschiebt, baut danach die Kacheln neu.
 
 Maße: Augenhöhe 1,65 m, Durchgänge mindestens 1,2 m breit und 2,2 m hoch, Treppen mit `H.treppe` höchstens 33 Grad steil, mindestens 1,6 m breit, Kopffreiheit 2,2 m.
 Wo Treppe und Decke zusammentreffen, ein Loch in Boden und Decke lassen (`loecher=`). Geländer überall, wo man fallen könnte.

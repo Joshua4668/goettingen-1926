@@ -15,6 +15,8 @@ const DICKER := 0.62
 const DURCH := Vector2(0.66, 0.85)
 ## So hoch über dem Fußboden darf die Unterkante höchstens liegen
 const BANK := 1.25
+## In den hohen Sälen der großen Gebäude darf man klettern
+const BANK_GROSS := 1.6
 ## Sekunden, bis die Splitter weg sind
 const SPLITTER := 6.0
 const RAHMEN := {"scheibe": ["fensterrahmen", "steinrahmen", "kreuzrahmen"], "schauscheibe": ["auslagerahmen"], "rundscheibe": ["rundrahmen"]}
@@ -54,7 +56,7 @@ func _ready() -> void:
 	_glas.shader = load("res://karte/shader/splitter.gdshader")
 	for arten: Array in RAHMEN.values():
 		for typ: String in arten:
-			stadt.teile[typ + "_leer"] = _ohne_sprossen(stadt.teile[typ])
+			stadt.teile[typ + "_leer"] = _ohne_sprossen(stadt.teile[typ], typ == "rundrahmen")
 
 
 ## Daten eines Hauses, egal ob klein oder groß
@@ -295,8 +297,9 @@ func _gerade(f: Dictionary) -> Transform3D:
 	return Transform3D(Basis(f.quer, Vector3.UP, (f.quer as Vector3).cross(Vector3.UP)), f.mitte)
 
 
-## Ein Rahmen ohne die Sprossen in der Mitte: Alles fällt weg, was den äußeren Rand nicht berührt
-func _ohne_sprossen(netz: ArrayMesh) -> ArrayMesh:
+## Ein Rahmen ohne die Sprossen in der Mitte: Alles fällt weg, was den äußeren Rand nicht berührt.
+## Ein Rundbogen besteht aus vielen kurzen Stücken, dort fallen die Teile weg, die senkrecht in der Mitte stehen oder quer hinüberreichen.
+func _ohne_sprossen(netz: ArrayMesh, rund: bool) -> ArrayMesh:
 	var neu := ArrayMesh.new()
 	for s in netz.get_surface_count():
 		var a := netz.surface_get_arrays(s)
@@ -326,9 +329,19 @@ func _ohne_sprossen(netz: ArrayMesh) -> ArrayMesh:
 						teil[m] = k
 						offen.append(m)
 		var rand := {}
+		var kasten := {}
 		for i in ix:
-			if absf(p[i].x) > 0.49 or p[i].y < 0.005:
-				rand[teil[punkt[i]]] = true
+			var k: int = teil[punkt[i]]
+			kasten[k] = (kasten[k] as AABB).expand(p[i]) if kasten.has(k) else AABB(p[i], Vector3.ZERO)
+			if not rund and (absf(p[i].x) > 0.49 or p[i].y < 0.005):
+				rand[k] = true
+		if rund:
+			for k: int in kasten:
+				var b: AABB = kasten[k]
+				var mitte := b.position.x > -0.1 and b.end.x < 0.1 and b.position.y < 0.5
+				var quer := b.position.x < -0.4 and b.end.x > 0.4 and b.position.y > 0.02
+				if not mitte and not quer:
+					rand[k] = true
 		var bleibt := PackedInt32Array()
 		for i in ix:
 			if rand.has(teil[punkt[i]]):
@@ -454,12 +467,13 @@ func ausstieg(p: Vector3, blick: Vector3) -> Dictionary:
 		if not (innen if innen.haeuser.has(n) else gross)._im_haus(h, p):
 			continue
 		var nah := 1.35 + (0.0 if innen.haeuser.has(n) else DICKER)
+		var hoechstens := BANK if innen.haeuser.has(n) else BANK_GROSS
 		for f: Dictionary in fenster(n):
 			var hin: Vector3 = f.mitte - p
 			var weit: float = hin.dot(f.aus)
 			var seite: float = hin.dot(f.quer)
 			var hoch: float = hin.y - f.hoehe * 0.5
-			if weit < 0.1 or weit > nah or absf(seite) > f.breite * 0.5 + 0.1 or hoch < -0.3 or hoch > BANK:
+			if weit < 0.1 or weit > nah or absf(seite) > f.breite * 0.5 + 0.1 or hoch < -0.3 or hoch > hoechstens:
 				continue
 			if flach.dot(f.aus) < 0.6 or f.breite < DURCH.x or f.hoehe < DURCH.y:
 				continue

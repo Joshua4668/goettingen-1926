@@ -142,11 +142,16 @@ def grossfenster():
         nah=[(k,t,i,np.asarray(q,float),ins_verziehen(t,np.array([q]))[0]) for k,v in INS.items() if abs((k[0]+.5)*K-q0[0])<2*K and abs((k[1]+.5)*K-q0[1])<2*K for t in FTAUSCH for i,q in enumerate(v.get(t,()))]; weg=collections.defaultdict(set); dazu=[]
         def setzen(k,t,q,v,tief,s):
             ra,sc=FTAUSCH[t][:2]; dazu.append((k,ra,q)); dazu.append((k,sc,q)); GFORT[k,sc].append((v[9:12],n_,s['g'],[round(float(w),3) for w in s['m']],round(s['b'],3),round(s['h'],3)))
-            if n_!='rathaus': GF.append((v[9:12],fenster_kasten(v,t,tief+.06))); laibung(k,v,t,tief)
+            if n_!='rathaus': GF.append((v[9:12],fenster_kasten(v,t,max(tief,.12)+.06))); laibung(k,v,t,max(tief,.02))
         for s in S_:
             m=q0+a1*s['m'][0]+a2*s['m'][1]+UP*s['m'][2]; r=a1*s['r'][0]+a2*s['r'][1]; f=partner(m,s['b'],s['h'],r,[(t,v) for _,t,_,_,v in nah])
-            if n_=='rathaus' or n_ in NEU:
+            flach=f is not None and f[1]<.03 or f is None and (n_=='theater' or n_=='aula' and s['m'][1]>44.9)   # Hier ragt der Innenraum bis vor die Fassade: Das Fenster rückt davor
+            if n_=='rathaus' or n_ in NEU or flach:
                 if n_=='rathaus': n,d,t=(-a2 if abs(s['r'][0])>.7 else a1),-.16,'kreuz'   # Fassade aus gen/stadt.py: Die Wand ist dort schon offen, der Rahmen sitzt hinter dem Steinkreuz
+                elif flach:
+                    if f is not None: t=nah[f[0]][1]; n=-nah[f[0]][4][3:6]; n=n/np.linalg.norm(n)
+                    else: t='rundfenster' if n_=='theater' else 'fenster'; n=-a2 if n_=='theater' else a2
+                    d=max(0.,(wand_vor(m+UP*s['h']/2-n*.5,n,waende_um(m)) or .5)-.5)+.02
                 else:
                     c=m+UP*s['h']/2; W=waende_um(c); l=[(d,n) for n in(np.cross(r,UP),-np.cross(r,UP)) for d in[wand_vor(c,n,W)] if d is not None]
                     if not l: ohne.append([round(float(v),1) for v in s['m']]); continue
@@ -157,9 +162,9 @@ def grossfenster():
                 for k2,t2,i,_,w in nah:
                     e=w[9:12]-m; hw=np.linalg.norm(w[6:9])
                     if abs(e@n-d)<.6 and abs(e@r)<(s['b']+np.linalg.norm(w[:3]))/2+.12 and -hw-.15<e[2]<s['h']+.15: weg[k2,t2].add(i)
-                if n_ in NEU:
-                    if t=='fensterstein': q[12:15]=min(nah,key=lambda w:np.linalg.norm(w[4][9:12]-m)+9*(w[1]!=t))[3][12:15]   # Farbe der Nachbarn
-                    platz_machen(m+n*d,r,n,s['b']/(2*hb)*.6,s['h'])
+                if n_ in NEU or flach:
+                    if t!='rundfenster' or flach: q[12:15]=min(nah,key=lambda w:np.linalg.norm(w[4][9:12]-m)+9*(w[1]!=t))[3][12:15]   # Farbe der Nachbarn
+                    if n_ in NEU or f is None and n_=='aula': platz_machen(m+n*d,r,n,s['b']/(2*hb)*.6,s['h'])
                 setzen(k,t,q,ins_verziehen(t,q[None])[0],d,s); neu+=1; continue
             if f is None: ohne.append([round(float(v),1) for v in s['m']]); continue
             k,t,i,q,v=nah[f[0]]

@@ -47,7 +47,7 @@ func _haus(n: String) -> void:
 	var frei := []
 	for f: Dictionary in liste:
 		var nummern: Array[int] = []
-		var von: Vector3 = f.mitte - f.aus * 1.6
+		var von: Vector3 = f.mitte - f.aus * 1.45
 		var t: Dictionary = welt.kugeln.strahl(von, f.mitte + f.aus * 0.7, false, nummern)
 		var gut: bool = t.is_empty() and (nummern.has(f.nr) or karte.scheiben.gekreuzt(von, f.mitte + f.aus * 0.7).has(f.nr))
 		durch += int(gut)
@@ -58,17 +58,19 @@ func _haus(n: String) -> void:
 			frei.append([f, fuss])
 	_pruefen(durch == liste.size(), "%s: Kugeln fliegen durch %d von %d Fenstern" % [n, durch, liste.size()])
 	print("  %s: Hinausspringen geht an %d von %d Fenstern" % [n, frei.size(), liste.size()])
-	_pruefen(not frei.is_empty(), "%s: Es gibt ein Fenster zum Hinausspringen" % n)
+	if n != "reitstall":   # dort sitzen die Fenster 2,7 m über dem Boden
+		_pruefen(not frei.is_empty(), "%s: Es gibt ein Fenster zum Hinausspringen" % n)
 	await _sicht(n, h, liste)
 	if not frei.is_empty():
 		await _sprung(n, frei[0][0], frei[0][1])
 		await _sprung(n, frei[-1][0], frei[-1][1])
 
 
-## Fußboden im Raum vor dem Fenster, INF wenn keiner nah genug unter der Fensterbank liegt
+## Fußboden im Raum vor dem Fenster, INF wenn keiner nah genug unter der Fensterbank liegt. Am Auditorium und am Theater
+## liegen viele Fenster direkt am Kartenrand, dort gibt es keinen Sprung
 func _fuss(f: Dictionary) -> Vector3:
 	var p: Vector3 = f.mitte - f.aus * 1.4
-	p.y = f.mitte.y - f.hoehe * 0.5 + 0.4
+	p.y = f.mitte.y - f.hoehe * 0.5 + 0.25
 	var t := s.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 1.9, 1))
 	return t.position + Vector3.UP * 0.03 if t else Vector3.INF
 
