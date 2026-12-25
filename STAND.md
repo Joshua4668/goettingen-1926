@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Mehrspieler Stufe 1: Menü, im WLAN beitreten, zusammen herumlaufen | `joshua/mehrspieler-zusammen` |
 
 ## Zuletzt passiert
 
