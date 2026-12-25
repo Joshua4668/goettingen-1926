@@ -55,6 +55,11 @@ func _ready() -> void:
 	netz.paintball.meldung.connect(zeigen)
 	netz.paintball.geaendert.connect(_mitspieler_zeigen)
 	netz.paintball.klatsch.connect(_spritzer)
+	var befreien := Befreien.new()
+	befreien.spieler = spieler
+	befreien.karte = karte
+	befreien.meldung.connect(zeigen)
+	add_child(befreien)
 
 
 ## Waffe, Farbkugeln, Kleckse und Klang. Sie kennen sich nicht und reden nur über diese Signale miteinander.
@@ -193,7 +198,7 @@ func _process(delta: float) -> void:
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
+		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""

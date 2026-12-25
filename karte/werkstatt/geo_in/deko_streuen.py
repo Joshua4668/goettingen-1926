@@ -18,14 +18,16 @@ def freiraum(p,n,mx=16.,start=.35):   # freie Strecke ab Fassade
     return g
 HINDER=[]; PERS=[]
 def person(art,p,f): PERS.append([art,float(p[0]),float(p[1]),math.atan2(f[0],-f[1])])
-def kasten_kol(p,d,n,b,t,h,deckel=False):   # Deckel: nötig, wo man hinaufspringen kann (gut 1 m), sonst fällt man hinein und steckt fest
+def kasten_kol(p,d,n,b,t,h):
+    """Geschlossener Kasten: Ohne Deckel fällt man von oben hinein (auch von einem Dach oder aus dem Fenster) und kommt nicht mehr heraus"""
+    if d[0]*n[1]-d[1]*n[0]<0: n=-n   # nur so herum zeigen Wände und Deckel nach außen
     HINDER.append((float(p[0]),float(p[1]),math.hypot(b,t)/2+.45))
     z=boden_(p); q=[np.array([*(p[:2]+d[:2]*sx*b/2+n[:2]*sy*t/2),0]) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]
     for i in range(4): a_,b_=q[i],q[(i+1)%4]; u_,o_=UP*(z-.2),UP*(z+h); KOL[kach(p[0],p[1])].append(np.array([a_+u_,b_+u_,b_+o_,a_+u_,b_+o_,a_+o_]))
-    if deckel: KOL[kach(p[0],p[1])].append(np.array([q[i]+UP*(z+h) for i in(0,1,2,0,2,3)]))
+    KOL[kach(p[0],p[1])].append(np.array([q[i]+UP*(z+h) for i in(0,1,2,0,2,3)]))
 def wagen_kol(p,d,n,rot,sk=1.):
     """Kollision für den Handwagen samt Deichsel, gedreht wie leg() ihn stellt"""
-    a=math.radians(rot); X=d*math.cos(a)+n*math.sin(a); kasten_kol(p-X*.32*sk,X,d*math.sin(a)-n*math.cos(a),1.5*sk,.62*sk,.6*sk,True)   # Querachse nach hinten: So zeigen Wände und Deckel nach außen
+    a=math.radians(rot); X=d*math.cos(a)+n*math.sin(a); kasten_kol(p-X*.32*sk,X,d*math.sin(a)-n*math.cos(a),1.5*sk,.62*sk,.6*sk)
 def einsinken(p,r=.35):
     """So tief muss ein Gegenstand am Hang in den Boden, damit auch die Talseite aufsteht. None: zu steil, dort steht nichts."""
     z=hz_gelaende(p[0]+r*np.array([0,1,-1,0,0]),p[1]+r*np.array([0,0,0,1,-1])); t=float(z[0]-z.min()); return None if t>.18 else t if t>.06 else 0
