@@ -20,6 +20,8 @@ var gespielt := {}
 var _nah := {}
 var _kleckse: Array[AudioStreamPlayer3D] = []
 var _naechster := 0
+var _ferne: Array[AudioStreamPlayer3D] = []
+var _naechste_ferne := 0
 
 
 func _ready() -> void:
@@ -44,6 +46,15 @@ func _ready() -> void:
 		a.bus = BUS
 		add_child(a)
 		_kleckse.append(a)
+	var fern := _mischung("schuss", 3, 1.05)
+	for i in STIMMEN:
+		var a := AudioStreamPlayer3D.new()
+		a.stream = fern
+		a.unit_size = 16.0
+		a.max_distance = 260.0
+		a.bus = BUS
+		add_child(a)
+		_ferne.append(a)
 	drinnen = false
 
 
@@ -57,6 +68,15 @@ func schuss() -> void:
 	spielen("schuss")
 	if not drinnen:
 		spielen("hall")
+
+
+## Ein Mitspieler schießt, man hört, aus welcher Richtung
+func schuss_fern(ort: Vector3) -> void:
+	var a := _ferne[_naechste_ferne]
+	_naechste_ferne = (_naechste_ferne + 1) % STIMMEN
+	a.global_position = ort
+	a.play()
+	gespielt["schuss_fern"] = gespielt.get("schuss_fern", 0) + 1
 
 
 ## Farbe klatscht irgendwo in der Welt auf

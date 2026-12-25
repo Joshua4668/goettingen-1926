@@ -7,6 +7,8 @@ extends Node
 ## Es ist jemand gekommen oder gegangen, oder die Runde hat begonnen oder aufgehört
 signal geaendert
 signal meldung(text: String)
+## Ein Mitspieler ist aufgetaucht, die eigene Figur zählt nicht
+signal figur_da(f: Mitspieler)
 ## Die eigene Verbindung steht, oder sie kam nicht zustande oder ist weg (Grund, leer = selbst beendet)
 signal verbunden
 signal getrennt(grund: String)
@@ -14,7 +16,7 @@ signal getrennt(grund: String)
 const PORT := 19260
 const SPIELER := 4
 ## Bei jeder Änderung an dem, was übers Netz geht, um eins erhöhen. Nur gleiche Fassungen spielen zusammen.
-const FASSUNG := 1
+const FASSUNG := 2
 const KENNUNG := "goettingen-1926"
 const FARBEN: Array[Color] = [Color("0fa3b1"), Color("f2b705"), Color("d81e5b"), Color("5b3fd6")]
 const FARBNAMEN: Array[String] = ["Türkis", "Sonnengelb", "Himbeere", "Blauviolett"]
@@ -27,6 +29,7 @@ var spieler: CharacterBody3D
 var waffe: Waffe
 ## Ruft offene Runden aus und findet sie
 var suche := LanDiscovery.new()
+var paintball := Paintball.new()
 
 var _figuren := Node3D.new()
 var _spawner := MultiplayerSpawner.new()
@@ -47,6 +50,8 @@ func _init() -> void:
 	suche.name = "Suche"
 	suche.game_id = KENNUNG
 	add_child(suche)
+	paintball.netz = self
+	add_child(paintball)
 
 
 func _ready() -> void:
@@ -61,6 +66,7 @@ func _ready() -> void:
 	m.connection_failed.connect(func() -> void: _ende("Der Gastgeber antwortet nicht."))
 	m.server_disconnected.connect(func() -> void: _ende("Die Runde ist zu Ende, der Gastgeber ist weg."))
 	karte.tuer_bewegt.connect(_tuer)
+	waffe.geschossen.connect(_geschossen)
 	karte.zeit_gewechselt.connect(_zeit_gewechselt)
 
 
@@ -85,6 +91,18 @@ func figuren() -> Array[Mitspieler]:
 		if not f.is_queued_for_deletion():
 			liste.append(f)
 	return liste
+
+
+func figur(nummer: int) -> Mitspieler:
+	for f in figuren():
+		if f.nummer == nummer:
+			return f
+	return null
+
+
+## Die Figur des Spielers an diesem Rechner, null ohne Runde
+func eigene() -> Mitspieler:
+	return figur(multiplayer.get_unique_id()) if _laeuft else null
 
 
 ## Macht diesen Rechner zum Gastgeber. Gibt den Grund zurück, wenn es nicht geht, sonst "".
@@ -207,6 +225,7 @@ func _gekommen(id: int) -> void:
 	_gemeldet.erase(id)
 	_aufstellen(id, g.name, g.farbe)
 	_welt.rpc_id(id, karte.zeit, karte.offene_tueren())
+	paintball.dazu(id)
 	suche.update_info(_aushang())
 
 
@@ -214,9 +233,8 @@ func _gegangen(id: int) -> void:
 	_gemeldet.erase(id)
 	if not _laeuft or not multiplayer.is_server():
 		return
-	for f in figuren():
-		if f.nummer == id:
-			f.queue_free()
+	if figur(id):
+		figur(id).queue_free()
 	suche.update_info(_aushang())
 
 
@@ -255,6 +273,7 @@ func _figur(d: Dictionary) -> Node:
 		# Wer schon vorher da war, steht in der Liste und wird nicht einzeln gemeldet
 		if multiplayer.is_server():
 			meldung.emit(d.name + " ist da!")
+		f.ready.connect(func() -> void: figur_da.emit(f))
 	f.tree_exited.connect(func() -> void: geaendert.emit())
 	f.ready.connect(func() -> void: geaendert.emit())
 	return f
@@ -266,6 +285,22 @@ func _zum_start(platz: int) -> void:
 	karte.laden(p)
 	spieler.global_position = p
 	spieler.velocity = Vector3.ZERO
+
+
+# Schüsse. Jeder geht einzeln hinaus, höchstens zehn je Sekunde. Geht einer verloren, macht das nichts.
+
+func _geschossen(ort: Vector3, richtung: Vector3, _farbe_: Color, start: int, streuung: float) -> void:
+	if _laeuft:
+		_schuss.rpc(Mitspieler.uhr(), ort, richtung, start, streuung)
+		paintball.hat_geschossen(multiplayer.get_unique_id())
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _schuss(zeit: int, ort: Vector3, richtung: Vector3, start: int, streuung: float) -> void:
+	var f := figur(multiplayer.get_remote_sender_id())
+	if f:
+		f.schuss(zeit, ort, richtung, start, streuung)
+		paintball.hat_geschossen(f.nummer)
 
 
 # Türen und Tageszeit. Alles läuft über den Gastgeber, damit am Ende bei allen dasselbe gilt.

@@ -21,6 +21,7 @@ var _runden := VBoxContainer.new()
 var _adresse := LineEdit.new()
 var _verbinden: Button
 var _weiter: Button
+var _paintball: Button
 var _trennen: Button
 var _hinweis: Label
 
@@ -34,6 +35,7 @@ func _ready() -> void:
 	netz.verbunden.connect(_verbunden)
 	netz.getrennt.connect(_getrennt)
 	netz.geaendert.connect(_stand)
+	netz.paintball.geaendert.connect(_stand)
 	oeffnen()
 
 
@@ -131,6 +133,8 @@ func _bauen() -> void:
 	_verbinden = _knopf("Beitreten", _von_hand)
 	von_hand.add_child(_verbinden)
 
+	_paintball = _knopf("", _paintball_schalten)
+	spalte.add_child(_paintball)
 	_trennen = _knopf("Runde verlassen", _runde_verlassen)
 	spalte.add_child(_trennen)
 	spalte.add_child(_knopf("Spiel beenden", func() -> void: get_tree().quit()))
@@ -196,6 +200,9 @@ func _stand() -> void:
 	_eingaben.visible = not aktiv
 	_trennen.visible = aktiv
 	_trennen.text = "Runde für alle beenden" if netz.ist_gastgeber() else "Runde verlassen"
+	_paintball.visible = netz.ist_gastgeber()
+	_paintball.disabled = netz.figuren().size() < 2
+	_paintball.text = "Paintball beenden" if netz.paintball.laeuft() else "Paintball starten (ab zwei Spielern)" if _paintball.disabled else "Paintball starten"
 	if not visible:
 		return
 	if aktiv:
@@ -265,6 +272,14 @@ func _beitreten(adresse: String, port: int) -> void:
 	welt.netz.beitreten(adresse, _name.text, _farbe, port)
 
 
+func _paintball_schalten() -> void:
+	if welt.netz.paintball.laeuft():
+		welt.netz.paintball.beenden()
+	else:
+		welt.netz.paintball.starten()
+	schliessen()
+
+
 func _runde_verlassen() -> void:
 	welt.netz.verlassen()
 	_hinweis.text = ""
@@ -274,7 +289,7 @@ func _verbunden() -> void:
 	_warten(false)
 	if visible:
 		schliessen()
-	welt.zeigen("Runde eröffnet, die anderen können jetzt beitreten" if welt.netz.ist_gastgeber() else "Du bist dabei!", 5.0)
+	welt.zeigen("Runde eröffnet, die anderen können jetzt beitreten\nPaintball startest du mit Esc im Menü" if welt.netz.ist_gastgeber() else "Du bist dabei!", 5.0)
 
 
 func _getrennt(grund: String) -> void:

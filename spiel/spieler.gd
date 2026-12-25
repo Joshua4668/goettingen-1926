@@ -23,6 +23,8 @@ var kamera: Camera3D
 var ego := false
 ## Solange das Menü offen ist, hört die Figur nicht auf Tasten und Maus
 var gesperrt := false
+## Vor dem Start und nach einem Treffer: umschauen ja, laufen und schießen nein. Setzt paintball.gd
+var fest := false
 ## Im Haus ist es für die Verfolgerkamera zu eng, dort gilt immer die Ego-Ansicht
 var drinnen := false
 var start := Vector3.ZERO
@@ -101,11 +103,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Kamera im Kopf: Ego-Ansicht, im Haus und beim Blick durchs Visier
 func im_kopf() -> bool:
-	return ego or drinnen or visier > 0.0
+	return not figur.liegt and (ego or drinnen or visier > 0.0)
 
 
 func _taste(k: Key) -> bool:
-	return not gesperrt and Input.is_physical_key_pressed(k)
+	return not gesperrt and not fest and Input.is_physical_key_pressed(k)
 
 
 func _achse(minus: Key, plus: Key) -> float:

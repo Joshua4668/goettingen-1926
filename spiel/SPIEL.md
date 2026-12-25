@@ -10,11 +10,13 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `menue.gd` | Startmenü und Pause mit Esc: allein spielen, Runde eröffnen, beitreten. Merkt sich Name und Farbe |
 | `netz.gd` | Mehrspieler: Runde eröffnen, finden, beitreten, Türen und Tageszeit abgleichen |
 | `mitspieler.gd` | Eine Figur im Netz: verschickt den eigenen Stand, spielt den der anderen ab |
+| `paintball.gd` | Regeln der Runde: Vorlauf, Treffer, Neustart, Schutz, Punkte, Sieg. Zahlen und Startplätze stehen oben |
+| `farbschleier.gd` | Farbspritzer auf dem Bildschirm, wenn man getroffen ist |
 | `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
 | `koerper.gd` | Die sichtbare Figur: Schritte, Haltung der Waffe, Hemdfarbe. Für eigene Figur und Mitspieler dieselbe |
 | `waffe.gd` | Abzug, Zielen, Trommel mit 50 Schuss und Nachladen (R), Haltung der Waffe, Fadenkreuz. Meldet jeden Schuss mit `geschossen`, Klicken und Ladegeräusche mit `geraeusch` |
 | `farbkugel.gd` | Alle fliegenden Kugeln: `schuss(ort, richtung, farbe, start, streuung)`, meldet Treffer mit dem Signal `getroffen` |
-| `klecks.gd` | Farbflecken mit kleiner Delle: `klecks(ort, normale, farbe, start)`, höchstens 150, danach verschwindet der älteste |
+| `klecks.gd` | Farbflecken mit kleiner Delle: `klecks(ort, normale, farbe, start)`, höchstens 300, danach verschwindet der älteste |
 | `kruemel.gd` | Farbtropfen und Sprühnebel beim Treffer |
 | `bilder/`, `werkstatt/klecks.py` | Bilder der Kleckse und das Skript, das sie malt |
 | `klang.gd`, `klang/`, `werkstatt/klang.py` | Geräusche: `spielen(name)` an der eigenen Waffe, `klecks(ort)` in der Welt. Eigener Tonkanal „Waffe“ mit Zimmerhall und Lautstärkegrenze. Das Skript mischt die Klänge aus `werkstatt/klang_roh/` |
@@ -51,17 +53,25 @@ p.y = karte.boden(p.x, p.z)
 
 ## Mehrspieler
 
-Bis zu vier im selben WLAN. Stand jetzt: zusammen herumlaufen. Schüsse, Treffer und Punkte gehen noch nicht übers Netz, jeder sieht nur seine eigenen Kleckse.
+Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber startet im Menü das Paintball.
 
 - **Fertig übernommen:** Verbindung (`ENetMultiplayerPeer`), Figuren (`MultiplayerSpawner`), Abgleich (`MultiplayerSynchronizer`) und Anmeldung (`SceneMultiplayer.auth_callback`)
   bringt Godot mit. Offene Runden findet das Add-on [LAN Discovery](https://github.com/Cobo-Makes-Games/godot-lan-discovery) 1.0.0 (MIT, `addons/lan_discovery`).
 - **Selbst gebaut:** das ruhige Abspielen der Mitspieler in `mitspieler.gd`. In Godot gibt es das nicht, netfox bringt es nur zusammen mit eigener Zeitrechnung mit.
 - **Jeder steuert seine Figur selbst.** 30-mal je Sekunde gehen Zeit, Ort, Blick, Drehung und Zustand hinaus. Die anderen zeigen das 120 ms später, das gleicht verspätete Pakete aus.
 - **Türen und Tageszeit** laufen über den Gastgeber. Nur er stellt die Tageszeit. Passanten sind bei jedem andere, und Spieler laufen durcheinander hindurch.
-- **Neues übers Netz:** Funktion mit `@rpc` in `netz.gd`. Danach `Netz.FASSUNG` um eins erhöhen, dann lehnt das Spiel ungleiche Fassungen mit einem Hinweis ab.
+- **Schüsse** gehen einzeln hinaus (`netz.gd`), mit Startzahl für die Streuung. So fliegt jede Kugel überall gleich und macht dieselben Kleckse. Jede Figur hat ihren eigenen Vorrat an Kugeln.
+- **Treffer** prüft der Rechner des Schützen, denn er sieht, worauf er zielt. Der Gastgeber zählt sie (`paintball.gd`, `_werten`) und sagt allen Bescheid. Figuren liegen dafür auf
+  der Ebene `Mitspieler.EBENE_TREFFER`, die nur Kugeln und Zielstrahl beachten.
+- **Regeln:** Ein Treffer reicht, 3 Sekunden liegen, Neustart weit weg von den anderen, 2 Sekunden Schutz (endet beim ersten eigenen Schuss). Wer zuerst 10 Treffer hat, gewinnt,
+  nach 12 Sekunden beginnt die nächste Runde. Ohne gestartetes Paintball gibt ein Treffer nur Flecken.
+- **Startplätze:** acht Stellen, je 163 bis 178 m Weg bis zum Gänseliesel, in `Paintball.PLAETZE`.
+- **Neues übers Netz:** Funktion mit `@rpc` in `netz.gd` oder `paintball.gd`. Danach `Netz.FASSUNG` um eins erhöhen, dann lehnt das Spiel ungleiche Fassungen mit einem Hinweis ab.
 - Haben zwei nicht denselben Stand aus Git, kommt beim Beitreten ein Hinweis, gespielt werden kann trotzdem.
 - **Anschlüsse:** UDP 19260 für die Runde, UDP 4576 für die Suche. Die Firewall des Gastgebers muss Godot hereinlassen, siehe `README.md`.
-- **Test:** `Godot --headless --path . res://tests/mehrspieler.tscn` startet zwei Spiele, die sich gegenseitig prüfen (20 Sekunden). Dabei darf keine andere Runde auf dem Rechner laufen.
+- **Tests:** `Godot --headless --path . res://tests/mehrspieler.tscn` (zwei Spiele, Verbindung) und `res://tests/paintball.tscn` (drei Spiele, eine ganze Runde), je unter einer Minute.
+  Nacheinander starten, und es darf keine andere Runde auf dem Rechner laufen. Bilder und Bildrate zu viert: `tests/paintball_bilder.gd`.
+- **Leistung:** zu viert 77 FPS in Ruhe und 77, wenn alle dauernd schießen, mit 300 Klecksen (1080p, RTX 4070 Laptop, die drei anderen nachgestellt).
 
 ## Tasten
 

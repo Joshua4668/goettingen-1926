@@ -1,6 +1,6 @@
 # Paintball: Plan und fertige Bausteine
 
-Für alle drei und jedes Claude. Stand 24.12.2026. **Gebaut ist ein erster Entwurf von Schritt 1**, Aufbau in `SPIEL.md`, Abschnitt „Schießen“.
+Für alle drei und jedes Claude. Stand 25.12.2026. **Gebaut sind Schritt 1, 3 und 6**, Aufbau in `SPIEL.md`, Abschnitte „Schießen“ und „Mehrspieler“.
 „Festgelegt“ kommt von Joshua, „Vorschlag“ ist offen und darf geändert werden.
 
 ## Festgelegt
@@ -22,10 +22,10 @@ Für alle drei und jedes Claude. Stand 24.12.2026. **Gebaut ist ein erster Entwu
 - Beim Neustart steigt die Figur aus ihrer Kutsche, die Kutsche ist in der Farbe des Teams lackiert.
 - Schnellfeuer und „ein Treffer reicht“ zusammen sind stark. Zum Ausgleich: Streuung bei Dauerfeuer, sichtbar langsame Farbkugeln, Trommel mit 50 Schuss und spürbares Nachladen.
 - Kein Fallschaden, stattdessen abrollen. Beim Durchquetschen ist man angreifbar.
-- Ein bis zwei Sekunden Schutz nach dem Neustart, damit niemand an der Kutsche abgefangen wird.
+- Gebaut: zwei Sekunden Schutz nach dem Neustart, damit niemand an der Kutsche abgefangen wird.
 - Die Scheibe ist nach einer Weile wieder heil.
 - Bei Capture the Flag klaut man sich statt einer Flagge eine Gans vom Gänseliesel.
-- **Näher anfangen:** Von den Eingängen rennt man 67 bis 93 Sekunden bis in die Mitte (Tabelle unten). Bei einem Treffer pro Leben ist das viel.
+- **Näher anfangen (vorläufig so gebaut, Joshua entscheidet):** Von den Eingängen rennt man 67 bis 93 Sekunden bis in die Mitte (Tabelle unten). Bei einem Treffer pro Leben ist das viel.
   Besser wären gleich lange Wege von 150 bis 200 m auf denselben Straßen. Das deckt sich mit den begehbaren Häusern, die alle im Umkreis von 200 m liegen.
 
 ## Fertige Bausteine
@@ -98,8 +98,8 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 - Der Grund: Die Karte lädt nur rund um eine Figur (`karte.folgen`). Beim Gastgeber fehlen Boden und Wände, wo weit entfernte Mitspieler stehen. Er kann ihre
   Bewegung also nicht nachrechnen, wie netfox es vorsieht. Dafür müsste die Karte um mehrere Figuren laden.
 - Der Schütze meldet Treffer mit Ort und Zeit, der Gastgeber bestätigt. Eine zerbrochene Scheibe ist nur eine Nummer, die an alle geht.
-- **Kugeln:** `farbkugel.gd` hat Platz für 48 gleichzeitig. Ein Schütze allein hat im Dauerfeuer bis zu 31 in der Luft, im Mehrspieler braucht also jeder seinen eigenen Vorrat.
-- Bei Schnellfeuer nicht jede Kugel einzeln schicken, sondern „schießt ab jetzt“ und „hört auf“ mit Richtung und Startzahl für die Streuung. Treffer einzeln.
+- **Kugeln:** `farbkugel.gd` hat Platz für 48 gleichzeitig. Ein Schütze allein hat im Dauerfeuer bis zu 31 in der Luft, deshalb hat jeder seinen eigenen Vorrat.
+- Gebaut: Jede Kugel geht einzeln hinaus, das sind höchstens zehn kleine Pakete je Sekunde und Spieler und im WLAN kein Problem.
 - Passanten bleiben bei jedem eigene. Weil man sie nicht treffen kann, müssen sie nicht übereinstimmen.
 - Schuss, Treffer und Neustart von Anfang an als eigene Funktionen bauen, die später auch übers Netz aufgerufen werden können.
 
@@ -109,10 +109,10 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 |---|---|---|---|
 | 1 | **Fertig:** Waffe mit Schnellfeuer und Visier, Kugel mit Flugbahn, Kleckse, richtiges Modell, Geräusche, Trommel mit 50 Schuss und Nachladen | klein | `spiel/` |
 | 2 | **Als Nächstes, auf später verschoben:** Passanten weichen aus, wenn man schießt oder auf sie zurennt | mittel, vor allem die Bewegung | `spiel/`, `figuren/` |
-| 3 | Treffer, Neustart an der Kutsche, Schutzzeit, Punkte | klein | `spiel/` |
+| 3 | **Fertig:** Treffer, Neustart, Schutzzeit, Punkte, Sieg. Die Kutsche fehlt noch | klein | `spiel/` |
 | 4 | Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
 | 5 | Durchs Fenster quetschen, springen, abrollen | mittel | `spiel/`, `figuren/` |
-| 6 | Mehrspieler im WLAN. **Zusammen herumlaufen ist fertig** (Aufbau in `SPIEL.md`). Als Nächstes Schüsse und Kleckse übers Netz, dann Schritt 3 gleich für alle. Kommt jetzt vor Schritt 4 und 5 | groß | `spiel/` |
+| 6 | Mehrspieler im WLAN. **Fertig**, Aufbau in `SPIEL.md`. Zwischen zwei Rechnern noch nicht ausprobiert | groß | `spiel/` |
 | 7 | Capture the Flag | klein, wenn 6 steht | `spiel/` |
 
 Vor dem Feinschliff an der Waffe kommt am besten das Skelett aus `BEWEGUNG.md`, weil die Haltung darauf aufbaut. Schritt 1 bis 3 gehen ohne Änderung an der Karte. Wer anfängt, trägt sich wie immer in `STAND.md` ein.

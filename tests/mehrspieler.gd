@@ -8,6 +8,9 @@ var welt: Node3D
 var netz: Netz
 var ordner := ""
 var gast := false
+## Für jeden Gast startet der Gastgeber ein eigenes Spiel
+var gaeste: Array[String] = ["gast"]
+var rolle := ""
 var fehler := 0
 var gruende: Array[String] = []
 var gemessen: Mitspieler
@@ -18,7 +21,8 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	process_priority = 100
 	var a := OS.get_cmdline_user_args()
-	gast = a.size() > 1 and a[0] == "gast"
+	gast = a.size() > 1
+	rolle = a[0] if gast else ""
 	ordner = a[1] if gast else OS.get_cache_dir().path_join("goettingen_mehrspieler_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(ordner)
 	welt = load("res://spiel/start.tscn").instantiate()
@@ -28,18 +32,21 @@ func _ready() -> void:
 	await _sekunden(1.0)
 	if gast:
 		await _gast()
-		_melden("gast_fertig", fehler)
+		_melden(rolle + "_fertig", fehler)
 		get_tree().quit(fehler)
 		return
-	var nr := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "res://tests/mehrspieler.tscn", "--log-file", ordner + "/gast.log", "--", "gast", ordner])
+	var laufen := {}
+	for g in gaeste:
+		laufen[g] = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), scene_file_path, "--log-file", "%s/%s.log" % [ordner, g], "--", g, ordner])
 	await _gastgeber()
-	if OS.is_process_running(nr):
-		await _sekunden(2.0)
-	if OS.is_process_running(nr):
-		_pruefen(false, "Der Gast hat sich beendet")
-		OS.kill(nr)
-	print(FileAccess.get_file_as_string(ordner + "/gast.txt"))
-	print("Mehrspielertest: ", "ok" if fehler == 0 else "%d FEHLER, Einzelheiten vom Gast in %s/gast.log" % [fehler, ordner])
+	for g in gaeste:
+		fehler += int(await _warten(g + "_fertig"))
+		await _bis(func() -> bool: return not OS.is_process_running(laufen[g]), 5.0)
+		if OS.is_process_running(laufen[g]):
+			_pruefen(false, "%s hat sich beendet" % g)
+			OS.kill(laufen[g])
+		print(FileAccess.get_file_as_string("%s/%s.txt" % [ordner, g]))
+	print("Mehrspielertest: ", "ok" if fehler == 0 else "%d FEHLER, Einzelheiten der Gäste in %s" % [fehler, ordner])
 	if fehler == 0:
 		for d in DirAccess.get_files_at(ordner):
 			DirAccess.remove_absolute(ordner.path_join(d))
@@ -97,7 +104,6 @@ func _gastgeber() -> void:
 	await _sekunden(0.5)
 	netz.verlassen()
 	_pruefen(not netz.aktiv() and netz.figuren().is_empty(), "Gastgeber beendet die Runde")
-	fehler += int(await _warten("gast_fertig"))
 
 
 ## Schreibt mit, wo eine Figur in jedem Bild steht, nachdem sie sich bewegt hat
@@ -214,13 +220,14 @@ func _tueren() -> Array[Vector3]:
 
 
 func _pruefen(gut: bool, was: String) -> void:
-	var zeile := ("ok      " if gut else "FEHLER  ") + ("Gast: " if gast else "") + was
+	var zeile := ("ok      " if gut else "FEHLER  ") + (rolle.capitalize() + ": " if gast else "") + was
 	if not gut:
 		fehler += 1
 	if not gast:
 		print(zeile)
 		return
-	var d := FileAccess.open(ordner + "/gast.txt", FileAccess.READ_WRITE if FileAccess.file_exists(ordner + "/gast.txt") else FileAccess.WRITE)
+	var datei := "%s/%s.txt" % [ordner, rolle]
+	var d := FileAccess.open(datei, FileAccess.READ_WRITE if FileAccess.file_exists(datei) else FileAccess.WRITE)
 	d.seek_end()
 	d.store_line(zeile)
 

@@ -17,6 +17,11 @@ var teile := {}
 var gesicht: Gesicht
 ## Wie weit die Figur nach einem Sprung noch in den Knien steckt, 1 bis 0
 var landung := 0.0
+## Getroffen und am Boden
+var liegt := false
+var _modell: Node3D
+var _kippen: Tween
+var _flecken: Array[Decal] = []
 var _huefte := 0.0
 var _schritt := 0.0
 var _neigung := 0.0
@@ -26,13 +31,13 @@ var _hemden := {}
 
 
 func _init() -> void:
-	var modell := (load("res://figuren/student.glb") as PackedScene).instantiate()
-	add_child(modell)
+	_modell = (load("res://figuren/student.glb") as PackedScene).instantiate()
+	add_child(_modell)
 	rotation.y = PI
 	for n in ["Rumpf", "Kopf", "Arm_L", "Arm_R", "Ellbogen_L", "Ellbogen_R", "Bein_L", "Bein_R", "Knie_L", "Knie_R"]:
-		teile[n] = modell.find_child(n, true, false)
+		teile[n] = _modell.find_child(n, true, false)
 	_huefte = teile["Rumpf"].position.y
-	for m: MeshInstance3D in modell.find_children("*_stoff", "MeshInstance3D", true, false):
+	for m: MeshInstance3D in _modell.find_children("*_stoff", "MeshInstance3D", true, false):
 		_hemden[m] = m.mesh
 	gesicht = Gesicht.new()
 	teile["Kopf"].add_child(gesicht)
@@ -56,6 +61,57 @@ func _gefaerbt(netz: ArrayMesh, farbe: Color) -> ArrayMesh:
 		neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		neu.surface_set_material(i, netz.surface_get_material(i))
 	return neu
+
+
+## Fällt getroffen nach hinten um. Ein Skelett gibt es nicht, deshalb kippt die ganze Figur.
+func umfallen() -> void:
+	if not liegt:
+		liegt = true
+		_kippe(-1.5, 0.12, 0.75, Tween.TRANS_BOUNCE)
+
+
+## Steht wieder, sauber und sofort
+func aufstehen() -> void:
+	for d in _flecken:
+		if is_instance_valid(d):
+			d.queue_free()
+	_flecken.clear()
+	if liegt:
+		liegt = false
+		_kippe(0.0, 0.0, 0.01, Tween.TRANS_LINEAR)
+
+
+func _kippe(winkel: float, hoehe: float, dauer: float, art: Tween.TransitionType) -> void:
+	if _kippen:
+		_kippen.kill()
+	_kippen = create_tween().set_parallel().set_trans(art).set_ease(Tween.EASE_OUT)
+	_kippen.tween_property(_modell, "rotation:x", winkel, dauer)
+	_kippen.tween_property(_modell, "position:y", hoehe, dauer)
+
+
+## Farbfleck auf der Kleidung, bleibt bis zum Aufstehen oder höchstens acht Sekunden
+func bekleckern(ort: Vector3, normale: Vector3, farbe: Color) -> void:
+	var d := Decal.new()
+	d.texture_albedo = load(Kleckse.BILDER + "klecks_%d.png" % (Kleckse.WAND + randi() % Kleckse.BODEN))
+	d.modulate = farbe
+	d.cull_mask = Kleckse.EBENE_FIGUREN
+	d.size = Vector3(0.42, 0.5, 0.42)
+	d.upper_fade = 0.05
+	d.lower_fade = 0.05
+	teile["Rumpf"].add_child(d)
+	d.global_transform = Transform3D(Kleckse.ausrichten(normale), ort)
+	_flecken.append(d)
+	if _flecken.size() > 6:
+		var alt: Variant = _flecken.pop_front()
+		if is_instance_valid(alt):
+			alt.queue_free()
+	d.create_tween().tween_callback(d.queue_free).set_delay(8.0)
+
+
+## Halb durchsichtig, solange man nach dem Neustart geschützt ist
+func durchsichtig(an: bool) -> void:
+	for m: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		m.transparency = 0.55 if an else 0.0
 
 
 func landen(tempo: float) -> void:
