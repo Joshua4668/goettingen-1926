@@ -8,8 +8,8 @@ Für alle drei und jedes Claude. Stand 25.12.2026. **Gebaut sind Schritt 1, 3 un
 - **Paintball statt Shooter:** Farbe statt Blut, das Spiel bleibt niedlich. Später gegeneinander im Mehrspieler, erst einmal nur im selben WLAN.
 - **Zuerst ein offenes Spiel,** jeder schießt auf jeden. Capture the Flag kommt später.
 - **Ein Treffer reicht,** dann startet man neu.
-- **Start und Neustart an den Eingängen der Stadt:** Groner Tor, Geismartor, Weender Tor. Dort stehen keine Tore, nur die Straßen heißen so.
-  Jeder hat dort seine Kutsche stehen. Man trifft sich in der Mitte.
+- **Start und Neustart nah an der Mitte:** acht Plätze, je rund 170 m Weg bis zum Gänseliesel (Joshua, 25.12.2026). Von den Stadttoren aus wären es 67 bis 93 Sekunden Rennen, Tabelle unten.
+  Ob es dort Kutschen gibt, ist offen.
 - **Bewegung:** schneller und mit richtig coolen Animationen, Plan dazu in `BEWEGUNG.md`.
 - **Waffe:** eine alte Maschinenpistole mit Trommelmagazin im Mafia-Stil der Zwanziger (Vorbild Tommy Gun, gab es ab 1921), mit Schnellfeuer, aber sie verschießt nur Farbe.
 - **Passanten kann man nicht treffen.** Sie weichen lässig aus, zum Beispiel weit nach hinten gelehnt wie in Matrix.
@@ -25,8 +25,6 @@ Für alle drei und jedes Claude. Stand 25.12.2026. **Gebaut sind Schritt 1, 3 un
 - Gebaut: zwei Sekunden Schutz nach dem Neustart, damit niemand an der Kutsche abgefangen wird.
 - Die Scheibe ist nach einer Weile wieder heil.
 - Bei Capture the Flag klaut man sich statt einer Flagge eine Gans vom Gänseliesel.
-- **Näher anfangen (vorläufig so gebaut, Joshua entscheidet):** Von den Eingängen rennt man 67 bis 93 Sekunden bis in die Mitte (Tabelle unten). Bei einem Treffer pro Leben ist das viel.
-  Besser wären gleich lange Wege von 150 bis 200 m auf denselben Straßen. Das deckt sich mit den begehbaren Häusern, die alle im Umkreis von 200 m liegen.
 
 ## Fertige Bausteine
 
