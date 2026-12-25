@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **23.12.2026, Joshua:** Straßenleben neu verteilt: Karren, Bänke, Schilder, Tiere und stehende Leute sind in der ganzen Stadt woanders, Katzen gibt es jetzt auch im Osten.
+  Die Häuser sind gleich geblieben. Künftig ändert ein Umbau an einem Haus nur noch dessen Umgebung. (`karte/stadt`, `karte/werkstatt/geo_in/deko_streuen.py`)
 - **23.12.2026, Joshua:** Die Karte lässt sich jetzt auch unter Windows neu bauen und wird dabei dieselbe Stadt. Im Spiel ändert sich dadurch nichts. (`karte/werkstatt/bauen.sh`, `vergleichen.py`)
 - **23.12.2026, Joshua:** Neubau der Karte unter Linux ausprobiert: ergibt praktisch dieselbe Stadt. Für Windows ist noch nichts umgebaut, was dafür fehlt, steht unter „Fassaden, Session A“, Schritt 2. (`STAND.md`)
 - **23.12.2026, Joshua:** Neues Prüfskript für Fassaden: findet Löcher, Wände ohne Kollision, schwebende Teile und Schilder in Wänden, mit Kamerapunkt je Stelle. Erster Lauf: 3492 Löcher (noch viele Fehlalarme), 126 Lücken, 52 Schilder, 13 schwebend, 8 steckend. (`werkzeuge/fassaden.sh`, `tests/fassaden.gd`)

@@ -1,6 +1,6 @@
-# Neue Oberflächen (Stand 24.12.2026)
+# Wie die Oberflächen entstanden (Stand 24.12.2026)
 
-Noch **nicht** im Spiel. Einbauen erst, wenn die Karte fertig ist und die anderen Zweige zusammengeführt sind.
+Beschreibt die Testversion. Eingebaut ist alles seit dem 25.12.2026, wo es jetzt liegt, steht in `README.md`.
 
 Fertig (je 2048 x 2048, nahtlos, `_n` = Relief): pflaster, pflaster_moos, bruchstein, ziegel, putz,
 backstein, sandstein, platten, holz, stein, rasen, kies, klinker (aus backstein umgefärbt), schiefer, asphalt, rinde, schnitz,

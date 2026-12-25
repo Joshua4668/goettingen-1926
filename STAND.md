@@ -9,6 +9,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** Die gemalte Grafik ist im normalen Spiel: neue Bäume, Wiesen mit Blumen, Himmel, Pflaster, Efeu, jedes Haus mit eigenem Putz und Dach, passende Waren in den
+  Schaufenstern, neues Gänseliesel, bewegtes Wasser, gemalte Tapeten. Gebäude unverändert. (`karte/shader`, `karte/material`, `karte/skripte`, `karte/stadt`)
 - **25.12.2026, Joshua:** 13 große Gebäude sind begehbar: Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater, Reitstall, Paulinerkirche (Bibliothek), Synagoge und
   fünf Kirchen mit Empore und Orgel. Haustür mit E. (`karte/innen/gross`, `karte/skripte/grossbau.gd`, `karte/werkstatt/gross`)
 - **25.12.2026, Joshua:** Die Waffe hat Ton, draußen mit Nachhall, und eine Trommel mit 50 Schuss. Mit R oder wenn sie leer ist wird die Trommel sichtbar gewechselt,
@@ -53,15 +55,13 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 - **23.12.2026, Joshua:** Fachwerkbalken sind nicht mehr stückweise dunkel-hell gestreift, Licht und helle Kanten liegen jetzt gleichmäßig auf dem ganzen Balken. Ursache waren falsch gedrehte Normalen bei gestreckten Bauteilen. (`karte/shader/balken.gdshader`, `schnitz.gdshader`)
 - **23.12.2026, Joshua:** Fassadenprüfung schaut jetzt mit den Augen des Spielers: nur von Orten, die man zu Fuß erreicht. Neu gefunden: 23 Stellen, an denen man in ein Haus
   hineinlaufen kann, z. B. St. Johannis. Im Spiel ändert sich noch nichts. (`werkzeuge/fassaden.sh`, `tests/fassaden.gd`)
-- **23.12.2026, Joshua:** Straßenleben neu verteilt: Karren, Bänke, Schilder, Tiere und stehende Leute sind in der ganzen Stadt woanders, Katzen gibt es jetzt auch im Osten.
-  Die Häuser sind gleich geblieben. Künftig ändert ein Umbau an einem Haus nur noch dessen Umgebung. (`karte/stadt`, `karte/werkstatt/geo_in/deko_streuen.py`)
 
 ## Als Nächstes
 
-- **Neue Grafik:** erst den Absturz der Testversion klären, dann einbauen. To-do-Liste: `karte/werkstatt/grafik_neu/TODO.md`. (Karte, nur Joshua)
+- **Neue Grafik:** auf schwächeren Rechnern und dem Mac messen. Auf der RTX 4070 Laptop kostet sie 1 bis 2 ms je Bild (höchstens 12 ms) und rund 270 MB mehr Bildspeicher.
 - **Mac-Version:** auf dem MacBook testen, Bildrate anpassen, fertige App bauen. Alles Nötige steht in `AUFGABE_MAC.md`.
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,
-  Abschnitt „Begehbare Häuser“. Die neuen Texturen kommen erst, wenn Joshua die Karte für fertig erklärt.
+  Abschnitt „Begehbare Häuser“.
 - **Bewegung:** Das Tempo ist fertig, als Nächstes Skelett und echte Animationen, Plan in `spiel/BEWEGUNG.md`. Am besten vor Paintball, noch hat niemand angefangen.
 - **Paintball:** Schritt 1 (Waffe mit Ton und Nachladen, Kugeln, Kleckse) ist fertig. Als Nächstes Schritt 2: Passanten weichen aus, wenn man schießt oder auf sie
   zurennt. Joshua hat das auf später verschoben, noch hat niemand angefangen. Plan in `spiel/PAINTBALL.md`, Schritt 2 und 3 gehen ohne Änderung an der Karte.
@@ -91,7 +91,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 - Die Alte Mensa hat außen noch gemalte Ladenfronten („Spielwaren“), innen ist sie Speisesaal und Festsaal. Vor der Tür von St. Marien schwebt ein einzelnes Fenster. (Karte, nur Joshua)
 - Öffnet man eine getroffene Haustür, bleibt der Farbklecks nicht am Türblatt hängen. Auch Scheiben und Holz verlieren beim Treffer Putzkrümel.
-- Die Testversion der neuen Grafik ist einmal mit Grafiktreiber-Fehler abgestürzt, in drei Dauertests danach nicht mehr, Ursache offen, siehe `karte/werkstatt/grafik_neu/README.md`. (Karte, nur Joshua)
+- Die neue Grafik ist als Testversion am 24.12. einmal mit Grafiktreiber-Fehler abgestürzt, danach nie wieder, Ursache offen. Passiert es dir, bitte Ort und Zeit notieren:
+  `karte/werkstatt/grafik_neu/README.md`. (Karte, nur Joshua)
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.
 - An einigen Dachkanten sind noch schmale Schlitze zu sehen, z. B. bei (6, 354) und (90, 251). Liste in `karte/UEBERGABE.md`. (Karte, nur Joshua)
 - Kleinteile wie Kisten und Bänke haben keine Kollision (Karte, nur Joshua).

@@ -11,6 +11,7 @@ const BRUNNEN := Vector3(63.54, 0.0, 7.2)
 var stadt: Node3D
 var innen: Node3D
 var gross: Node3D
+var wiese: Node3D
 var _orte := {}
 
 
@@ -39,12 +40,19 @@ func _ready() -> void:
 	markt.position = Vector3(47.3, 0.05, 5.2)
 	markt.rotation.y = PI / 2.0
 	Materialien.anwenden(markt)
+	var brunnen := Node3D.new()
+	brunnen.set_script(load("res://karte/skripte/brunnen.gd"))
+	markt.add_child(brunnen)
+	wiese = Node3D.new()
+	wiese.set_script(load("res://karte/skripte/wiese.gd"))
+	add_child(wiese)
 	_orte = JSON.parse_string(FileAccess.get_file_as_string("res://karte/stadt/orte.json"))
 
 
 ## Um diese Figur herum werden Häuser nachgeladen und Laternen angezündet.
 func folgen(figur: Node3D) -> void:
 	stadt.spieler = figur
+	wiese.folgt = figur
 
 
 ## Lädt die Umgebung eines Ortes sofort, vor einem Sprung dorthin aufrufen.
@@ -113,26 +121,26 @@ func zeit_name() -> String:
 ## Drei gemalte Tageszeiten
 const ZEITEN := [
 	{
-		"name": "Vormittag", "sonne": Vector3(-0.70, -0.72, -0.36), "farbe": "ffeccf", "kraft": 1.55,
-		"weich": 0.6, "schatten": 0.93, "fuell": "b3c0ec", "fuellkraft": 0.34,
-		"zenit": "2f7fc4", "mitte": "86bfe0", "dunst": "e6e2d2", "licht": "fff4dc",
-		"wschatten": "a3b0d2", "umgebung": "e2e2ff", "sterne": 0.0, "menge": 0.62, "hinten": 1.35,
-		"nebel": 0.0017, "nebelfarbe": "d5dee6", "streu": 0.10, "luft": 0.30, "glow": 0.35,
-		"schwelle": 1.0, "belichtung": 1.0, "satt": 1.12, "kontrast": 1.03, "abend": 0.0
+		"name": "Vormittag", "sonne": Vector3(-0.70, -0.72, -0.36), "farbe": "ffe2b4", "kraft": 1.95,
+		"weich": 0.6, "schatten": 0.95, "fuell": "c4c8dc", "fuellkraft": 0.22,
+		"zenit": "1f6db8", "mitte": "6fb4e2", "dunst": "efe6d0", "dunst_gegen": "cfe0ea", "licht": "fff6e4", "wmitte": "d3dbe6",
+		"wschatten": "8c9dba", "umgebung": "efe6e0", "sterne": 0.0, "menge": 0.72, "hinten": 1.25,
+		"nebel": 0.0011, "nebelfarbe": "d3dfe8", "streu": 0.12, "luft": 0.25, "glow": 0.35,
+		"schwelle": 1.0, "belichtung": 1.0, "satt": 1.12, "kontrast": 1.08, "abend": 0.0
 	},
 	{
-		"name": "Abendsonne", "sonne": Vector3(-0.30, -0.27, -0.90), "farbe": "ffb870", "kraft": 2.1,
-		"weich": 1.0, "schatten": 0.88, "fuell": "a898d4", "fuellkraft": 0.42,
-		"zenit": "4a7ab8", "mitte": "b4bcc8", "dunst": "ffc47a", "licht": "ffd9a0",
-		"wschatten": "8a7caa", "umgebung": "dccdf2", "sterne": 0.0, "menge": 0.70, "hinten": 1.35,
-		"nebel": 0.0022, "nebelfarbe": "ffd2a0", "streu": 0.35, "luft": 0.22, "glow": 0.6,
-		"schwelle": 0.9, "belichtung": 1.05, "satt": 1.15, "kontrast": 1.05, "abend": 0.45
+		"name": "Abendsonne", "sonne": Vector3(-0.30, -0.27, -0.90), "farbe": "ffa764", "kraft": 1.65,
+		"weich": 1.0, "schatten": 0.92, "fuell": "c0a0b4", "fuellkraft": 0.30,
+		"zenit": "4f8fae", "mitte": "a9c0bc", "dunst": "ffc182", "dunst_gegen": "f2b79a", "licht": "ffd6a2", "wmitte": "eda588",
+		"wschatten": "a8748a", "umgebung": "ead0d0", "sterne": 0.0, "menge": 0.74, "hinten": 1.25,
+		"nebel": 0.0016, "nebelfarbe": "ffcf9c", "streu": 0.35, "luft": 0.20, "glow": 0.45,
+		"schwelle": 0.9, "belichtung": 1.0, "satt": 1.12, "kontrast": 1.08, "abend": 0.45
 	},
 	{
 		"name": "Nacht", "sonne": Vector3(-0.60, -0.62, -0.50), "farbe": "8fb0ff", "kraft": 0.30,
 		"weich": 1.0, "schatten": 0.85, "fuell": "4a6aa0", "fuellkraft": 0.10,
-		"zenit": "0b1730", "mitte": "1b3354", "dunst": "33506a", "licht": "5f7c9c",
-		"wschatten": "1c2b47", "umgebung": "9fb4e0", "sterne": 0.8, "menge": 0.45, "hinten": 1.0,
+		"zenit": "0b1730", "mitte": "1b3354", "dunst": "33506a", "dunst_gegen": "2a4260", "licht": "7d98b8", "wmitte": "40587c",
+		"wschatten": "1c2b47", "umgebung": "9fb4e0", "sterne": 0.8, "menge": 0.55, "hinten": 1.0,
 		"nebel": 0.0020, "nebelfarbe": "22344c", "streu": 0.05, "luft": 0.18, "glow": 0.8,
 		"schwelle": 0.8, "belichtung": 1.4, "satt": 1.05, "kontrast": 1.04, "abend": 1.0
 	}
@@ -157,7 +165,7 @@ func _licht() -> void:
 
 	himmel_mat = ShaderMaterial.new()
 	himmel_mat.shader = load("res://karte/shader/himmel.gdshader")
-	himmel_mat.set_shader_parameter("ballen", load("res://karte/material/ballen.png"))
+	himmel_mat.set_shader_parameter("tafel", load("res://karte/material/himmel_wolken.png"))
 	himmel_mat.set_shader_parameter("pinsel", load("res://karte/material/pinsel.png"))
 	var himmel := Sky.new()
 	himmel.sky_material = himmel_mat
@@ -199,7 +207,7 @@ func zeit_setzen(i: int) -> void:
 	fuellung.look_at_from_position(Vector3.ZERO, Vector3(-gegen.x, -0.45, -gegen.z), Vector3.UP)
 	fuellung.light_color = Color(z.fuell)
 	fuellung.light_energy = z.fuellkraft
-	for n in [["zenit", "zenit"], ["mitte", "mitte"], ["dunst", "dunst"], ["wolke_licht", "licht"], ["wolke_schatten", "wschatten"], ["umgebung", "umgebung"]]:
+	for n in [["zenit", "zenit"], ["mitte", "mitte"], ["dunst", "dunst"], ["dunst_gegen", "dunst_gegen"], ["wolke_licht", "licht"], ["wolke_mitte", "wmitte"], ["wolke_schatten", "wschatten"], ["umgebung", "umgebung"]]:
 		himmel_mat.set_shader_parameter(n[0], Color(z[n[1]]))
 	himmel_mat.set_shader_parameter("menge", z.menge)
 	himmel_mat.set_shader_parameter("sterne", z.sterne)

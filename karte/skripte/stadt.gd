@@ -36,6 +36,11 @@ var spieler: Node3D
 var plan := {}
 var teile := {}
 var aktiv := {}
+## Fensterläden und Türen aus gestrichenen Brettern statt aus Balkenholz
+const BRETTER := {
+	"laden": "brett", "laden_fern": "brett", "hoftor": "brett", "torblatt_rund": "brett", "torblatt_spitz": "brett",
+	"tuer": "tuer", "tuer_fern": "tuer", "tuerblatt": "tuer", "portal": "tuer", "bogentuer": "tuer", "innentuer": "tuer", "zarge": "tuer", "tuerrahmen": "tuer"
+}
 ## Große Eingangstüren in der Fassade, die grossbau.gd gegen echte tauscht
 const GROSSTUER := ["tuer", "bogentuer", "portal", "reittor", "torblatt_rund", "torblatt_spitz", "torblatt_eckig"]
 ## Scheiben, Türblätter und Dachaufbauten je Kachel, die innen.gd bei begehbaren Häusern austauscht
@@ -51,6 +56,13 @@ func _ready() -> void:
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://karte/stadt/stadt.json"))
 	_module_laden("res://karte/stadt/module.glb")
 	_module_laden("res://karte/innen/module.glb")
+	_pflanzen_laden()
+	_bilder_haengen()
+	for skript in ["strassenkram", "ranken"]:
+		var k := Node.new()
+		k.set_script(load("res://karte/skripte/%s.gd" % skript))
+		k.stadt = self
+		add_child(k)
 	_rand_bauen()
 
 
@@ -63,12 +75,68 @@ func _module_laden(datei: String) -> void:
 		var mat := n.substr(schnitt + 1)
 		if teil.trim_suffix("_fern") in ["balken", "stein", "schnitz"]:
 			mat = "balken_" + mat
+		elif mat == "holz":
+			mat = BRETTER.get(teil, mat)
 		if not teile.has(teil):
 			teile[teil] = ArrayMesh.new()
 		var ziel: ArrayMesh = teile[teil]
 		ziel.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mi.mesh.surface_get_arrays(0))
 		ziel.surface_set_material(ziel.get_surface_count() - 1, Materialien.hol(mat))
 	szene.free()
+
+
+## Bäume, Sträucher und Blumen aus gemalten Blättern. Kästen, Kübel und Töpfe aus module.glb bleiben, nur was wächst, wird ersetzt.
+func _pflanzen_laden() -> void:
+	var stoffe := {"laub": "pflanze", "blatt": "pflanze_ruhig", "rinde": "rinde", "blume": "blume", "holz": "holz"}
+	var neu := {}
+	var szene := (load("res://karte/stadt/pflanzen.glb") as PackedScene).instantiate()
+	for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
+		var n := String(mi.name)
+		var teil := n.left(n.rfind("_"))
+		var ziel: ArrayMesh = teile[teil]
+		if not neu.has(teil):
+			neu[teil] = true
+			var weg := [Materialien.hol("blatt")]
+			if teil.begins_with("blumen_"):
+				weg.append(Materialien.hol("stoff"))   # die alten Blütenkugeln
+			var gefaess := teil.begins_with("blumen") or teil in ["kuebel", "tisch", "grab_platte"]
+			for s in range(ziel.get_surface_count() - 1, -1, -1):
+				if not gefaess or ziel.surface_get_material(s) in weg:
+					ziel.surface_remove(s)
+		ziel.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mi.mesh.surface_get_arrays(0))
+		ziel.surface_set_material(ziel.get_surface_count() - 1, Materialien.hol(stoffe[n.substr(n.rfind("_") + 1)]))
+	szene.free()
+
+
+## Gemälde in den Stuben und das Zifferblatt der Wanduhr: eine Fläche mit Bild vor dem einfarbigen Teil
+func _bilder_haengen() -> void:
+	for z in [["bild1", 0.62, 0.42, 0], ["bild2", 0.36, 0.48, 1], ["bild3", 0.52, 0.36, 0]]:
+		var netz: ArrayMesh = teile[z[0]]
+		if z[0] == "bild2":   # der plastische Kopf aus Kugeln fällt weg
+			for i in range(netz.get_surface_count() - 1, -1, -1):
+				if netz.surface_get_material(i) == Materialien.hol("neutral"):
+					netz.surface_remove(i)
+		_bildflaeche(netz, int(z[3]), Vector2(z[1], z[2]) * 0.5, 0.0, 0.036, 0)
+	_bildflaeche(teile["wanduhr"], 2, Vector2(0.115, 0.115), 0.13, 0.1207, 28)
+
+
+func _bildflaeche(netz: ArrayMesh, art: int, halb: Vector2, mitte: float, tief: float, rund: int) -> void:
+	var stoff := ShaderMaterial.new()
+	stoff.shader = load("res://karte/shader/gemaelde.gdshader")
+	stoff.set_shader_parameter("tafel", load("res://karte/material/gemaelde.png"))
+	stoff.set_shader_parameter("art", art)
+	var ecken := [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1)]
+	if rund > 0:
+		ecken = range(rund).map(func(i: int) -> Vector2: return Vector2(sin(TAU * i / rund), cos(TAU * i / rund)))
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(1, ecken.size() - 1):
+		for e: Vector2 in [ecken[0], ecken[i], ecken[i + 1]]:
+			s.set_normal(Vector3(0, 0, 1))
+			s.set_uv(Vector2(e.x * 0.5 + 0.5, 0.5 - e.y * 0.5))
+			s.add_vertex(Vector3(e.x * halb.x, mitte + e.y * halb.y, tief))
+	s.set_material(stoff)
+	s.commit(netz)
 
 
 func _rand_bauen() -> void:
@@ -147,6 +215,8 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 		var typ: String = eintrag[0]
 		var anzahl := int(eintrag[1])
 		var puffer := datei.get_buffer(anzahl * 64).to_float32_array()
+		if typ == "efeu":   # dort wachsen die Ranken aus ranken.gd
+			continue
 		if typ in ["laterne", "wandlampe", "kandelaber"]:
 			_lampen_merken(k.n, typ, puffer)
 		if WEITE.has(typ):

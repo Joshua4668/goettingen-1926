@@ -258,17 +258,22 @@ func _herausnehmen(kachel: String, typ: String, i: int, haus: Dictionary) -> Tra
 func _scheiben(h: Dictionary, haus: Dictionary) -> void:
 	for art in ["scheibe", "schauscheibe"]:
 		var lagen: Array[Transform3D] = []
+		var farben: Array[Color] = []
 		for kachel in h.scheiben:
 			for i in h.scheiben[kachel].get(art, []):
 				lagen.append(_herausnehmen(kachel, art, int(i), haus))
+				var f: PackedFloat32Array = stadt.bauteile[kachel][art].puffer.slice(int(i) * 16 + 12, int(i) * 16 + 16)
+				farben.append(Color(f[0], f[1], f[2], f[3]))
 		if lagen.is_empty():
 			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
 		mm.mesh = stadt.teile[art]
 		mm.instance_count = lagen.size()
 		for i in lagen.size():
 			mm.set_instance_transform(i, lagen[i])
+			mm.set_instance_color(i, farben[i])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = Materialien.hol(art)

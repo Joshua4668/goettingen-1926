@@ -31,6 +31,9 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
   (`_tag`, `_nacht`). Gemeinsam: `stoffe.json` und `bilder/`, `orte.json` (Lage der Haustüren)
 - `umland/`: die Stadt hinter der Grenze, nur zum Ansehen und ohne Kollision. `nah.glb` ist die einfache Fassung jeder Kachel und zu sehen,
   solange die echte nicht geladen ist, `fern.glb` reicht bis zum Horizont. Dazu Bäume in `baum.glb` und `baeume.json`
+- `stadt/pflanzen.glb`: Bäume, Sträucher und Blumen, ersetzen beim Start die einfachen Formen aus `module.glb`. `stadt/ranken.*`, `strasse.*`, `wiese.bin`, `wasser.json`:
+  Standorte von Ranken, Laub und Gras, Wasserlauf. `stadt/brunnen.*`: Gänseliesel mit Laube und Wasserstrahlen
+- `skripte/wiese.gd`, `strassenkram.gd`, `ranken.gd`, `brunnen.gd`: setzen das um die Figur herum in die Stadt
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
   nur ansehen, was sich ändern würde: `bash karte/werkstatt/bauen.sh alles probe`. Braucht Python 3.13, den Rest holt das Skript selbst.
@@ -128,6 +131,18 @@ Bis 125 m vor dem Wall sind die Häuser ausgearbeitet, danach einfach.
 | `python karte/werkstatt/schweben.py` | Sucht Bauteile, die frei in der Luft hängen. Mit `probe`: Selbsttest |
 | `python karte/werkstatt/abstaende.py` | Misst, ob Wand durch Fenster schaut, hinter Rahmen Luft ist, Schilder in Balken stecken oder Haustüren verdeckt sind |
 | `bash werkzeuge/rundgang.sh ordner` | Bilder von festen Blickpunkten am Wall und am Stadtrand, mit eigener Liste auch von anderen Orten |
+
+## Gemalte Grafik
+Alle Oberflächen sind gemalte Bilder, nur `figuren/` nicht. Vorlagen und Entstehung: `werkstatt/grafik_neu/README.md`.
+
+- **Je Haus anders:** `werkstatt/geo_in/hausart.py` gibt jedem Haus eine Wand-, Dach- und Holzart, möglichst anders als bei den Nachbarn. Sie steht als Deckkraft in der Eckenfarbe
+  (Holz * 64 + Wand * 8 + Dach, 255 = kein Haus), `shader/hauswand.gdshader` und `hausbalken.gdshader` lesen sie. Bilder: `material/haus_*.webp`.
+- **Schaufenster:** Die Warenart steht als Deckkraft an der Auslage und richtet sich nach dem Ladenschild (`werkstatt/grafik/ladenkarte.py`).
+- **Nach jedem Kachelbau** verteilt `bauen.sh` Wiese, Straßenkram, Ranken und Wasser von selbst neu.
+- `gras.png` steuert auch Farbverläufe an Wänden und Boden, das Bild für die Wiese ist `rasen.png`.
+- Bilder für das Spiel mit S3TC komprimieren (Importmodus 2, ohne „High Quality“), sonst dauert die Prüfung auf GitHub zu lang.
+- **Bilder und Messwerte** von mehreren Orten, Dauerlauf: `bash werkstatt/grafik/probe.sh` (Aufruf im Skript). Gemessen am 25.12.2026, RTX 4070 Laptop, alt und neu in ms je Bild:
+  Markt 9,2 / 10,1, Weender Straße 10,9 / 11,8, Wall 8,5 / 9,9, Garten 7,6 / 9,5, Markt am Abend 10,3 / 11,4. Bildspeicher rund 270 MB mehr.
 
 ## Malstil
 Abgeleitet aus Bildern und Vorträgen zu Sea of Thieves, nichts daraus übernommen: krumme,
