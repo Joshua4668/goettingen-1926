@@ -9,6 +9,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Bänke, Bücherkarren, Auslagen, Kübel und Obst sind jetzt gemalt wie der Rest der Stadt, Obst ist rund und oben zu.
+  In St. Albani ragen kein Komposthaufen und kein Strauch mehr aus dem Boden. (`karte/material/kram.webp`, `karte/stadt`, `karte/werkstatt/gen`, `tests/stecken.gd`)
 - **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Kübel, Auslagetische und Bänke sind fest: Man kann sich dahinter hinhocken, Farbkugeln bleiben darin stecken,
   und man kann hinaufspringen. In engen Gassen bleiben sie durchlässig. (`karte/stadt`, `karte/werkstatt/geo_in/deckung.py`, `tests/stecken.gd`)
 - **25.12.2026, Joshua:** Man hört die Schritte der Mitspieler: rennend 45 m weit, laufend 25 m, langsam 8 m, geduckt 3 m, hinter Wänden dumpf und leiser. Mit C hockt man sich hin (0,88 m), zum Zielen
@@ -56,8 +58,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   enge Gassen bleiben flach. Häuser und Türen sind unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/bordstein.py`, `deko_streuen.py`)
 - **24.12.2026, Joshua:** Die Spielfigur hat jetzt Joshuas Gesicht: Sie blinzelt, schaut umher und bewegt beim Stehen die Miene. Am besten zu sehen, wenn man stehen bleibt und die
   Kamera herumdreht. (`figuren/kopf`, `figuren/student.glb`, `spiel/spieler.gd`, `tests/spielfigur.gd`)
-- **24.12.2026, Joshua:** 131 Häuser rund um den Marktplatz sind begehbar, vom Laden bis unters Dach, schlicht möbliert, mit wechselnden Tapeten. Haustür mit E.
-  Durch klare Fenster sieht man von der Straße in die Zimmer, nachts brennt dort Licht. (`karte/innen`, `karte/stadt`, `karte/skripte/innen.gd`, `tests/innen.gd`)
 
 ## Als Nächstes
 

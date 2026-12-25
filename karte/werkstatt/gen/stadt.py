@@ -286,11 +286,18 @@ def rad(x,y,rz):
         a=np.linspace(0,2*np.pi,25); G.tube('stoff',np.c_[cx+.34*np.cos(a),0*a,.36+.34*np.sin(a)],.020,6,(.12,.11,.10)); [G.tube('metall',[(cx,0,.36),(cx+.33*math.cos(b),0,.36+.33*math.sin(b))],.004,3,(.6,.6,.6)) for b in np.arange(12)*np.pi/6]
     for p in([(-.55,0,.36),(-.2,0,.88)],[(-.55,0,.36),(-.05,0,.34)],[(-.05,0,.34),(-.22,0,.95)],[(-.05,0,.34),(.36,0,.86)],[(-.2,0,.88),(.36,0,.92)],[(.36,0,1.02),(.42,0,.75),(.55,0,.36)]): G.tube('metall',p,.018,6,e)
     G.box('holz',(-.24,0,1.0),(.28,.17,.07),.03,(.36,.20,.10)); G.tube('metall',[(.12,.28,.98),(.30,.24,1.05),(.36,0,1.05),(.30,-.24,1.05),(.12,-.28,.98)],.014,6,(.6,.6,.58)); G.pop()
+def frucht(c,r,n,col,sq=(1,1,1)):
+    """Kugel aus der Obstkiste, bekommt je nach Farbe die gemalte Schale von Apfel, Kohl oder Pflaume. Anderes wird eingefärbt."""
+    o,g,b=col; feld=('apfel',(1,1,1)) if o>1.9*g and o>.5 else ('kohl',(1,1,1)) if g>o*1.05 and g>1.3*b else ('pflaume',(1,1,1)) if b>g*1.3 else ('kohl',(1,.80,.42)) if o>g and g>1.8*b and o<1.5*g else ('sandstein',np.minimum(np.array(col)*1.2,1),(.21,.59,.52,.73))   # Kartoffeln und Orangen: glatter Ausschnitt aus einem Stein
+    with G.kram(feld[0],ton=feld[1],teil=(*feld,(0,1,0,1))[2]): G.ball('stoff',c,r,n,tuple(col),sq)
 def kiste(x,y,z,rz,cols,s=.6):
-    G.push(T(x,y,z,rz=rz)); k=(.62,.46,.30); [G.box('holz',(0,sy*s*.35,.06+.1*i),(s,.03,.085),.01,k) for i in range(3) for sy in(-1,1)]; [G.box('holz',(sx*s/2,0,.06+.1*i),(.03,s*.7,.085),.01,k) for i in range(3) for sx in(-1,1)]; G.box('holz',(0,0,.03),(s,s*.7,.04),.01,k)
-    if cols: [G.ball('stoff',(R.uniform(-.42,.42)*s,R.uniform(-.28,.28)*s,.27+R.uniform(0,.07)),.068,7,tuple(np.array(cols[int(R.integers(len(cols)))])*R.uniform(.85,1.1)),(1,1,.92)) for _ in range(34)]
+    G.push(T(x,y,z,rz=rz)); k=(.62,.46,.30); f_=G.kram('kiste_alt' if rz<0 else 'kiste'); f_.__enter__(); [G.box('holz',(0,sy*s*.35,.06+.1*i),(s,.03,.085),.01,k) for i in range(3) for sy in(-1,1)]; [G.box('holz',(sx*s/2,0,.06+.1*i),(.03,s*.7,.085),.01,k) for i in range(3) for sx in(-1,1)]; G.box('holz',(0,0,.03),(s,s*.7,.04),.01,k)
+    f_.__exit__()
+    if cols: [frucht((R.uniform(-.42,.42)*s,R.uniform(-.28,.28)*s,.27+R.uniform(0,.07)),.068,7,np.array(cols[int(R.integers(len(cols)))])*R.uniform(.85,1.1),(1,1,.92)) for _ in range(34)]
     G.pop()
-def fass(x,y): G.lathe('holz',[(.27,0),(.33,.25),(.345,.45),(.33,.65),(.27,.9),(.24,.9),(.24,.85),(.01,.85)],(x,y,0),14,(.55,.38,.24)); [G.lathe('metall',[(r,z),(r,z+.05)],(x,y,0),14,(.25,.23,.21)) for r,z in((.315,.14),(.352,.38),(.352,.52),(.315,.72))]
+def fass(x,y):
+    with G.kram('dauben',deckel='deckel',mal=2): G.lathe('holz',[(.27,0),(.33,.25),(.345,.45),(.33,.65),(.27,.9),(.24,.9),(.24,.85),(.01,.85)],(x,y,0),14,(.55,.38,.24))
+    with G.kram('eisen',mal=2): [G.lathe('metall',[(r,z),(r,z+.05)],(x,y,0),14,(.25,.23,.21)) for r,z in((.315,.14),(.352,.38),(.352,.52),(.315,.72))]
 def stand(x,y,rz,f,ware):
     G.push(T(x,y,0,rz=rz)); k=(.55,.40,.27); [G.box('holz',(sx*1.35,sy*.75,1.2 if sy>0 else 1.08),(.09,.09,2.4 if sy>0 else 2.16),.015,k) for sx in(-1,1) for sy in(-1,1)]
     n=8

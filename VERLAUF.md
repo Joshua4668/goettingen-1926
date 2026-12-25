@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **24.12.2026, Joshua:** 131 Häuser rund um den Marktplatz sind begehbar, vom Laden bis unters Dach, schlicht möbliert, mit wechselnden Tapeten. Haustür mit E.
+  Durch klare Fenster sieht man von der Straße in die Zimmer, nachts brennt dort Licht. (`karte/innen`, `karte/stadt`, `karte/skripte/innen.gd`, `tests/innen.gd`)
 - **23.12.2026, Joshua:** Erstes begehbares Haus: Kornmarkt Ecke Rote Straße, mit E durch die Haustür. Laden, Wohnungen, Treppen bis unters Dach, alles möbliert, Fenster zum Hinaus-
   und Hineinschauen. Drinnen gilt die Ego-Ansicht. (`karte/innen`, `karte/skripte/innen.gd`, `spiel/welt.gd`, `spiel/spieler.gd`)
 - **23.12.2026, Joshua:** Rund 25 Löcher in Giebeln, Dächern und Kirchenwänden sind zu, z. B. an St. Marien. Um Handwagen laufen alle herum, statt hindurch. Der Himmel hat keine Naht mehr,

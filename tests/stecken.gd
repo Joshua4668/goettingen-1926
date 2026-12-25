@@ -3,6 +3,7 @@ extends Node
 ## läuft über alle Treppen am Wall und muss überall von selbst wieder wegkommen.
 ## Aufruf: "teil teile" zum Aufteilen, dahinter "alle" für jeden Kasten statt einer Stichprobe von JE_ART
 ## oder "umher x z", um rund um einen Punkt eine Minute lang kreuz und quer zu laufen und zu springen.
+## "nahe x z" prüft nur die Kästen im Umkreis von 6 m um einen Punkt.
 ## In drei Fällen wird die Figur außerdem eingemauert und muss mit F wieder herauskommen.
 
 ## Gegenstände mit eigener Kollision, auf die man springen kann
@@ -42,6 +43,16 @@ func _ready() -> void:
 		var i := a.find("umher")
 		await _umher(Vector3(float(a[i + 1]), 0.0, float(a[i + 2])), teil)
 		print("Umhergelaufen, %d Fehler" % fehler)
+		get_tree().quit(0 if fehler == 0 else 1)
+		return
+	if "nahe" in a:
+		var i := a.find("nahe")
+		var ort := Vector2(float(a[i + 1]), float(a[i + 2]))
+		for k: Array in _kaesten(true):
+			if Vector2(k[1].x, k[1].z).distance_to(ort) < 6.0:
+				print("%s bei %s" % [k[0], k[1].snapped(Vector3.ONE * 0.01)])
+				await _kasten(k[0], k[1])
+		print("Rundum geprüft, %d Fehler" % fehler)
 		get_tree().quit(0 if fehler == 0 else 1)
 		return
 	var proben := _kaesten("alle" in a)
@@ -99,6 +110,11 @@ func _kasten(art: String, mitte: Vector3) -> void:
 		var treffer := s.get_world_3d().direct_space_state.intersect_ray(frage)
 		deckung += Vector2i(int(not treffer.is_empty()), 1)
 	for ab: Vector2 in [Vector2.ZERO, Vector2(0.45, 0.2), Vector2(-0.45, -0.2)]:
+		# Steht der Kasten an einer Hauswand, läge der Versatz dahinter, und die Figur fiele ins geschlossene Haus
+		var wand := PhysicsRayQueryParameters3D.create(mitte + Vector3.UP * 1.4, mitte + Vector3(ab.x * 1.6, 1.4, ab.y * 1.6), 1, [s.get_rid()])
+		wand.hit_back_faces = true
+		if ab != Vector2.ZERO and s.get_world_3d().direct_space_state.intersect_ray(wand):
+			continue
 		_hin(mitte + Vector3(ab.x, 2.4, ab.y))
 		for i in 50:
 			await get_tree().physics_frame
