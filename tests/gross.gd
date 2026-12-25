@@ -81,7 +81,7 @@ func _gehen(welt: Node3D, s: CharacterBody3D, n: String, h: Dictionary) -> bool:
 	for k in gross.da[n].tueren.size() if ok else 0:
 		t = gross.da[n].tueren[k]
 		if t.offen:
-			gross.tuer_bewegen(t.ort)
+			welt.karte.tuer_bewegen(t.ort)
 		await _hin(welt, s, Vector3(weg[0][0], 0, weg[0][2]) if k == 0 else t.ort + t.aus * 2.4)
 		ok = ok and await _tuer_auf(welt, s, n, t, true)
 		for halt: Array in [[t.ort - t.aus * 1.6, true], [t.ort + t.aus * 2.4, false]]:

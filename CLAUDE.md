@@ -77,7 +77,7 @@ Nie `git push --force` auf `main`, nie fremde Branches löschen, keine Passwört
 ## Technik
 
 - Godot 4.8, GDScript mit Typen, Renderer Forward+. Einrückung mit Tabs, Namen deutsch.
-- Start: `spiel/start.tscn` → `spiel/welt.gd`. Aufbau: `spiel/SPIEL.md`, Figuren: `figuren/FIGUREN.md`.
+- Start: `spiel/spiel.tscn` (Menü) → `spiel/start.tscn` → `spiel/welt.gd`. Aufbau: `spiel/SPIEL.md`, Figuren: `figuren/FIGUREN.md`.
 - Das Spiel spricht mit der Karte nur über die Funktionen in `karte/karte.gd` (Liste in `karte/KARTE.md`):
   `boden()`, `strasse()`, `orte()`, `platz_vor()`, `fassade()`, `laden()`, `folgen()`, `zeit_setzen()`.
 - Rund um die Figur werden nur etwa 230 m geladen. Vor einem Sprung an einen anderen Ort `karte.laden(p)`

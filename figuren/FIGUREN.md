@@ -2,7 +2,7 @@
 
 | Datei | Inhalt |
 |---|---|
-| `student.glb` | Körper der Spielfigur, Körperteile als einzelne Knoten (Rumpf, Arm_L, Ellbogen_L, Bein_L, Knie_L …), bewegt von `spiel/spieler.gd`. `Kopf` ist nur noch ein leeres Gelenk |
+| `student.glb` | Körper der Spielfigur, Körperteile als einzelne Knoten (Rumpf, Arm_L, Ellbogen_L, Bein_L, Knie_L …), bewegt von `spiel/koerper.gd`. Das Hemd (`decaa4`) bekommt im Mehrspieler die Farbe des Spielers. `Kopf` ist nur noch ein leeres Gelenk |
 | `kopf/` | Kopf der Spielfigur mit Joshuas Gesicht, Mimik und Haaren. `gesicht.gd` (Klasse `Gesicht`) lädt alles und hängt am Gelenk `Kopf` |
 | `passanten.glb` | Neun Passanten: herr, bart, arbeiter, student, dame, marktfrau, sommer, junge, maedchen |
 | `passant.gdshader` | Gehbewegung und Kleiderfarben (`FARBEN`) der Passanten |
@@ -31,4 +31,4 @@ Maße: Figuren stehen im Ursprung, 1 Einheit = 1 Meter, Blick nach +Z in Godot.
 - Falten und Lidbogen rechnet `gesicht.gd` aus den Formen aus. Haare und Wimpern werfen absichtlich keinen
   Schatten, sonst liegen harte Striche auf der Stirn.
 - Das Modell entsteht außerhalb dieses Projekts. Nicht von Hand ändern, sondern Joshua fragen.
-- Es ist ein echtes Gesicht: nicht an fremde Dienste geben, nicht für andere Figuren oder Zwecke benutzen.
+- Es ist ein echtes Gesicht: nicht an fremde Dienste geben, nicht für andere Figuren oder Zwecke benutzen. Einzige Ausnahme: Im Mehrspieler tragen es vorerst alle Spieler, bis es eigene Köpfe gibt.
