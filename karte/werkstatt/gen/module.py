@@ -169,7 +169,7 @@ inrat=[False]; stadt.laterne=lambda x,y,z=0,arm=False: la(x,y,z,arm) if arm else
 # Rathaus skaliert, Rest unskaliert um den Brunnen
 bx=stadt.Geo.box; alles0=stadt.alles; rat=stadt.rathaus
 rat(); 
-RF={'sandstein':(.80,.72,.92),'bruchstein':(.98,.99,1.10),'stein':(.77,.66,.88)}   # dunkelroter Sandstein nur am Rathaus, Kalkstein kühler
+RF={'sandstein':(.80,.72,.92),'bruchstein':(.98,.99,1.0),'stein':(.77,.66,.88)}   # dunkelroter Sandstein nur am Rathaus, Kalkstein kühler. Kein Wert über 1: Abgeschnittene Farben ändern unten an der Wand ihr Verhältnis, und der Wandshader zieht dann die Steine lang
 for kk in list(G.d):
     f_=next((np.array(v) for k_,v in RF.items() if k_ in kk),np.ones(3))
     for n in(3,4): G.d[kk][n]=[((X-[-2,0,0])*[sk,sk,sk]+[-2,0,0],u,np.asarray(c)*f_) for X,u,c in G.d[kk][n]]

@@ -124,6 +124,7 @@ if __name__ == '__main__':
     lege((weg*moos*(3.2+.6*(mitte > 4))+pfl*np.clip((gras-.4)*4, 0, 2.2)*(voll(staerke) < .3)), 40, (.11, .27), 32., hub=-.004, flach=.03)
     A = np.concatenate(E); kopf = []; roh = b''
     for k in KA:
+        if 'haus' in k: continue   # Außenhülle eines großen Gebäudes: gleicher Platz wie die gewöhnliche Kachel
         x, z = k['x']-S/2, k['z']-S/2; q = A[(A[:, 3] >= x) & (A[:, 3] < x+S) & (A[:, 11] >= z) & (A[:, 11] < z+S)]
         if not len(q): continue
         t = [q[q[:, 12] < 20], q[(q[:, 12] >= 20) & (q[:, 12] < 40)], q[q[:, 12] >= 40]]; y = zlib.compress(np.concatenate(t).astype('<f4').tobytes(), 9); kopf.append(dict(n=k['n'], a=[len(i) for i in t], o=len(roh), l=len(y))); roh += y

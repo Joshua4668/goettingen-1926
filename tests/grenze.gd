@@ -64,6 +64,8 @@ func _boden(plan: Dictionary) -> int:
 	var schlecht := {}
 	var stellen := []
 	for k in plan.kacheln:
+		if k.has("haus"):   # Außenhülle eines großen Gebäudes, der Boden dazu liegt in der gewöhnlichen Kachel
+			continue
 		if not k.m.any(func(e): return STEHT.has(e[0])):
 			continue
 		var w := (load("res://karte/stadt/kacheln/%s.glb" % k.n) as PackedScene).instantiate()

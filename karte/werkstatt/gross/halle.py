@@ -281,11 +281,11 @@ class Halle:
 
     # ---------- Türen, Wege, Bilder
     def haustuer(s, nr=0, fluegel=2, stoff='tuerholz', farbe=(.42, .30, .22), kassetten=3, a=None, b=.12, bis=.75, schwelle='stein', schwellfarbe=STEIN):
-        """Bewegliche Eingangstür in der Öffnung nr aus orte.json. Schwelle von der Außenwand bis zur Innenwand (b = bis) und Flügel. Die Öffnung in der Fassade macht der Kartenbau"""
+        """Bewegliche Eingangstür in der Öffnung nr aus orte.json. Schwelle von der Außenwand bis zur Innenwand (b = bis, dort 4 cm über den Raumboden, sonst klafft eine Fuge) und Flügel. Die Öffnung in der Fassade macht der Kartenbau"""
         t = s.ort['tueren'][nr]; w, h, z = t['breite'], t['hoehe'], t['z']; a = t['a'] if a is None else a; s.tueren.append(dict(nr=nr, a=a, b=t.get('b', 0) + b, z=z, w=w, h=h, n=fluegel, stoff=stoff, farbe=farbe, kassetten=kassetten))
         if z < .45 and nr == 0:   # niedrige Schwelle: unsichtbare Rampe davor, die Figur kann keine Stufen steigen
             b0 = t.get('b', 0) - .02; zu = min(-.03, z - .32); l = (z - zu) * 1.7; P = [np.array(p, float) for p in ((a - w / 2 - .1, b0 - l, zu), (a + w / 2 + .1, b0 - l, zu), (a + w / 2 + .1, b0, z), (a - w / 2 - .1, b0, z))]; s.kol += [np.array([P[0], P[1], P[2]]), np.array([P[0], P[2], P[3]])]
-        if schwelle: b0 = t.get('b', 0); s.boden([(a - w / 2, b0 - .02), (a + w / 2, b0 - .02), (a + w / 2, b0 + bis), (a - w / 2, b0 + bis)], z + .004, schwelle, schwellfarbe)
+        if schwelle: b0 = t.get('b', 0); s.boden([(a - w / 2, b0 - .02), (a + w / 2, b0 - .02), (a + w / 2, b0 + bis + .04), (a - w / 2, b0 + bis + .04)], z + .004, schwelle, schwellfarbe)
 
     def weg(s, *punkte): s.wege += [list(map(float, p)) for p in punkte]
     def kamera(s, name, von, nach, winkel=75): s.kameras.append((name, von, nach, winkel))

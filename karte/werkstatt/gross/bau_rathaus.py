@@ -23,7 +23,7 @@ def wappen(p, n, i, g=.62):
     P = [p + s * (x - .57) * g + np.array([0, 0, -(y - .6) * g]) for x, y in c]; platte('s_wappen', P, n, (1, 1, 1), [(u + (x) * .25 if x < 1 else u + .25, v - min(y, 1.02) * .25) for x, y in c], 1); [platte('holz', [P[j], P[j - 1], P[j - 1] - n * .03, P[j] - n * .03], P[j] - p, DUNKEL, None, .2) for j in range(len(P))]
 
 # ---------- Rathaushalle
-H.gruppe('halle', [(-14.6, -1, Z - 1, 7.9, 15.7, 7.55)], ['vorraum'], px=4096, tag=2.3); k0 = len(H.g.teile)
+H.gruppe('halle', [(-14.6, -1, Z - 1, 7.9, 15.7, 7.55)], ['vorraum', 'ratssaal'], px=4096, tag=2.3); k0 = len(H.g.teile)
 OE = [('v', 0, dict(tuer(Z, T['breite'], T['hoehe'], .35), laibstoff='kalk', laib=(.90, .84, .70)))] + [('v', a, fr(4.05, 2.7)) for a in (-11.1, -5.6, 4.6)] + [('r', b, fr(4.05, 2.7, 1.9)) for b in (3.4, 7.8)]
 waende(RH, Z, ZH, (1, 1, 1), OE, 's_wand'); scheiben(RH, OE); H.g.teile[k0:] = [(s, P, F, fa, [[(u, v - Z - 3.6) for u, v in q] for q in uv] if s == 's_wand' else uv, w, d) for s, P, F, fa, uv, w, d in H.g.teile[k0:]]
 H.boden(ring4(RH), Z, 'kirchenboden', (.98, .90, .80)); H.decke(ring4(RH), ZH, 'holz', HE, [LOCH])
@@ -57,7 +57,7 @@ H.gelaender([(-.86, 13.34, Z1), (4.8, 13.34, Z1)], .95, 'holz', BR, HE, .2); H.g
 gemaelde('gasse', (-1.1, 4.4, Z1 + 2.7), (1, 0), 1.7); [wappen((-1.1, b, Z1 + 3.6), (1, 0), j, .7) for j, b in enumerate((1.6, 3.0, 5.6, 10.6, 12.0))]; truhe(-.95, 3.7, -.35, 5.1, Z1); [H.leuchter(3.2, b, Z2 - .1, Z1 + 2.8, .7, 6, 150, (.32, .30, .28)) for b in (4.0, 10.0)]; H.fuelllicht((2, 10.5, Z1 + 2.8), 45)
 
 # ---------- Ratssaal
-H.gruppe('ratssaal', [(-14.6, -1, 7.55, -1.35, 15.7, 13)], ['vorraum'], px=2048, tag=1.7); R = (-14.1, .45, -1.6, 15.2)
+H.gruppe('ratssaal', [(-14.6, -1, 7.55, -1.35, 15.7, 13)], ['vorraum', 'halle'], px=2048, tag=1.7); R = (-14.1, .45, -1.6, 15.2)
 OE = [('v', -11.1, fr(8.55, 2.7)), ('v', -5.6, fr(8.55, 2.7)), ('r', 8.2, tuer(Z1, 1.7, 2.7))]; waende(R, Z1, Z2, (.60, .25, .20), OE, 'tapete', (1.7, BR, 'holz')); scheiben(R, OE); H.boden([(-1.6, 7.35), (-1.1, 7.35), (-1.1, 9.05), (-1.6, 9.05)], Z1 + .002, 'holz', HE)
 H.boden(ring4(R), Z1, 'parkett', (1., .86, .68)); kassetten(R, Z2, 5, 6, HE, BR, .3, .14, 'holz'); i = 0
 for a in np.arange(-12.9, -2.2, 1.78): wappen((a, 15.2, Z1 + 4.1), (0, -1), i, .8); i += 1
