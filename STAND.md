@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Neue Spielfiguren mit Skelett und echten Bewegungen, eine je Spielerfarbe (`spiel/koerper.gd`, `figuren/`) | `joshua/neue-figuren` |
 
 ## Zuletzt passiert
 
