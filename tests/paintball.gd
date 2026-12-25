@@ -167,7 +167,7 @@ func _plaetze() -> void:
 	for i in Paintball.PLAETZE.size():
 		var p: Vector2 = Paintball.PLAETZE[i][0]
 		var vorn := ((Paintball.PLAETZE[i][1] as Vector2) - p).normalized()
-		welt.karte.laden(Vector3(p.x, 0.0, p.y), 40.0)
+		welt.karte.laden(Vector3(p.x, 0.0, p.y), 65.0)   # die nächste Kachelmitte ist bis zu 57 m entfernt
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		# Mit Kutsche daneben: Sie steht frei auf der Straße, und die Passanten laufen um sie herum

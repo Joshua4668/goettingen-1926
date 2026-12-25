@@ -45,6 +45,7 @@ func _ready() -> void:
 	gross.offene = _offene
 	gross.umland = umland
 	add_child(gross)
+	stadt.gross = gross
 	var markt := (load("res://karte/stadt/markt.glb") as PackedScene).instantiate()
 	add_child(markt)
 	gross.markt = markt

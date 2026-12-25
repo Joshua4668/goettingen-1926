@@ -9,7 +9,7 @@ def sprossen(w, x, wand, z, h, b=1.15):
     k(-.03, z, .03, z + h); [k(-b / 2, z + h * t - .02, b / 2, z + h * t + .02) for t in (.33, .66)]
 
 # ---------- Eingang und Treppenhaus
-H.gruppe('treppe', [(-5.2, -1, -1, 2.25, 12.8, 11.5)], ['speisesaal', 'vorsaal'], px=2048, tag=1.6); R = (-4.0, .45, 2.0, 12.3)
+H.gruppe('treppe', [(-5.2, -1, -1, 2.25, 12.8, 11.5)], ['speisesaal', 'vorsaal', 'festsaal'], px=2048, tag=1.6); R = (-4.0, .45, 2.0, 12.3)
 waende(R, Z, ZH, GE, [('v', 0, tuer(Z, T['breite'], T['hoehe'], .35)), ('r', 5.0, tuer(Z, 1.9, 2.7, .5))], 'kalk', (1.3, GR, 'holz')); LO = [(-4.0, 3.4), (-2.2, 3.4), (-2.2, 11.0), (-4.0, 11.0)]
 H.boden(ring4(R), Z, 'fliesen', (1, 1, 1)); H.decke(ring4(R), ZH, 'stuck', WE, [LO]); waende(R, Z1, Z2 - 1.6, GE, [('v', -.9, fr(Z1 + .8, 2.4)), ('r', 5.0, tuer(Z1, 1.7, 2.7, .5))], 'kalk', (1.0, GR, 'holz'), .2); sprossen('v', -.9, .45, Z1 + .8, 2.4); H.boden(ring4(R), Z1, 'dielen', (.92, .72, .50), [LO]); H.decke(ring4(R), Z2 - 1.6, 'stuck', WE)
 platte('kalk', [(-4., 3.4, ZH - .01), (-4., 11., ZH - .01), (-4., 11., Z1), (-4., 3.4, Z1)], (1, 0, 0), GE); n = 27; H.treppe((-3.1, 11.0 - n * .3), (0, 1), 1.7, Z, Z1, .3, n, 'holz', EICHE, FT); H.quader(-2.2, 3.4, ZH, -2.1, 11.0, Z1 - .003, 'holz', EICHE); H.quader(-4., 3.3, ZH, -2.1, 3.4, Z1 - .003, 'holz', EICHE); H.quader(-4., 11.0, ZH, -2.1, 11.05, Z1 - .003, 'holz', EICHE); H.gelaender([(-2.25, 11.0 - n * .3, Z + .1), (-2.25, 11.0, Z1)], .92, 'holz', EICHE, FT, .18); H.gelaender([(-2.12, 11.0, Z1), (-2.12, 3.34, Z1)], .95, 'holz', EICHE, FT, .18); H.gelaender([(-2.12, 3.34, Z1), (-3.98, 3.34, Z1)], .95, 'holz', EICHE, FT, .18)
@@ -17,7 +17,7 @@ ampel(0, 3.2, ZH, 2.9, 50, .16); ampel(0, 9.4, ZH, 2.9, 45, .16); ampel(-.6, 6.5
 H.quader(1.55, 7.4, .0, 1.98, 11.6, 1.75, 'holz', DUNKEL, kol=True); [H.dreh(1.5, b, 1.62, [(.012, 0), (.03, .06), (0, .09)], 'gold', GOLD, 6) for b in np.arange(7.7, 11.5, .35)]; H.haustuer(0, 1, 'tuerholz', (.40, .29, .20), 3)
 
 # ---------- Speisesaal mit Ausgabe
-H.gruppe('speisesaal', [(2.25, -1, -1, 16, 20.7, 4.15)], ['treppe'], px=4096, tag=1.7); R = (2.5, .45, 15.35, 12.25); R2 = (7.05, 12.75, 15.35, 20.1); fb = (3.0, 7.0, 11.0)
+H.gruppe('speisesaal', [(2.25, -1, -1, 16, 20.7, 4.15)], ['treppe', 'vorsaal'], px=4096, tag=1.7); R = (2.5, .45, 15.35, 12.25); R2 = (7.05, 12.75, 15.35, 20.1); fb = (3.0, 7.0, 11.0)
 OE = [('l', 5.0, tuer(Z, 1.9, 2.7)), ('h', 11.2, dict(tuer(Z, 7.0, 3.1, .5)))] + [('r', b, fr(1.0, 2.1)) for b in fb] + [('v', a, fr(1.0, 2.1)) for a in (5.0, 8.4, 12.6)]; waende(R, Z, ZH, GE, OE, 'kalk', (1.35, GR, 'holz')); [sprossen('r', b, R[2], 1.0, 2.1) for b in fb]; [sprossen('v', a, R[1], 1.0, 2.1) for a in (5.0, 8.4, 12.6)]
 waende(R2, Z, ZH, GE, [('v', 11.2, tuer(Z, 7.0, 3.1)), ('r', 15.6, fr(1.0, 2.1)), ('r', 18.6, fr(1.0, 2.1))], 'kalk', (1.35, (.93, .92, .86), 'fliesen')); [sprossen('r', b, R[2], 1.0, 2.1) for b in (15.6, 18.6)]
 H.boden(ring4(R), Z, 'dielen', (.92, .74, .52)); H.boden(ring4((R2[0], 12.25, R2[2], R2[3])), Z, 'fliesen', (1, 1, 1)); H.boden([(2.0, 4.05), (2.5, 4.05), (2.5, 5.95), (2.0, 5.95)], Z + .002, 'holz', EICHE); H.decke(ring4(R), ZH, 'stuck', WE); H.decke(ring4(R2), ZH, 'stuck', WE)
@@ -34,7 +34,7 @@ H.quader(8.2, 19.0, Z, 12.4, 20.05, Z + .9, 'metall', (.30, .32, .34), kol=True)
 gemaelde('blumen', (2.5, 9.0, 2.5), (1, 0), 1.25)
 
 # ---------- Vorsaal und Festsaal
-H.gruppe('vorsaal', [(2.25, -1, 4.15, 6.7, 12.8, 11.5)], ['treppe', 'festsaal'], px=1024, tag=1.6); R = (2.5, .45, 6.45, 12.25); ZV = Z2 - 1.6
+H.gruppe('vorsaal', [(2.25, -1, 4.15, 6.7, 12.8, 11.5)], ['treppe', 'festsaal', 'speisesaal'], px=1024, tag=1.6); R = (2.5, .45, 6.45, 12.25); ZV = Z2 - 1.6
 waende(R, Z1, ZV, GR, [('l', 5.0, tuer(Z1, 1.7, 2.7)), ('r', 5.0, tuer(Z1, 1.9, 2.9, .5)), ('v', 4.5, fr(Z1 + .8, 2.5))], 'kalk', (.9, WE, 'stuck'), .26); sprossen('v', 4.5, .45, Z1 + .8, 2.5); H.boden(ring4(R), Z1, 'parkett', (1., .88, .70)); H.boden([(2., 4.15), (2.5, 4.15), (2.5, 5.85), (2., 5.85)], Z1 + .002, 'holz', EICHE); H.boden([(6.45, 4.05), (6.95, 4.05), (6.95, 5.95), (6.45, 5.95)], Z1 + .002, 'holz', EICHE); H.decke(ring4(R), ZV, 'stuck', WE); H.leuchter(4.5, 6.2, ZV, Z1 + 2.9, .6, 6, 140); H.fuelllicht((4.5, 8, Z1 + 2.8), 50); gemaelde('dorf', (4.5, 12.25, Z1 + 2.2), (0, -1), 1.5); H.quader(2.7, 7.6, Z1 + .40, 3.2, 10.2, Z1 + .5, 'stoff', (.62, .26, .22), unten=True); H.quader(2.55, 7.6, Z1 + .5, 2.7, 10.2, Z1 + 1.0, 'stoff', (.62, .26, .22)); [H.quader(2.62, b, Z1, 3.15, b + .06, Z1 + .4, 'holz', EICHE) for b in (7.7, 10.05)]; H.klotz(2.5, 7.6, 3.2, 10.2, Z1, Z1 + .9)
 H.gruppe('festsaal', [(6.7, -1, 4.15, 16, 20.7, 11.5)], ['vorsaal', 'treppe'], px=4096, tag=1.5); R = (6.95, .45, 15.35, 20.1); fb = (2.6, 6.2, 9.8, 13.4, 17.0); HF = dict(z=Z1 + .9, b=1.4, h=3.4)
 rb = lambda **k: dict(HF, art='rund', glas='scheibe', tiefe=.34, **k); waende(R, Z1, Z2, GE, [('l', 5.0, tuer(Z1, 1.9, 2.9))] + [('r', b, rb()) for b in fb] + [('h', 11.15, rb()), ('v', 11.15, rb())], 'kalk', (.8, WE, 'stuck'), .5)
