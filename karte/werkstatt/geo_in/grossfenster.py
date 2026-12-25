@@ -84,27 +84,73 @@ def partner(m,b,h,r,zeilen):
         if quer>.45 or not -.1<tief<1.1 or hoch<.55*min(h,hf): continue
         if beste is None or quer+.3*abs(tief)<beste[2]: beste=(i,tief,quer+.3*abs(tief))
     return beste and beste[:2]
+NEU=('mensa',)   # Hier passen außen und innen nicht zusammen: außen neue Fenster vor die Innenscheiben, was sie verdecken, fällt weg
+GFLAI=collections.defaultdict(list)
+def waende_um(m,weit=3.):
+    """Sichtbare Wanddreiecke rund um einen Punkt, schon verzogen"""
+    L=[]
+    for k in S:
+        if abs((k[0]+.5)*K-m[0])>K/2+weit or abs((k[1]+.5)*K-m[1])>K/2+weit: continue
+        for mat,v in S[k].items():
+            if mat in KEINE_WAND: continue
+            X=np.concatenate([np.asarray(q[0],float) for q in v])
+            if len(X)%3==0 and len(X): X=X.reshape(-1,3,3); X=X[((X.min(1)<m+weit)&(X.max(1)>m-weit)).all(1)]; len(X) and L.append(netz_verziehen(mat,X.reshape(-1,3),*(np.zeros((len(X)*3,c)) for c in(3,2,3)))[0].reshape(-1,3,3))
+    return np.concatenate(L) if L else np.zeros((0,3,3))
+def wand_vor(m,n,T):
+    """Abstand der nächsten Wand von m in Richtung n, bis 1,1 m, sonst None"""
+    if not len(T): return None
+    e1,e2=T[:,1]-T[:,0],T[:,2]-T[:,0]; h=np.cross(n,e2); q=(e1*h).sum(1); ok=np.abs(q)>1e-9; q=np.where(ok,q,1); s=m-T[:,0]; u=(s*h).sum(1)/q; r=np.cross(s,e1); v=(r@n)/q; t=(e2*r).sum(1)/q
+    t=t[ok&(u>=0)&(v>=0)&(u+v<=1)&(t>-.02)&(t<1.1)]; return float(t.max()) if len(t) else None
+def laibung(k,q,typ,tief,farbe=(.86,.82,.74)):
+    """Verkleidet den Spalt zwischen Fassade und Fensternische innen, sonst sieht man schräg ins Leere"""
+    ex,ey,ez,o=q[:3],q[3:6],q[6:9],q[9:12]; y=ey/np.linalg.norm(ey); _,_,hb,zu,zo,bg=FTAUSCH[typ]
+    R=[(-hb,zu),(hb,zu)]+([(hb,zo),(-hb,zo)] if bg is None else [(hb*math.cos(a),bg+(zo-bg)*math.sin(a)) for a in np.linspace(0,np.pi,11)])
+    P=[o+ex*u+ez*z for u,z in R]; mi=np.mean(P,0); lauf=0.
+    for a,b in zip(P,P[1:]+P[:1]):
+        l=np.linalg.norm(b-a)
+        if l<1e-3: continue
+        E=[a-y*.004,b-y*.004,b+y*(tief+.05),a+y*(tief+.05)]; n=np.cross(b-a,y); n/=np.linalg.norm(n); n=n if n@(mi-a)>0 else -n; uv=[(lauf,0),(lauf+l,0),(lauf+l,tief),(lauf,tief)]; lauf+=l
+        ix=(0,1,2,0,2,3) if np.cross(E[1]-E[0],E[2]-E[0])@n>0 else (0,2,1,0,3,2); GFLAI[k].append((np.array([E[i] for i in ix]),np.tile(n,(6,1)),np.array([uv[i] for i in ix],float),np.tile(farbe,(6,1))))
+def fenster_laibungen(k):
+    """Die Laibungen einer Kachel als ein Netz (P,N,U,C) oder None. Nach fenster_schneiden() anhängen, sonst schneidet es sie wieder weg"""
+    return tuple(np.concatenate(x) for x in zip(*GFLAI[k])) if GFLAI.get(k) else None
 def grossfenster():
     for n_,o in GROSSORTE.items():
         p=f'{GROSSINNEN}/{n_}.glb'
         if 'fremd' in GROSS[n_] or not os.path.exists(p): continue
         S_=scheiben_lesen(p)
         if not S_: continue
-        q0=np.array([o['o'][0],-o['o'][2],o['o'][1]]); a1=np.array([o['e1'][0],-o['e1'][1],0]); a2=np.array([-a1[1],a1[0],0]); ohne=[]; zahl=0
-        nah=[(k,t,i,np.asarray(q,float)) for k,v in INS.items() if abs((k[0]+.5)*K-q0[0])<2*K and abs((k[1]+.5)*K-q0[1])<2*K for t in FTAUSCH for i,q in enumerate(v.get(t,()))]; weg=collections.defaultdict(set)
+        q0=np.array([o['o'][0],-o['o'][2],o['o'][1]]); a1=np.array([o['e1'][0],-o['e1'][1],0]); a2=np.array([-a1[1],a1[0],0]); ohne=[]; zahl=neu=0
+        # Zuordnen und Schneiden nach dem Verzug, in INS stehen die Zeilen davor
+        nah=[(k,t,i,np.asarray(q,float),ins_verziehen(t,np.array([q]))[0]) for k,v in INS.items() if abs((k[0]+.5)*K-q0[0])<2*K and abs((k[1]+.5)*K-q0[1])<2*K for t in FTAUSCH for i,q in enumerate(v.get(t,()))]; weg=collections.defaultdict(set); dazu=[]
+        def setzen(k,t,q,v,tief,s):
+            ra,sc=FTAUSCH[t][:2]; dazu.append((k,ra,q)); dazu.append((k,sc,q)); GF.append((v[9:12],fenster_kasten(v,t,tief+.06))); laibung(k,v,t,tief); GFORT[k,sc].append((v[9:12],n_,s['g'],[round(float(w),3) for w in s['m']],round(s['b'],3),round(s['h'],3)))
         for s in S_:
-            m=q0+a1*s['m'][0]+a2*s['m'][1]+UP*s['m'][2]; r=a1*s['r'][0]+a2*s['r'][1]; f=partner(m,s['b'],s['h'],r,[(t,q) for _,t,_,q in nah])
+            m=q0+a1*s['m'][0]+a2*s['m'][1]+UP*s['m'][2]; r=a1*s['r'][0]+a2*s['r'][1]; f=partner(m,s['b'],s['h'],r,[(t,v) for _,t,_,_,v in nah])
+            if n_ in NEU:
+                c=m+UP*s['h']/2; W=waende_um(c); l=[(d,n) for n in(np.cross(r,UP),-np.cross(r,UP)) for d in[wand_vor(c,n,W)] if d is not None]
+                if not l: ohne.append([round(float(v),1) for v in s['m']]); continue
+                d,n=min(l,key=lambda x:x[0]); t='rundfenster' if s['h']>3 else 'fensterstein'; _,_,hb,zu,zo,_=FTAUSCH[t]; b,h=s['b']/(2*hb),s['h']/(zo-zu); x=r if np.cross(r,-n)@UP*DREH(nah)>0 else -r
+                v=np.r_[x*b,-n,UP*h,m+n*d-UP*zu*h,(1,1,1)]; k=(int(v[9]//K),int(v[10]//K)); q=v.copy()
+                for _ in range(3): q[9:12]+=v[9:12]-ins_verziehen(t,q[None])[0][9:12]   # Zeile vor dem Verzug, die nach ihm hier landet
+                for k2,t2,i,_,w in nah:
+                    e=w[9:12]-m; hw=np.linalg.norm(w[6:9])
+                    if abs(e@n-d)<.6 and abs(e@r)<(s['b']+np.linalg.norm(w[:3]))/2+.12 and -hw-.15<e[2]<s['h']+.15: weg[k2,t2].add(i)
+                setzen(k,t,q,ins_verziehen(t,q[None])[0],d,s); neu+=1; continue
             if f is None: ohne.append([round(float(v),1) for v in s['m']]); continue
-            k,t,i,q=nah[f[0]]
+            k,t,i,q,v=nah[f[0]]
             if i in weg[k,t]: continue   # zwei Innenscheiben hinter einem Fenster
-            weg[k,t].add(i); ra,sc=FTAUSCH[t][:2]; INS[k][ra].append(q); INS[k][sc].append(q); GF.append((q[9:12],fenster_kasten(q,t,f[1]+.06))); zahl+=1
-            GFORT[k,sc].append((ins_verziehen(sc,np.array([q]))[0][9:12],n_,s['g'],[round(float(v),3) for v in s['m']],round(s['b'],3),round(s['h'],3)))
+            weg[k,t].add(i); setzen(k,t,q,v,f[1],s); zahl+=1
         for (k,t),l in weg.items(): INS[k][t]=[q for i,q in enumerate(INS[k][t]) if i not in l]
-        print('Großfenster',n_,zahl,'von',len(S_),'ohne Fenster außen:',ohne)
+        for k,t,q in dazu: INS[k][t].append(q)
+        print('Großfenster',n_,zahl,'getauscht',neu,'neu von',len(S_),'ohne Fenster außen:',ohne)
+def DREH(nah):
+    """Drehsinn der Fensterzeilen (Breite, nach innen), bei allen gleich"""
+    q=nah[0][3]; return 1 if np.cross(q[:3],q[3:6])@UP>0 else -1
 def fenster_merken(k,typ,a):
-    """Beim Schreiben der Kachel: die endgültige Nummer jeder Scheibe. a: Zeilen, wie sie in die .bin kommen"""
+    """Beim Schreiben der Kachel: die endgültige Nummer jeder Scheibe. a: Zeilen, wie sie in die .bin kommen (anlegen() rückt manche noch etwas vor)"""
     for ort,n_,g,innen,b,h in GFORT.get((k,typ),()):
         d=np.linalg.norm(a[:,9:12]-ort,axis=1); i=int(d.argmin())
-        if d[i]>.02: print('GROSSFENSTER fehlt in der Kachel',n_,k,typ,innen); continue
+        if d[i]>.35: print('GROSSFENSTER fehlt in der Kachel',n_,k,typ,innen); continue
         GFENSTER.setdefault(n_,[]).append(dict(kachel=f'k_{k[0]}_{k[1]}',art=typ,i=i,gruppe=g,innen=innen,b=b,h=h))
 def fenster_schreiben(): json.dump(GFENSTER,open(OUT+'/gross/fenster.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
