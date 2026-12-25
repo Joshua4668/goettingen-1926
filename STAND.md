@@ -6,10 +6,11 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Feste Deckung in der Karte: Fässer und Kisten halten Farbkugeln auf | `joshua/karte-deckung` |
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Kübel, Auslagetische und Bänke sind fest: Man kann sich dahinter hinhocken, Farbkugeln bleiben darin stecken,
+  und man kann hinaufspringen. In engen Gassen bleiben sie durchlässig. (`karte/stadt`, `karte/werkstatt/geo_in/deckung.py`, `tests/stecken.gd`)
 - **25.12.2026, Joshua:** Man hört die Schritte der Mitspieler: rennend 45 m weit, laufend 25 m, langsam 8 m, geduckt 3 m, hinter Wänden dumpf und leiser. Mit C hockt man sich hin (0,88 m), zum Zielen
   und Schießen kommt die Figur auf ein Knie hoch, nachgeladen wird unten. Alle brauchen den neuen Stand. (`spiel/koerper.gd`, `klang.gd`, `spieler.gd`, `mitspieler.gd`, `tests/hocken.gd`)
 - **25.12.2026, Joshua:** Die alte Spielfigur und Joshuas Gesicht sind gelöscht, das Spiel benutzt nur noch die vier neuen Figuren. In älteren Ständen auf GitHub gibt es beides weiterhin.
@@ -57,8 +58,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   Kamera herumdreht. (`figuren/kopf`, `figuren/student.glb`, `spiel/spieler.gd`, `tests/spielfigur.gd`)
 - **24.12.2026, Joshua:** 131 Häuser rund um den Marktplatz sind begehbar, vom Laden bis unters Dach, schlicht möbliert, mit wechselnden Tapeten. Haustür mit E.
   Durch klare Fenster sieht man von der Straße in die Zimmer, nachts brennt dort Licht. (`karte/innen`, `karte/stadt`, `karte/skripte/innen.gd`, `tests/innen.gd`)
-- **23.12.2026, Joshua:** Erstes begehbares Haus: Kornmarkt Ecke Rote Straße, mit E durch die Haustür. Laden, Wohnungen, Treppen bis unters Dach, alles möbliert, Fenster zum Hinaus-
-  und Hineinschauen. Drinnen gilt die Ego-Ansicht. (`karte/innen`, `karte/skripte/innen.gd`, `spiel/welt.gd`, `spiel/spieler.gd`)
 
 ## Als Nächstes
 
@@ -102,4 +101,4 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   `karte/werkstatt/grafik_neu/README.md`. (Karte, nur Joshua)
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.
 - An einigen Dachkanten sind noch schmale Schlitze zu sehen, z. B. bei (6, 354) und (90, 251). Liste in `karte/UEBERGABE.md`. (Karte, nur Joshua)
-- Kleinteile wie Kisten und Bänke haben keine Kollision (Karte, nur Joshua).
+- Kleinteile wie Säcke, Körbe und Büsche haben keine Kollision (Karte, nur Joshua).

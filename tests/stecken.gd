@@ -6,7 +6,10 @@ extends Node
 ## In drei Fällen wird die Figur außerdem eingemauert und muss mit F wieder herauskommen.
 
 ## Gegenstände mit eigener Kollision, auf die man springen kann
-const KAESTEN := ["leiterwagen", "pritschenwagen", "bollerwagen", "baeckerkarren", "stand", "stand2", "pumpe", "kompost", "huehnerstall", "fahrradstaender"]
+const KAESTEN := ["leiterwagen", "pritschenwagen", "bollerwagen", "baeckerkarren", "stand", "stand2", "pumpe", "kompost", "huehnerstall", "fahrradstaender",
+	"fass", "kisten", "kistenstapel", "holzstapel", "buecherkarren", "auslagetisch", "regentonne", "kuebel", "bank"]
+## Davon ist Deckung: Farbkugeln müssen darin stecken bleiben, außer in engen Gassen, dort sind sie nicht fest
+const DECKUNG := ["fass", "kisten", "kistenstapel", "holzstapel", "buecherkarren", "auslagetisch", "regentonne", "bank"]
 ## Treppen am Wall: unteres Ende, oberes Ende (x, z). Ohne die bei (556, -18) und (358, -477), dort verläuft der Rand des Spielfelds.
 const TREPPEN := [
 	[-434.5, 162.6, -437.3, 158.8], [-163.6, 340.4, -166.8, 344.5], [-111.7, -459.0, -113.3, -464.5], [-113.3, -464.5, -117.0, -470.1],
@@ -23,6 +26,7 @@ const JE_ART := 12
 var welt: Node3D
 var s: CharacterBody3D
 var fehler := 0
+var deckung := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -52,6 +56,10 @@ func _ready() -> void:
 		if i % teile == teil:
 			anzahl += 1
 			await _treppe(TREPPEN[i])
+	print("Deckung: %d von %d Fässern, Kisten und Bänken halten Farbkugeln auf" % [deckung.x, deckung.y])
+	if deckung.x < deckung.y * 0.7:
+		fehler += 1
+		print("FEHLER: zu wenig feste Deckung")
 	print("Steckentest: %d Stellen geprüft, %d Fehler" % [anzahl, fehler])
 	get_tree().quit(0 if fehler == 0 else 1)
 
@@ -86,6 +94,10 @@ func _kasten(art: String, mitte: Vector3) -> void:
 	welt.karte.laden(mitte, 75.0)
 	for i in 2:
 		await get_tree().physics_frame
+	if art in DECKUNG:
+		var frage := PhysicsRayQueryParameters3D.create(mitte + Vector3.UP * 1.4, mitte + Vector3.UP * 0.25, 1)
+		var treffer := s.get_world_3d().direct_space_state.intersect_ray(frage)
+		deckung += Vector2i(int(not treffer.is_empty()), 1)
 	for ab: Vector2 in [Vector2.ZERO, Vector2(0.45, 0.2), Vector2(-0.45, -0.2)]:
 		_hin(mitte + Vector3(ab.x, 2.4, ab.y))
 		for i in 50:
