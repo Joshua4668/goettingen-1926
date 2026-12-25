@@ -120,6 +120,16 @@ sich auf feste Abstände zu verlassen. Damit klebt nichts ineinander, auch wenn 
 - **Leistung:** alte und neue Karte im Wechsel gemessen (RTX 4070 Laptop, 1080p, ohne VSync, am Netz): meist 0 bis 3 FPS weniger. Jetzt Tag und Nacht: Markt 97 und 93,
   Weender Straße 84 und 76 bis 82, Rote Straße 89 und 86, Wilhelmsplatz 96 und 93.
 
+## Kollision
+
+Flächen halten nur von ihrer Vorderseite. Liegt eine verkehrt herum, sinkt die Figur ein und klemmt.
+
+- **Kästen** (Wagen, Pumpen, Stände) immer mit `kasten_kol()` oder `kasten_k()` anlegen: rundum und oben zu, Seiten nach außen.
+- **Laufflächen** mit `nach_oben()` anlegen, das dreht sie richtig herum.
+- **Treppen am Wall:** eine glatte Rampe über den Stufen samt Wangen, an beiden Enden 70 cm Anlauf ins Gelände.
+- **Prüfung:** `tests/stecken.gd` lässt die Figur auf Wagen fallen und über alle Walltreppen laufen, auch bei `pruefen.sh lauf`. Mit `-- 0 1 umher x z` läuft sie
+  rund um einen Punkt kreuz und quer und meldet jede Stelle, an der sie klemmt.
+
 ## Wall, Rand und Umland
 
 Reihenfolge in `werkstatt/geo_in`: `stadtwall.py` (Verlauf, Mauern, Treppen und Grenze aus dem Geländemodell), `vorstadt.py` (Häuser und Straßen draußen),

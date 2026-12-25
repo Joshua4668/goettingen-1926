@@ -15,6 +15,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `kutsche.gd`, `kutsche.glb`, `werkstatt/kutsche.py` | Droschke in Spielerfarbe am Startplatz, Tür geht auf und zu. Das Skript baut das Modell in Blender |
 | `farbschleier.gd` | Farbspritzer auf dem Bildschirm, wenn man getroffen ist |
 | `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
+| `befreien.gd` | F gedrückt halten: Wer feststeckt, steht wieder auf seinem eigenen Weg, meist zwei bis drei Meter zurück |
 | `koerper.gd` | Die sichtbare Figur: Schritte, Haltung der Waffe, Hemdfarbe. Für eigene Figur und Mitspieler dieselbe |
 | `waffe.gd` | Abzug, Zielen, Trommel mit 50 Schuss und Nachladen (R), Haltung der Waffe, Fadenkreuz. Meldet jeden Schuss mit `geschossen`, Klicken und Ladegeräusche mit `geraeusch` |
 | `farbkugel.gd` | Alle fliegenden Kugeln: `schuss(ort, richtung, farbe, start, streuung)`, meldet Treffer mit dem Signal `getroffen` |
@@ -89,4 +90,4 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

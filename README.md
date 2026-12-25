@@ -25,7 +25,7 @@ arbeitet auf einem eigenen Branch, prüft das Spiel und trägt deine Änderung i
 
 ## Steuerung
 
-WASD laufen, zweimal schnell W (und halten) rennen, Leertaste springen, V Ansicht wechseln, Mausrad Kameraabstand, T Tageszeit,
+WASD laufen, zweimal schnell W (und halten) rennen, Leertaste springen, F gedrückt halten befreit dich, wenn du feststeckst, V Ansicht wechseln, Mausrad Kameraabstand, T Tageszeit,
 E am Brunnen, F3 FPS, Esc Menü.
 
 ## Zusammen spielen

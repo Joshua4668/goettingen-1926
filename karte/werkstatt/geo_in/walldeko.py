@@ -29,6 +29,9 @@ def stamm_kol(p,r=.3,h=3.):
 def kasten_k(p,w,b,t,h):
     a=math.radians(w); d=np.array([math.cos(a),math.sin(a)]); n=np.array([-d[1],d[0]]); z=float(hz([p[0]],[p[1]])[0]); e=[np.array([*(np.asarray(p[:2])+d*x*b/2+n*y*t/2),0.]) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]
     KOL[kach(p[0],p[1])].append(np.concatenate([[a_+UP*(z-.3),b_+UP*(z-.3),b_+UP*(z+h),a_+UP*(z-.3),b_+UP*(z+h),a_+UP*(z+h)] for a_,b_ in zip(e,e[1:]+e[:1])]+[[e[0]+UP*(z+h),e[1]+UP*(z+h),e[2]+UP*(z+h),e[0]+UP*(z+h),e[2]+UP*(z+h),e[3]+UP*(z+h)]]))
+def nach_oben(v):
+    """Zwei Dreiecke aus vier Ecken, deren Vorderseite nach oben zeigt. Auf einer verdrehten Fläche sinkt die Figur ein und bleibt stecken."""
+    v=[np.asarray(q,float) for q in v]; v=v if np.cross(v[1]-v[0],v[2]-v[0])[2]>0 else v[::-1]; return np.array([v[i] for i in(0,1,2,0,2,3)])
 def quader(mat,m,d,l,b,z0,z1,col,kol=False,k=None):
     """Geschlossener Kasten: Mitte m, Richtung d, Länge l, Breite b, von z0 bis z1 (Zahlen oder je ein Wert für beide Enden)"""
     d=np.asarray(d,float)[:2]; d=d/np.linalg.norm(d); n=np.array([-d[1],d[0]]); m=np.asarray(m,float)[:2]; k=k or kach(*m); z0=np.broadcast_to(z0,2); z1=np.broadcast_to(z1,2)
@@ -60,21 +63,32 @@ for m in MAUERN:
         w_(*vorn); w_(*hint); kp=[[v(a,s_*(t+.09),o[a]+h) for a,s_ in((i,1),(i+1,1),(i+1,-1),(i,-1))] for h in(-.02,.13)]
         for f in([kp[1][0],kp[1][1],kp[1][2],kp[1][3]],[kp[0][3],kp[0][2],kp[0][1],kp[0][0]],[kp[0][0],kp[0][1],kp[1][1],kp[1][0]],[kp[0][2],kp[0][3],kp[1][3],kp[1][2]]):
             f=np.array(f); mi=np.mean(kp,axis=(0,1)); nn=np.cross(f[1]-f[0],f[2]-f[0]); f=f if nn@(f.mean(0)-mi)>0 else f[::-1]; viereck(k,'stein',f,DP)
-        KOL[k].append(np.array([kp[1][0],kp[1][1],kp[1][2],kp[1][0],kp[1][2],kp[1][3]]))
+        KOL[k].append(nach_oben([kp[1][0],kp[1][1],kp[1][2],kp[1][3]]))
     for i in(0,len(j)-1):   # Pfeiler schließen die Enden
         if im_ausschnitt(*q[i]): d_=np.array([-N[i][1],N[i][0]]); quader('bruchstein',q[i],d_,.9,.98,u[i]-.2,o[i]+.22,BS,True); quader('stein',q[i],d_,1.06,1.14,o[i]+.20,o[i]+.38,DP)
 # ---------- Treppen aus Sandsteinstufen
-for t in TREPPEN:
+LAUF_=[t['l'] for t in TREPPEN]
+for t in TREPPEN:   # Endet eine Treppe quer an der nächsten, hört sie an deren Rand auf. Sonst läge die nächste als Kante im Weg.
+    if any(Point(l.coords[0]).distance(Point(t['l'].coords[-1]))<.5 for l in LAUF_) and t['l'].length>4: t['l']=shapely.ops.substring(t['l'],0,t['l'].length-1.25)
+for nr,t in enumerate(TREPPEN):
     L=t['l']; dz=t['z1']-t['z0']; n=max(3,int(round(dz/.165))); b=1.9; mitte=L.interpolate(.5,normalized=True)
     if not im_ausschnitt(mitte.x,mitte.y) or not GRENZE.buffer(25).contains(mitte): continue
     u=np.linspace(0,L.length,n+1); Q=np.array([L.interpolate(q).coords[0] for q in u]); k=kach(mitte.x,mitte.y)
     for i in range(n):
         z=t['z0']+dz*(i+1)/n; d=Q[i+1]-Q[i]; quader('stein',(Q[i]+Q[i+1])/2,d,np.linalg.norm(d)+.05,b,z-.75,z,(.88-.03*(i%2),.83-.03*(i%2),.75),k=k)
     e=lambda i:(lambda d:np.array([-d[1],d[0]])/np.linalg.norm(d))(Q[min(i+1,n)]-Q[max(i-1,0)])
-    for i in range(n): a,c=[np.array([*(Q[q]+e(q)*s_*b/2),t['z0']+dz*q/n+.09]) for q in(i,) for s_ in(-1,1)],[np.array([*(Q[q]+e(q)*s_*b/2),t['z0']+dz*q/n+.09]) for q in(i+1,) for s_ in(-1,1)]; KOL[k].append(np.array([a[0],a[1],c[1],a[0],c[1],c[0]]))
+    # Kollision: glatte Rampe über den Stufen, samt Wangen, an beiden Enden ein Anlauf ins Gelände und seitlich bis in den Boden geschlossen
+    r_=[]; b_=b/2+.26; zr=lambda i:t['z0']+dz*i/n+.09
+    for i,vor in[(0,-.7)]+[(i,0) for i in range(n+1)]+[(n,.7)]:
+        d=Q[1]-Q[0] if i==0 else Q[n]-Q[n-1]; m=Q[i]+d/np.linalg.norm(d)*vor; neben=any(l.distance(Point(Q[i]))<1.6 and l is not LAUF_[nr] for l in LAUF_); z=zr(i) if not vor or neben else min(float(hz([m[0]],[m[1]])[0]),zr(i))-.06; r_.append([np.array([*(m+e(i)*s_*b_),z]) for s_ in(1,-1)])
+    for (l0,r0),(l1,r1) in zip(r_,r_[1:]):
+        KOL[k].append(nach_oben([l0,r0,r1,l1]))
+        for p0,p1 in((r0,r1),(l1,l0)): KOL[k].append(np.array([p0-UP*.8,p1-UP*.8,p1,p0-UP*.8,p1,p0]))
     for s_ in(-1,1):   # Wangen, die über dem Boden liegen
         for i in range(0,n,3):
-            j=min(i+3,n); a,c=Q[i]+e(i)*s_*(b/2+.12),Q[j]+e(j)*s_*(b/2+.12); za,zc=t['z0']+dz*i/n,t['z0']+dz*j/n; quader('stein',(a+c)/2,c-a,np.linalg.norm(c-a)+.04,.28,(za-.7,zc-.7),(za+.24,zc+.24),(.82,.77,.69),k=k)
+            j=min(i+3,n); a,c=Q[i]+e(i)*s_*(b/2+.12),Q[j]+e(j)*s_*(b/2+.12)
+            if len(TF.query(Point((a+c)/2),predicate='within')): continue   # steckt in einem Haus
+            za,zc=t['z0']+dz*i/n,t['z0']+dz*j/n; quader('stein',(a+c)/2,c-a,np.linalg.norm(c-a)+.04,.28,(za-.7,zc-.7),(za+.24,zc+.24),(.82,.77,.69),k=k)
 # ---------- Allee: zwei Reihen Linden, Bänke, Laternen
 for si,s in enumerate(WALL):
     n=len(s.p); w=lambda i:math.degrees(math.atan2(s.d[i][1],s.d[i][0])); bruch=lambda i,r:s.auf_bruecke[max(0,i-r):i+r+1].any()
