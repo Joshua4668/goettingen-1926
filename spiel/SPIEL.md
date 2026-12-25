@@ -4,9 +4,14 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 
 | Datei | Aufgabe |
 |---|---|
-| `start.tscn` | Startszene, enthält nur `welt.gd` |
+| `spiel.tscn`, `spiel.gd` | Startszene des Spiels: lädt `start.tscn` und legt das Menü darüber |
+| `start.tscn` | Die Welt ohne Menü, enthält nur `welt.gd`. Damit arbeiten auch alle Tests |
 | `welt.gd` | Setzt Karte, Spieler, Passanten und Anzeige zusammen, wertet Tasten aus |
-| `spieler.gd` | Laufen, Springen, Kamera, Bewegung der Spielfigur |
+| `menue.gd` | Startmenü und Pause mit Esc: allein spielen, Runde eröffnen, beitreten. Merkt sich Name und Farbe |
+| `netz.gd` | Mehrspieler: Runde eröffnen, finden, beitreten, Türen und Tageszeit abgleichen |
+| `mitspieler.gd` | Eine Figur im Netz: verschickt den eigenen Stand, spielt den der anderen ab |
+| `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
+| `koerper.gd` | Die sichtbare Figur: Schritte, Haltung der Waffe, Hemdfarbe. Für eigene Figur und Mitspieler dieselbe |
 | `waffe.gd` | Abzug, Zielen, Trommel mit 50 Schuss und Nachladen (R), Haltung der Waffe, Fadenkreuz. Meldet jeden Schuss mit `geschossen`, Klicken und Ladegeräusche mit `geraeusch` |
 | `farbkugel.gd` | Alle fliegenden Kugeln: `schuss(ort, richtung, farbe, start, streuung)`, meldet Treffer mit dem Signal `getroffen` |
 | `klecks.gd` | Farbflecken mit kleiner Delle: `klecks(ort, normale, farbe, start)`, höchstens 150, danach verschwindet der älteste |
@@ -40,10 +45,24 @@ p.y = karte.boden(p.x, p.z)
 - **Waffe:** `waffe.glb` mit Händen baut `werkstatt/waffe.py` in Blender (Aufruf steht oben in der Datei). Ändern sich dabei Maße, die Werte oben in `waffe.gd` anpassen.
   Die Hände im Modell gehören nur zur Ego-Ansicht. Ein schwaches Licht an der Kamera (`EBENE_EGO`) trifft nur diese Waffe, sonst wäre sie im Gegenlicht schwarz.
 - **Kleckse:** malt `werkstatt/klecks.py`, die Farbe kommt erst im Spiel dazu. Die Delle ist nur dunklere Farbe, damit sie auf Putz, Holz und Glas passt.
-- Die Arme an der Waffe richtet `_in_den_haenden()` aus. Bekommt die Figur ein Skelett, fällt das weg.
+- Die Arme an der Waffe richtet `Koerper.waffe_halten()` aus. Bekommt die Figur ein Skelett, fällt das weg.
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/schiessen.tscn`, ohne `--headless` mit echten Mausklicks. Bilder und Bildrate: `tests/schiessen_bilder.gd`, Film mit Ton: `tests/schiessen_film.gd`.
 - **Leistung:** Bildrate im Dauerfeuer mit 135 Klecksen im Bild fast unverändert (82 und 80 FPS, Jüdenstraße, 1080p, RTX 4070 Laptop).
 
+## Mehrspieler
+
+Bis zu vier im selben WLAN. Stand jetzt: zusammen herumlaufen. Schüsse, Treffer und Punkte gehen noch nicht übers Netz, jeder sieht nur seine eigenen Kleckse.
+
+- **Fertig übernommen:** Verbindung (`ENetMultiplayerPeer`), Figuren (`MultiplayerSpawner`), Abgleich (`MultiplayerSynchronizer`) und Anmeldung (`SceneMultiplayer.auth_callback`)
+  bringt Godot mit. Offene Runden findet das Add-on [LAN Discovery](https://github.com/Cobo-Makes-Games/godot-lan-discovery) 1.0.0 (MIT, `addons/lan_discovery`).
+- **Selbst gebaut:** das ruhige Abspielen der Mitspieler in `mitspieler.gd`. In Godot gibt es das nicht, netfox bringt es nur zusammen mit eigener Zeitrechnung mit.
+- **Jeder steuert seine Figur selbst.** 30-mal je Sekunde gehen Zeit, Ort, Blick, Drehung und Zustand hinaus. Die anderen zeigen das 120 ms später, das gleicht verspätete Pakete aus.
+- **Türen und Tageszeit** laufen über den Gastgeber. Nur er stellt die Tageszeit. Passanten sind bei jedem andere, und Spieler laufen durcheinander hindurch.
+- **Neues übers Netz:** Funktion mit `@rpc` in `netz.gd`. Danach `Netz.FASSUNG` um eins erhöhen, dann lehnt das Spiel ungleiche Fassungen mit einem Hinweis ab.
+- Haben zwei nicht denselben Stand aus Git, kommt beim Beitreten ein Hinweis, gespielt werden kann trotzdem.
+- **Anschlüsse:** UDP 19260 für die Runde, UDP 4576 für die Suche. Die Firewall des Gastgebers muss Godot hereinlassen, siehe `README.md`.
+- **Test:** `Godot --headless --path . res://tests/mehrspieler.tscn` startet zwei Spiele, die sich gegenseitig prüfen (20 Sekunden). Dabei darf keine andere Runde auf dem Rechner laufen.
+
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen und an Haustüren (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Maus.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen und an Haustüren (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

@@ -9,6 +9,9 @@ var kugeln: Farbkugeln
 var kleckse: Kleckse
 var kruemel: Kruemel
 var klang: Klang
+var netz: Netz
+var anzeige: CanvasLayer
+var mitspieler: VBoxContainer
 var vorrat: Label
 var ort: Label
 var ort_takt := 0.0
@@ -35,6 +38,13 @@ func _ready() -> void:
 	_waffe()
 	_anzeige()
 	karte.zeit_gewechselt.connect(_zeit_gewechselt)
+	netz = Netz.new()
+	netz.karte = karte
+	netz.spieler = spieler
+	netz.waffe = waffe
+	netz.meldung.connect(zeigen)
+	netz.geaendert.connect(_mitspieler_zeigen)
+	add_child(netz)
 
 
 ## Waffe, Farbkugeln, Kleckse und Klang. Sie kennen sich nicht und reden nur über diese Signale miteinander.
@@ -91,6 +101,7 @@ func _text(groesse: int, anker: Control.LayoutPreset) -> Label:
 
 func _anzeige() -> void:
 	var ebene := CanvasLayer.new()
+	anzeige = ebene
 	add_child(ebene)
 	hinweis = _text(22, Control.PRESET_CENTER_BOTTOM)
 	hinweis.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -107,10 +118,38 @@ func _anzeige() -> void:
 	vorrat.offset_top -= 44.0
 	vorrat.offset_bottom -= 44.0
 	ebene.add_child(vorrat)
+	mitspieler = VBoxContainer.new()
+	mitspieler.position = Vector2(28.0, 60.0)
+	ebene.add_child(mitspieler)
 	fps = _text(20, Control.PRESET_TOP_LEFT)
 	fps.grow_horizontal = Control.GROW_DIRECTION_END
 	fps.visible = false
 	ebene.add_child(fps)
+
+
+## Solange das Menü offen ist, steht die Figur still und die Anzeige ist weg
+func menue_offen(offen: bool) -> void:
+	spieler.gesperrt = offen
+	anzeige.visible = not offen
+
+
+## Links oben: wer dabei ist und in welcher Straße die anderen gerade sind
+func _mitspieler_zeigen() -> void:
+	var liste := netz.figuren()
+	while mitspieler.get_child_count() > liste.size():
+		var l := mitspieler.get_child(-1)
+		mitspieler.remove_child(l)
+		l.queue_free()
+	while mitspieler.get_child_count() < liste.size():
+		var l := _text(24, Control.PRESET_TOP_LEFT)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		mitspieler.add_child(l)
+	for i in liste.size():
+		var f := liste[i]
+		var l: Label = mitspieler.get_child(i)
+		var wo := "" if f.ich else karte.strasse(f.global_position)
+		l.text = f.spielername + (" (du)" if f.ich else "  ·  " + wo if wo != "" else "")
+		l.modulate = Netz.FARBEN[f.farbe].lightened(0.35)
 
 
 func _process(delta: float) -> void:
@@ -127,7 +166,7 @@ func _process(delta: float) -> void:
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Maus frei"
+		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   Leertaste springen   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""
@@ -135,14 +174,18 @@ func _process(delta: float) -> void:
 	if ort_takt <= 0.0:
 		ort_takt = 0.5
 		ort.text = karte.strasse(p)
+		_mitspieler_zeigen()
 	fps.text = "%d FPS" % Engine.get_frames_per_second()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	if not (event is InputEventKey) or not event.pressed or event.echo or spieler.gesperrt:
 		return
 	if event.physical_keycode == KEY_T:
-		karte.zeit_setzen(karte.zeit + 1)
+		if netz.aktiv() and not netz.ist_gastgeber():
+			zeigen("Die Tageszeit stellt der Gastgeber", 3.0)
+		else:
+			karte.zeit_setzen(karte.zeit + 1)
 	elif event.physical_keycode == KEY_F3:
 		fps.visible = not fps.visible
 	elif event.physical_keycode == KEY_E and hinweis.text.begins_with("E  Tür"):

@@ -9,6 +9,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **25.12.2026, Joshua:** Mehrspieler im WLAN, erster Teil: Startmenü mit Name und Farbe, Runde eröffnen oder beitreten, zu viert durch die Stadt laufen. Türen und Tageszeit sind
+  für alle gleich, Schüsse noch nicht. Esc öffnet das Menü, offene Türen bleiben offen. (`spiel/netz.gd`, `mitspieler.gd`, `menue.gd`, `koerper.gd`, `addons`, `karte/karte.gd`)
 - **25.12.2026, Joshua:** Die gemalte Grafik ist im normalen Spiel: neue Bäume, Wiesen mit Blumen, Himmel, Pflaster, Efeu, jedes Haus mit eigenem Putz und Dach, passende Waren in den
   Schaufenstern, neues Gänseliesel, bewegtes Wasser, gemalte Tapeten. Gebäude unverändert. (`karte/shader`, `karte/material`, `karte/skripte`, `karte/stadt`)
 - **25.12.2026, Joshua:** 13 große Gebäude sind begehbar: Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater, Reitstall, Paulinerkirche (Bibliothek), Synagoge und
@@ -53,11 +55,11 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 - **23.12.2026, Joshua:** Häuser sind jetzt dicht: fehlende Giebel, Wände und Dachunterseiten ergänzt, Wände stehen am Hang im Boden. Man läuft nicht mehr durch St. Michael,
   Schuppen oder die Rathaus-Laube, auf niedrige Schuppendächer kann man springen. Verdeckte Schilder sind weg. (`karte/stadt`, `karte/werkstatt`, `tests/fassaden.gd`)
 - **23.12.2026, Joshua:** Fachwerkbalken sind nicht mehr stückweise dunkel-hell gestreift, Licht und helle Kanten liegen jetzt gleichmäßig auf dem ganzen Balken. Ursache waren falsch gedrehte Normalen bei gestreckten Bauteilen. (`karte/shader/balken.gdshader`, `schnitz.gdshader`)
-- **23.12.2026, Joshua:** Fassadenprüfung schaut jetzt mit den Augen des Spielers: nur von Orten, die man zu Fuß erreicht. Neu gefunden: 23 Stellen, an denen man in ein Haus
-  hineinlaufen kann, z. B. St. Johannis. Im Spiel ändert sich noch nichts. (`werkzeuge/fassaden.sh`, `tests/fassaden.gd`)
 
 ## Als Nächstes
 
+- **Mehrspieler, erster Test zu zweit:** Bisher nur mit zwei Spielen auf einem Rechner geprüft, noch nie mit zwei Rechnern im WLAN und nie mit dem Mac. Anleitung in `README.md`.
+- **Mehrspieler, zweiter Teil:** Schüsse und Kleckse der anderen sehen, Treffer, Neustart, Punkte. Aufbau in `spiel/SPIEL.md`, Regeln in `spiel/PAINTBALL.md`.
 - **Neue Grafik:** auf schwächeren Rechnern und dem Mac messen. Auf der RTX 4070 Laptop kostet sie 1 bis 2 ms je Bild (höchstens 12 ms) und rund 270 MB mehr Bildspeicher.
 - **Mac-Version:** auf dem MacBook testen, Bildrate anpassen, fertige App bauen. Alles Nötige steht in `AUFGABE_MAC.md`.
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,

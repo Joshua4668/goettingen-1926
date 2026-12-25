@@ -4,6 +4,8 @@ extends Node3D
 ## Das Spiel benutzt nur die Funktionen in diesem oberen Teil (siehe karte/KARTE.md).
 
 signal zeit_gewechselt(name: String, nacht: bool)
+## Jemand an diesem Rechner hat eine Haustür bewegt
+signal tuer_bewegt(ort: Vector3, offen: bool)
 
 const START := Vector3(80.0, 0.6, 10.0)
 const BRUNNEN := Vector3(63.54, 0.0, 7.2)
@@ -13,6 +15,7 @@ var innen: Node3D
 var gross: Node3D
 var wiese: Node3D
 var _orte := {}
+var _offene: Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -24,6 +27,7 @@ func _ready() -> void:
 	innen = Node3D.new()
 	innen.set_script(load("res://karte/skripte/innen.gd"))
 	innen.stadt = stadt
+	innen.offene = _offene
 	add_child(innen)
 	var umland := Node3D.new()
 	umland.set_script(load("res://karte/skripte/umland.gd"))
@@ -32,6 +36,7 @@ func _ready() -> void:
 	gross = Node3D.new()
 	gross.set_script(load("res://karte/skripte/grossbau.gd"))
 	gross.stadt = stadt
+	gross.offene = _offene
 	gross.umland = umland
 	add_child(gross)
 	var markt := (load("res://karte/stadt/markt.glb") as PackedScene).instantiate()
@@ -104,10 +109,34 @@ func tuer(p: Vector3) -> String:
 
 ## Öffnet oder schließt die nächste Haustür in Reichweite.
 func tuer_bewegen(p: Vector3) -> void:
-	if not gross.tuer_bei(p).is_empty():
-		gross.tuer_bewegen(p)
+	var t: Dictionary = gross.tuer_bei(p)
+	if t.is_empty():
+		t = innen.tuer_bei(p)
+	if t.is_empty():
 		return
-	innen.tuer_bewegen(p)
+	tuer_setzen(t.ort, not t.offen)
+	tuer_bewegt.emit(t.ort, t.offen)
+
+
+## Stellt eine bestimmte Haustür. Geht auch, wenn ihr Haus noch nicht geladen ist, dann steht sie beim Laden richtig.
+func tuer_setzen(ort: Vector3, offen: bool) -> void:
+	for i in range(_offene.size() - 1, -1, -1):
+		if ist_dabei([ort], _offene[i]):
+			_offene.remove_at(i)
+	if offen:
+		_offene.append(ort)
+	gross.tuer_stellen(ort, offen)
+	innen.tuer_stellen(ort, offen)
+
+
+## Orte aller offenen Haustüren der Stadt
+func offene_tueren() -> Array[Vector3]:
+	return _offene.duplicate()
+
+
+## Liegt einer dieser Orte genau hier? Mit etwas Spiel, weil andere Rechner anders runden.
+static func ist_dabei(orte_: Array, ort: Vector3) -> bool:
+	return orte_.any(func(o: Vector3) -> bool: return o.distance_to(ort) < 0.3)
 
 
 func ist_nacht() -> bool:

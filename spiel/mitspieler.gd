@@ -1,0 +1,144 @@
+class_name Mitspieler
+extends Node3D
+## Eine Figur im Netz. Auf dem Rechner ihres Spielers ist sie unsichtbar und liest nur ab, was er tut.
+## Bei allen anderen spielt sie das nach, eine Zehntelsekunde später, damit sie auch bei ungleichmäßigem WLAN ruhig läuft.
+## Übers Netz schickt das der eingebaute MultiplayerSynchronizer.
+
+## So oft je Sekunde wird der Stand verschickt
+const TAKT := 30.0
+## So viele Millisekunden hinkt die Anzeige hinterher. Reicht für ein verlorenes und ein verspätetes Paket hintereinander
+const PUFFER := 120.0
+## Weitere Sprünge zwischen zwei Paketen sind kein Laufen, sondern ein Ortswechsel
+const SPRUNG := 5.0
+## Bit für Bit in zustand
+const BODEN := 1
+const RUECKWAERTS := 2
+const ANSCHLAG := 4
+const ZIELT := 8
+
+## Diese fünf gehen übers Netz
+var zeit := 0
+var ort := Vector3.ZERO
+var blick := Vector2.ZERO
+var dreh := PI
+var zustand := BODEN
+
+var nummer := 1
+var spielername := ""
+var farbe := 0
+## Der Spieler an diesem Rechner, nur bei der eigenen Figur gesetzt
+var ich: CharacterBody3D
+
+var _abgleich := MultiplayerSynchronizer.new()
+var _puffer: Array[Dictionary] = []
+## Unterschied zwischen der Uhr des anderen und unserer, und was die letzten Pakete dazu sagen
+var _versatz := INF
+var _versaetze: Array[float] = []
+var _koerper: Koerper
+var _waffe: Node3D
+var _tempo := Vector3.ZERO
+var _heben := 0.0
+var _zielen := 0.0
+var _in_der_luft := false
+
+
+func _init() -> void:
+	var plan := SceneReplicationConfig.new()
+	for n in ["zeit", "ort", "blick", "dreh", "zustand"]:
+		var pfad := NodePath(".:" + n)
+		plan.add_property(pfad)
+		plan.property_set_spawn(pfad, false)
+		plan.property_set_replication_mode(pfad, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+	_abgleich.name = "Abgleich"
+	_abgleich.replication_config = plan
+	_abgleich.replication_interval = 1.0 / TAKT
+	_abgleich.synchronized.connect(_angekommen)
+	add_child(_abgleich)
+
+
+func _ready() -> void:
+	visible = false
+	if ich:
+		_ablesen()
+		return
+	_koerper = Koerper.new()
+	add_child(_koerper)
+	_koerper.hemd(Netz.FARBEN[farbe])
+	_waffe = Waffe.fuer_figur()
+	_koerper.add_child(_waffe)
+	Kleckse.schuetzen(self)
+	var schild := Label3D.new()
+	schild.text = spielername
+	schild.position.y = 2.12
+	schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	schild.font_size = 56
+	schild.outline_size = 16
+	schild.pixel_size = 0.0032
+	schild.modulate = Netz.FARBEN[farbe].lightened(0.35)
+	schild.outline_modulate = Color(0.12, 0.08, 0.05)
+	schild.visibility_range_end = 60.0
+	add_child(schild)
+
+
+func _physics_process(_delta: float) -> void:
+	if ich:
+		_ablesen()
+
+
+func _ablesen() -> void:
+	# Aus den Rechenschritten statt von der Uhr, dann sind die Abstände immer gleich
+	zeit = roundi(Engine.get_physics_frames() * 1000.0 / Engine.physics_ticks_per_second)
+	ort = ich.global_position
+	blick = Vector2(ich.kopf.rotation.x, ich.kopf.rotation.y)
+	dreh = ich.figur.rotation.y
+	zustand = BODEN * int(ich.is_on_floor()) | RUECKWAERTS * int(ich.rueckwaerts) | ANSCHLAG * int(ich.anschlag) | ZIELT * int(ich.visier > 0.0)
+	global_position = ort
+
+
+func _angekommen() -> void:
+	if not ort.is_finite() or not blick.is_finite() or not is_finite(dreh):
+		return
+	if not _puffer.is_empty() and zeit <= _puffer[-1].zeit:
+		return
+	# Hängt alles deutlich hinterher (der andere Rechner hat gestockt), wird die Uhr neu gestellt
+	var jetzt := float(Time.get_ticks_msec() - zeit)
+	if absf(jetzt - _versatz) > 250.0:
+		_versatz = jetzt
+		_versaetze.clear()
+	_versaetze.append(jetzt)
+	if _versaetze.size() > 40:
+		_versaetze.pop_front()
+	if not _puffer.is_empty() and ort.distance_to(_puffer[-1].ort) > SPRUNG:
+		_puffer.clear()
+	_puffer.append({"zeit": zeit, "ort": ort, "blick": blick, "dreh": dreh, "zustand": zustand})
+	if _puffer.size() > 40:
+		_puffer.pop_front()
+
+
+func _process(delta: float) -> void:
+	if ich or _puffer.is_empty() or delta <= 0.0:
+		return
+	# Das schnellste Paket zeigt den wahren Unterschied der Uhren, die anderen kamen nur später an.
+	# Nachgestellt wird so langsam, dass man es nicht sieht.
+	_versatz = move_toward(_versatz, _versaetze.min(), delta * 40.0)
+	var t := Time.get_ticks_msec() - _versatz - PUFFER
+	while _puffer.size() > 2 and _puffer[1].zeit <= t:
+		_puffer.pop_front()
+	var a := _puffer[0]
+	var b := _puffer[mini(1, _puffer.size() - 1)]
+	var anteil := clampf((t - a.zeit) / maxf(b.zeit - a.zeit, 1.0), 0.0, 1.0)
+	global_position = (a.ort as Vector3).lerp(b.ort, anteil)
+	_koerper.rotation.y = lerp_angle(a.dreh, b.dreh, anteil)
+	# Kommt nichts mehr nach, bleibt die Figur stehen
+	var ziel := Vector3.ZERO if t > b.zeit + 50.0 else ((b.ort - a.ort) as Vector3) * 1000.0 / maxf(b.zeit - a.zeit, 1.0)
+	_tempo = _tempo.lerp(ziel, 1.0 - exp(-15.0 * delta))
+	var z: int = b.zustand
+	var am_boden := z & BODEN != 0
+	if am_boden and _in_der_luft:
+		_koerper.landen(-_tempo.y)
+	_in_der_luft = not am_boden
+	_koerper.bewegen(Vector2(_tempo.x, _tempo.z).length(), am_boden, z & RUECKWAERTS != 0, delta)
+	_heben = move_toward(_heben, float(z & ANSCHLAG != 0), delta / 0.12)
+	_zielen = move_toward(_zielen, float(z & ZIELT != 0), delta / 0.16)
+	_koerper.waffe_halten(_waffe, Vector3(lerpf(a.blick.x, b.blick.x, anteil), lerp_angle(a.blick.y, b.blick.y, anteil), 0.0), _heben, _zielen)
+	visible = true

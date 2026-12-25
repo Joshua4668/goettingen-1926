@@ -98,6 +98,7 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 - Der Grund: Die Karte lädt nur rund um eine Figur (`karte.folgen`). Beim Gastgeber fehlen Boden und Wände, wo weit entfernte Mitspieler stehen. Er kann ihre
   Bewegung also nicht nachrechnen, wie netfox es vorsieht. Dafür müsste die Karte um mehrere Figuren laden.
 - Der Schütze meldet Treffer mit Ort und Zeit, der Gastgeber bestätigt. Eine zerbrochene Scheibe ist nur eine Nummer, die an alle geht.
+- **Kugeln:** `farbkugel.gd` hat Platz für 48 gleichzeitig. Ein Schütze allein hat im Dauerfeuer bis zu 31 in der Luft, im Mehrspieler braucht also jeder seinen eigenen Vorrat.
 - Bei Schnellfeuer nicht jede Kugel einzeln schicken, sondern „schießt ab jetzt“ und „hört auf“ mit Richtung und Startzahl für die Streuung. Treffer einzeln.
 - Passanten bleiben bei jedem eigene. Weil man sie nicht treffen kann, müssen sie nicht übereinstimmen.
 - Schuss, Treffer und Neustart von Anfang an als eigene Funktionen bauen, die später auch übers Netz aufgerufen werden können.
@@ -111,7 +112,7 @@ Alle sähen gleich aus: Mitspieler brauchen eigene Köpfe oder Kleider. Der Kopf
 | 3 | Treffer, Neustart an der Kutsche, Schutzzeit, Punkte | klein | `spiel/` |
 | 4 | Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
 | 5 | Durchs Fenster quetschen, springen, abrollen | mittel | `spiel/`, `figuren/` |
-| 6 | Mehrspieler: erst zwei Spiele auf einem Rechner, dann WLAN. Internet später | groß | `spiel/` |
+| 6 | Mehrspieler im WLAN. **Zusammen herumlaufen ist fertig** (Aufbau in `SPIEL.md`). Als Nächstes Schüsse und Kleckse übers Netz, dann Schritt 3 gleich für alle. Kommt jetzt vor Schritt 4 und 5 | groß | `spiel/` |
 | 7 | Capture the Flag | klein, wenn 6 steht | `spiel/` |
 
 Vor dem Feinschliff an der Waffe kommt am besten das Skelett aus `BEWEGUNG.md`, weil die Haltung darauf aufbaut. Schritt 1 bis 3 gehen ohne Änderung an der Karte. Wer anfängt, trägt sich wie immer in `STAND.md` ein.

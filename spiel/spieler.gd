@@ -2,14 +2,10 @@ extends CharacterBody3D
 ## Spieler zu Fuß, mit V zwischen Ego- und Verfolgerkamera umschaltbar.
 
 ## Tempo in m/s: mit Strg, normal, mit zweimal W. Im Haus ist bei IM_HAUS Schluss.
-const LANGSAM := 2.0
+const LANGSAM := Koerper.LANGSAM
 const LAUFEN := 5.0
-const RENNEN := 7.5
+const RENNEN := Koerper.RENNEN
 const IM_HAUS := 3.5
-## Länge der Beine von der Hüfte bis zur Sohle, daraus ergibt sich, wie schnell sie schwingen müssen
-const BEIN := 0.88
-## Wie eckig die Beine schwingen: je größer, desto gleichmäßiger zieht der stehende Fuß nach hinten
-const ZUG := 0.8
 ## Blickwinkel der Kamera, beim Rennen weiter
 const BLICK := 68.0
 const BLICK_RENNEN := 76.0
@@ -19,18 +15,18 @@ const SPRUNG := 4.6
 const MAUS := 0.0022
 const ABSTAND := 3.4
 
-var figur: Node3D
+var figur: Koerper
 var teile := {}
-var gesicht: Gesicht
 var kopf: Node3D
 var arm: SpringArm3D
 var kamera: Camera3D
 var ego := false
+## Solange das Menü offen ist, hört die Figur nicht auf Tasten und Maus
+var gesperrt := false
 ## Im Haus ist es für die Verfolgerkamera zu eng, dort gilt immer die Ego-Ansicht
 var drinnen := false
 var start := Vector3.ZERO
 var abstand := ABSTAND
-var schritt := 0.0
 var nur_schatten := false
 var rennt := false
 var letztes_w := -DOPPELT
@@ -39,10 +35,7 @@ var visier := 0.0
 ## Waffe im Anschlag: Der Körper bleibt dem Ziel zugewandt. Setzt die Waffe
 var anschlag := false
 var rueckwaerts := false
-var landung := 0.0
-var neigung := 0.0
 var fall := 0.0
-var huefte := 0.0
 var schwerkraft: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -57,14 +50,9 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(48.0)
 	floor_snap_length = 0.4
 
-	figur = (load("res://figuren/student.glb") as PackedScene).instantiate()
+	figur = Koerper.new()
 	add_child(figur)
-	figur.rotation.y = PI
-	for n in ["Rumpf", "Kopf", "Arm_L", "Arm_R", "Ellbogen_L", "Ellbogen_R", "Bein_L", "Bein_R", "Knie_L", "Knie_R"]:
-		teile[n] = figur.find_child(n, true, false)
-	huefte = teile["Rumpf"].position.y
-	gesicht = Gesicht.new()
-	teile["Kopf"].add_child(gesicht)
+	teile = figur.teile
 
 	kopf = Node3D.new()
 	kopf.position.y = 1.68
@@ -86,6 +74,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if gesperrt:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# Durchs Visier dreht die Maus feiner
 		var maus := MAUS * minf(1.0, kamera.fov / BLICK)
@@ -114,17 +104,21 @@ func im_kopf() -> bool:
 	return ego or drinnen or visier > 0.0
 
 
+func _taste(k: Key) -> bool:
+	return not gesperrt and Input.is_physical_key_pressed(k)
+
+
 func _achse(minus: Key, plus: Key) -> float:
-	return float(Input.is_physical_key_pressed(plus)) - float(Input.is_physical_key_pressed(minus))
+	return float(_taste(plus)) - float(_taste(minus))
 
 
 func _physics_process(delta: float) -> void:
 	var eingabe := Vector3(_achse(KEY_A, KEY_D), 0.0, _achse(KEY_W, KEY_S))
 	var richtung := eingabe.normalized().rotated(Vector3.UP, kopf.rotation.y)
 	# Gerannt wird, bis W losgelassen wird
-	if not Input.is_physical_key_pressed(KEY_W) or visier > 0.0:
+	if not _taste(KEY_W) or visier > 0.0:
 		rennt = false
-	var tempo := LANGSAM if Input.is_physical_key_pressed(KEY_CTRL) else RENNEN if rennt else LAUFEN
+	var tempo := LANGSAM if _taste(KEY_CTRL) else RENNEN if rennt else LAUFEN
 	if drinnen or visier > 0.0:
 		tempo = minf(tempo, IM_HAUS)
 	var ziel := richtung * tempo
@@ -132,7 +126,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = lerpf(velocity.x, ziel.x, 1.0 - exp(-zug * delta))
 	velocity.z = lerpf(velocity.z, ziel.z, 1.0 - exp(-zug * delta))
 	if is_on_floor():
-		if Input.is_physical_key_pressed(KEY_SPACE):
+		if _taste(KEY_SPACE):
 			velocity.y = SPRUNG
 	else:
 		velocity.y -= schwerkraft * delta
@@ -145,13 +139,12 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not is_on_wall() and Vector2(velocity.x, velocity.z).length() > 0.5 and ort.distance_to(global_position) < 0.0005:
 		global_position.y += 0.003
 	if in_der_luft and is_on_floor():
-		landung = clampf(fall / 9.0, 0.0, 1.0)
+		figur.landen(fall)
 	if global_position.y < -25.0:
 		global_position = start
 		velocity = Vector3.ZERO
 
 	# Die Figur schaut nach +Z, deshalb atan2(x, z)
-	var vorher := figur.rotation.y
 	var blick := kopf.rotation.y + PI
 	rueckwaerts = false
 	if richtung.length() > 0.1:
@@ -167,10 +160,7 @@ func _physics_process(delta: float) -> void:
 		blick = kopf.rotation.y + PI + clampf(angle_difference(kopf.rotation.y + PI, blick), -0.7, 0.7)
 	if im_kopf() or anschlag or richtung.length() > 0.1:
 		figur.rotation.y = lerp_angle(figur.rotation.y, blick, 1.0 - exp(-12.0 * delta))
-	# In Kurven legt sich die Figur hinein, je schneller desto mehr
-	var kurve := angle_difference(vorher, figur.rotation.y) / delta * Vector2(velocity.x, velocity.z).length()
-	neigung = lerpf(neigung, clampf(-kurve * 0.008, -0.22, 0.22), 1.0 - exp(-8.0 * delta))
-	_animieren(delta)
+	figur.bewegen(Vector2(velocity.x, velocity.z).length(), is_on_floor(), rueckwaerts, delta)
 
 
 func _process(delta: float) -> void:
@@ -178,7 +168,7 @@ func _process(delta: float) -> void:
 	# Beim Rennen weitet sich der Blick und die Kamera fällt etwas zurück, beim Zielen bestimmt das Visier
 	var eile := smoothstep(LAUFEN, RENNEN, Vector2(velocity.x, velocity.z).length())
 	kamera.fov = lerpf(kamera.fov, visier if visier > 0.0 else lerpf(BLICK, BLICK_RENNEN, eile), 1.0 - exp(-(16.0 if visier > 0.0 else 6.0) * delta))
-	kamera.position.y = -0.10 * landung
+	kamera.position.y = -0.10 * figur.landung
 	if visier > 0.0:
 		k = 1.0 - exp(-20.0 * delta)
 	arm.spring_length = lerpf(arm.spring_length, 0.0 if im_kopf() else abstand + 0.35 * eile, k)
@@ -193,51 +183,3 @@ func _process(delta: float) -> void:
 			if not m.has_meta("schatten"):
 				m.set_meta("schatten", m.cast_shadow)
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if verstecken else m.get_meta("schatten")
-
-
-func _drehen(teil: String, winkel: float, k: float) -> void:
-	var n: Node3D = teile[teil]
-	if n:
-		n.rotation.x = lerpf(n.rotation.x, winkel, k)
-
-
-func _animieren(delta: float) -> void:
-	var v := Vector2(velocity.x, velocity.z).length()
-	var k := 1.0 - exp(-16.0 * delta)
-	gesicht.steht = v < 0.1
-	landung = move_toward(landung, 0.0, delta * 3.5)
-	var rumpf: Node3D = teile["Rumpf"]
-	# 0 = gehen, 1 = rennen
-	var renn := clampf((v - LANGSAM) / (RENNEN - LANGSAM), 0.0, 1.0)
-	var weite := lerpf(0.42, 1.0, renn) * clampf(v / LANGSAM, 0.0, 1.0)
-	# Die Beine schwingen genau so schnell, dass der stehende Fuß am Boden bleibt
-	var takt := v * asin(ZUG) / (ZUG * BEIN * maxf(weite, 0.12))
-	schritt = fposmod(schritt + delta * takt * (-1.0 if rueckwaerts else 1.0), TAU)
-	if not is_on_floor():
-		_drehen("Bein_L", -0.9, k)
-		_drehen("Bein_R", 0.35, k)
-		_drehen("Knie_L", 1.2, k)
-		_drehen("Knie_R", 0.7, k)
-		_drehen("Arm_L", 0.5, k)
-		_drehen("Arm_R", -0.7, k)
-		rumpf.position.y = lerpf(rumpf.position.y, huefte, k)
-		return
-	var s := asin(ZUG * sin(schritt)) / asin(ZUG)
-	var c := cos(schritt) * (-1.0 if rueckwaerts else 1.0)
-	var vor := (0.04 + renn * 0.20) * minf(v, 1.0) * (-0.5 if rueckwaerts else 1.0)
-	var hocke := landung * 0.7
-	# Negativer Winkel schwingt nach vorn. Die Beine hängen am Rumpf und gleichen dessen Vorlage aus
-	_drehen("Bein_L", -s * weite - vor - hocke, 1.0)
-	_drehen("Bein_R", s * weite - vor - hocke, 1.0)
-	_drehen("Knie_L", maxf(0.0, c) * weite * lerpf(1.3, 1.7, renn) + hocke * 2.0, 1.0)
-	_drehen("Knie_R", maxf(0.0, -c) * weite * lerpf(1.3, 1.7, renn) + hocke * 2.0, 1.0)
-	_drehen("Arm_L", s * weite * 0.85, k)
-	_drehen("Arm_R", -s * weite * 0.85, k)
-	_drehen("Ellbogen_L", -lerpf(0.15, 1.5, renn) + s * weite * 0.25, k)
-	_drehen("Ellbogen_R", -lerpf(0.15, 1.5, renn) - s * weite * 0.25, k)
-	_drehen("Rumpf", vor, k)
-	rumpf.rotation.y = lerpf(rumpf.rotation.y, s * weite * 0.10, k)
-	rumpf.rotation.z = neigung
-	# Beim Gehen sinkt die Hüfte bei weitem Schritt, beim Rennen hebt der Körper dabei ab
-	var hoch := lerpf(-0.07, 0.06, renn) * s * s * minf(v, 1.0) - BEIN * (1.0 - cos(hocke))
-	rumpf.position.y = lerpf(rumpf.position.y, huefte + hoch, k)

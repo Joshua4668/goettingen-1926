@@ -26,7 +26,18 @@ arbeitet auf einem eigenen Branch, prüft das Spiel und trägt deine Änderung i
 ## Steuerung
 
 WASD laufen, zweimal schnell W (und halten) rennen, Leertaste springen, V Ansicht wechseln, Mausrad Kameraabstand, T Tageszeit,
-E am Brunnen, F3 FPS, Esc Maus freigeben.
+E am Brunnen, F3 FPS, Esc Menü.
+
+## Zusammen spielen
+
+Alle brauchen denselben Stand (`git pull`) und dasselbe WLAN. Einer klickt „Runde im WLAN eröffnen“, bei den anderen erscheint sie im Menü unter „Offene Runden“.
+
+Taucht sie nicht auf oder antwortet der Gastgeber nicht:
+
+- **Firewall beim Gastgeber (Windows):** Windows-Sicherheit > Firewall und Netzwerkschutz > Zugriff von App durch Firewall zulassen > Einstellungen ändern. Bei allen Einträgen zu
+  Godot „Privat“ und „Öffentlich“ anhaken. Beim Mac fragt das System beim ersten Mal, dort „Erlauben“.
+- **Adresse eintippen:** Der Gastgeber sieht seine Adresse mit Esc im Menü.
+- **Gastnetz:** Dort dürfen sich Geräte oft nicht sehen. Normales WLAN oder einen Handy-Hotspot nehmen.
 
 ## Quellen, müssen im Spiel genannt werden
 - Gebäude und Gelände: LGLN (Gebäude CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), bearbeitet

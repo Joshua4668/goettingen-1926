@@ -21,7 +21,7 @@ Gemessen mit `tests/schritte.gd`:
 | Rennen, zweimal W | 6,0 m/s | 7,5 m/s | 8 % |
 | Im Haus höchstens | 6,0 m/s | 3,5 m/s | 8 % |
 
-- Die Beine schwingen so schnell, wie es das Tempo verlangt. Neues Tempo: nur die Zahlen oben in `spieler.gd` ändern.
+- Die Beine schwingen so schnell, wie es das Tempo verlangt. Neues Tempo: nur die Zahlen oben in `spieler.gd` und `koerper.gd` ändern. Die Schritte selbst stehen in `koerper.gd`.
 - Dazu Vorlage beim Rennen, Neigen in Kurven, eigene Haltung in der Luft, Einfedern beim Landen. Rückwärts laufen auch die Beine rückwärts.
 - Beim Rennen weitet sich der Blick von 68 auf 76 Grad und die Kamera fällt etwas zurück. Für das Zielen setzt die Waffe `spieler.visier` auf ihren Blickwinkel, 0 heißt kein Zielen.
 

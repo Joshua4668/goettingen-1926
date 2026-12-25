@@ -16,6 +16,8 @@ const TUERWEITE := 1.9
 const OFFEN := deg_to_rad(88.0)
 
 var stadt: Node3D
+## Orte aller offenen Haustüren, gehört karte.gd
+var offene: Array[Vector3] = []
 var haeuser := {}
 var da := {}
 var wartend := {}
@@ -301,9 +303,9 @@ func _tuer(t: Dictionary, haus: Dictionary) -> void:
 	k.shape = form
 	k.position = Vector3(0.54 * masse.x, 1.1 * masse.y, 0.02)
 	koerper.add_child(k)
-	haus.tueren.append({
-		"ort": Vector3(t.ort[0], t.ort[1], t.ort[2]), "blatt": blatt, "sperre": k, "offen": false, "winkel": 0.0
-	})
+	var ort := Vector3(t.ort[0], t.ort[1], t.ort[2])
+	k.disabled = Karte.ist_dabei(offene, ort)
+	haus.tueren.append({"ort": ort, "blatt": blatt, "sperre": k, "offen": k.disabled, "winkel": 0.0})
 
 
 ## Gauben, Zwerchhaus und Schornstein stecken von außen tief im Dach. Unter der Dachhaut wird abgeschnitten.
@@ -423,12 +425,13 @@ func tuer_bei(p: Vector3) -> Dictionary:
 	return beste
 
 
-func tuer_bewegen(p: Vector3) -> void:
-	var t := tuer_bei(p)
-	if t.is_empty():
-		return
-	t.offen = not t.offen
-	t.sperre.disabled = t.offen
+## Stellt eine Tür, falls ihr Haus gerade geladen ist
+func tuer_stellen(ort: Vector3, offen: bool) -> void:
+	for n in da:
+		for t in da[n].tueren:
+			if Karte.ist_dabei([ort], t.ort):
+				t.offen = offen
+				t.sperre.disabled = offen
 
 
 func _im_haus(h: Dictionary, p: Vector3) -> bool:

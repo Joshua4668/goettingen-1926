@@ -16,6 +16,8 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 | `karte.drinnen(punkt)` | Steht der Punkt in einem begehbaren Haus? |
 | `karte.tuer(punkt)` | Haustür in Reichweite: `"auf"`, `"zu"` oder leer |
 | `karte.tuer_bewegen(punkt)` | Öffnet oder schließt diese Haustür |
+| `karte.tuer_setzen(ort, offen)`, `karte.offene_tueren()` | Bestimmte Haustür stellen, auch wenn ihr Haus nicht geladen ist. Offene Türen bleiben offen, auch wenn man weggeht |
+| Signal `karte.tuer_bewegt(ort, offen)` | nach `tuer_bewegen`, für den Mehrspieler |
 | `karte.zeit_setzen(0..2)` | Vormittag, Abendsonne, Nacht |
 | `karte.zeit_name()`, `karte.ist_nacht()` | aktuelle Tageszeit |
 | Signal `karte.zeit_gewechselt(name, nacht)` | bei jedem Wechsel |

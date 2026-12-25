@@ -80,10 +80,7 @@ func _ready() -> void:
 	_licht.light_cull_mask = EBENE_EGO
 	_licht.position = Vector3(-0.30, 0.30, 0.10)
 	spieler.kamera.add_child(_licht)
-	_hand = MODELL.instantiate()
-	# Hände und Ärmel gehören nur zur Ego-Ansicht, von außen greift die Figur selbst zu
-	_hand.get_node("HandL").free()
-	_hand.get_node("HandR").free()
+	_hand = fuer_figur()
 	spieler.figur.add_child(_hand)
 	for w: Node3D in [_vorn, _hand]:
 		_wolke.append(_farbwolke(w))
@@ -95,6 +92,21 @@ func _ready() -> void:
 	_kreuz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_kreuz.draw.connect(_kreuz_malen)
 	ebene.add_child(_kreuz)
+
+
+## Die Waffe, wie sie eine Figur in den Händen trägt. Hände und Ärmel im Modell gehören nur zur Ego-Ansicht, von außen greift die Figur selbst zu.
+static func fuer_figur() -> Node3D:
+	var w: Node3D = MODELL.instantiate()
+	w.get_node("HandL").free()
+	w.get_node("HandR").free()
+	return w
+
+
+## Farbe der Kugeln und des Nebels vor der Mündung
+func faerben(neu: Color) -> void:
+	farbe = neu
+	for w in _wolke:
+		(w.material_override as StandardMaterial3D).albedo_color = Color(neu, 0.4)
 
 
 func _maus_gefangen() -> bool:
@@ -234,7 +246,7 @@ func _process(delta: float) -> void:
 		_teile_stellen(t)
 	if _vorn.visible:
 		_vor_der_kamera(delta)
-	_in_den_haenden()
+	spieler.figur.waffe_halten(_hand, spieler.kopf.rotation, _heben, zielen, _stoss, _weg_hand())
 	_kreuz.visible = _maus_gefangen() and zielen < 0.5
 	_kreuz.queue_redraw()
 
@@ -290,47 +302,6 @@ func _teile_stellen(t: Dictionary) -> void:
 		# Der Arm soll immer von unten ins Bild kommen, nicht quer davor
 		var b := Basis(Vector3.UP, -0.3 * am_knopf) * Basis(Vector3.RIGHT, -0.6 * am_knopf) * Basis(Vector3.BACK, 0.7 * (_phase(0.10, 0.36) - _phase(1.60, 1.86)) + 1.2 * am_knopf)
 		t.hand.transform = Transform3D(b, GRIFF_VORN + _weg_hand() - b * GRIFF_VORN)
-
-
-## Die Figur hat kein Skelett: Waffe hinstellen, dann Ober- und Unterarme so drehen, dass die Hände daran liegen
-func _in_den_haenden() -> void:
-	var rumpf: Node3D = spieler.teile["Rumpf"]
-	var b := Basis(Vector3.UP, spieler.kopf.rotation.y) * Basis(Vector3.RIGHT, clampf(spieler.kopf.rotation.x, -1.1, 1.0))
-	var schulter := rumpf.global_transform * Vector3(0.0, 0.50, 0.0)
-	var hoch := lerpf(-0.17, -0.10, zielen)
-	var anschlag := Transform3D(b, schulter + b * Vector3(0.10, hoch, -0.21 + _stoss * 0.04))
-	# In Ruhe liegt die Waffe schräg vor dem Bauch
-	var f: Basis = spieler.figur.global_basis * Basis(Vector3.UP, PI)
-	var ruhe := Transform3D(f * Basis.from_euler(Vector3(-0.45, 0.75, 0.0)), schulter + f * Vector3(0.13, -0.31, -0.19))
-	_hand.global_transform = ruhe.interpolate_with(anschlag, smoothstep(0.0, 1.0, _heben))
-	_arm("R", _hand.global_transform * GRIFF)
-	_arm("L", _hand.global_transform * (GRIFF_VORN + Vector3(0.0, 0.0, 0.02) + _weg_hand()))
-
-
-func _arm(seite: String, hand: Vector3) -> void:
-	var oben: Node3D = spieler.teile["Arm_" + seite]
-	var unten: Node3D = spieler.teile["Ellbogen_" + seite]
-	if oben == null or unten == null:
-		return
-	var a := unten.position.length()
-	var u := 0.27
-	var weg := hand - oben.global_position
-	var l := clampf(weg.length(), 0.08, a + u - 0.002)
-	var r := weg.normalized()
-	var aussen: Vector3 = spieler.figur.global_basis.x * (0.5 if seite == "L" else -0.5)
-	var pol := Vector3.DOWN + aussen
-	pol = (pol - r * pol.dot(r)).normalized()
-	var winkel := acos(clampf((a * a + l * l - u * u) / (2.0 * a * l), -1.0, 1.0))
-	var ellbogen := oben.global_position + (r * cos(winkel) + pol * sin(winkel)) * a
-	oben.global_basis = _knochen(ellbogen - oben.global_position, pol)
-	unten.global_basis = _knochen(oben.global_position + r * l - ellbogen, pol)
-
-
-## Ein Arm hängt nach -y, der Ellbogen zeigt nach hinten (-z)
-func _knochen(richtung: Vector3, pol: Vector3) -> Basis:
-	var y := -richtung.normalized()
-	var x := y.cross(-pol).normalized()
-	return Basis(x, y, x.cross(y))
 
 
 func _kreuz_malen() -> void:

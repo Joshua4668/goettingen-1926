@@ -14,6 +14,8 @@ const EINBLICK := 30.0
 const BOGEN := {"bogentuer": 2.42, "reittor": 3.9, "torblatt_spitz": 0.5, "torblatt_rund": 0.56}
 
 var stadt: Node3D
+## Orte aller offenen Haustüren, gehört karte.gd
+var offene: Array[Vector3] = []
 var umland: Node3D
 var markt: Node3D
 var haeuser := {}
@@ -220,8 +222,10 @@ func _tuer(h: Dictionary, haus: Dictionary, w: Node3D, i: int) -> void:
 	sperre.shape = form
 	sperre.position = Vector3(t.a, t.z + t.h * 0.5, -t.b)
 	koerper.add_child(sperre)
+	var ort := _welt(h, t.a, t.b, t.z)
+	sperre.disabled = Karte.ist_dabei(offene, ort)
 	haus.tueren.append({
-		"ort": _welt(h, t.a, t.b, t.z), "aus": -(h.lage.basis * Vector3(0, 0, -1)), "fluegel": fluegel, "sperre": sperre, "offen": false, "winkel": 0.0
+		"ort": ort, "aus": -(h.lage.basis * Vector3(0, 0, -1)), "fluegel": fluegel, "sperre": sperre, "offen": sperre.disabled, "winkel": 0.0
 	})
 
 
@@ -370,12 +374,13 @@ func tuer_bei(p: Vector3) -> Dictionary:
 	return beste
 
 
-func tuer_bewegen(p: Vector3) -> void:
-	var t := tuer_bei(p)
-	if t.is_empty():
-		return
-	t.offen = not t.offen
-	t.sperre.disabled = t.offen
+## Stellt eine Tür, falls ihr Haus gerade geladen ist
+func tuer_stellen(ort: Vector3, offen: bool) -> void:
+	for n in da:
+		for t in da[n].tueren:
+			if Karte.ist_dabei([ort], t.ort):
+				t.offen = offen
+				t.sperre.disabled = offen
 
 
 func _im_haus(h: Dictionary, p: Vector3) -> bool:
