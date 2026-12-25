@@ -16,7 +16,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `farbschleier.gd` | Farbspritzer auf dem Bildschirm, wenn man getroffen ist |
 | `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
 | `befreien.gd` | F gedrückt halten: Wer feststeckt, steht wieder auf seinem eigenen Weg, meist zwei bis drei Meter zurück |
-| `koerper.gd` | Die sichtbare Figur: Schritte, Haltung der Waffe, Hemdfarbe. Für eigene Figur und Mitspieler dieselbe |
+| `koerper.gd` | Die sichtbare Figur: wann welche Bewegung läuft, Hände an der Waffe, welche der vier Figuren. Für eigene Figur und Mitspieler dieselbe |
 | `waffe.gd` | Abzug, Zielen, Trommel mit 50 Schuss und Nachladen (R), Haltung der Waffe, Fadenkreuz. Meldet jeden Schuss mit `geschossen`, Klicken und Ladegeräusche mit `geraeusch` |
 | `farbkugel.gd` | Alle fliegenden Kugeln: `schuss(ort, richtung, farbe, start, streuung)`, meldet Treffer mit dem Signal `getroffen` |
 | `klecks.gd` | Farbflecken mit kleiner Delle: `klecks(ort, normale, farbe, start)`, höchstens 300, danach verschwindet der älteste |
@@ -50,7 +50,7 @@ p.y = karte.boden(p.x, p.z)
 - **Waffe:** `waffe.glb` mit Händen baut `werkstatt/waffe.py` in Blender (Aufruf steht oben in der Datei). Ändern sich dabei Maße, die Werte oben in `waffe.gd` anpassen.
   Die Hände im Modell gehören nur zur Ego-Ansicht. Ein schwaches Licht an der Kamera (`EBENE_EGO`) trifft nur diese Waffe, sonst wäre sie im Gegenlicht schwarz.
 - **Kleckse:** malt `werkstatt/klecks.py`, die Farbe kommt erst im Spiel dazu. Die Delle ist nur dunklere Farbe, damit sie auf Putz, Holz und Glas passt.
-- Die Arme an der Waffe richtet `Koerper.waffe_halten()` aus. Bekommt die Figur ein Skelett, fällt das weg.
+- `Koerper.waffe_halten()` dreht beim Zielen Rücken und Arme zum Ziel. Sonst liegt die Waffe so in der Hand, wie die Bewegung es vorgibt. Ärmel und Haut in der Ego-Ansicht: `Waffe.HAENDE`.
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/schiessen.tscn`, ohne `--headless` mit echten Mausklicks. Bilder und Bildrate: `tests/schiessen_bilder.gd`, Film mit Ton: `tests/schiessen_film.gd`.
 - **Leistung:** Bildrate im Dauerfeuer mit 135 Klecksen im Bild fast unverändert (82 und 80 FPS, Jüdenstraße, 1080p, RTX 4070 Laptop).
 
@@ -60,8 +60,8 @@ p.y = karte.boden(p.x, p.z)
   Kaputt sind nur Fenster der begehbaren Häuser, die anderen sind gemalt.
 - **Ablauf:** `netz.fenster.treffen(nr, ort, richtung)` zerbricht sofort beim Schützen, der Gastgeber sagt es allen. Heil wird eine Scheibe nur, wenn niemand näher als 6 m ist.
 - **Springen:** Mit E am Fenster (`spieler.hinausspringen`). Während der Bewegung ist die Kollision aus, die Figur wird geführt. Danach fällt sie, ab dem ersten Stock rollt sie sich ab.
-- **Kunststücke** heißen `fenster`, `fallen`, `abrollen` und `aussteigen`. Dauer in `Koerper.DAUER`, Haltung in `Koerper.kunststueck(name, anteil)`, `spieler.kunst` sagt, was gerade läuft.
-  Solange kann man nicht schießen. Bekommt die Figur ein Skelett, wird nur `kunststueck()` ersetzt.
+- **Kunststücke** heißen `fenster`, `fallen`, `abrollen` und `aussteigen`. Dauer in `Koerper.DAUER`, `Koerper.kunststueck(name, anteil)` spielt die Bewegung, `spieler.kunst` sagt, was gerade läuft.
+  Solange kann man nicht schießen. Am Fenster steckt das Hochziehen in der Bewegung, `spieler.gd` gleicht nur andere Höhen der Fensterbank aus (`BANKHOEHE`).
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/fenster.tscn`: Von 344 Fenstern fliegen durch 343 Kugeln, aus 339 kann man springen. Bilder: `--windowed` und Zielordner hinter `--`.
 
 ## Mehrspieler
