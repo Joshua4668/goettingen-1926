@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Mehrspieler Stufe 2: Schüsse der anderen, Treffer, Neustart, Punkte, Runden | `joshua/mehrspieler-paintball` |
 
 ## Zuletzt passiert
 
