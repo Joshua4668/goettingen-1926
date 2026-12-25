@@ -22,7 +22,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `klecks.gd` | Farbflecken mit kleiner Delle: `klecks(ort, normale, farbe, start)`, höchstens 300, danach verschwindet der älteste |
 | `kruemel.gd` | Farbtropfen und Sprühnebel beim Treffer |
 | `bilder/`, `werkstatt/klecks.py` | Bilder der Kleckse und das Skript, das sie malt |
-| `klang.gd`, `klang/`, `werkstatt/klang.py` | Geräusche: `spielen(name)` an der eigenen Waffe, `klecks(ort)` in der Welt. `klirren(ort)` für Scheiben (`werkstatt/glas.py`). Eigener Tonkanal „Waffe“ mit Zimmerhall und Lautstärkegrenze. Das Skript mischt die Klänge aus `werkstatt/klang_roh/` |
+| `klang.gd`, `klang/`, `werkstatt/klang.py` | Geräusche: `spielen(name)` an der eigenen Waffe, `klecks(ort)` in der Welt. `klirren(ort)` für Scheiben (`werkstatt/glas.py`). `schritt(ort, weit, boden)` für Mitspieler (`werkstatt/schritte.py`). Eigener Tonkanal „Waffe“ mit Zimmerhall und Lautstärkegrenze. Das Skript mischt die Klänge aus `werkstatt/klang_roh/` |
 | `passanten.gd` | Wer wo läuft, Anzahl in `GEHER` (Tag) und `FREI` (Nacht) |
 
 ## So baut man etwas dazu
@@ -64,6 +64,17 @@ p.y = karte.boden(p.x, p.z)
   Solange kann man nicht schießen. Am Fenster steckt das Hochziehen in der Bewegung, `spieler.gd` gleicht nur andere Höhen der Fensterbank aus (`BANKHOEHE`).
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/fenster.tscn`: Von 344 Fenstern fliegen durch 343 Kugeln, aus 339 kann man springen. Bilder: `--windowed` und Zielordner hinter `--`.
 
+## Hocken und Schritte
+
+- **Hocken:** C an und aus, `spieler.hockt`. Rennen, Springen, Fenstersprung und Neustart richten auf. Höhen von Scheitel und Augen stehen in `Koerper.KLEIN`: ganz klein im Stand, etwas höher im Hockgang,
+  kniend beim Zielen und Schießen. Nachgeladen wird unten. Die Kollision mit der Welt bleibt gleich groß, deshalb klemmt beim Aufstehen nichts.
+- **Mitspieler:** Es geht nur das Bit `HOCKT` übers Netz. Die Form für Treffer schrumpft mit (`_trefferform`), und der Name über dem Kopf verschwindet, sonst verriete er jeden hinter seiner Deckung.
+- **Kamera:** In der Ego-Ansicht sind die Augen wirklich unten. Die Verfolgerkamera bleibt auf 1,25 m, damit man draußen über die Deckung schauen kann.
+- **Schritte:** `Koerper.aufgetreten(weit)` kommt in dem Bild, in dem ein Fuß aufsetzt. Bei Mitspielern rechnet das jeder Rechner selbst, übers Netz geht nichts dazu.
+  `weit` ist die Hörweite in Metern (`Koerper.HOERWEITE`), auch das Landen macht Lärm. Passanten bleiben stumm: Jeder Schritt, den man hört, ist ein Mitspieler oder man selbst.
+- **Wände:** `Klang.schritt()` schaut je Schritt mit einem Strahl nach. Steht etwas dazwischen, klingt es dumpf und nur noch 60 % so weit (`DURCH_WAND`). Heile Scheiben dämpfen, zerbrochene nicht.
+- **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/hocken.tscn`, Bilder mit `--windowed` und Zielordner hinter `--`. Takt und Hörweite je Tempo: `tests/schritte.tscn`.
+
 ## Mehrspieler
 
 Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber startet im Menü das Paintball.
@@ -90,4 +101,4 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, C hocken und aufstehen, Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

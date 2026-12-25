@@ -84,6 +84,12 @@ func _gastgeber() -> void:
 	await _sekunden(0.5)
 	var ort := Vector3(p[0], p[1], p[2])
 	_pruefen(anna.visible and anna.global_position.distance_to(ort) < 0.05, "Gast steht hier, wo er bei sich steht")
+	# Der Gast ist an ihm vorbeigelaufen und hockt sich jetzt hin
+	var gehoert: Dictionary = welt.klang.gespielt
+	_pruefen(gehoert.get("schritt", 0) + gehoert.get("schritt_dumpf", 0) >= 6, "Seine Schritte waren hier zu hören, %d Stück" % (gehoert.get("schritt", 0) + gehoert.get("schritt_dumpf", 0)))
+	await _bis(func() -> bool: return anna._koerper._hocke > 0.99, 10.0)
+	_pruefen(anna._koerper._hocke > 0.99 and (anna._form.shape as CapsuleShape3D).height < 1.0 and not anna._schild.visible, "Gast hockt auch hier, sein Name ist weg")
+	_melden("hocken_gesehen", true)
 	# Türen und Tageszeit
 	await _warten("tuer_auf")
 	await _sekunden(0.4)
@@ -196,6 +202,11 @@ func _gast() -> void:
 	await _sekunden(1.0)
 	_melden("steht", [s.global_position.x, s.global_position.y, s.global_position.z])
 	await _sekunden(1.0)
+	_taste(KEY_C, true)
+	_taste(KEY_C, false)
+	await _warten("hocken_gesehen")
+	_taste(KEY_C, true)
+	_taste(KEY_C, false)
 	# Vor eine Haustür stellen und warten, bis ihr Haus geladen ist
 	welt.karte.laden(tueren[1])
 	s.global_position = tueren[1]
