@@ -12,5 +12,5 @@ trap 'rmdir "$S" 2>/dev/null' EXIT
 M() { command -v cygpath >/dev/null && cygpath -m "$1" || echo "$1"; }
 mkdir -p "$D/tmp"; L="$D/tmp/$N.log"; export PYTHONUTF8=1
 "$B" -b --factory-startup -noaudio --python-exit-code 1 -P "$(M "$D/bau.py")" -- "$N" "$A" "$@" >"$L" 2>&1 </dev/null || { grep -vE "^(Fra:|$)" "$L" | tail -25; echo "FEHLER, ganzes Protokoll: $L"; exit 1; }
-grep -E "Flächen|  .*: |fertig|Bilder in|bereinigt" "$L" | grep -v "^Fra" || true
+grep -E "Flächen|entflackert|  .*: |fertig|Bilder in|bereinigt" "$L" | grep -v "^Fra" || true
 [ "$A" = bild ] || "$HOME/.cache/goettingen-1926/venv/Scripts/python.exe" "$(M "$D/licht.py")" "$(M "$D/tmp")" "$(M "$D/../../innen/gross")" "$N"

@@ -3,7 +3,7 @@ for f_ in ('hilfen', 'kirche'): exec(open(HIER + f'/{f_}.py', encoding='utf8').r
 T = H.ort['tueren'][0]; Z = T['z']; CR, GO, BL, RS = (1., .97, .88), (.95, .86, .66), (.80, .88, .92), (.86, .68, .58); X = .25
 x0, x1, y0, y1 = -5.95, 6.45, 5.2, 32.95; ZK, ST = 8.15, 2.7; ZE, YE = Z + 3.75, 8.9; pf = [10.6, 16.1, 21.9, 27.8]
 H.umriss([(-2.2, .3), (2.5, .3), (2.5, 5.0), (6.6, 5.0), (6.7, 33.2), (3.8, 33.4), (3.8, 37.8), (1.9, 40.0), (-.6, 40.0), (-2.6, 37.9), (-2.7, 33.3), (-6.1, 33.1), (-6.2, 5.1), (-2.2, 5.0)], Z - .3, 11.2)
-H.gruppe('vorhalle', [(-2.6, -1, Z - 1, 2.9, 4.95, 4.4)], ['schiff'], px=1024, tag=1.3)
+H.gruppe('vorhalle', [(-2.6, -1, Z - 1, 2.9, 4.95, 4.4)], ['schiff', 'chor'], px=1024, tag=1.3)
 R = (-2.0, .5, 2.3, 4.7); waende(R, Z, 4.1, GO, [('v', 0, tuer(Z, T['breite'], T['hoehe'], .35)), ('h', X, bogen(Z, 2.4, 3.2, .5))], 'kalk', (.9, RS, 'marmor'), .22); plattenboden(*R, Z); H.decke(ring4(R), 4.1, 'stuck', CR); H.boden([(X - 1.2, 4.7), (X + 1.2, 4.7), (X + 1.2, 5.2), (X - 1.2, 5.2)], Z + .001, STEINART, SAND); ampel(X, 2.6, 4.1, Z + 2.7, 45, .15); H.fuelllicht((X, 2.6, Z + 2.4), 30); H.dreh(-1.5, 4.0, Z, [(.2, 0), (.2, .1), (.08, .2), (.08, .7), (.24, .9), (.24, .95), (0, .9)], 'marmor', CR, 14, .2)
 
 H.gruppe('schiff', [(-6.6, 4.95, Z - 1, 7.0, 33.2, 11.6)], ['vorhalle', 'chor'], px=4096, tag=1.3); G = [Z, ZK]; g = lambda x, y, z: (x, y, z, 1.5, 5.75, ('glas_d', 'glas_d'))
@@ -23,7 +23,7 @@ for y in (12.0, 14.6):   # Beichtstühle an der linken Wand
 H.quader(x0, 9.6, Z, x0 + 1.0, 12.2, Z + 2.5, 'holz', (.52, .34, .22), kol=True) if 0 else None
 kanzel(x0 + 1.05, 27.8, Z, (.90, .84, .70)); [H.leuchter(X, y, ZK + ST - .15, Z + 4.3, 1.05, 12, 420) for y in (13.4, 19, 24.8, 30.2)]; [H.wandleuchte((x + s_ * .16, y, Z + 3.3), (s_, 0), 32) for x, s_ in ((x0, 1), (x1, -1)) for y in pf]; ampel(X, 7.0, ZE - .5, Z + 2.8, 45, .14); [H.fuelllicht((X, y, Z + 5.5), 170, r=1.3) for y in (13, 20, 27)]; H.fuelllicht((X, 9.6, ZE + 3), 110); H.fuelllicht((X, 7, Z + 2.6), 35)
 
-H.gruppe('chor', [(-3.2, 33.2, Z - 1, 4.3, 40.6, 11.6)], ['schiff'], px=2048, tag=1.1); cx0, cx1, c0 = -2.4, 3.55, 33.45; ZC = Z + .48; m = (cx0 + cx1) / 2; E = [(cx1, 37.7), (1.8, 39.8), (-.5, 39.8), (cx0, 37.8)]; G = [Z, 9.5]
+H.gruppe('chor', [(-3.2, 33.2, Z - 1, 4.3, 40.6, 11.6)], ['schiff', 'vorhalle'], px=2048, tag=1.1); cx0, cx1, c0 = -2.4, 3.55, 33.45; ZC = Z + .48; m = (cx0 + cx1) / 2; E = [(cx1, 37.7), (1.8, 39.8), (-.5, 39.8), (cx0, 37.8)]; G = [Z, 9.5]
 mauer((cx0, c0), (cx1, c0), *G, tueren=[(X + .3, c0, dict(z=Z, b=5.5, h=7.9, art='rund', tiefe=.01))], farbe=GO); mauer((cx1, c0), E[0], *G, [(cx1, 35.6, 2.6, 1.5, 5.3, ('glas_c', 'glas_c'))], farbe=GO, art='rund'); mauer(E[3], (cx0, c0), *G, [(cx0, 35.6, 2.6, 1.5, 5.3, ('glas_c', 'glas_c'))], farbe=GO, art='rund')
 for i, (a_, b_) in enumerate(zip(E, E[1:])): m_ = (np.array(a_) + b_) / 2; mauer(a_, b_, *G, [(*m_, 3.0, 1.2, 4.9, 'glas_d')] if i != 1 else (), farbe=GO, art='rund')
 H.gewoelbe(cx0, c0, cx1, 37.75, 7.6, 2.2, 'tonne_b', 'stuck', BL, 18); chorschluss(E, 7.6, 2.2, BL, CR, 'stuck', rundb); H.boden([(cx0, 34.1), (cx1, 34.1)] + E, ZC, 'marmor', (.96, .90, .82)); H.boden(ring4((cx0, y1, cx1, 33.25)), Z, 'marmor', SAND); H.treppe((m, 33.2), (0, 1), cx1 - cx0, Z, ZC, .3, 3, 'marmor', (.92, .86, .80))
