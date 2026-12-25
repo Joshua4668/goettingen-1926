@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Schritte der Mitspieler hören, mit C hinhocken, danach feste Deckung in der Karte | `joshua/schritte-hocken` |
 
 ## Zuletzt passiert
 
