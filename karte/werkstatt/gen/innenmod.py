@@ -56,6 +56,20 @@ for mat, x0, x1, z0, z1, y, c in [('holz', s * .455 - .045, s * .455 + .045, 0, 
 teil('steinrahmen'); einheit(1.0, 1.65); rahmen(1.0, 1.65, .07, .06); G.box('holz', (0, -.025, .82), (.055, .045, 1.6), .01, EN); G.box('holz', (0, -.03, 1.12), (.9, .045, .05), .008, EN); G.box('holz', (0, -.02, .58), (.9, .03, .03), .005, EN)
 for s in (-1, 1): G.box('stein', (s * .58, -.05, .82), (.17, .10, 1.82), .02, (.98, .95, .90))
 G.box('stein', (0, -.09, 1.80), (1.42, .18, .16), .03, (1, .98, .94)); G.box('stein', (0, -.08, -.07), (1.42, .17, .13), .03, (1, .98, .94)); G.pop()
+# Rundbogenfenster wie in grossmod.py, für die großen Gebäude: Rahmen und Scheibe getrennt
+BR = .65; BK = 2.9 - BR; BOGEN = [(-BR * math.cos(a), BK + BR * math.sin(a)) for a in np.linspace(0, np.pi, 11)]
+def bogenpunkt(p, s): return p[0] * s, BK + (p[1] - BK) * (s if p[1] > BK else 1)
+
+
+teil('rundrahmen'); einheit(1.3, 2.9)
+for a, b in zip([(-BR, 0)] + BOGEN, BOGEN + [(BR, 0)]):
+    for s, y, t_, d, mat, c, f in ((1.12, -.07, .17, .16, 'stein', (1, 1, 1), .02), (.955, -.04, .06, .06, 'holz', EN, .008)):
+        (x0, z0), (x1, z1) = bogenpunkt(a, s), bogenpunkt(b, s); G.beam((x0, y, z0), (x1, y, z1), t_, d, mat, c, f)
+G.box('holz', (0, -.04, BK * .5), (.07, .06, BK), .01, EN); G.box('holz', (0, -.04, BK), (1.24, .06, .07), .01, EN)
+[G.box('holz', (0, -.035, z), (1.24, .045, .04), .006, EN) for z in (.75, 1.5)]; G.box('stein', (0, -.11, -.07), (1.66, .24, .14), .03, (1, 1, 1)); G.pop()
+teil('rundscheibe'); einheit(1.3, 2.9)
+for a, b in zip(BOGEN, BOGEN[1:]): G.add('glas', np.array([[(0, -.014, BK), (b[0], -.014, b[1]), (a[0], -.014, a[1])][::-1]]), np.array([[(.5, BK / 2.9), (a[0] / 1.3 + .5, a[1] / 2.9), (b[0] / 1.3 + .5, b[1] / 2.9)]]))
+G.quad('glas', [(-BR, -.014, 0), (BR, -.014, 0), (BR, -.014, BK), (-BR, -.014, BK)], [(0, 0), (1, 0), (1, BK / 2.9), (0, BK / 2.9)]); G.pop()
 teil('auslagerahmen')
 for s in (-1, 1): G.box('holz', (s * .48, -.05, .5), (.045, .1, 1), .008)
 for z in (.02, .98): G.box('holz', (0, -.05, z), (1, .1, .045), .008)
