@@ -14,6 +14,8 @@ void fragment() {
 		ALBEDO = mix(f * vec3(0.55, 0.52, 0.46), f * vec3(1.0, 0.76, 0.46) * 2.6, smoothstep(0.1, 0.6, abend));
 	} else {
 		vec3 ton = mix(vec3(1.0), vec3(1.15, 0.80, 0.50), smoothstep(0.0, 0.45, abend));
-		ALBEDO = f * hell * mix(ton, vec3(0.010, 0.017, 0.040), clamp((abend - 0.45) / 0.55, 0.0, 1.0));
+		// Von der Straße aus gesehen ist die Scheibe ein dunkles Fenster, keine Lampe
+		float h2 = FRONT_FACING ? hell : 0.34;
+		ALBEDO = f * h2 * mix(ton, vec3(0.010, 0.017, 0.040), clamp((abend - 0.45) / 0.55, 0.0, 1.0));
 	}
 }

@@ -93,6 +93,32 @@ Paulinerkirche (Bibliothek) und Synagoge. Jedes betritt man durch die Haustür (
 - **Im Spiel:** `scheiben.gd` zählt die großen Gebäude nach den kleinen Häusern durch. `grossbau.gd` nimmt die hellen Scheiben des Innenraums heraus und zeichnet Räume, in die man durch ein
   Fenster schaut, das näher als 18 m ist. Von innen wird dadurch die Stadt mitgezeichnet: 6 bis 9 ms je Bild statt 2, draußen unverändert 8 bis 12 (1920 mal 1080). Am Auditorium und am Theater liegen viele Fenster direkt am Kartenrand: hinausschauen ja, hinausspringen nein. Prüfung: `tests/grossfenster.tscn`.
 
+## Fassaden der Altstadt
+
+Regeln in `werkstatt/geo_in/fas2.py`, sie gelten bei jedem Bau:
+
+- **Wände zuerst zusammenfügen:** Der Laserscan teilt ebene Giebelwände oft am First. `zusammen()` verbindet die Hälften (rund 4.500 in der ganzen Stadt), sonst ist
+  jede zu schmal für eine Straßenfront und bekommt eigene Eckpfeiler und kaum Fenster.
+- **Straßenfront** ist eine Wand bis 11 m neben der Straßenachse, an Plätzen und breiten Straßen bis 18 m, wenn sie frei auf die Straße schaut (`blick()`).
+- **Lange Wände teilen:** ab 15,5 m in Abschnitte mit eigenem Stil (`abschnitte()`). Wohnzeilen mit gemeinsamer Nummer bekommen je Teil einen Stil (`stilschluessel()` in `bauen.py`).
+- **Zu hohe Häuser** stauchen, flache Deckel werden Walmdächer, dünne Splitter und heutige Garagen fallen weg (alles in `bauen.py`). `hoehen.py` senkt danach
+  jedes nicht belegte Haus auf eine eigene Traufhöhe: Hauptstraßen rund 10,5 bis 12,5 m, Nebenstraßen 8 bis 11 m. Belegte, öffentliche und begehbare behalten ihre. Die Nummern der Teile bleiben dabei gleich,
+  daran hängen die begehbaren Häuser.
+- **Belegte Häuser** am Markt stehen in `bekannt2.py` (`markt(...)`), Quellen in `recherche/markt_1926.md`. Die Alte Mensa hat eine eigene Front in `gross.py`: Fensterachsen nach den
+  Sälen dahinter, Aussehen erfunden.
+- **Licht am Abend:** `LAMPEN` in `skripte/stadt.gd` nennt je Lampenart Höhe, Kraft und Reichweite. Die Bogenlampe und der Kandelaber stehen am Markt, Schaufenster werfen einen warmen
+  Schein auf den Gehweg. Es leuchten höchstens die 22 nächsten (`LICHTER`), am Rand blenden sie weich ein und aus.
+- **Gauben** haben eine leichte Fernstufe (`gaube_fern`, Umschaltung ab 70 m in `WEITE`).
+- **Flache Anbauten** und Treppentürme von heute bekommen ein Zwerchgiebel-, Schlepp-, Pult- oder Satteldach (`anbau.py`), begehbare und öffentliche Häuser nicht.
+- **Verputzte Giebel** haben Fenster in jedem Dachgeschoss und einen Ortgang (`giebelfenster()` in `gross.py`). Balken, die neben der eigenen Wand lägen, setzt `Fas.balken()` nicht.
+- **Kerben** am Fuß einer Wand schließt `kerben_zu()`, dünne Scan-Splitter fallen nur weg, wenn dahinter eigene Wand steht (`wand_dahinter()` in `bauen.py`).
+- **Gehwege bleiben frei:** Stände, Kisten, Laternen und Zäune halten Abstand zum nächsten Gehweg (`weg_ab()` in `deko_streuen.py`). Bäume an der Fahrbahn stehen in einer Baumscheibe.
+- **Ladennamen** wiederholen sich frühestens nach 170 m (`laden_neu()`). Hat eine Ladenachse keinen Platz für ein Schaufenster, hängt dort ein Emailleschild.
+- **Schaufenster** haben hinter der Ware eine gemalte Rückwand und eine Messingstange, darüber ist der Laden dunkel (`shader/auslage.gdshaderinc`). Markisen (`markise`)
+  hängen in Geschäftsstraßen an 72 % der Schaufenster, sonst an 38 %, nie dort, wo etwas im Weg ist.
+- **Nachts** brennt in gut einem Drittel der gemalten Fenster Licht (`stube.gdshaderinc`). Laternenglas ist am Tag milchig und leuchtet erst ab der Dämmerung (`laternen_an()`).
+- **Türrahmen innen** sind starr, die Wände krumm gezogen. Die Öffnung ist deshalb 3,5 cm höher und 2 cm breiter als der Rahmen, sonst schaut Tapete unter dem Sturz heraus.
+
 ## Abstand von Fenstern, Schildern und Haustüren
 
 `werkstatt/geo_in/abstand.py` läuft bei jedem Bau ganz am Ende, wenn Wände und Balken schon krumm gezogen sind. Es misst an der fertigen Wand nach, statt
@@ -136,7 +162,8 @@ Flächen halten nur von ihrer Vorderseite. Liegt eine verkehrt herum, sinkt die 
 
 - **Kästen** (Wagen, Pumpen, Stände) immer mit `kasten_kol()` oder `kasten_k()` anlegen: rundum und oben zu, Seiten nach außen.
 - **Deckung:** `deckung.py` läuft zuletzt und macht Fässer, Kisten, Holzstapel, Bücherkarren, Auslagetische, Regentonnen, Kübel und Bänke fest, mit den Maßen des Bauteils.
-  Frei bleibt, was schon einen Kasten hat, auf einem Wagen liegt oder den Durchgang auf unter 1,20 m verengen würde (`GASSE`). Neue Arten kommen in die Liste `DECKUNG`.
+  Frei bleibt, was schon einen Kasten hat, auf einem Wagen liegt oder den Durchgang auf unter 1,20 m verengen würde (`GASSE`). In zugebauten Schlitzen zwischen
+  Häusern, aus denen man nicht hinauskäme, steht gar nichts (`zugebaut()`). Neue Arten kommen in die Liste `DECKUNG`.
 - **Laufflächen** mit `nach_oben()` anlegen, das dreht sie richtig herum.
 - **Treppen am Wall:** eine glatte Rampe über den Stufen samt Wangen, an beiden Enden 70 cm Anlauf ins Gelände.
 - **Prüfung:** `tests/stecken.gd` lässt die Figur auf Wagen fallen und über alle Walltreppen laufen, auch bei `pruefen.sh lauf`. Mit `-- 0 1 umher x z` läuft sie
@@ -177,12 +204,13 @@ statt schwarze Schatten, ruhige Flächen und dafür Kleinteile in Gruppen, gemal
 warme Fenster gegen blaue Nacht.
 
 ## Was echt ist und was nicht
-- Umrisse, Höhen, Dächer, Gelände, Straßen und Bäume sind heutige Daten. 36 große moderne
+- Umrisse, Dachformen, Gelände, Straßen und Bäume sind heutige Daten, die Höhen auch, außer bei
+  nicht belegten Wohnhäusern mit mehr als zwei bis drei Obergeschossen (erfunden, `hoehen.py`). 36 große moderne
   Blöcke wurden durch erfundene Altbauzeilen ersetzt, viele Flachdächer durch Satteldächer.
 - 38 bekannte Häuser (z. B. Junkernschänke, Bornemannsches Haus, Ratsapotheke, Schrödersches
   Haus, Schwarzer Bär) haben recherchierte Bauart, Farben und Merkmale. Vorlage sind meist
   heutige Fotos, die Farben sind nach Augenmaß bestimmt. Einzelne Schnitzfiguren sind vereinfacht.
-- 16 davon haben Fassaden mit der gezählten Zahl an Fensterachsen und Geschossen.
+- 25 Häuser haben Fassaden mit der gezählten Zahl an Fensterachsen und Geschossen.
 - Eigene Fronten nach Fotos: Aula, Auditorium, Deutsches Theater, Accouchierhaus, Michaelishaus,
   Hardenberger Hof, Altes Rathaus und Gänseliesel-Brunnen (Stand Postkarte um 1910).
   Achsen und Aufbau sind an Bildern abgelesen, viele Einzelmaße und Farben geschätzt.
@@ -196,9 +224,13 @@ warme Fenster gegen blaue Nacht.
   Garten und das Bismarckhäuschen. Dessen Form, der Belag, die Abstände der Bäume, Bänke, Laternen und Geländer sind geschätzt.
 - Gärten, Zäune, Lauben und Straßensperren sind erfunden. Die Vorstadt nutzt heutige Umrisse, moderne Blöcke sind durch
   erfundene Altbauten ersetzt. Weiter draußen sind Häuser, Felder und Bäume erfunden, Leinetal und Hainberg nur grob nachgeformt.
-- Asphalt liegt dort, wo er für 1925/26 belegt ist (Weender, Groner, Nikolaistraße, Markt,
-  Kornmarkt, Theaterplatz), dazu geschätzt in Theater- und Kurze-Geismar-Straße. Der Markt
-  selbst ist gepflastert dargestellt. Die übrigen Beläge sind geschätzt.
+- Weender, Groner, Nikolaistraße, Markt, Kornmarkt, Theaterplatz, Theater- und Kurze-Geismar-Straße haben kleines Reihenpflaster. Eine Bauakte belegt dort
+  Asphaltarbeiten für 1925/26, ohne Umfang und Aussehen. Das Pflaster zeigt den Zustand davor und ist eine gestalterische Entscheidung, siehe
+  `werkstatt/recherche/markt_1926.md`. Die übrigen Beläge sind geschätzt.
+- Zwölf Häuser am Markt und am Anfang der Weender Straße folgen Fotos von 1910 bis 1932 (Achsen, Geschosse, Giebel, Läden). Farben und Gewerbe sind erfunden.
+- Häuser aus dem heutigen Stadtmodell, die für 1926 zu hoch wären, sind gestaucht: belegte und begehbare auf 12,6 bis etwa 14 m Traufhöhe,
+  alle anderen auf 8 bis 12,5 m, je Haus ausgelost. Kirchen und die großen Gebäude behalten ihre Höhe.
+- Lange heutige Fassaden sind in erfundene Einzelhäuser von 7 bis 11 m geteilt, Wohnzeilen mit einer gemeinsamen Nummer bekommen je Teil einen eigenen Stil.
 - 11 Gedenktafeln hängen an ihren heutigen Stellen. Inschriften sind teils echt, teils aus der Region.
 - Alle anderen Häuser: 10 Haustypen mit zeittypischen Farben und Details, zufällig verteilt.
 - Ladenschilder, Reklame, Zunftzeichen und Fahnen sind erfunden.

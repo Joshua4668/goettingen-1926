@@ -72,13 +72,13 @@ if __name__ == '__main__':
     for i in q:
         z, x = divmod(int(i), M)
         if da_ and np.min(np.hypot(*(np.array(da_)-[x, z]).T)) < 17/D: continue
-        da_.append((x, z)); R = rng.uniform(.5, 1.25)*(1.25 if dbord[z, x] > 2 else 1); u, v = RI[z, x] if RI[z, x].any() else (1, 0)
+        da_.append((x, z)); R = rng.uniform(.4, .95); u, v = RI[z, x] if RI[z, x].any() else (1, 0)
         for kk in range(3):   # drei überlappende Ovale ergeben eine lebendige Form
             cx, cz = x+(rng.normal(0, .5)*u*R)/D, z+(rng.normal(0, .5)*v*R)/D; e = int(3*R/D); a, c = int(max(cx-e, 0)), int(max(cz-e, 0)); X, Z = np.meshgrid(np.arange(a, min(cx+e, M)), np.arange(c, min(cz+e, M))); dx, dz = (X-cx)*D, (Z-cz)*D
             l = np.hypot((dx*u+dz*v)/1.45, (-dx*v+dz*u)/.75)/(R*rng.uniform(.6, 1)); o = pf[c:c+X.shape[0], a:a+X.shape[1]]; np.maximum(o, np.clip(1-.5*l, 0, 1), out=o)
     pf *= nd.gaussian_filter(gut.astype(np.float32), 1.5)
     kante = np.exp(-(np.minimum(dw, 9)/.8)**2)+.8*np.exp(-(np.minimum(dbord, 9)/.55)**2); ruhig = np.clip((mitte-2.2)/2.5, 0, 1)
-    gras = np.clip(kante*(.35+.9*r2)+ruhig*np.clip((r1-.42)*3.4, 0, .9), 0, 1)*np.where(voll(staerke) > .3, .8, 1); gras = np.maximum(gras, pfl*np.clip((r1-.45)*7, 0, .8)); fahrt = np.clip(1.25-mitte/3.2, 0, 1)*np.clip(.45+r1, 0, 1)*frb
+    gras = np.clip(kante*(.35+.9*r2)+ruhig*np.clip((r1-.42)*3.4, 0, .9), 0, 1)*np.where(voll(staerke) > .3, .8, 1); gras = np.maximum(gras, pfl*np.clip((r1*r3-.36)*5, 0, .55)); fahrt = np.clip(1.25-mitte/3.2, 0, 1)*np.clip(.45+r1, 0, 1)*frb
     K = np.dstack([halb(nd.gaussian_filter(x.astype(np.float32), 1)) for x in (gras, fahrt)]+[halb(pf)]); Image.fromarray((np.clip(K, 0, 1)*255+.5).astype(np.uint8)).save(T+'/strasse_karte.png')
     Image.fromarray((np.clip(np.dstack([.5+off/8, staerke, 0*off]), 0, 1)*255+.5).astype(np.uint8)).save(T+'/strasse_spur.png')
     # Einzelteile
@@ -117,11 +117,10 @@ if __name__ == '__main__':
     klein = sum(len(e) for e in E)
     # Deckel und geflickte Stellen, Felder ab 20
     achse = np.exp(-((voll(off)-.9)/.35)**2)*(voll(staerke) > .35)
-    lege(asp*achse*.12, 21, (.82, .9), 75., strich, 38, flach=.02); lege(pfl*achse*.12, 20, (.95, 1.05), 75., strich, 38, flach=.02)
+    lege((asp | pfl)*achse*.12, 20, (.95, 1.05), 75., strich, 38, flach=.02)
     lege(rin*.4, 22, (.52, .56), 60., laengs, 26, flach=.02); lege(geh*(dbord > .5)*(dbord < 1.4)*.05, 23, (.52, .6), 55., laengs, 70, flach=.02); lege(geh*(dbord < 2)*.05, 24, (.26, .3), 45., laengs, 34, flach=.02)
-    lege(asp*(dbord > 1.6)*.006, 26, (2.0, 3.2), 80., strich, 16, (1.35, 1.5), .025); lege(asp*(dbord > 1.4)*.004, 27, (.9, 1.5), 70., None, 34, (1.25, 1.4), .025); lege(asp*(dbord > .8)*.02, 28, (1.2, 2.2), 45., None, 6, flach=.025); lege(asp*(dbord > 1.4)*.002, 25, (1.0, 1.5), 70., None, 45, (1.35, 1.5), .025)
     # Grasbüschel (echte Halme), Feld 40
-    lege((weg*moos*(3.2+.6*(mitte > 4))+pfl*np.clip((gras-.4)*4, 0, 2.2)*(voll(staerke) < .3)), 40, (.11, .27), 32., hub=-.004, flach=.03)
+    horst = np.clip((nd.gaussian_filter(r2*r1, 2)-.24)*9, 0, 1); lege((weg*moos*(3.2+.6*(mitte > 4))+pfl*np.exp(-((dr-.35)/.45)**2)*horst*5*(voll(staerke) < .3)), 40, (.11, .27), 32., hub=-.004, flach=.03)
     A = np.concatenate(E); kopf = []; roh = b''
     for k in KA:
         if 'haus' in k: continue   # Außenhülle eines großen Gebäudes: gleicher Platz wie die gewöhnliche Kachel

@@ -7,14 +7,14 @@ const PUFFER := 70.0
 const WEITE := {
 	"balken": [65.0, 400.0], "stein": [90.0, 400.0], "fenster": [90.0, 400.0],
 	"fensterstein": [90.0, 400.0], "fensterrahmen": [90.0, 400.0], "steinrahmen": [90.0, 400.0], "auslagerahmen": [90.0, 300.0], "tuer": [100.0, 300.0], "auslage": [90.0, 300.0],
-	"baum": [80.0, 420.0], "schnitz": [90.0, 300.0],
+	"gaube": [70.0, 340.0], "baum": [80.0, 420.0], "schnitz": [90.0, 300.0],
 	"linde": [80.0, 420.0], "obstbaum": [70.0, 380.0], "hecke": [55.0, 300.0], "beet": [45.0, 170.0],
 	"staketen": [55.0, 240.0], "staketen_weiss": [55.0, 240.0], "staketen_gruen": [55.0, 240.0],
 	"bretterzaun": [55.0, 260.0], "eisenzaun": [60.0, 260.0]
 }
 ## Bauteile ohne Fernstufe: Sichtweite in Metern, sonst WEITE_SONST
 const WEITE_EINFACH := {
-	"laden": 190.0, "markise": 260.0, "gaube": 340.0, "schornstein": 340.0, "first": 200.0,
+	"laden": 190.0, "markise": 260.0, "schornstein": 340.0, "first": 200.0,
 	"rinne": 170.0, "rohr": 150.0, "putzloch": 130.0, "zwerch": 380.0, "erker": 300.0,
 	"erkerfuss": 220.0, "erkerdach": 340.0, "laterne": 220.0, "portal": 180.0, "rosette": 90.0,
 	"rauch": 330.0, "vogel": 320.0, "zunftarm": 130.0, "bettzeug": 120.0, "leine": 160.0, "draht": 160.0, "drahtmast": 220.0, "girlande": 160.0,
@@ -28,9 +28,16 @@ const WEITE_EINFACH := {
 }
 const WEITE_SONST := 95.0
 const WEITE_BAU := 380.0
-const GROSSBAU := ["bismarckhaus", "baum_weit", "denkmal", "denkmal2", "hirte", "gotik", "rundfenster", "rundrahmen", "kreuzrahmen", "reittor", "bogentuer", "hoftor", "saeule_kor", "koenigswappen", "figur_steht", "figur_fluegel", "figur_sitzt", "figur_nische", "statue_baldachin", "palmette", "obelisk", "zackengiebel", "kandelaber"]
+const GROSSBAU := ["bismarckhaus", "baum_weit", "denkmal", "denkmal2", "hirte", "gotik", "rundfenster", "rundrahmen", "kreuzrahmen", "reittor", "bogentuer", "hoftor", "saeule_kor", "koenigswappen", "figur_steht", "figur_fluegel", "figur_sitzt", "figur_nische", "statue_baldachin", "palmette", "obelisk", "zackengiebel", "kandelaber", "bogenlampe"]
 ## Kleinkram ohne Schatten; alles andere wirft Schatten, solange es in der Nähe ist
 const OHNE_SCHATTEN := ["linde_fern", "obstbaum_fern", "hecke_fern", "beet", "beet_fern", "staketen_fern", "staketen_weiss_fern", "staketen_gruen_fern", "bretterzaun_fern", "eisenzaun_fern", "baum_weit", "grab_platte", "steinhaufen", "fenster", "fensterrahmen", "fensterrahmen_fern", "steinrahmen", "steinrahmen_fern", "auslagerahmen", "auslagerahmen_fern", "scheibe", "rundscheibe", "schauscheibe", "stein_fern", "balken_fern", "balken_saum", "fensterstein", "fenster_fern", "fensterstein_fern", "tuer_fern", "auslage_fern", "schnitz", "schnitz_fern", "rosette", "putzloch", "rauch", "dampf", "wirbel", "vogel", "laubhaufen", "huepfkaesten", "draht", "first", "kellerfenster", "blumen", "tafel", "aushang", "auslage", "tuer"]
+
+## Leuchten: Lage des Lichts am Bauteil, Stärke, Reichweite. Schaufenster werfen einen warmen Schein auf den Gehweg.
+const LAMPEN := {
+	"laterne": [Vector3(0, 3.35, 0), 4.2, 13.0], "wandlampe": [Vector3(0, 0.1, 0.62), 2.6, 9.0], "kandelaber": [Vector3(0, 2.95, 0), 4.2, 13.0],
+	"bogenlampe": [Vector3(0, 6.1, 1.5), 9.0, 22.0], "schauscheibe": [Vector3.ZERO, 1.5, 6.5], "auslage": [Vector3.ZERO, 1.5, 6.5]
+}
+const LICHTER := 22
 
 var spieler: Node3D
 var plan := {}
@@ -249,11 +256,11 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 		var puffer := datei.get_buffer(anzahl * 64).to_float32_array()
 		if typ == "efeu":   # dort wachsen die Ranken aus ranken.gd
 			continue
-		if typ in ["laterne", "wandlampe", "kandelaber"]:
+		if LAMPEN.has(typ):
 			_lampen_merken(k.n, typ, puffer)
 		if WEITE.has(typ):
 			var nah := multimesh(w, typ, anzahl, puffer, 0.0, WEITE[typ][0])
-			if typ in GROSSTUER:
+			if typ in GROSSTUER or typ == "gaube":
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": nah.multimesh, "puffer": puffer}
 			var fern := multimesh(w, typ + "_fern", anzahl, puffer, WEITE[typ][0], WEITE[typ][1])
 			if typ in ["fensterrahmen", "steinrahmen", "auslagerahmen"]:
@@ -266,7 +273,7 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": gb.multimesh, "puffer": puffer}
 		else:
 			var mi := multimesh(w, typ, anzahl, puffer, 0.0, WEITE_EINFACH.get(typ, WEITE_SONST))
-			if typ in ["scheibe", "schauscheibe", "rundscheibe", "tuerblatt", "gaube", "zwerch", "schornstein"] or typ in GROSSTUER:
+			if typ in ["scheibe", "schauscheibe", "rundscheibe", "tuerblatt", "zwerch", "schornstein"] or typ in GROSSTUER:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": mi.multimesh, "puffer": puffer}
 
 
@@ -318,9 +325,9 @@ func boden(x: float, z: float) -> float:
 
 
 func _lampen_merken(n: String, typ: String, puffer: PackedFloat32Array) -> void:
-	var kopf: Vector3 = {
-		"laterne": Vector3(0, 3.35, 0), "wandlampe": Vector3(0, 0.1, 0.62), "kandelaber": Vector3(0, 2.95, 0)
-	}[typ]
+	var kopf: Vector3 = LAMPEN[typ][0]
+	var kraft: float = LAMPEN[typ][1]
+	var weite: float = LAMPEN[typ][2]
 	if not lampen.has(n):
 		lampen[n] = []
 	for i in range(0, puffer.size(), 16):
@@ -328,22 +335,31 @@ func _lampen_merken(n: String, typ: String, puffer: PackedFloat32Array) -> void:
 		var y := Vector3(puffer[i + 1], puffer[i + 5], puffer[i + 9])
 		var z := Vector3(puffer[i + 2], puffer[i + 6], puffer[i + 10])
 		var o := Vector3(puffer[i + 3], puffer[i + 7], puffer[i + 11])
-		lampen[n].append(o + x * kopf.x + y * kopf.y + z * kopf.z)
+		if typ == "schauscheibe" or typ == "auslage":   # höchstens alle 5 m eines, die Einheitsscheibe ist verzerrt, deshalb nur die Richtung nach vorn
+			var ort := o + y * 0.75 + z.normalized() * 1.1
+			if lampen[n].any(func(l): return l[1] == kraft and ort.distance_squared_to(l[0]) < 25.0):
+				continue
+			lampen[n].append([ort, kraft, weite])
+		else:
+			lampen[n].append([o + x * kopf.x + y * kopf.y + z * kopf.z, kraft, weite])
 
 
-## Echte Lichter gibt es nur für die nächsten 14 Lampen.
+## Echte Lichter gibt es nur für die nächsten Lampen und Schaufenster. Die äußersten blenden aus, damit beim Gehen keines aufspringt.
 func laternen_an(an: bool) -> void:
 	licht_an = an
+	# Tags milchiges Glas, erst ab der Dämmerung glüht es
+	var glas: StandardMaterial3D = Materialien.hol("licht")
+	glas.emission_energy_multiplier = 0.8 if an else 0.04
+	glas.albedo_color = Color.WHITE if an else Color(0.8, 0.92, 1.3)
 	_lichter_setzen()
 
 
 func _lichter_setzen() -> void:
 	if lichter.is_empty():
-		for i in 14:
+		for i in LICHTER:
 			var l := OmniLight3D.new()
-			l.light_color = Color(1.0, 0.70, 0.40)
-			l.light_energy = 2.6
-			l.omni_range = 10.0
+			l.light_color = Color(1.0, 0.75, 0.48)
+			l.light_specular = 0.35
 			l.omni_attenuation = 1.3
 			l.visible = false
 			add_child(l)
@@ -355,12 +371,26 @@ func _lichter_setzen() -> void:
 	var p := spieler.global_position
 	var alle: Array = []
 	for n in lampen:
-		for o: Vector3 in lampen[n]:
-			var d := p.distance_squared_to(o)
-			if d < 4900.0:
-				alle.append([d, o])
+		for l: Array in lampen[n]:
+			var d := p.distance_to(l[0]) + (12.0 if l[1] < 2.0 else 0.0)   # Laternen vor Schaufenstern
+			if d < 75.0:
+				alle.append([d, l])
 	alle.sort_custom(func(a, b): return a[0] < b[0])
-	for i in lichter.size():
-		lichter[i].visible = i < alle.size()
-		if i < alle.size():
-			lichter[i].position = alle[i][1]
+	var rand: float = alle[LICHTER][0] if alle.size() > LICHTER else 75.0
+	# Jede Lampe behält ihr Licht, sonst springen Farben und Schatten beim Umsortieren
+	var frei := lichter.duplicate()
+	var neu := []
+	for a in alle.slice(0, LICHTER):
+		var da := frei.filter(func(l): return l.visible and l.position == a[1][0])
+		if da.is_empty():
+			neu.append(a)
+		else:
+			frei.erase(da[0])
+			da[0].light_energy = a[1][1] * smoothstep(rand, rand * 0.75, a[0])
+	for l in frei:
+		l.visible = not neu.is_empty()
+		if l.visible:
+			var a: Array = neu.pop_back()
+			l.position = a[1][0]
+			l.omni_range = a[1][2]
+			l.light_energy = a[1][1] * smoothstep(rand, rand * 0.75, a[0])

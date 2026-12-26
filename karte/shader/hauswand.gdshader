@@ -60,6 +60,10 @@ void vertex() {
 			schicht = stoff == 1 ? float(min(w, 4)) : float(w & 1);
 		}
 	}
+	// Stirnseiten der Ziegelreihen zeigen leicht nach unten. Flach von der Straße aus sieht man nur sie, ohne Licht wäre das Dach schwarz
+	if (stoff == 2 && wn.y < 0.0) {
+		NORMAL = normalize(vec3(NORMAL.x, 0.45, NORMAL.z));
+	}
 }
 
 void fragment() {
@@ -93,6 +97,9 @@ void fragment() {
 	float r = clamp(ruhe + sockel * (0.22 + 0.22 * haus.z), 0.0, 0.85);
 	vec3 weich = textureLod(farben, vec3(uv, bild), 6.0).rgb;
 	a = mix(a, weich, 0.55 * sanft);
+	if (stoff == 2 && wn.y < 0.0) {
+		a = mix(a, weich * 1.15, 0.8);   // Stirnseite der Ziegelreihe: Ton statt Fuge
+	}
 	if (umfaerben.r > 0.0) {
 		a = umfaerben * dot(a, vec3(0.30, 0.59, 0.11)) / max(dot(weich, vec3(0.30, 0.59, 0.11)), 0.02);
 	}

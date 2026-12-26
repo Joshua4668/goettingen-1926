@@ -11,6 +11,13 @@ def _masse():
         for p in m['primitives']: a=j['accessors'][p['attributes']['POSITION']]; lo,hi=aus.get(t,(np.full(3,9.),np.full(3,-9.))); aus[t]=(np.minimum(lo,a['min']),np.maximum(hi,a['max']))
     return aus
 DM=_masse(); DE=collections.Counter()
+def zugebaut(p):
+    """Kommt eine Person (Halbmesser 0,32 m, dazu der Sockel) von hier keine 2,8 m weit, steht der Gegenstand in einem Schlitz zwischen Häusern. Wer dort hineinfällt, sitzt fest"""
+    q=Point(p[:2]); um=q.buffer(2.9); frei=um.difference(unary_union([FP[j] for j in TF.query(um)]).buffer(.42))
+    return not any(t.distance(q)<.9 and t.distance(um.exterior)<.1 for t in teile(frei))
+for k_ in sorted(INS):
+    for typ in DECKUNG:
+        if typ in INS[k_]: n_=len(INS[k_][typ]); INS[k_][typ]=[a for a in INS[k_][typ] if not zugebaut(np.asarray(a[9:12],float))]; DE['im Schlitz weg']+=n_-len(INS[k_][typ])
 for k_ in sorted(INS):
     da=[(q.min(0),q.max(0)) for q in(np.asarray(a,float).reshape(-1,3) for a in KOL[k_])] if k_ in KOL else []; da=[(a,b) for a,b in da if (b-a)[:2].max()<4]
     A_=np.array([a for a,_ in da]).reshape(-1,3); B_=np.array([b for _,b in da]).reshape(-1,3)
@@ -27,6 +34,7 @@ for k_ in sorted(INS):
                 v=r_[:2]; w_=(b if abs(r_@d)>.5 else t)/2; frei_v=freiraum(p,r_,4.,w_)-w_; frei_h=freiraum(p,-r_,4.,w_)-w_
                 if frei_h<GASSE and frei_v<GASSE: eng=True
             if eng: DE['zu eng']+=1; continue
+            if weg_ab(p)<max(b,t)/2+.55: DE['im Gehweg']+=1; continue
             z=float(o[2]); e=[np.array([*q,0.]) for q in list(R_.exterior.coords)[:4]]
             KOL[k_].append(np.concatenate([[a_+UP*(z-.2),b_+UP*(z-.2),b_+UP*(z+h),a_+UP*(z-.2),b_+UP*(z+h),a_+UP*(z+h)] for a_,b_ in zip(e,e[1:]+e[:1])]+[[e[i]+UP*(z+h) for i in(0,1,2,0,2,3)]])); DE[typ]+=1
 print('Deckung',dict(DE))

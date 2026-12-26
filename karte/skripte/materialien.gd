@@ -71,7 +71,7 @@ static func _besonders(n: String) -> Material:
 		"boden":
 			m = _shader("boden")
 			m.set_shader_parameter("gras", load(PFAD % "gras"))
-			for t in ["pflaster", "platten", "asphalt", "kies"]:
+			for t in ["pflaster", "platten", "kies"]:
 				m.set_shader_parameter(t, load(PFAD % t))
 				m.set_shader_parameter(t + "_n", load(PFAD % (t + "_n")))
 			for t in ["rasen", "pflaster_gras", "pflaster_fahrt", "platten_alt", "strasse_karte", "strasse_spur"]:

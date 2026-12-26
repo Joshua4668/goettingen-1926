@@ -25,7 +25,7 @@ def teilen(P,N,U,C,L0):
         for A in(P[k],N[k],U[k],C[k]): a,b,c=A[r,j],A[r,(j+1)%3],A[r,(j+2)%3]; q=(a+b)/2; T_.append(np.concatenate([np.stack([a,q,c],1),np.stack([q,b,c],1)]))
         P,N,U,C=T_
     return [np.concatenate([f[i] for f in F]).reshape(-1,(3,3,2,3)[i]) for i in range(4)]
-STAB=('balken','stein','schnitz')
+STAB=('balken','stein','schnitz','rinne')   # lange Teile, in Stücken verzogen, damit sie der gewellten Wand folgen
 def ins_verziehen(typ,a):
     a=np.asarray(a,float); ex,ey,ez,o=a[:,0:3],a[:,3:6],a[:,6:9],a[:,9:12]
     if typ in STAB:

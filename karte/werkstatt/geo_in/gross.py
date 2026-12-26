@@ -26,6 +26,19 @@ def rampe(F,u,b,t0,t1,z0,z1):
 def fen(F,typ,u,z,b,h,c=(1,1,1),sohl=None,y=.0):
     F.modul(typ,u,z,b,h,c,y=y,t=1.0)
     if sohl is not None: F.balken(u-b/2-.12,z-.07,u+b/2+.12,z-.07,.14,.17,sohl,'stein')
+def giebelfenster(F,Q,z,he,fm,ra,stein):
+    """Verputzte Giebel: Fenster in jedem Dachgeschoss ab Höhe z, im Spitz eine Luke, am Rand ein Ortgang. Ohne sie steht über dem Gesims eine leere Fläche"""
+    p=Q.buffer(-.12); co=list(Q.exterior.coords); ux,o=max(co,key=lambda c:c[1])
+    while z<o-1.3:
+        q=p.intersection(LineString([(-99,z+2.1),(999,z+2.1)]))
+        if q.is_empty or q.bounds[2]-q.bounds[0]<1.2: break
+        a,_,b,_=q.bounds; n=max(1,min(4,int((b-a)/1.9)))
+        for i in range(n):
+            x=(a+b)/2+(i-(n-1)/2)*1.75
+            if p.contains(box(x-.5,z+.7,x+.5,z+2.1)) and F.frei(x-.5,z+.7,x+.5,z+2.1): fen(F,fm,x,z+.75,.86,1.25,ra)
+        z+=2.6
+    if p.contains(box(ux-.3,o-1.75,ux+.3,o-1.1)) and z>o-1.6+.4 and F.frei(ux-.3,o-1.75,ux+.3,o-1.1): fen(F,'fenster',ux,o-1.75,.5,.6,ra)
+    [F.balken(a,b-.10,c,e-.10,.20,.10,stein,'stein') for (a,b),(c,e) in zip(co,co[1:]) if abs(c-a)>.3 and abs(e-b)>.3 and min(b,e)>he-1.2]
 def plan(F,Q,st,w,he,H_):
     P=st['plan']; prep=Q.buffer(-.05); u0,zq,u1,_=Q.bounds
     for z,h,t,c in P.get('gurte',()):
@@ -69,6 +82,16 @@ def aula(F,c,w,he,Q):
     st_=(.90,.87,.80); F.modul('figur_fluegel',U(0),16.05,1.45,1.42,st_,y=.34,t=1.3)
     for s in(-1,1): F.modul('figur_steht',U(s*1.75),16.05,1.15*s,1.15,st_,y=.34,t=1.2) if s>0 else F.modul('figur_steht',U(s*1.75),16.05,1.15,1.15,st_,y=.34,t=1.2); F.modul('figur_sitzt',U(s*3.3),16.05,1.1,1.0,st_,y=.34,t=1.2); F.modul('figur_sitzt',U(s*4.8),16.05,1.25,.62,st_,y=.34,t=1.1); F.balken(U(s*5.6),16.25,U(s*6.9),16.2,.36,.5,st_,'stein')
     F.modul('palmette',U(0),19.72,2.2,2.0,GRAU,y=.45); [F.modul('palmette',U(s*8.95),16.25,1.1,1.0,GRAU,y=.4) for s in(-1,1)]
+# --- Alte Mensa: Fensterachsen nach den Sälen dahinter, Haustür im Süden der Ostfront. Aussehen erfunden, kein Bild gefunden
+MEN=(.86,.76,.60)
+def mensa(F,c,w,he,Q):
+    U=lambda u:c+u; u0,u1=Q.bounds[0],Q.bounds[2]; prep=Q.buffer(-.05)
+    band(F,u0,u1,.35,.9,.14,MEN); band(F,u0,u1,4.35,.30,.14,MEN); band(F,u0,u1,9.35,.24,.12,MEN); band(F,u0,u1,he-.22,.44,.40,MEN); band(F,u0,u1,he-.56,.14,.22,MEN)
+    for e in(u0+.32,u1-.32): F.balken(e,0,e,he-.4,.62,.09,MEN,'stein')
+    F.modul('tuer',U(0),0,1.0,.98,(.24,.34,.30),y=.03); [F.balken(U(s*.92),0,U(s*.92),2.7,.30,.16,MEN,'stein') for s in(-1,1)]; band(F,U(-1.2),U(1.2),2.82,.30,.30,MEN); band(F,U(-1.35),U(1.35),3.02,.12,.44,MEN)   # Türmaß wie das Blatt in mensa.glb
+    for z,h,X in((1.0,2.1,((-2.9,1.15),(2.5,1.15),(5.0,1.15),(8.4,1.15),(12.6,1.15))),(5.25,2.6,((-3.6,1.15),(-.9,1.15),(1.8,1.15),(4.5,1.15),(7.8,1.15),(11.15,1.4),(14.0,1.15))),(10.0,1.6,((-3.6,1.1),(-.9,1.1),(1.8,1.1),(4.5,1.1),(7.8,1.1),(11.15,1.1),(14.0,1.1)))):
+        for x,b in X:
+            if prep.contains(box(U(x)-b/2,z,U(x)+b/2,z+h)): fen(F,'fensterstein',U(x),z,b,h,(1,1,1)); z==5.25 and band(F,U(x-b/2-.2),U(x+b/2+.2),z+h+.34,.16,.22,MEN)
 # --- Auditorium
 def auditorium(F,c,w,he,Q):
     U=lambda u:c+u; b=10.9; EG=(.76,.62,.55); OG=(.95,.92,.85); W_=(.72,.69,.61); T_=he

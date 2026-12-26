@@ -6,16 +6,17 @@ HA_HOLZ={'alt':{0:.45,1:.40,2:.10,3:.05},'neu':{0:.10,1:.12,2:.40,3:.38}}
 HA_TEILE=('balken','first','gaube','zwerch','erker','fenster','fensterstein','rundfenster','scheibe','rundscheibe','schnitz')
 def hausarten():
     """Legt HA_NR (Haus -> Nummer), HA_BYTE (Nummer -> Byte) und die Tabellen für die Bauteile an"""
-    global HA_BYTE,HA_FP,HA_BAUM,HA_TON,HA_TB
+    global HA_BYTE,HA_FP,HA_BAUM,HA_TON,HA_TB,HA_VOR
     haus={}
-    for T in TEILE:
+    ALLE=TEILE+UNTER   # UNTER: Abschnitte geteilter Fassaden, siehe abschnitte() in fas2.py
+    for T in ALLE:
         if T['id'] in HA_NR: haus.setdefault(T['id'],[]).append(T)
-    HA_FP=[T['fp'] for T in TEILE]; HA_BAUM=shapely.STRtree(HA_FP); byte={}
+    HA_FP=[T['fp'] for T in ALLE]; HA_BAUM=shapely.STRtree(HA_FP); byte={}
     def wahl(r,tab,schon):   # wie die Nachbarn nur im Notfall
         k=list(tab); w=np.array([tab[x]*(.06 if x in schon else 1) for x in k]); return k[int(r.choice(len(k),p=w/w.sum()))]
     for i,l in haus.items():
         T=max(l,key=lambda q:q['fp'].area); r=np.random.default_rng(zlib.crc32(('h'+i).encode())); st=T['st']; typ=st.get('typ'); name=st.get('name')
-        n={TEILE[j]['id'] for q in l for j in HA_BAUM.query(q['fp'].buffer(1.5),predicate='intersects')}-{i}; n=[byte[q] for q in n if q in byte]
+        n={ALLE[j]['id'] for q in l for j in HA_BAUM.query(q['fp'].buffer(1.5),predicate='intersects')}-{i}; n=[byte[q] for q in n if q in byte]
         if T['kirche'] or st.get('plan') or i in('REITSTALL','SYNAGOGE'): byte[i]=8; continue
         fach=st.get('art')=='fach'; art='fach' if fach else 'stein' if st.get('mat') or typ=='backstein' else 'edel' if typ in('klassik','stuck') else 'klein' if st.get('klein') else 'verputzt'; tab=dict(HA_WAND[art])
         if name or T['fp'].area>330: tab.pop(3,0)   # bekannte und große Häuser sind gepflegt: kein Schlämmputz, keine abgefallenen Stellen
@@ -23,7 +24,7 @@ def hausarten():
     HA_BYTE=np.full(len(HA_NR)+1,255.)
     for i,b in byte.items(): HA_BYTE[HA_NR[i]]=b
     farbe=lambda c:np.clip(np.asarray(c,float),0,1)**2.2
-    HA_TON=np.array([farbe(T['st'].get('holz'))/max(farbe(T['st'].get('holz')).sum(),1e-3) for T in TEILE]); HA_TB=np.array([byte.get(T['id'],255) for T in TEILE],float); print('Hausarten',len(byte))
+    HA_TON=np.array([farbe(T['st'].get('holz'))/max(farbe(T['st'].get('holz')).sum(),1e-3) for T in ALLE]); HA_TB=np.array([byte.get(T['id'],255) for T in ALLE],float); HA_VOR=np.r_[np.zeros(len(TEILE)),np.full(len(UNTER),.02)]; print('Hausarten',len(byte))
 def hausart_ecken(C):
     """Rot mit Hausnummer -> vier Farbspalten, die letzte ist die Hausart"""
     C=np.array(C,float); q=np.floor(C[:,0]/10+1e-6); C[:,0]-=10*q; return np.c_[C,HA_BYTE[q.astype(int)]/255]
@@ -32,4 +33,4 @@ def hausart_teile(typ,o,c):
     b=np.full(len(o),255.)
     if typ not in HA_TEILE: return b/255
     pt=shapely.points(np.asarray(o)[:,:2]); c=np.asarray(c)/np.maximum(np.asarray(c).sum(1,keepdims=True),1e-3); a,j=HA_BAUM.query(pt,predicate='dwithin',distance=1.3)
-    w=shapely.distance(pt[a],np.array(HA_FP,object)[j])+(2.5*np.abs(HA_TON[j]-c[a]).sum(1) if typ=='balken' else 0)+np.where(HA_TB[j]==255,5,0); r=np.argsort(-w,kind='stable'); b[a[r]]=HA_TB[j[r]]; return b/255
+    w=shapely.distance(pt[a],np.array(HA_FP,object)[j])+(2.5*np.abs(HA_TON[j]-c[a]).sum(1) if typ=='balken' else 0)+np.where(HA_TB[j]==255,5,0)-HA_VOR[j]; r=np.argsort(-w,kind='stable'); b[a[r]]=HA_TB[j[r]]; return b/255

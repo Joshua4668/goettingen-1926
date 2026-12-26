@@ -9,6 +9,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **26.12.2026, aemuna:** Die Altstadt ist gründlich überarbeitet: Marktplatz und Häuser näher am Vorbild von 1926, eigene Schaufenster und Markisen, Steinpflaster statt Asphalt, wärmeres Licht am Abend,
+  verschieden hohe Häuser. Dächer und Balken schweben nicht mehr, Gehwege sind frei, und es läuft etwas flüssiger. (`karte/stadt`, `karte/shader`, `karte/werkstatt/geo_in`, `karte/KARTE.md`)
 - **26.12.2026, Joshua:** Das Spiel schreibt mit, wo man ist und was die Grafikkarte macht. Stürzt es ab, liegt danach ein Bericht im Ordner `absturz`, man merkt beim Spielen nichts davon.
   Dafür über `Spiel starten` starten. (`spiel/protokoll.gd`, `werkzeuge/waechter.ps1`, `werkzeuge/spiel_starten.ps1`, Anleitung in `spiel/SPIEL.md`)
 - **26.12.2026, Joshua:** Das Spiel startet per Doppelklick im Projektordner: `Spiel starten.bat` (Windows) oder `Spiel starten.command` (Mac, dort noch nicht ausprobiert).
@@ -57,8 +59,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   Anspielen mit `spielen.cmd`. Sie ist einmal abgestürzt, die Ursache ist offen. (`karte/werkstatt/grafik_neu`)
 - **24.12.2026, Joshua:** Haustüren reichen jetzt bis zur Schwelle. Bei rund 2.500 Türen lag vorher der Steinsockel oder ein Balken quer davor.
   Die Häuser sind sonst unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/abstand.py`)
-- **24.12.2026, Joshua:** Ladenschilder hängen jetzt lesbar vor dem Balken statt darin zu verschwinden, und in den Fenstern schaut keine Hauswand mehr durchs Glas.
-  Eine Regel misst das bei jedem Kartenbau nach. Häuser und Türen sind unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/abstand.py`, `abstaende.py`)
 
 ## Als Nächstes
 
@@ -96,10 +96,10 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 ## Bekannte Fehler
 
 - In schmalen Spalten kann man beim Springen selten noch klemmen, z. B. zwischen Kompost und Hauswand bei (-343, 220) oder oben auf den Mauern am Wall. F halten hilft. (Karte, nur Joshua)
-- Die Alte Mensa hat außen noch gemalte Ladenfronten („Spielwaren“), innen ist sie Speisesaal und Festsaal. Vor der Tür von St. Marien schwebt ein einzelnes Fenster. (Karte, nur Joshua)
 - Öffnet man eine getroffene Haustür, bleibt der Farbklecks nicht am Türblatt hängen. Auch Scheiben und Holz verlieren beim Treffer Putzkrümel.
 - Die Grafikkarte ist zweimal mitten im Spiel hängen geblieben, beide Male gleich: 24.12. um 17:16 Uhr (Testversion, nach 5 Minuten) und 26.12. um 12:39 Uhr (nach 47 Minuten),
   RTX 4070 Laptop, Treiber 610.91, Ursache offen. Seit dem 26.12. entsteht dabei ein Bericht, siehe `spiel/SPIEL.md`, Abschnitt „Absturzprotokoll“.
+- An vier Stellen streift der Weg der Passanten eine Hausecke oder einen Stand: (101, 127), (-103, -422), (269, -88), (59, -10). (Karte, nur Joshua)
 - Passanten gehen durch den Spieler hindurch, wenn er von hinten kommt.
 - An einigen Dachkanten sind noch schmale Schlitze zu sehen, z. B. bei (6, 354) und (90, 251). Liste in `karte/UEBERGABE.md`. (Karte, nur Joshua)
 - Kleinteile wie Säcke, Körbe und Büsche haben keine Kollision (Karte, nur Joshua).

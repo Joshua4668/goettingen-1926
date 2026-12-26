@@ -178,12 +178,14 @@ for i,(n_,l) in enumerate(nb_[:60]):
 for nm,x_,y_,z_,n_ in(('Johannis',-51,16,44,11),('Jacobi',89,234,50,9),('Albani',464,86,34,8),('Marien',-308,-39,20,6),('Markt',55,-5,26,9),('Wilhelmsplatz',262,108,20,7)):
     DK=rng('vogel'+nm); zb_=float(hz([x_],[y_])[0]); [ins(kach(x_,y_),'vogel',(1,0,0),(0,1,0),UP,np.array([x_,y_,zb_+z_]),(float(DK.random()),float(DK.uniform(.28,.75)),float(DK.random()))) for _ in range(n_)]
 # Gehwege für Passanten
+HINDER+=[(float(a[9]),float(a[10]),.6) for k_ in INS for t_ in('kandelaber','laterne') for a in INS[k_].get(t_,())]+[(float(p[0]),float(p[1]),.75) for p in BAUMP]+[(50.2,14.2,1.3),(256.3,115.4,.9)]   # Laternenmasten, Bäume, Freitreppe der Aula und der Löwe an der Rathaustreppe
 KET=[]; KN=[]; HIN=[np.array(q) for q in HINDER]; HT=STRtree([Point(q[:2]) for q in HIN]) if HIN else None
 def gut_(x,y): return frei_p(x,y,.62) and baumfrei((x,y),.95) and GRENZE.exterior.distance(Point(x,y))>1.3 and (HT is None or not any(HIN[j][2]>math.hypot(HIN[j][0]-x,HIN[j][1]-y) for j in HT.query(Point(x,y).buffer(3)))) and not (MARKT.contains(Point(x,y)) and x<49)
 def strecke(a,b):
-    """Führt das Wegstück von a nach b an allen Karren und Ständen vorbei?"""
-    if HT is None: return True
-    l=LineString([a,b]); return not any(HIN[j][2]>l.distance(Point(HIN[j][:2])) for j in HT.query(l.buffer(3)))
+    """Führt das Wegstück von a nach b an allen Hausecken, Karren und Ständen vorbei?"""
+    l=LineString([a,b])
+    if any(FP[j].distance(l)<.35 for j in TF.query(l.buffer(.35))): return False
+    return HT is None or not any(HIN[j][2]>l.distance(Point(HIN[j][:2])) for j in HT.query(l.buffer(3)))
 for i_,(n_,l) in enumerate(NAMSTR):
     if l.length<14 or not ALT.buffer(90).intersects(l): continue
     for sg in(-1,1):
@@ -196,6 +198,10 @@ for i_,(n_,l) in enumerate(NAMSTR):
         fl()
 for i,k_ in enumerate(KET):
     if len(k_)>4: g_=k_.copy(); g_[1:-1]=(k_[:-2]+k_[1:-1]*2+k_[2:])/4; g_=np.array([b if gut_(*b) else a for a,b in zip(k_,g_)]); KET[i]=g_ if all(strecke(a,b) for a,b in zip(g_,g_[1:])) else k_
+KETL=[LineString(k_) for k_ in KET]; KETT=STRtree(KETL)
+def weg_ab(p,r=3.):
+    """Abstand zum nächsten Gehweg, damit später nichts mitten in den Weg gestellt wird"""
+    q=Point(p[:2]); return min([r]+[KETL[j].distance(q) for j in KETT.query(q.buffer(r))]) if KETL else r
 EN=[(i,e_,KET[i][0 if e_==0 else -1]) for i in range(len(KET)) for e_ in(0,1)]; ET=STRtree([Point(e[2]) for e in EN]); ANS=[]; DRIN=[bool(GRENZE.contains(Point(k_[0]))) for k_ in KET]   # innerhalb oder außerhalb der Grenze, niemand wechselt
 for i in range(len(KET)):
     z2=[]

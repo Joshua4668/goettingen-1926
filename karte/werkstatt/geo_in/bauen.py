@@ -1,5 +1,5 @@
 import json,os,sys,time,math,zlib,collections,shutil
-from basis import *; from glb import schreibe; import shapely, mapbox_earcut as earcut; from scipy.interpolate import LinearNDInterpolator,NearestNDInterpolator
+from basis import *; from glb import schreibe; import shapely, shapely.ops, mapbox_earcut as earcut; from scipy.interpolate import LinearNDInterpolator,NearestNDInterpolator
 t0=time.time(); OUT=os.environ.get('AUSGABE','../gen/stadt_out'); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/kacheln',exist_ok=True); Z0=149.0; K=80
 VORSTADT=125; INNEN=FERN=ALT.buffer(3000); BODEN=ALT.buffer(150)
 MARKT=box(23,-31,80,18)
@@ -39,14 +39,39 @@ def satteldach(rect,zb,ze,steig=1.15,quer=None):
     wl=[[np.array([p(a,zb),p(b,zb),p(b,ze),p(a,ze)])],[np.array([p(b,zb),p(c,zb),p(c,ze),p(m1,ze+h),p(b,ze)])],[np.array([p(c,zb),p(d,zb),p(d,ze),p(c,ze)])],[np.array([p(d,zb),p(a,zb),p(a,ze),p(m2,ze+h),p(d,ze)])]]
     rf=[[np.array([p(a,ze),p(b,ze),p(m1,ze+h),p(m2,ze+h)])],[np.array([p(c,ze),p(d,ze),p(m2,ze+h),p(m1,ze+h)])]]; return wl,rf
 def mansarde(q,zb,ze):
+    """Steiles Dach mit Rücksprung ringsum. Bei verwinkelten Grundrissen fallen erst kurze Kanten weg, dann wird der Rücksprung kleiner; flach bleibt es nur, wenn gar nichts geht"""
+    for g,f in((0,1),(.8,1),(1.6,1),(.8,.65),(1.6,.65),(2.4,.8),(1.6,.4),(2.4,.4)):
+        p=q.simplify(g) if g else q; w,d=_mansarde(p,zb,ze,f) if p.geom_type=='Polygon' else (0,())
+        if len(d)>1:
+            return w,d[:-1]+walm_frei(d[-1][0][:,:2],d[-1][0][0,2])   # flacher Deckel: oben ein sanftes Walmdach statt Teerpappe
+    return sattel_frei(q.simplify(.8) if q.simplify(.8).geom_type=='Polygon' else q,zb,ze)
+def walm_frei(r,z,steig=.55):
+    """Walmdach über einem Ring (gegen den Uhrzeiger): jede Kante läuft zum First in der Mitte. Dreiecke, weil die Flächen bei schiefen Ringen windschief sind"""
+    m=np.array(Polygon(r).minimum_rotated_rectangle.exterior.coords)[:-1]; L=[np.hypot(*(m[1]-m[0])),np.hypot(*(m[2]-m[1]))]; k=0 if L[0]>=L[1] else 1; u=(m[(k+1)%4]-m[k])/L[k]; b=L[1-k]/2; hl=max(L[k]/2-b,0); c=m.mean(0); o=[]
+    f=lambda p:np.array([*(c+u*np.clip((p-c)@u,-hl,hl)),z+b*steig]); e=lambda p:np.array([*p,z])
+    for p,q in zip(r,np.roll(r,-1,0)):
+        for t in([e(p),e(q),f(q)],[e(p),f(q),f(p)]):
+            if np.linalg.norm(np.cross(t[1]-t[0],t[2]-t[0]))>.05: o.append([np.array(t)])
+    return o
+def sattel_frei(q,zb,ze,steig=.95):
+    """Satteldach über beliebigem Grundriss: First längs der größten Ausdehnung, die Wände reichen bis unter die Dachfläche"""
+    m=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; L=[np.hypot(*(m[1]-m[0])),np.hypot(*(m[2]-m[1]))]; k=0 if L[0]>=L[1] else 1; u=(m[(k+1)%4]-m[k])/L[k]; v=np.array([-u[1],u[0]]); c=m.mean(0); b=L[1-k]/2; h=min(b*steig,7.); z=lambda p:ze+h*(1-abs((np.asarray(p)-c)@v)/b)
+    r=np.array(shapely.geometry.polygon.orient(q).exterior.coords)[:-1]; wl,rf=[],[]
+    for a,e in zip(r,np.roll(r,-1,0)):
+        sa,se=(a-c)@v,(e-c)@v; o=[a]+([a+(e-a)*sa/(sa-se)] if sa*se<0 else [])+[e]; wl.append([np.array([[*a,zb],[*e,zb],*[[*p,z(p)] for p in o[::-1]]])])
+    for s in(1,-1):
+        halb=Polygon([c-u*99,c+u*99,c+u*99+v*s*99,c-u*99+v*s*99])
+        for p in teile(q.intersection(halb)): e=np.array(shapely.geometry.polygon.orient(p).exterior.coords)[:-1]; rf.append([np.array([[*x,z(x)] for x in e])])
+    return wl,rf
+def _mansarde(q,zb,ze,f):
     r=np.array(q.exterior.coords)[:-1]; 
     if not q.exterior.is_ccw: r=r[::-1]
-    mr=np.array(q.minimum_rotated_rectangle.exterior.coords); mn=min(math.hypot(*(mr[1]-mr[0])),math.hypot(*(mr[2]-mr[1]))); d=min(2.6,mn*.3); e=np.roll(r,-1,0)-r; e/=np.linalg.norm(e,axis=1)[:,None]; n=np.stack([-e[:,1],e[:,0]],1); np_=np.roll(n,1,0); b=n+np_; b/=np.maximum((b*n).sum(1),.35)[:,None]; i=r+b*d
+    mr=np.array(q.minimum_rotated_rectangle.exterior.coords); mn=min(math.hypot(*(mr[1]-mr[0])),math.hypot(*(mr[2]-mr[1]))); d=min(2.6,mn*.3)*f; e=np.roll(r,-1,0)-r; e/=np.linalg.norm(e,axis=1)[:,None]; n=np.stack([-e[:,1],e[:,0]],1); np_=np.roll(n,1,0); b=n+np_; b/=np.maximum((b*n).sum(1),.35)[:,None]; i=r+b*d
     if not Polygon(i).is_valid or Polygon(i).area<.15*q.area or not Polygon(i).exterior.is_ccw: return waende(r,zb,ze),[[np.c_[r,np.full(len(r),ze)]]]
     h=d*1.35; rf=[[np.array([[*r[j],ze],[*r[(j+1)%len(r)],ze],[*i[(j+1)%len(r)],ze+h],[*i[j],ze+h]])] for j in range(len(r))]; rf.append([np.c_[i,np.full(len(i),ze+h)]]); return waende(r,zb,ze),rf
 G=collections.defaultdict(list)
 TURM={'864118','864120','864853','864861','864357','864161','866152'}; TURMZ={(-51.6,8.9),(-51.1,23.0),(89.9,234.5),(89.6,234.2),(464.4,86.1),(-308.6,-38.8),(103.6,-211.4)}
-raus={'31001_2463','51009_1610','31001_2460','51009_1611'}
+raus={'31001_2463','51009_1610','31001_2460','51009_1611','51009_1750'}
 name={}
 for t,g,i in W:
     if 'building' in t and len(g)>3 and t.get('name'): name[t['name']]=Polygon(g).buffer(0)
@@ -70,13 +95,20 @@ STR=[(t,LineString(g)) for t,g,i in W if t.get('highway') in('residential','pede
 NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t]; TN=STRtree([l for _,l in NAMSTR])
 ECHT=('aussen','residential','pedestrian','living_street','tertiary','secondary','primary','unclassified'); QUER=[l for t,l in STR if t['highway'] in ECHT]; TQ=STRtree(QUER)
 KIR=[name[n] for n in('Sankt Johannis','St. Jacobi','St. Nikolai','St. Albani','Sankt Marien','Paulinerkirche','St. Michael') if n in name]
+GROSSE=list(json.load(open('gross.json',encoding='utf8')).values())
+def wand_dahinter(p,ps):
+    """Anteil der Wand, den das Haus hinter einem Messrest selbst hat. Oft endet sie genau dort, dann muss der Rest bleiben, sonst klafft ein Loch"""
+    H=[q for q in ps if q['fp'].area>=3]; fuss=min(w[0][:,2].min() for w in p['wall']) if p['wall'] else 0
+    e=p['fp'].boundary.intersection(unary_union([q['fp'] for q in H]).buffer(.1))
+    fehlt=e.difference(unary_union([LineString(w[0][:,:2]).buffer(.15) for q in H for w in q['wall'] if np.ptp(w[0][:,:2],axis=0).max()>.01 and w[0][:,2].min()<fuss+1])).length
+    return 1. if e.length<.2 or fehlt<.3 else 1-fehlt/e.length
 for id_,ps in G.items():
     fp=unary_union([p['fp'] for p in ps]); c=fp.centroid
     if fp.intersection(rh).area>.3*fp.area or box(8,-10,12.5,8).intersects(fp) and fp.area<60: weg.append(id_); continue
     innen=INNEN.contains(c); zb=float(hz([c.x],[c.y])[0]); fl=sum(p['fp'].area for p in ps if all(abs(newell(r[0])[2])>.97 for r in p['roof'])); A_=sum(p['fp'].area for p in ps); fn=ps[0]['fn']
     kirche=any(fp.intersection(k).area>.5*fp.area for k in KIR) or fn=='31001_3041'
     if any(fp.intersection(q).area>.06*fp.area or fp.intersection(q).area>12 for q in RES) and not(fl>.6*A_ and fp.area>480): stat['Platz gemacht']+=1; continue
-    if fn in raus and A_<400: stat['Garage weg']+=1; continue
+    if fn in raus and A_<400 or id_.endswith('3DaF') or A_<16 and min(np.linalg.norm(np.diff(np.array(fp.minimum_rotated_rectangle.exterior.coords)[:3],axis=0),axis=1))<1.7: stat['Garage weg']+=1; continue   # auch Fahrradboxen und Müllhäuschen: schmale Klötze am Gehweg. 3DaF: Holzkasten auf dem Gehweg der Unteren Karspüle
     if innen and not kirche and (fl>.6*A_ and fp.area>480 or aussen_(c) and fp.area>300 and neubau(fp)): # moderner Block -> Altbauzeile
         stat['ersetzt']+=1; pl=[]; g=unary_union([fp]).simplify(1.2)
         if id_.endswith('003AtP'):
@@ -98,16 +130,23 @@ for id_,ps in G.items():
                     if TQ.query(o.buffer(1.5),predicate='intersects').size: continue
                     pl.append(o); s=f'{id_}n{len(pl)}'; rr=rng(s); ze=float(rr.choice([6.1,8.9,8.9,11.6]))+rr.uniform(-.25,.25); ww,rf=satteldach(R4,zb-1.5,zb+ze,rr.uniform(1.05,1.35),quer=0 if rr.random()<.7 else 1); TEILE.append(dict(id=s,wall=ww,roof=rf,fp=o,zb=zb,innen=True,neu=True,kirche=False,fn='31001_1000',ztop=zb+ze))
         continue
-    for p in ps:
-        wl=[[q-[0,0,Z0] for q in w] for w in p['wall']]; rf=[[q-[0,0,Z0] for q in w] for w in p['roof']]; zt=max(r[0][:,2].max() for r in rf); zmin=min(r[0][:,2].min() for r in rf); he=zmin-zb; q=p['fp']; flach=all(abs(newell(r[0])[2])>.97 for r in rf)
-        if q.area<9 and he>5.5 and id_.endswith('003A2e'): continue   # freistehendes dünnes Türmchen
+    ps_=[p for p in ps if not (p['fp'].area<9 and id_.endswith('003A2e'))]   # ohne ein freistehendes dünnes Türmchen
+    for nt,p in enumerate(ps_):
+        splitter=len(ps)>1 and p['fp'].area<3 and not kirche and not fn.startswith('31001_3')
+        dahinter=wand_dahinter(p,ps) if splitter else 0
+        if dahinter==1: stat['Splitter weg']+=1; continue   # Messreste vor der Wand des Hauptteils, bekämen sonst eine zweite Fassade. An Kirchen sind es Strebepfeiler
+        wl=[[q-[0,0,Z0] for q in w] for w in p['wall']]; rf=[[q-[0,0,Z0] for q in w] for w in p['roof']]; zmin=min(r[0][:,2].min() for r in rf); he=zmin-zb; q=p['fp']
+        if innen and not kirche and he>12.6 and not any(np.hypot(g['ort'][0]-c.x,g['ort'][1]-c.y)<45 for g in GROSSE if 'ort' in g):   # heutige Fünf- und Sechsgeschosser auf die Traufhöhe von 1926 stauchen, das Dach bleibt wie es ist
+            h2=12.6+(he-12.6)*.2; tiefer=lambda w:[np.c_[r[:,:2],np.where(r[:,2]>=zmin,r[:,2]-he+h2,np.where(r[:,2]>zb,zb+(r[:,2]-zb)*h2/he,r[:,2]))] for r in w]; wl,rf=[tiefer(w) for w in wl],[tiefer(w) for w in rf]; stat['gestaucht']+=1
+        zt=max(r[0][:,2].max() for r in rf); zmin=min(r[0][:,2].min() for r in rf); he=zmin-zb; flach=all(abs(newell(r[0])[2])>.97 for r in rf)
         if not wl: wl=waende(np.array(q.exterior.coords)[:-1],zb-1.5,zmin)
-        if flach and innen and not kirche and q.area>38 and he>3.6:
-            mr=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; a_=Polygon(mr).area; kz=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); ze=zmin-(1.2 if he>7 else 0); ze=min(ze,zb+13.) if aussen_(c) else ze
+        deckel=sum(Polygon(r[0][:,:2]).buffer(0).area for r in rf if abs(newell(r[0])[2])>.985)   # Teerpappe in der Dachmitte heutiger Blöcke
+        if (max(math.degrees(math.acos(min(1,abs(newell(r[0])[2])))) for r in rf)<14 or deckel>60 and deckel>.3*q.area and not fn.startswith('31001_3')) and innen and not kirche and q.area>38:
+            mr=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; a_=Polygon(mr).area; kz=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); ze=max(zmin-(1.2 if he>7 else 0),zb+2.7); ze=min(ze,zb+13.) if aussen_(c) else min(ze,zb+13.2)
             if q.area/a_>.84 and kz<14.5: wl,rf=satteldach(mr,zb-1.5,ze,1.0)
             else: wl,rf=mansarde(q.simplify(.4),zb-1.5,ze)
             stat['Flachdach umgebaut']+=1
-        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,klein=(he<4.0 or (q.area<22 and he<6)) and not vorsatz(q,ps)))
+        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,teil=(nt,len(ps_)),splitter=dahinter>.4,klein=(he<4.0 and q.area<60 or q.area<22 and he<6) and not vorsatz(q,ps)))
 def walm(poly,zb,ze,h):
     r=np.array(poly.exterior.coords)[:-1]; r=r if poly.exterior.is_ccw else r[::-1]; L=[np.hypot(*(r[(i+1)%4]-r[i])) for i in range(4)]; a,b,c,d=np.roll(r,0 if L[0]>L[1] else -1,0); w=min(L); u=(b-a)/max(L); m1=(a+d)/2+u*w*.5; m2=(b+c)/2-u*w*.5; p=lambda q,z:np.array([*q,z])
     return waende(r,zb-1.5,zb+ze),[[np.array([p(a,zb+ze),p(b,zb+ze),p(m2,zb+ze+h),p(m1,zb+ze+h)])],[np.array([p(c,zb+ze),p(d,zb+ze),p(m1,zb+ze+h),p(m2,zb+ze+h)])],[np.array([p(b,zb+ze),p(c,zb+ze),p(m2,zb+ze+h)])],[np.array([p(d,zb+ze),p(a,zb+ze),p(m1,zb+ze+h)])]]
@@ -156,13 +195,13 @@ def dach(T,ring,st):
         for g in ex: a,b_,c,e=g.bounds; viereck(k,'holz',[ab(x,y)-n*.04 for x,y in((a,b_),(a,e),(c,e),(c,b_))],np.array(st['holz'])*.6)   # Unterseite des Überstands
     if niedrig: w_,ix=dreiecke(q); KOL[k].append((o+w_[:,:1]*h+w_[:,1:2]*v+n*dz(w_)[:,None])[ix])
     x0,v0,x1,v1=q.bounds; R_=.33 if T['innen'] else 1.32; nr=max(1,math.ceil((v1-v0)/R_)); gr=rng(T['id']+str(round(x0,1))); mat='schiefer' if st['schiefer'] else 'ziegel'; dc=lin(st['dach']); ph=int(gr.integers(4)); nn=n
-    lo=v0+np.arange(nr)*R_; bs=shapely.box(x0-1,lo,x1+1,lo+R_); cut=shapely.intersection(bs,q); PP=[];UU=[];CC=[]; RP=[]
+    lo=v0+np.arange(nr)*R_; gx,gd=dachteile(T,r,h,v,x0,x1); lo=np.tile(lo,len(gd)); gl=np.repeat(np.arange(len(gd)),nr); bs=shapely.box(gx[gl],lo,gx[gl+1],lo+R_); cut=shapely.intersection(bs,q); PP=[];UU=[];CC=[]; RP=[]
     for i,g in enumerate(cut):
         for s in teile(g):
             if len(s.interiors)==0 and len(s.exterior.coords)==5 and s.convex_hull.area-s.area<1e-3: w_=np.array(s.exterior.coords)[:-1]; ix=np.array([[0,1,2],[0,2,3]])
             else: w_,ix=ear(s)
             X=w_[ix]; fl=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[fl]=ix[fl][:,::-1]; ix=ix.ravel()
-            t=np.clip((w_[:,1]-lo[i])/R_,0,1); P=o+w_[:,:1]*h+w_[:,1:]*v+n*dz(w_)[:,None]+n*(.03+.075*(1-t) if T['innen'] else 0*t+.03)[:,None]; row=(i+ph)%4 if T['innen'] else 0; uv=np.c_[w_[:,0]/1.6,1-(row+.01+t*(.98 if T['innen'] else 3.98))/4]; PP.append(P[ix]);UU.append(uv[ix]);CC.append(np.broadcast_to(dc*gr.uniform(.86,1.1),(len(ix),3)))
+            t=np.clip((w_[:,1]-lo[i])/R_,0,1); P=o+w_[:,:1]*h+w_[:,1:]*v+n*dz(w_)[:,None]+n*(.03+.075*(1-t) if T['innen'] else 0*t+.03)[:,None]; row=(i+ph)%4 if T['innen'] else 0; uv=np.c_[w_[:,0]/1.6,1-(row+.01+t*(.98 if T['innen'] else 3.98))/4]; PP.append(P[ix]);UU.append(uv[ix]);CC.append(np.broadcast_to((lin(gd[gl[i]]['dach']) if gd[gl[i]] else dc)*gr.uniform(.86,1.1),(len(ix),3)))
             if T['innen']:
                 e=w_[np.abs(w_[:,1]-lo[i])<1e-6][:,0]
                 if len(e)>1: a,b=e.min(),e.max(); A_=ab(a,lo[i]);B_=ab(b,lo[i]); RP.append(np.array([A_,B_,B_+n*.105,A_,B_+n*.105,A_+n*.105]))
@@ -196,20 +235,23 @@ def dach(T,ring,st):
         m=min(5,int(lang//3.3)); hin=trauf[0][2]; dx=np.r_[-hin[1],hin[0]]
         for i in range(m):
             u=x0+lang*(i+.5)/m; vv=v0+1.25
-            if q.contains(box(u-.9,vv-.2,u+.9,vv+2.9)): P=ab(u,vv); ins(k,'gaube',np.r_[dx,0],np.r_[-hin,0],UP,P,lin(st['inf']))
+            if q.contains(box(u-.9,vv-.2,u+.9,vv+2.9)): P=ab(u,vv); ins(k,'gaube',np.r_[dx,0],np.r_[-hin,0],UP,P,lin((gd[int(np.searchsorted(gx,u))-1] or st)['inf']))
     if hv>3 and lang>3 and gr.random()<.42:
         u=x0+lang*gr.uniform(.2,.8); vv=v1-gr.uniform(.6,1.4)
         if q.contains(Point(u,vv)): P=ab(u,vv); ins(k,'schornstein',h if abs(h[2])<.1 else (1,0,0),np.cross(UP,h),UP,P,(1,1,1))
 STI={}; GF=collections.defaultdict(list)
 for T in TEILE: GF[T['id']].append(T)
-for T in sorted(TEILE,key=lambda T:-T['fp'].area):
-    if T['id'] not in STI:
-        nb=[]
-        for j in TF.query(T['fp'].buffer(1.2)):
-            q=TEILE[j]['id']
-            if q!=T['id'] and q in STI and FP[j].distance(T['fp'])<1.2: nb.append(STI[q])
-        STI[T['id']]=stil(T,nb); STI[T['id']]['id']=T['id']
-    T['st']={**STI[T['id']],'klein':T.get('klein',False),'art':'kirche' if T['kirche'] else STI[T['id']]['art']}
+def stilschluessel(T):
+    """Heutige Wohnzeilen stehen mit vielen Teilen unter einer Nummer. Jeder größere Teil wird ein eigenes Haus, Anbauten folgen dem nächsten"""
+    g=[o for o in GF[T['id']] if o['fp'].area>35]
+    if len(g)<4 or T['kirche'] or T['fn'].startswith('31001_3'): return T['id']
+    c=min(g,key=lambda o:0 if o is T else o['fp'].distance(T['fp'])+.01)['fp'].centroid; return f"{T['id']}#{c.x:.0f}_{c.y:.0f}"
+SK=[stilschluessel(T) for T in TEILE]
+for T,sk in sorted(zip(TEILE,SK),key=lambda q:-q[0]['fp'].area):
+    if sk not in STI:
+        nb=[STI[SK[j]] for j in TF.query(T['fp'].buffer(1.2)) if SK[j]!=sk and SK[j] in STI and FP[j].distance(T['fp'])<1.2]
+        STI[sk]=stil(T,nb,sk); STI[sk]['id']=T['id']
+    T['st']={**STI[sk],'klein':T.get('klein',False),'art':'kirche' if T['kirche'] else STI[sk]['art']}
 for T in TEILE:
     if T['kirche']:
         kf,pf=(.90,.80,.70),(.80,.66,.58)
@@ -223,12 +265,15 @@ for n_,c_ in(('St. Nikolai',(.92,.87,.77)),):
 bekannt()
 exec(open('marken.py').read()); exec(open('gross.py').read()); exec(open('bekannt2.py').read()); bl0={}; STRS_AULA=SJ['strassen']['_aula']
 for T in TEILE: T['st']['innen']=T['innen']
+for T in TEILE:
+    if T.get('splitter'): T['st']={**T['st'],'klein':True,'brett':False}; stat['Splitter als glatte Wand']+=1
 gb=dict(art='putz',typ='klassik',klein=False,schild='-',tor=False,erker=False,zwerch=False,balkon=False,behang=False,vor=0,keine=True,wappen=False,inschrift=None,mat=None,lp=0.)
 W1_=(1,1,1); AW=(.72,.69,.61); TW=(.94,.90,.80)
 P_AULA=dict(achse=3.75,rand=1.15,fen=[('fenster',1.84,1.25,2.7,W1_,ROT_,0),('fenster',7.04,1.25,2.75,W1_,GRAU,0)],gurte=[(.45,.95,.14,ROT_),(6.26,.70,.20,ROT_),(6.66,.12,.30,ROT_)],ecke=(1.2,.06,CREME),gesims=(.45,.42,GRAU),verdach=(10.2,1.75))
 P_AUD=dict(achse=3.6,rand=.9,fen=[('rundfenster',1.45,1.12,2.4,AW,None,0),('rundfenster',6.35,1.30,2.95,AW,None,0),('rundfenster',11.5,1.35,2.75,AW,None,0)],gurte=[(.62,1.2,.16,(.68,.52,.48)),(5.98,.32,.24,AW),(10.9,.2,.14,AW)],ecke=(.55,.13,AW),gesims=(.45,.45,AW),zahn=(.95,.40,.20,AW,.62))
 P_THE=dict(achse=3.5,rand=1.2,fen=[('rundfenster',1.7,1.45,3.2,TW,None,0),('fensterstein',6.6,1.3,2.7,W1_,None,0),('fensterstein',10.6,1.0,.75,W1_,None,0)],gurte=[(.5,1.,.14,(.80,.66,.58)),(5.85,.32,.16,TW)],ecke=(.75,.10,TW),quader=True,gesims=(.5,.5,TW))
 P_ACC=dict(achse=3.7,rand=1.2,fen=[('fensterstein',1.55,1.15,1.9,W1_,None,0),('fensterstein',5.8,1.12,2.4,W1_,None,0),('fensterstein',10.65,1.08,1.75,W1_,None,0)],gurte=[(.25,.5,.12,SB_),(4.65,.26,.16,SB_),(9.6,.26,.16,SB_)],ecke=(.6,.06,SB_),gesims=(.85,.48,(.62,.46,.32)),zahn=(1.0,.2,.34,SB_,.5),blind=lambda F:F.n[0]<-.8)
+P_MEN=dict(achse=3.7,rand=.9,fen=[('fensterstein',1.0,1.15,2.1,W1_,None,0),('fensterstein',5.25,1.3,2.6,W1_,None,0),('fensterstein',10.0,1.1,1.6,W1_,None,0)],gurte=[(.35,.9,.14,MEN),(4.35,.30,.14,MEN),(9.35,.24,.12,MEN)],ecke=(.62,.09,MEN),gesims=(.44,.40,MEN))
 P_MIC=dict(achse=2.75,rand=.7,fen=[('fensterstein',2.45,1.05,1.85,W1_,None,0),('fensterstein',5.8,1.05,2.2,W1_,None,0)],gurte=[(.68,1.36,.14,(.80,.71,.63))],gesims=(.7,.4,(.70,.70,.66)))
 P_REI=dict(achse=6.5,rand=1.6,fen=[('fenster',2.8,1.6,3.0,W1_,(.94,.84,.70),0)],gurte=[(.22,.5,.12,(.94,.84,.70))],ecke=(.7,.09,(.94,.84,.70)),quader=True,gesims=(.34,.36,(.94,.84,.70)))
 ba=[(z,.16,.05,SYD) for z in(.9,1.7,2.5,3.3)]
@@ -243,9 +288,10 @@ for n_,d_ in gz.items():
     for T in TEILE:
         if T['fp'].intersection(name[n_]).area>.4*T['fp'].area: T['st']={**T['st'],**gb,**d_}
 nah_=lambda lon,lat,a:min((T for T in TEILE if T['fp'].area>a and T['innen'] and not T['kirche']),key=lambda T:T['fp'].distance(Point(lok(lon,lat))))
-MI=nah_(9.9325,51.53458,150); HB=nah_(9.93692,51.53597,120); print('Michaelishaus',MI['id'],round(MI['fp'].area),'Hardenberg',HB['id'],round(HB['fp'].area))
+MI=nah_(9.9325,51.53458,150); HB=nah_(9.93692,51.53597,120); ME=min((T for T in TEILE if T['innen'] and T['fp'].area>150),key=lambda T:T['fp'].distance(Point(231.6,80.3))); print('Michaelishaus',MI['id'],round(MI['fp'].area),'Hardenberg',HB['id'],round(HB['fp'].area))
 for T in TEILE:
     if T['id']==MI['id']: T['st']={**T['st'],**gb,'inf':(.88,.74,.68),'schiefer':False,'dach':(.86,.78,.76),'plan':P_MIC}
+    if T['id']==ME['id']: T['st']={**T['st'],**gb,'inf':(.93,.86,.72),'schiefer':False,'dach':(1,.90,.84),'plan':P_MEN}   # Alte Mensa: kein Laden im Erdgeschoss
     if T['id']==HB['id']: T['st']={**T['st'],'art':'fach','typ':'spaet','holz':(.46,.32,.28),'inf':(.95,.94,.91),'schild':'-','tor':False,'erker':False,'keine':True,'name':'Hardenberger Hof'}
     if T['kirche'] and T['fp'].intersection(name['Paulinerkirche']).area>1: T['st'].update(pauliner=True,kf=(.92,.82,.70),schiefer=False,dach=(1,.90,.84))
 def hardenberg_front(F,c,w,he,Q):
@@ -258,9 +304,9 @@ for T_,ziel_,fn_ in((MI,(-118,160),michaelis),):
 for n_ in('Auditorium','Deutsches Theater','Accouchierhaus'):
     for T in TEILE:
         if T['fp'].intersection(name[n_]).area>.4*T['fp'].area: T['innen']=True; T['st']['innen']=True
-spez((258.28,118.28),(.402,-.916),aula); spez((17.23,579.67),(-.974,-.227),auditorium); spez((416.71,386.64),(.383,-.924),theater)
+spez((258.28,118.28),(.402,-.916),aula); spez((17.23,579.67),(-.974,-.227),auditorium); spez((416.71,386.64),(.383,-.924),theater); spez((231.6,80.3),(.927,.375),mensa)
 an=name['Accouchierhaus'].centroid; spez((an.x-11,an.y),(-1,0),accou_west); spez((an.x,an.y-15.5),(0,-1),accou_sued); rn=np.array(REIT.exterior.coords); ro_=np.array([.974,.227]); spez(np.array([.4,402.1])+ro_*8.7,ro_,reitstall); so_=np.array([math.cos(SR),math.sin(SR)]); spez(sy(16.2,0),so_,syn_ost)
-soll_zuordnen()
+soll_zuordnen(); exec(open('hoehen.py').read()); exec(open('anbau.py').read())
 exec(open('innen.py').read()); KANTEN=collections.defaultdict(collections.Counter)
 for T in TEILE:
     for w in T['roof']:
@@ -269,7 +315,8 @@ for i,T in enumerate(TEILE):
     if not im_ausschnitt(*T['fp'].centroid.coords[0]): continue
     HA_AKT[0]=HA_NR.setdefault(T['id'],len(HA_NR)+1)
     if T['nr'] in BEGEHBAR: OFFEN,SPAET=[],[]
-    for w in waende_von(T): wand(T,w,T['st'])
+    for w,s_,nr_ in abschnitte(T): HA_AKT[0]=nr_; wand(T,w,s_)
+    HA_AKT[0]=HA_NR[T['id']]
     offen_,OFFEN,SPAET=(OFFEN,SPAET),None,None
     for w in T['roof']: dach(T,w,T['st'])
     if offen_[0]: haus_innen(T,*offen_)
@@ -327,9 +374,22 @@ for t,g,i in W:
         p=g[0]
         if BODEN.contains(Point(p)) and not MARKT.contains(Point(p)) and BAND.distance(Point(p))>0 and im_ausschnitt(*p):
             rb=rng(f'baum{p[0]:.1f}{p[1]:.1f}'); s=rb.uniform(.75,1.3); a=rb.uniform(0,6.28); z=float(hz([p[0]],[p[1]])[0]); ins(kach(*p),'baum',(s*math.cos(a),s*math.sin(a),0),(-s*math.sin(a),s*math.cos(a),0),(0,0,s*rb.uniform(.9,1.2)),(*p,z-.1),np.full(3,rb.uniform(.8,1.1))); nb+=1; KOL[kach(*p)].append(np.array([[p[0]+.3*math.cos(q),p[1]+.3*math.sin(q),z+zz] for q0 in range(5) for q,zz in((q0*1.2566,-.5),((q0+1)*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,3))]))
+for k_ in sorted(INS):   # Bäume an der Straße stehen in einer Baumscheibe: Erde mit Einfassung statt Stamm direkt im Pflaster
+    for a in INS[k_]['baum']:
+        p=np.array(a[9:12]); L_=FAHR.boundary; q=Point(p[:2])
+        if FAHR.distance(q)>2.5: continue
+        t=np.array(shapely.ops.nearest_points(L_,q)[0].coords[0])-p[:2]; t=t/np.hypot(*t) if np.hypot(*t)>.05 else np.array([1.,0]); x=np.array([*t,0]); y=np.array([-t[1],t[0],0]); u=.72
+        z=lambda v:float(hz([v[0]],[v[1]])[0]); m=np.array([*p[:2],z(p)]); ins(k_,'stein',x*2*u,-UP*.10,y*2*u,m-UP*.04,lin((.36,.28,.21)))
+        for e,f in((x,y),(y,x)):
+            for s in(-1,1): o=p+e*s*u; ins(k_,'stein',f*(2*u+.16),-UP*.20,np.cross(f,-UP)*.16,(*o[:2],z(o)-.08),lin((.80,.77,.72)))
 gut=[]
 for p in LAT:
     if all(math.hypot(p[0]-q[0],p[1]-q[1])>17 for q in gut) and not MARKT.contains(Point(p)): gut.append(p); ins(kach(*p),'laterne',(1,0,0),(0,1,0),(0,0,1),(*p,float(hz([p[0]],[p[1]])[0])))
+# Markt: Bogenlampe vor dem Rathaus (belegt auf Fotos von 1928 und 1930), Kandelaber am Rand des Platzes (Standorte geschätzt)
+for x_,y_,typ_,w_ in((56.2,5.2,'bogenlampe',90),(77.6,10.5,'kandelaber',0),(77.6,-2.5,'kandelaber',0),(77.4,-17.,'kandelaber',0),(66.,-29.,'kandelaber',0),(52.4,-28.6,'kandelaber',0),(60.5,15.6,'kandelaber',0)):
+    if FAHR.buffer(.3).contains(Point(x_,y_)): r_=np.array(shapely.ops.nearest_points(FAHR.boundary,Point(x_,y_))[0].coords[0])-(x_,y_); x_,y_=np.array((x_,y_))+r_*(1+.55/max(np.hypot(*r_),.05))   # nicht auf der Fahrbahn, sondern hinter den Bordstein
+    a_=math.radians(w_); s_=1.12 if typ_=='kandelaber' else 1.; c_=np.array([math.cos(a_),math.sin(a_),0]); z_=float(hz([x_],[y_])[0]); ins(kach(x_,y_),typ_,c_*s_,np.array([-c_[1],c_[0],0])*s_,(0,0,s_),(x_,y_,z_))
+    KOL[kach(x_,y_)].append(np.array([[x_+.22*math.cos(q*1.2566),y_+.22*math.sin(q*1.2566),z_+zz] for q0 in range(5) for q,zz in((q0,-.5),(q0+1,-.5),(q0+1,3),(q0,-.5),(q0+1,3),(q0,3))]))
 # ---------- Straßenleben
 exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read()); exec(open('deckung.py').read())
 # ---------- Schreiben

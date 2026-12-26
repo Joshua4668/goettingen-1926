@@ -7,7 +7,9 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 BEGEHBAR=set(json.load(open('begehbar.json')))
 _z=collections.Counter(T['id'] for T in TEILE); _n=collections.Counter()
-for T in TEILE: T['nr']=T['id'] if _z[T['id']]==1 else f"{T['id']}_{_n[T['id']]}"; _n[T['id']]+=1
+for T in TEILE: i_,z_=T.get('teil') or (_n[T['id']],_z[T['id']]); T['nr']=T['id'] if z_==1 else f"{T['id']}_{i_}"; _n[T['id']]+=1   # Zählung mit den weggelassenen Splittern, sonst verrutschen die Nummern in begehbar.json
+for T in TEILE:
+    if T['nr'] in BEGEHBAR: T['st']={**T['st'],'begehbar':True}
 IMASS=json.load(open('../gen/innen_mass.json')); IMASS['doppel']=[2.04,2.06,1.15]; INNENRAUM=[]
 DICKE=.24; HALB=.06; TB=.43; TH=2.0; TRITT=.265; STUFEN=9; LAUF=TRITT*(STUFEN-1)+1.0   # Außenwand, halbe Innenwand, halbe Türbreite, Türhöhe, Stufen je Lauf, Tiefe der Treppe
 TAPETE={'streifen':1,'muster':2,'paneel':3,'weiss':4,'sockel':0}
@@ -165,9 +167,9 @@ def rollen(rs,i,r):
         for j,R in enumerate(l): R['art']='laden' if i==0 and R['schau'] and R['vorn'] else q[min(j,3)]
 
 def haus_innen(T,offen,spaet):
-    """Bis zu vier Anläufe mit anderem Grundriss, bis jede Tür passt und jeder Raum erreichbar ist. Sonst bleibt das Haus zu."""
+    """Bis zu acht Anläufe mit anderem Grundriss, bis jede Tür passt und jeder Raum erreichbar ist. Sonst bleibt das Haus zu."""
     laengen=lambda D:{k:{t:len(l) for t,l in v.items()} for k,v in D.items()}; ks,ki,kk,ko,st=laengen(S),laengen(INS),laengen({0:KOL})[0],len(INNENRAUM),dict(stat); pl={k:list(v['putzloch']) for k,v in INS.items() if 'putzloch' in v}
-    for anlauf in range(4):
+    for anlauf in range(8):
         try:
             _innen(T,offen,spaet,anlauf); f=INNENRAUM[-1].fehlt
             if not f: return
@@ -276,7 +278,7 @@ def _innen(T,offen,spaet,anlauf):
             for a_,b_,(x,y),ax in H.tuerplan[R['i']]:
                 if R['name'] not in(a_,b_): continue
                 e=np.array([x,y])-p; s_=e@t
-                if abs(e@m)<.09 and abs(t[ax==0 and 1 or 0])>.9 and TB<s_<L-TB: K['loecher'].append(box(s_-TB,z0-.05,s_+TB,z0+TH)); K['tueren'].append((s_-TB,s_+TB,0,None))
+                if abs(e@m)<.09 and abs(t[ax==0 and 1 or 0])>.9 and TB<s_<L-TB: K['loecher'].append(box(s_-TB-.02,z0-.05,s_+TB+.02,z0+TH+.035)); K['tueren'].append((s_-TB,s_+TB,0,None))   # größer als der starre Rahmen: Der Verzug biegt die Wand, sonst schaut Tapete unter dem Sturz heraus
             if K['loecher']: w_=w_.difference(unary_union(K['loecher']))
             kw=box(0,z0-.02,L,(hoch or z0+2.4)); H.vieleck('innenwand',w_,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(s_+ds,z-z0),col,False); H.vieleck(None,kw.difference(unary_union([box(a_,z0-.1,e_,z0+(max(2.0,o_['z1']-z0) if o_ else TH)) for a_,e_,_,o_ in K['tueren']])) if K['tueren'] else kw,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(0,0),col)
         # Boden und Decke. Flur: ab dem ersten Stock nur vor der Treppe, darüber das Treppenloch
@@ -379,7 +381,7 @@ def innentueren(H,zf):
             e=np.array([1.,0]) if ax else np.array([0,1.]); n=np.array([-e[1],e[0]]); f=(.90,.87,.79) if i>0 else (.60,.44,.30); rs=[R for R in H.raeume if R['i']==i and R['name'] in(a_,b_)]
             if len(rs)<2 or any(not any(p<s_<q and o is None for K in R['kanten'] if abs((np.array([x,y])-K['p'])@K['m'])<.09 for s_ in[(np.array([x,y])-K['p'])@K['t']] for p,q,_,o in K['tueren']) for R in rs): raise Ungeeignet(f'Tür {a_}-{b_} passt nicht')
             H.g=next(R['nr'] for R in rs if R['name']==(b_ if a_=='flur' else a_)); H.teil('zarge',(*e,0),(*n,0),(0,0,1),(x,y,zf[i]),f)
-            ec=lambda z:[(x+e[0]*u*TB+n[0]*v*(HALB+.005),y+e[1]*u*TB+n[1]*v*(HALB+.005),zf[i]+z) for u,v in((-1,-1),(1,-1),(1,1),(-1,1))]; H.viereck('dielen',ec(-.002),(0,0,1),(.70,.54,.38),0,False); H.viereck('dielen',ec(1.995),(0,0,-1),f,0,False)   # Schwelle und Türsturz, ohne Kollision, sonst bleibt man an der Kante hängen
+            ec=lambda z,h=.005:[(x+e[0]*u*TB+n[0]*v*(HALB+h),y+e[1]*u*TB+n[1]*v*(HALB+h),zf[i]+z) for u,v in((-1,-1),(1,-1),(1,1),(-1,1))]; H.viereck('dielen',ec(-.002),(0,0,1),(.70,.54,.38),0,False); H.viereck('dielen',ec(1.95,.028),(0,0,-1),f,0,False); [H.viereck('dielen',[ec(z,.028)[i_] for z,i_ in q_],(*(n*v_),0),f,0,False) for v_,q_ in((-1,((1.95,0),(1.95,1),(2.06,1),(2.06,0))),(1,((1.95,3),(1.95,2),(2.06,2),(2.06,3))))]   # Schwelle und Türsturz, ohne Kollision, sonst bleibt man an der Kante hängen. Der Sturz ist ein Kasten, der Rahmen dahinter ist starr und stünde sonst über einem Spalt
             for R in rs:
                 if R['name']!=(b_ if a_=='flur' else a_): continue
                 m=n if R['Q'].contains(Point(np.array([x,y])+n*.4)) else -n

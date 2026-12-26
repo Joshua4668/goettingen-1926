@@ -38,5 +38,8 @@ void fragment() {
 	float s = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	float hell = dot(f, vec3(0.33));
 	vec3 g = l * glanz * (0.10 + 0.9 * s) * mix(vec3(0.55), f * 2.2, metall) * (0.6 + 0.8 * hell);
-	ALBEDO = f * l + g;
+	vec3 c = f * l + g;
+	// Sonnenflecken und Fensterlaibungen weich deckeln, sonst glühen sie von der Straße aus gesehen weiß
+	float m = max(c.r, max(c.g, c.b));
+	ALBEDO = m > 0.85 ? c * (0.85 + 0.35 * (1.0 - exp(0.85 - m))) / m : c;
 }

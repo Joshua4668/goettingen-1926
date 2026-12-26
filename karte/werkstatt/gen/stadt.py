@@ -234,7 +234,7 @@ def brunnen(x,y):
         r=(4.0-.50*i)*k; G.lathe('platten',[(r,z),(r,z+.24),(r+.03,z+.26),(r+.02,z+.31),(r-.04,z+.33),(r-.75,z+.33)],n=n,rot=ro,col=gr)
         for q in range(8):
             a=q*45+22.5; G.push(T(math.cos(a*D2)*(r-.12),math.sin(a*D2)*(r-.12),z,rz=a)); G.box(S,(0,0,.21),(.80,.38,.42),.04,es); G.push(T(0,0,.42,rx=0)); t=np.radians(np.linspace(0,180,9))
-            P=[(math.cos(w)*.19,math.sin(w)*.17) for w in t]; G.add(S,[[(-.40,o[0],o[1]),(.40,o[0],o[1]),(.40,p[0],p[1]),(-.40,p[0],p[1])][::-1] for p,o in zip(P,P[1:])],None,es); G.add(S,[[(e,0,0),(e,p[0],p[1]),(e,o[0],o[1]),(e,0,0)][::(1 if e>0 else -1)] for p,o in zip(P,P[1:]) for e in(-.40,.40)],None,es); G.pop(); G.pop()
+            P=[(math.cos(w)*.19,math.sin(w)*.17) for w in t]; G.add(S,[[(-.40,o[0],o[1]),(.40,o[0],o[1]),(.40,p[0],p[1]),(-.40,p[0],p[1])] for p,o in zip(P,P[1:])],None,es); G.add(S,[[(e,0,0),(e,p[0],p[1]),(e,o[0],o[1]),(e,0,0)][::(-1 if e>0 else 1)] for p,o in zip(P,P[1:]) for e in(-.40,.40)],None,es); G.pop(); G.pop()
         z+=.33
     r=2.5*k; c=(.96,.87,1.0); G.lathe(S,[(r+.20,z),(r+.20,z+.12),(r+.02,z+.20),(r-.03,z+.26),(r-.03,z+.56),(r+.08,z+.64),(r+.14,z+.70),(r+.14,z+.80),(r-.05,z+.84),(r-.30,z+.82),(r-.30,z+.2)],n=n,rot=ro,col=c)
     for i in range(8):

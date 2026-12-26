@@ -179,7 +179,7 @@ func zeit_name() -> String:
 const ZEITEN := [
 	{
 		"name": "Vormittag", "sonne": Vector3(-0.70, -0.72, -0.36), "farbe": "ffe2b4", "kraft": 1.95,
-		"weich": 0.6, "schatten": 0.95, "fuell": "c4c8dc", "fuellkraft": 0.22,
+		"schatten": 0.95, "fuell": "c4c8dc", "fuellkraft": 0.22,
 		"zenit": "1f6db8", "mitte": "6fb4e2", "dunst": "efe6d0", "dunst_gegen": "cfe0ea", "licht": "fff6e4", "wmitte": "d3dbe6",
 		"wschatten": "8c9dba", "umgebung": "efe6e0", "sterne": 0.0, "menge": 0.72, "hinten": 1.25,
 		"nebel": 0.0011, "nebelfarbe": "d3dfe8", "streu": 0.12, "luft": 0.25, "glow": 0.35,
@@ -187,15 +187,15 @@ const ZEITEN := [
 	},
 	{
 		"name": "Abendsonne", "sonne": Vector3(-0.30, -0.27, -0.90), "farbe": "ffa764", "kraft": 1.65,
-		"weich": 1.0, "schatten": 0.92, "fuell": "c0a0b4", "fuellkraft": 0.30,
+		"schatten": 0.92, "fuell": "c0a0b4", "fuellkraft": 0.30,
 		"zenit": "4f8fae", "mitte": "a9c0bc", "dunst": "ffc182", "dunst_gegen": "f2b79a", "licht": "ffd6a2", "wmitte": "eda588",
 		"wschatten": "a8748a", "umgebung": "ead0d0", "sterne": 0.0, "menge": 0.74, "hinten": 1.25,
 		"nebel": 0.0016, "nebelfarbe": "ffcf9c", "streu": 0.35, "luft": 0.20, "glow": 0.45,
 		"schwelle": 0.9, "belichtung": 1.0, "satt": 1.12, "kontrast": 1.08, "abend": 0.45
 	},
 	{
-		"name": "Nacht", "sonne": Vector3(-0.60, -0.62, -0.50), "farbe": "8fb0ff", "kraft": 0.30,
-		"weich": 1.0, "schatten": 0.85, "fuell": "4a6aa0", "fuellkraft": 0.10,
+		"name": "Nacht", "sonne": Vector3(-0.60, -0.62, -0.50), "farbe": "8fb0ff", "kraft": 0.44,
+		"schatten": 0.85, "fuell": "4a6aa0", "fuellkraft": 0.18,
 		"zenit": "0b1730", "mitte": "1b3354", "dunst": "33506a", "dunst_gegen": "2a4260", "licht": "7d98b8", "wmitte": "40587c",
 		"wschatten": "1c2b47", "umgebung": "9fb4e0", "sterne": 0.8, "menge": 0.55, "hinten": 1.0,
 		"nebel": 0.0020, "nebelfarbe": "22344c", "streu": 0.05, "luft": 0.18, "glow": 0.8,
@@ -215,6 +215,9 @@ func _licht() -> void:
 	sonne.shadow_enabled = true
 	sonne.directional_shadow_max_distance = 170.0
 	sonne.directional_shadow_blend_splits = true
+	# Gleichmäßig weiche Kante statt berechneter Halbschatten: spart auf dem Mac ein Viertel der Bildzeit
+	sonne.shadow_blur = 1.6
+	RenderingServer.directional_soft_shadow_filter_set_quality(mini(3, ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality")))
 	fuellung = DirectionalLight3D.new()
 	add_child(fuellung)
 	fuellung.light_specular = 0.0
@@ -258,7 +261,6 @@ func zeit_setzen(i: int) -> void:
 	sonne.look_at_from_position(Vector3.ZERO, z.sonne, Vector3.UP)
 	sonne.light_color = Color(z.farbe)
 	sonne.light_energy = z.kraft
-	sonne.light_angular_distance = z.weich
 	sonne.shadow_opacity = z.schatten
 	var gegen: Vector3 = z.sonne
 	fuellung.look_at_from_position(Vector3.ZERO, Vector3(-gegen.x, -0.45, -gegen.z), Vector3.UP)

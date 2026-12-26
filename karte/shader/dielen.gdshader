@@ -5,6 +5,12 @@ uniform sampler2D gross : source_color, filter_linear_mipmap, repeat_enable;
 
 float h1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 
+varying float unten;   // Türstürze liegen über den Lampen und bekämen sonst gar kein Licht
+
+void vertex() {
+	unten = NORMAL.y < -0.5 ? 0.45 : 0.0;
+}
+
 void fragment() {
 	float stil = floor(UV.x / 64.0 + 0.0005);
 	vec2 p = vec2(UV.x - 64.0 * stil, UV.y);
@@ -33,4 +39,5 @@ void fragment() {
 	}
 	ALBEDO = f * mix(0.86, 1.06, texture(gross, p * 0.31).g);
 	SPECULAR = 0.35;
+	EMISSION = ALBEDO * unten;
 }
