@@ -102,9 +102,10 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
     for p_,n_,fn in SPEZ:
         uc=(p_-F.o[:2])@F.d[:2]
         if w>4.4 and -1<uc<w+1 and abs((p_-F.o[:2])@F.n[:2])<2.2 and F.n[:2]@n_>.93:
+            F.wand=None   # Aula, Theater und die anderen Fronten reichen über mehrere Wandstücke
             if not FERTIG[fn.__name__]: fn(F,uc,w,he,Q)
             FERTIG[fn.__name__]+=1; return
-    if front and st.get('id') in SPF and w>SPF[st['id']][0] and FERTIG[('spf',st['id'])]<1: FERTIG[('spf',st['id'])]+=1; SPF[st['id']][1](F,w/2,w,he,Q); return
+    if front and st.get('id') in SPF and w>SPF[st['id']][0] and FERTIG[('spf',st['id'])]<1: FERTIG[('spf',st['id'])]+=1; F.wand=None; SPF[st['id']][1](F,w/2,w,he,Q); return
     if st.get('plan'): plan(F,Q,st,w,he,H_); return
     if getattr(F,'soll',None): plan_haus(F,Q,st,F.soll,w,he,H_); F.platz=[]; F.laden=bool(F.schau); F.typ=typ; F.kn=st.get('name'); F.st_=st; F.sn=sn; WFP.append((F,w,he,ge)); return
     hz_,inf=st['holz'],st['inf']; passt=lambda u,z,b,h:prep.contains(box(u-b/2,z,u+b/2,z+h)) and F.frei(u-b/2,z,u+b/2,z+h)
