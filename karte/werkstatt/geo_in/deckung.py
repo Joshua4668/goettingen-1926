@@ -27,6 +27,7 @@ for k_ in sorted(INS):
                 v=r_[:2]; w_=(b if abs(r_@d)>.5 else t)/2; frei_v=freiraum(p,r_,4.,w_)-w_; frei_h=freiraum(p,-r_,4.,w_)-w_
                 if frei_h<GASSE and frei_v<GASSE: eng=True
             if eng: DE['zu eng']+=1; continue
+            if weg_ab(p)<max(b,t)/2+.55: DE['im Gehweg']+=1; continue
             z=float(o[2]); e=[np.array([*q,0.]) for q in list(R_.exterior.coords)[:4]]
             KOL[k_].append(np.concatenate([[a_+UP*(z-.2),b_+UP*(z-.2),b_+UP*(z+h),a_+UP*(z-.2),b_+UP*(z+h),a_+UP*(z+h)] for a_,b_ in zip(e,e[1:]+e[:1])]+[[e[i]+UP*(z+h) for i in(0,1,2,0,2,3)]])); DE[typ]+=1
 print('Deckung',dict(DE))

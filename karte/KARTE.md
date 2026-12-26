@@ -93,6 +93,22 @@ Paulinerkirche (Bibliothek) und Synagoge. Jedes betritt man durch die Haustür (
 - **Im Spiel:** `scheiben.gd` zählt die großen Gebäude nach den kleinen Häusern durch. `grossbau.gd` nimmt die hellen Scheiben des Innenraums heraus und zeichnet Räume, in die man durch ein
   Fenster schaut, das näher als 18 m ist. Von innen wird dadurch die Stadt mitgezeichnet: 6 bis 9 ms je Bild statt 2, draußen unverändert 8 bis 12 (1920 mal 1080). Am Auditorium und am Theater liegen viele Fenster direkt am Kartenrand: hinausschauen ja, hinausspringen nein. Prüfung: `tests/grossfenster.tscn`.
 
+## Fassaden der Altstadt
+
+Regeln in `werkstatt/geo_in/fas2.py`, sie gelten bei jedem Bau:
+
+- **Wände zuerst zusammenfügen:** Der Laserscan teilt ebene Giebelwände oft am First. `zusammen()` verbindet die Hälften (rund 4.500 in der ganzen Stadt), sonst ist
+  jede zu schmal für eine Straßenfront und bekommt eigene Eckpfeiler und kaum Fenster.
+- **Straßenfront** ist eine Wand bis 11 m neben der Straßenachse, an Plätzen und breiten Straßen bis 18 m, wenn sie frei auf die Straße schaut (`blick()`).
+- **Lange Wände teilen:** ab 15,5 m in Abschnitte mit eigenem Stil (`abschnitte()`). Wohnzeilen mit gemeinsamer Nummer bekommen je Teil einen Stil (`stilschluessel()` in `bauen.py`).
+- **Zu hohe Häuser** stauchen, flache Deckel werden Walmdächer, dünne Splitter und heutige Garagen fallen weg (alles in `bauen.py`). Die Nummern der Teile bleiben dabei gleich,
+  daran hängen die begehbaren Häuser.
+- **Belegte Häuser** am Markt stehen in `bekannt2.py` (`markt(...)`), Quellen in `recherche/markt_1926.md`. Die Alte Mensa hat eine eigene Front in `gross.py`: Fensterachsen nach den
+  Sälen dahinter, Aussehen erfunden.
+- **Licht am Abend:** `LAMPEN` in `skripte/stadt.gd` nennt je Lampenart Höhe, Kraft und Reichweite. Die Bogenlampe und der Kandelaber stehen am Markt, Schaufenster werfen einen warmen
+  Schein auf den Gehweg. Es leuchten höchstens die 22 nächsten (`LICHTER`), am Rand blenden sie weich ein und aus.
+- **Gauben** haben eine leichte Fernstufe (`gaube_fern`, Umschaltung ab 70 m in `WEITE`).
+
 ## Abstand von Fenstern, Schildern und Haustüren
 
 `werkstatt/geo_in/abstand.py` läuft bei jedem Bau ganz am Ende, wenn Wände und Balken schon krumm gezogen sind. Es misst an der fertigen Wand nach, statt

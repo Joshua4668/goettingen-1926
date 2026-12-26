@@ -27,6 +27,7 @@ def frei(p,r,haus=None,strasse=True,merken=True):
     z_=hz(np.array([p[0],p[0]+.6,p[0]-.6,p[0],p[0]]),np.array([p[1],p[1],p[1],p[1]+.6,p[1]-.6]))
     if z_.max()-z_.min()>1.15: return False   # Kante, dort stünde alles schief
     if any(m_(_kanal,(p[0]+r*x,p[1]+r*y)) for x,y in((0,0),(1,0),(-1,0),(0,1),(0,-1))) or MARKT.contains(q): return False
+    if weg_ab(p)<r*.75+.25: return False
     if HT_ is not None and len(HT_.query(q.buffer(r),predicate='intersects')): return False
     a,b=int(p[0]//6),int(p[1]//6)
     if any(math.hypot(p[0]-x,p[1]-y)<r+s_ for i in(-1,0,1) for j in(-1,0,1) for x,y,s_ in VOLL[(a+i,b+j)]): return False
@@ -55,7 +56,7 @@ def zaun(typ,L,kol=1.2,ok=lambda p:True,s=1.,seite=1):
     if L.length<1.2: return 0
     n=max(1,int(round(L.length/2.))); Q=np.array([L.interpolate(q,normalized=True).coords[0][:2] for q in np.linspace(0,1,n+1)]); z=hz(Q[:,0],Q[:,1]); nass=[bool(m_(_kanal,q)) for q in Q]; mz=hz((Q[1:,0]+Q[:-1,0])/2,(Q[1:,1]+Q[:-1,1])/2); eben=[abs(mz[i]-(z[i]+z[i+1])/2)<.42 and _mauer.distance(Point((Q[i]+Q[i+1])/2))>.9 for i in range(n)]; gut_=[bool(ok((Q[i]+Q[i+1])/2)) and im_ausschnitt(*Q[i]) and not nass[i] and not nass[i+1] and eben[i] for i in range(n)]; g=0
     for i in range(n):
-        if not gut_[i]: continue
+        if not gut_[i] or kol and weg_ab((Q[i]+Q[i+1])/2)<1.1: continue
         a,b=np.array([*Q[i],z[i]]),np.array([*Q[i+1],z[i+1]]); X=(b-a)/2; h=np.linalg.norm(X[:2])
         if h<.2: continue
         if i==n-1 or not gut_[i+1]: X=-X   # letztes Stück umgedreht, damit am Ende ein Pfosten steht

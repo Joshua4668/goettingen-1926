@@ -8,6 +8,8 @@ from scipy.sparse.csgraph import dijkstra
 BEGEHBAR=set(json.load(open('begehbar.json')))
 _z=collections.Counter(T['id'] for T in TEILE); _n=collections.Counter()
 for T in TEILE: i_,z_=T.get('teil') or (_n[T['id']],_z[T['id']]); T['nr']=T['id'] if z_==1 else f"{T['id']}_{i_}"; _n[T['id']]+=1   # Zählung mit den weggelassenen Splittern, sonst verrutschen die Nummern in begehbar.json
+for T in TEILE:
+    if T['nr'] in BEGEHBAR: T['st']={**T['st'],'begehbar':True}
 IMASS=json.load(open('../gen/innen_mass.json')); IMASS['doppel']=[2.04,2.06,1.15]; INNENRAUM=[]
 DICKE=.24; HALB=.06; TB=.43; TH=2.0; TRITT=.265; STUFEN=9; LAUF=TRITT*(STUFEN-1)+1.0   # Außenwand, halbe Innenwand, halbe Türbreite, Türhöhe, Stufen je Lauf, Tiefe der Treppe
 TAPETE={'streifen':1,'muster':2,'paneel':3,'weiss':4,'sockel':0}

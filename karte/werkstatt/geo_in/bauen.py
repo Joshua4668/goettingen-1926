@@ -96,13 +96,19 @@ NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t]; TN=STRtree([l for _,l in N
 ECHT=('aussen','residential','pedestrian','living_street','tertiary','secondary','primary','unclassified'); QUER=[l for t,l in STR if t['highway'] in ECHT]; TQ=STRtree(QUER)
 KIR=[name[n] for n in('Sankt Johannis','St. Jacobi','St. Nikolai','St. Albani','Sankt Marien','Paulinerkirche','St. Michael') if n in name]
 GROSSE=list(json.load(open('gross.json',encoding='utf8')).values())
+def wand_dahinter(p,ps):
+    """Anteil der Wand, den das Haus hinter einem Messrest selbst hat. Oft endet sie genau dort, dann muss der Rest bleiben, sonst klafft ein Loch"""
+    H=[q for q in ps if q['fp'].area>=3]; fuss=min(w[0][:,2].min() for w in p['wall']) if p['wall'] else 0
+    e=p['fp'].boundary.intersection(unary_union([q['fp'] for q in H]).buffer(.1))
+    fehlt=e.difference(unary_union([LineString(w[0][:,:2]).buffer(.15) for q in H for w in q['wall'] if np.ptp(w[0][:,:2],axis=0).max()>.01 and w[0][:,2].min()<fuss+1])).length
+    return 1. if e.length<.2 or fehlt<.3 else 1-fehlt/e.length
 for id_,ps in G.items():
     fp=unary_union([p['fp'] for p in ps]); c=fp.centroid
     if fp.intersection(rh).area>.3*fp.area or box(8,-10,12.5,8).intersects(fp) and fp.area<60: weg.append(id_); continue
     innen=INNEN.contains(c); zb=float(hz([c.x],[c.y])[0]); fl=sum(p['fp'].area for p in ps if all(abs(newell(r[0])[2])>.97 for r in p['roof'])); A_=sum(p['fp'].area for p in ps); fn=ps[0]['fn']
     kirche=any(fp.intersection(k).area>.5*fp.area for k in KIR) or fn=='31001_3041'
     if any(fp.intersection(q).area>.06*fp.area or fp.intersection(q).area>12 for q in RES) and not(fl>.6*A_ and fp.area>480): stat['Platz gemacht']+=1; continue
-    if fn in raus and A_<400 or A_<16 and min(np.linalg.norm(np.diff(np.array(fp.minimum_rotated_rectangle.exterior.coords)[:3],axis=0),axis=1))<1.7: stat['Garage weg']+=1; continue   # auch Fahrradboxen und Müllhäuschen: schmale Klötze am Gehweg
+    if fn in raus and A_<400 or id_.endswith('3DaF') or A_<16 and min(np.linalg.norm(np.diff(np.array(fp.minimum_rotated_rectangle.exterior.coords)[:3],axis=0),axis=1))<1.7: stat['Garage weg']+=1; continue   # auch Fahrradboxen und Müllhäuschen: schmale Klötze am Gehweg. 3DaF: Holzkasten auf dem Gehweg der Unteren Karspüle
     if innen and not kirche and (fl>.6*A_ and fp.area>480 or aussen_(c) and fp.area>300 and neubau(fp)): # moderner Block -> Altbauzeile
         stat['ersetzt']+=1; pl=[]; g=unary_union([fp]).simplify(1.2)
         if id_.endswith('003AtP'):
@@ -126,7 +132,9 @@ for id_,ps in G.items():
         continue
     ps_=[p for p in ps if not (p['fp'].area<9 and id_.endswith('003A2e'))]   # ohne ein freistehendes dünnes Türmchen
     for nt,p in enumerate(ps_):
-        if len(ps)>1 and p['fp'].area<3: stat['Splitter weg']+=1; continue   # Messreste vor der Wand des Hauptteils, bekämen sonst eine zweite Fassade
+        splitter=len(ps)>1 and p['fp'].area<3 and not kirche and not fn.startswith('31001_3')
+        dahinter=wand_dahinter(p,ps) if splitter else 0
+        if dahinter==1: stat['Splitter weg']+=1; continue   # Messreste vor der Wand des Hauptteils, bekämen sonst eine zweite Fassade. An Kirchen sind es Strebepfeiler
         wl=[[q-[0,0,Z0] for q in w] for w in p['wall']]; rf=[[q-[0,0,Z0] for q in w] for w in p['roof']]; zmin=min(r[0][:,2].min() for r in rf); he=zmin-zb; q=p['fp']
         if innen and not kirche and he>12.6 and not any(np.hypot(g['ort'][0]-c.x,g['ort'][1]-c.y)<45 for g in GROSSE if 'ort' in g):   # heutige Fünf- und Sechsgeschosser auf die Traufhöhe von 1926 stauchen, das Dach bleibt wie es ist
             h2=12.6+(he-12.6)*.2; tiefer=lambda w:[np.c_[r[:,:2],np.where(r[:,2]>=zmin,r[:,2]-he+h2,np.where(r[:,2]>zb,zb+(r[:,2]-zb)*h2/he,r[:,2]))] for r in w]; wl,rf=[tiefer(w) for w in wl],[tiefer(w) for w in rf]; stat['gestaucht']+=1
@@ -138,7 +146,7 @@ for id_,ps in G.items():
             if q.area/a_>.84 and kz<14.5: wl,rf=satteldach(mr,zb-1.5,ze,1.0)
             else: wl,rf=mansarde(q.simplify(.4),zb-1.5,ze)
             stat['Flachdach umgebaut']+=1
-        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,teil=(nt,len(ps_)),klein=(he<4.0 and q.area<60 or q.area<22 and he<6) and not vorsatz(q,ps)))
+        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,teil=(nt,len(ps_)),splitter=dahinter>.4,klein=(he<4.0 and q.area<60 or q.area<22 and he<6) and not vorsatz(q,ps)))
 def walm(poly,zb,ze,h):
     r=np.array(poly.exterior.coords)[:-1]; r=r if poly.exterior.is_ccw else r[::-1]; L=[np.hypot(*(r[(i+1)%4]-r[i])) for i in range(4)]; a,b,c,d=np.roll(r,0 if L[0]>L[1] else -1,0); w=min(L); u=(b-a)/max(L); m1=(a+d)/2+u*w*.5; m2=(b+c)/2-u*w*.5; p=lambda q,z:np.array([*q,z])
     return waende(r,zb-1.5,zb+ze),[[np.array([p(a,zb+ze),p(b,zb+ze),p(m2,zb+ze+h),p(m1,zb+ze+h)])],[np.array([p(c,zb+ze),p(d,zb+ze),p(m1,zb+ze+h),p(m2,zb+ze+h)])],[np.array([p(b,zb+ze),p(c,zb+ze),p(m2,zb+ze+h)])],[np.array([p(d,zb+ze),p(a,zb+ze),p(m1,zb+ze+h)])]]
@@ -257,6 +265,8 @@ for n_,c_ in(('St. Nikolai',(.92,.87,.77)),):
 bekannt()
 exec(open('marken.py').read()); exec(open('gross.py').read()); exec(open('bekannt2.py').read()); bl0={}; STRS_AULA=SJ['strassen']['_aula']
 for T in TEILE: T['st']['innen']=T['innen']
+for T in TEILE:
+    if T.get('splitter'): T['st']={**T['st'],'klein':True,'brett':False}; stat['Splitter als glatte Wand']+=1
 gb=dict(art='putz',typ='klassik',klein=False,schild='-',tor=False,erker=False,zwerch=False,balkon=False,behang=False,vor=0,keine=True,wappen=False,inschrift=None,mat=None,lp=0.)
 W1_=(1,1,1); AW=(.72,.69,.61); TW=(.94,.90,.80)
 P_AULA=dict(achse=3.75,rand=1.15,fen=[('fenster',1.84,1.25,2.7,W1_,ROT_,0),('fenster',7.04,1.25,2.75,W1_,GRAU,0)],gurte=[(.45,.95,.14,ROT_),(6.26,.70,.20,ROT_),(6.66,.12,.30,ROT_)],ecke=(1.2,.06,CREME),gesims=(.45,.42,GRAU),verdach=(10.2,1.75))

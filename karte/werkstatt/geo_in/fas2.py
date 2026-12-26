@@ -90,6 +90,7 @@ def geschosse(Q,st):
         ng=st['soll']['ng']; eg=lambda n:min(4.4,he*(.355 if n<=2 else .27))
         while ng>1 and (he-eg(ng))/ng<2.4: ng-=1
         ge=eg(ng); hg=(he-ge)/ng
+    if st.get('begehbar') and ng and hg<2.32: ge=max(2.62,he-ng*2.34); hg=(he-ge)/ng   # Zimmer brauchen 2,30 m, dafür ein niedrigeres Erdgeschoss
     return ob,he,ge,ng,hg,[ge+i*hg for i in range(ng+1)]
 GESCHAEFT={'Markt','Weender Straße','Kornmarkt','Groner Straße','Kurze-Geismar-Straße','Theaterstraße'}   # auf Fotos der zwanziger Jahre hat hier fast jeder Laden eine Markise
 def fassade(F,Q,st,front,strasse,r,sn=''):
@@ -370,10 +371,30 @@ def zusammen(W):
         if not g['neu']: aus.append(g['w']); continue
         c=np.array(shapely.geometry.polygon.orient(g['q']).exterior.coords)[:-1]; aus.append([g['o']+c[:,:1]*g['d']+c[:,1:2]*UP])
     return aus
+def kerben_zu(T,w):
+    """Wand, die unten eine Kerbe hat, weil dort heute ein Anbau steht, den es im Spiel nicht gibt: Kerbe bis zum Fuß schließen"""
+    r=w[0]; n=newell(r); lo=r[:,2].min()
+    if len(w)>1 or len(r)<5 or abs(n[2])>.05 or lo>T['fuss']+1: return w
+    d=np.cross(UP,n); d/=np.linalg.norm(d); u=(r-r[0])@d; o=np.r_[(r[0]+d*u.min())[:2],0.]; P=Polygon(np.c_[u-u.min(),r[:,2]]).buffer(0); b=np.ptp(u)
+    x=np.unique(np.round(P.exterior.coords if P.geom_type=='Polygon' else [(0,0)],3)[:,0]); N=[]
+    for x0,x1 in zip(x,x[1:]):   # unter der untersten Kante je Abschnitt
+        if x1-x0<.05: continue
+        q=[P.intersection(LineString([(v,-99),(v,99)])) for v in(x0+.01,x1-.01)]
+        if any(e.is_empty for e in q): continue
+        z0,z1=(e.bounds[1] for e in q)
+        if max(z0,z1)>lo+.5: N.append(Polygon([(x0-.01,lo),(x1+.01,lo),(x1+.01,z1+.02),(x0-.01,z0+.02)]))
+    if not N: return w
+    N=unary_union(N).difference(verdeckt(T,o,d,n,b,0)); N=[q for q in teile(N.buffer(-.15).buffer(.151,join_style='mitre')) if q.area>.8]
+    if not N: return w
+    Q=unary_union([P,*N]).buffer(.01,join_style='mitre').buffer(-.01,join_style='mitre').intersection(box(0,lo,b,99))
+    if Q.geom_type!='Polygon' or Q.interiors: return w
+    stat['Kerbe geschlossen']+=1; c=np.array(shapely.geometry.polygon.orient(Q).exterior.coords)[:-1]; R=o+c[:,:1]*d+c[:,1:]*UP
+    return [R if newell(R)@n>0 else R[::-1]]
 def waende_von(T):
     """Alle Wände, zuerst die vom Boden aus, dann Giebel und andere Stücke, die erst weiter oben anfangen"""
     if not T['wall']: return []
-    T['fuss']=fuss(T); T['alle']=sorted(zusammen(T['wall']),key=lambda w:w[0][:,2].min()>T['fuss']+1)+fehlende(T); return T['alle']
+    T['fuss']=fuss(T); W=T['wall'] if T['kirche'] or T['fn'].startswith('31001_3') and T['fp'].area>120 else [kerben_zu(T,w) for w in zusammen(T['wall'])]   # Fenster und Innenräume der großen Gebäude sind auf die Einzelwände abgestimmt
+    T['alle']=sorted(W,key=lambda w:w[0][:,2].min()>T['fuss']+1)+fehlende(T); return T['alle']
 def dreiecke(q):
     """Polygon in Dreiecke zerlegen, alle gegen den Uhrzeigersinn"""
     v,ix=ear(q); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; return v,ix.ravel()
