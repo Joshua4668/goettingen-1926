@@ -228,7 +228,8 @@ warme Fenster gegen blaue Nacht.
   Asphaltarbeiten für 1925/26, ohne Umfang und Aussehen. Das Pflaster zeigt den Zustand davor und ist eine gestalterische Entscheidung, siehe
   `werkstatt/recherche/markt_1926.md`. Die übrigen Beläge sind geschätzt.
 - Zwölf Häuser am Markt und am Anfang der Weender Straße folgen Fotos von 1910 bis 1932 (Achsen, Geschosse, Giebel, Läden). Farben und Gewerbe sind erfunden.
-- Häuser aus dem heutigen Stadtmodell, die für 1926 zu hoch wären, sind auf 12,6 bis etwa 14 m Traufhöhe gestaucht, nur Kirchen und die großen Gebäude nicht.
+- Häuser aus dem heutigen Stadtmodell, die für 1926 zu hoch wären, sind gestaucht: belegte und begehbare auf 12,6 bis etwa 14 m Traufhöhe,
+  alle anderen auf 8 bis 12,5 m, je Haus ausgelost. Kirchen und die großen Gebäude behalten ihre Höhe.
 - Lange heutige Fassaden sind in erfundene Einzelhäuser von 7 bis 11 m geteilt, Wohnzeilen mit einer gemeinsamen Nummer bekommen je Teil einen eigenen Stil.
 - 11 Gedenktafeln hängen an ihren heutigen Stellen. Inschriften sind teils echt, teils aus der Region.
 - Alle anderen Häuser: 10 Haustypen mit zeittypischen Farben und Details, zufällig verteilt.
