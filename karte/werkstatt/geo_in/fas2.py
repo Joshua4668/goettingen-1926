@@ -27,6 +27,10 @@ def stil(T,nachb):
     vor=dict(spaet=.15,renais=.12,kreuz=.07,verputzt=.05).get(typ,0)*r.uniform(.85,1.15)
     def zahm(c,m): c=np.clip(np.asarray(c,float),0,1); g_=c.max(); s=(g_-c.min())/max(g_,.01); return c if s<=m else g_-(g_-c)*(m/s)
     inf=zahm(inf,.30); holz=zahm(holz,.44)
+    if art=='fach' and typ not in('klassik','stuck','backstein','verputzt'):   # Holz und Gefach müssen sich klar absetzen, sonst wird das Haus ein dunkler Klotz
+        lu=lambda c:float(np.dot(c,(.3,.59,.11)))
+        if lu(holz)>.55: holz=holz*(.36/lu(holz))
+        if lu(inf)<lu(holz)+.36: inf=np.clip(inf*((lu(holz)+.40)/lu(inf)),0,.95)
     return dict(art='putz' if art=='fach' and typ in('klassik','stuck','backstein','verputzt') else art,typ=typ,klein=T.get('klein',False),innen=T['innen'],brett=r.random()<.6,inf=tuple(inf),holz=tuple(np.clip(holz,.1,.9)),laden=[*LAD,(.86,.84,.76)][int(r.integers(6))],eck=[*ECK,(.70,.66,.56),(.16,.18,.20)][int(r.integers(8))],lp=float(r.choice([0,0,.35,.9],p=[.4,.2,.15,.25])),
         stein=[(.97,.93,.86),(1,.97,.92),(.95,.88,.82),(.80,.56,.46)][int(r.integers(4))],dach=dach,schiefer=r.random()<(.30 if typ in('stuck','backstein') else .04),vor=vor,rahmen=(1,1,1) if r.random()<.72 else [(.62,.72,.60),(.62,.46,.34),(.60,.68,.74),(.78,.50,.44)][int(r.integers(4))],
         blumen=float(r.choice([0,.15,.6],p=[.5,.3,.2])),schnitz=typ=='renais' or typ=='spaet' and r.random()<.4,schnc=[(.62,.22,.17),(.25,.34,.46),(.28,.42,.32),(.48,.32,.22),(.50,.24,.18)][int(r.integers(5))],zwerch=r.random()<(.30 if typ in('renais','stuck') else .15),behang=r.random()<.2,erker=typ in('renais','stuck') and r.random()<.22,tor=r.random()<.13,balkon=typ=='stuck' and r.random()<.25,schild=None,inschrift=None,
@@ -80,7 +84,7 @@ class Fas:
 LADK=[k for k,v in TAF.items() if k.startswith('laden')]; EMA=[k for k in TAF if k.startswith('emaille')]; INSK=[k for k in TAF if k.startswith('inschrift')]; WSCH=[k for k in LADK if TAF[k]['art']=='wandschrift']; BUNT=[(.62,.18,.14),(.18,.34,.26),(.16,.24,.42),(.80,.66,.34),(.22,.20,.19)]
 def geschosse(Q,st):
     u0,zq,u1,H_=Q.bounds; ob=lambda u:max([z for z in (lambda g:[] if g.is_empty else [g.bounds[3]])(Q.intersection(LineString([(u,-9),(u,60)])))] or [0])
-    he=max(min(ob(u0+.15),ob(u1-.15)),2.4); gh=st.get('gh',2.75); ge=3.25+(gh-2.75)*.8 if he>5 else min(3.0,he); ng=max(0,round((he-ge)/gh)); hg=(he-ge)/ng if ng else 0; 
+    he=max(min(ob(u0+.15),ob(u1-.15)),2.4); gh=st.get('gh',st.get('gv',2.75)); ge=3.25+(gh-2.75)*.8 if he>5 else min(3.0,he); ng=max(0,round((he-ge)/gh)); hg=(he-ge)/ng if ng else 0; 
     if st.get('soll') and he>7.5: ng=st['soll']['ng']; ge=min(4.4,he*(.355 if ng==2 else .27)); hg=(he-ge)/ng
     return ob,he,ge,ng,hg,[ge+i*hg for i in range(ng+1)]
 def fassade(F,Q,st,front,strasse,r,sn=''):
@@ -369,6 +373,36 @@ def rest(k,o,d,n,teile_,mat,col):
     """Schlichte Wandstücke ohne Fenster dort, wo neben oder über dem Nachbarhaus sonst ein Loch bliebe"""
     for q in teile_:
         flaeche(k,o,d,n,q,mat,col); kollision(k,o,d,q)
+UNTER=[]   # Abschnitte geteilter Fassaden, wie eigene Häuser für hausart.py
+def abschnitte(T):
+    """Heutige Blöcke sind oft 20 bis 50 m lang. 1926 standen dort schmale Häuser: lange Wände in Abschnitte mit eigenem Stil teilen.
+    Gibt (Wand, Stil, Hausnummer) zurück. Bekannte, öffentliche und begehbare Häuser bleiben ganz."""
+    st=T['st']; nr=HA_NR[T['id']]; aus=[]; T['teilung']=[]
+    ganz=not T['innen'] or T['aussen'] or T['kirche'] or st['klein'] or st.get('name') or st.get('plan') or st.get('soll') or T.get('fest') or T['nr'] in BEGEHBAR or T['fn'].startswith('31001_3') and T['fp'].area>300
+    for w in waende_von(T):
+        r=w[0]; n=newell(r); d=np.array([-n[1],n[0],0.]); L_=math.hypot(*d[:2]); lang=float(np.ptp((r@(d/L_)))) if L_>.5 else 0
+        if ganz or lang<15.5 or r[:,2].min()>T['fuss']+1 or len(w)>1: aus.append((w,st,nr)); continue
+        d/=L_; u=(r-r[0])@d; o=r[0]+d*u.min(); u=u-u.min(); m=o+d*lang/2; k=f"{T['id']}t{m[0]:.0f}{m[1]:.0f}"; q=rng(k); N=max(2,round(lang/9.2)); g=np.cumsum(q.uniform(.78,1.22,N)); g=np.r_[0,g/g[-1]*lang]
+        Q=Polygon(np.c_[u,r[:,2]]).buffer(0); innen_=-1 if T['fp'].contains(Point((m+n*.3)[:2])) else 1; nv=n*innen_; nb=[st]
+        for i in range(N):
+            p=max(teile(Q.intersection(box(g[i],-99,g[i+1],999))),key=lambda x:x.area,default=None)
+            if p is None: continue
+            c=np.array(shapely.geometry.polygon.orient(p).exterior.coords)[:-1]; id_=f'{k}_{i}'; a_,b_=(o+d*g[i])[:2],(o+d*g[i+1])[:2]; h_=-nv[:2]*5; fp=Polygon([a_,b_,b_+h_,a_+h_])
+            s_=stil(dict(id=id_,fp=box(0,0,10,T['fp'].area/N/10+8),kirche=False,fn='31001_1000',aussen=False,klein=False,innen=True),nb[-2:]); s_={**s_,'id':id_,'gv':float(q.choice([2.55,2.75,2.75,3.0,3.2]))}
+            HA_NR[id_]=len(HA_NR)+1; UNTER.append(dict(id=id_,fp=fp,st=s_,kirche=False)); nb.append(s_); aus.append(([o+c[:,:1]*d+np.c_[np.zeros((len(c),2)),c[:,1]-o[2]]],s_,HA_NR[id_])); stat['Fassadenabschnitte']+=1
+            T['teilung'].append(((o+d*g[i])[:2],(o+d*g[i+1])[:2],s_))
+    return aus
+def dachteile(T,r,h,v,x0,x1):
+    """Grenzen und Stile der Dachabschnitte über geteilten Fassaden, in Metern längs der Traufe"""
+    o,h,v=r[0,:2],h[:2],v[:2]/np.linalg.norm(v[:2]); tr=(r[:,:2]@v).min()+1.2   # nur Wände an der eigenen Traufe
+    t=[(sorted(((a-o)@h,(b-o)@h)),c) for a,b,c in T.get('teilung',()) if abs((b-a)@h)>.97*np.linalg.norm(b-a) and (a+b)@v/2<tr]; t=[(g,c) for g,c in t if g[1]>x0+.3 and g[0]<x1-.3]
+    if not t: return np.array([x0-1,x1+1]),[None]
+    t.sort(key=lambda q:q[0][0]); g=[x0-1]; c=[]
+    for (a,b),f in t:
+        if c and a<g[-1]+.5: continue
+        if c: g.append(a)
+        c.append(f)
+    return np.array(g+[x1+1]),c
 def wand(T,ring,st):
     r=ring[0]; b=r[:,2].min(); lo=r[r[:,2]<b+.35][:,:2]
     n=newell(r)

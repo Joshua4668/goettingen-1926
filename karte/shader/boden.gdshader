@@ -1,6 +1,6 @@
 shader_type spatial;
 // Vertexfarbe: r = Garten, g = Gehweg, b = Wasser
-// UV.x: +1 Asphalt, -1 Kies
+// UV.x: +1 Fahrbahn der Hauptstraßen (Reihenpflaster aus kleinerem Stein), -1 Kies
 // gras gibt nur die großen Farbverläufe und Unregelmäßigkeiten vor, gemalt ist die Wiese aus rasen. Die Rasenformel steht noch einmal in wiese.gdshaderinc.
 // strasse_karte: r Gras in den Fugen, g glatt gefahren, a Pfützen. strasse_spur: r Abstand zur Straßenmitte, g Stärke der Wagenspuren
 // wellen, fluss: bewegtes Wasser. Alle Karten baut karte/werkstatt/grafik (Aufruf über bauen.sh)
@@ -9,8 +9,6 @@ uniform sampler2D platten_n : hint_normal, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D pflaster : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D pflaster_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D moos : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D asphalt_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D kies : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D kies_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D gras : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -89,13 +87,21 @@ void fragment() {
 	if (steine && dr > 0.01) { n2 = textureGrad(pflaster_n, u2, -gx, -gy).rgb; }
 	n2.xy = 1.0 - n2.xy;
 	vec3 n = mix(n1, n2, dr);
-	c = mix(c, mix(texture(asphalt, p / 3.4), texture(asphalt, mat2(vec2(0.79, 0.61), vec2(-0.61, 0.79)) * p / 2.9 + 0.6), dr).rgb * mix(vec3(1.62, 1.42, 1.17), vec3(1.86, 1.58, 1.22), smoothstep(0.16, 0.36, r1)) * mix(vec3(1.0), vec3(1.22, 1.14, 0.98), clamp(karte.r * 0.9 + (r2 - 0.24), 0.0, 1.0)) * (1.0 - 0.30 * rad) * (1.0 + 0.16 * sp.g * (1.0 - smoothstep(0.1, 0.45, abs(ab)))), as);
-	// Flicken im Asphalt: andere Tönung mit dünner Teernaht am Rand
-	float fl = textureLod(gras, p / 95.0 + 0.45, 3.5).g;
-	float fb = max(fwidth(fl), 0.0004);
-	float naht = (1.0 - smoothstep(0.0008, 0.0008 + fb * 1.5, abs(fl - 0.36))) * (1.0 - smoothstep(12.0, 30.0, -VERTEX.z));
-	c *= mix(1.0, mix(1.0, 1.15, smoothstep(0.358, 0.362, fl)) * (1.0 - 0.32 * naht), as);
-	n = mix(n, texture(asphalt_n, p / 3.4).rgb, as);
+	// Fahrbahn der Hauptstraßen: Reihenpflaster, kleiner und grauer als der Platz daneben, in den Radspuren blank gefahren
+	if (as > 0.01) {
+		vec2 v = dr < 0.5 ? q / 1.55 : vec2(0.61, 0.13) - q / 1.55;
+		vec2 vx = gx * 1.548;
+		vec2 vy = gy * 1.548;
+		vec3 f = textureGrad(pflaster_fahrt, v, vx, vy).rgb;
+		if (mo > 0.5) { f = textureGrad(pflaster, v, vx, vy).rgb; }
+		f = mix(vec3(dot(f, vec3(0.35, 0.5, 0.15))), f, 0.52) * mix(vec3(1.30, 1.22, 1.12), vec3(1.46, 1.33, 1.12), smoothstep(0.16, 0.36, r1));
+		// Sand und Staub, den die Räder an den Rand schieben
+		f = mix(f, vec3(0.47, 0.40, 0.31) * (0.75 + fein), 0.30 * smoothstep(0.30, 0.62, karte.r + (r2 - 0.24)));
+		c = mix(c, f * (1.0 - 0.16 * rad), as);
+		vec3 vn = textureGrad(pflaster_n, v, vx, vy).rgb;
+		if (dr >= 0.5) { vn.xy = 1.0 - vn.xy; }
+		n = mix(n, vn, as);
+	}
 	c = mix(c, mix(texture(kies, p / 1.05), texture(kies, mat2(vec2(0.34, 0.94), vec2(-0.94, 0.34)) * p / 1.05 + 0.3), dr).rgb, ki);
 	n = mix(n, texture(kies_n, p / 1.05).rgb, ki);
 	float fg = smoothstep(0.42, 0.58, COLOR.r + kante * 0.45);
@@ -145,13 +151,13 @@ void fragment() {
 	float wk = texture(gras, p.yx / 29.0 + 0.6).g;
 	c *= mix(vec3(0.95, 0.97, 1.04), vec3(1.07, 1.01, 0.93), smoothstep(0.35, 0.65, wk));
 	// Pfützen: erst ein feuchter Rand, dann stehendes Wasser zwischen den Steinen
-	float pf = karte.a + (r2 - 0.24) * 0.9 + (r1 - 0.26) * 0.5 + (0.30 - dot(c, vec3(0.33))) * 0.40;
-	float trocken = (1.0 - fg) * (1.0 - fw);
-	float feucht = smoothstep(0.24, 0.42, pf) * step(0.05, karte.a) * trocken;
-	pf = smoothstep(0.40, 0.44, pf) * step(0.05, karte.a) * trocken;
-	c *= mix(vec3(1.0), vec3(0.62, 0.58, 0.54), feucht);
-	c = mix(c, mix(c * 0.4, vec3(0.80, 0.78, 0.74), 0.55), pf);
-	n = mix(n, vec3(0.5, 0.5, 1.0), pf);
+	float pf = karte.a + (r2 - 0.24) * 0.7 + (r1 - 0.26) * 0.5 + (0.30 - dot(c, vec3(0.33))) * 0.22;
+	float trocken = (1.0 - fg) * (1.0 - fw) * smoothstep(0.05, 0.25, karte.a);
+	float feucht = smoothstep(0.22, 0.50, pf) * trocken;
+	pf = smoothstep(0.44, 0.56, pf) * trocken;
+	c *= mix(vec3(1.0), vec3(0.66, 0.61, 0.57), feucht);
+	c = mix(c, c * vec3(0.52, 0.55, 0.60), pf);   // man sieht das Pflaster durch das flache Wasser, den Himmel spiegelt der Glanz
+	n = mix(n, vec3(0.5, 0.5, 1.0), pf * 0.94);
 	ALBEDO = c;
 	NORMAL_MAP = n;
 	if (fw > 0.001) {
@@ -161,7 +167,7 @@ void fragment() {
 	}
 	NORMAL_MAP_DEPTH = mix(0.85, 0.35, max(ru, fern)) * (1.0 - fw);
 	ROUGHNESS = mix(mix(mix(0.78, 0.95, max(fg, ki)), 0.08, fw), 0.55, feucht);
-	ROUGHNESS = mix(mix(ROUGHNESS, 0.07 + 0.5 * wschaum, fw), 0.05, pf);
-	METALLIC = 0.6 * pf;
+	ROUGHNESS = mix(mix(ROUGHNESS, 0.07 + 0.5 * wschaum, fw), 0.10, pf);
+	METALLIC = 0.12 * pf;
 	SPECULAR = mix(mix(0.5, 0.6, fw), 0.9, pf);
 }
