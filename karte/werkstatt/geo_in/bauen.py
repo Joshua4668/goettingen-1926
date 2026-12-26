@@ -1,5 +1,5 @@
 import json,os,sys,time,math,zlib,collections,shutil
-from basis import *; from glb import schreibe; import shapely, mapbox_earcut as earcut; from scipy.interpolate import LinearNDInterpolator,NearestNDInterpolator
+from basis import *; from glb import schreibe; import shapely, shapely.ops, mapbox_earcut as earcut; from scipy.interpolate import LinearNDInterpolator,NearestNDInterpolator
 t0=time.time(); OUT=os.environ.get('AUSGABE','../gen/stadt_out'); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/kacheln',exist_ok=True); Z0=149.0; K=80
 VORSTADT=125; INNEN=FERN=ALT.buffer(3000); BODEN=ALT.buffer(150)
 MARKT=box(23,-31,80,18)
@@ -263,6 +263,7 @@ P_AULA=dict(achse=3.75,rand=1.15,fen=[('fenster',1.84,1.25,2.7,W1_,ROT_,0),('fen
 P_AUD=dict(achse=3.6,rand=.9,fen=[('rundfenster',1.45,1.12,2.4,AW,None,0),('rundfenster',6.35,1.30,2.95,AW,None,0),('rundfenster',11.5,1.35,2.75,AW,None,0)],gurte=[(.62,1.2,.16,(.68,.52,.48)),(5.98,.32,.24,AW),(10.9,.2,.14,AW)],ecke=(.55,.13,AW),gesims=(.45,.45,AW),zahn=(.95,.40,.20,AW,.62))
 P_THE=dict(achse=3.5,rand=1.2,fen=[('rundfenster',1.7,1.45,3.2,TW,None,0),('fensterstein',6.6,1.3,2.7,W1_,None,0),('fensterstein',10.6,1.0,.75,W1_,None,0)],gurte=[(.5,1.,.14,(.80,.66,.58)),(5.85,.32,.16,TW)],ecke=(.75,.10,TW),quader=True,gesims=(.5,.5,TW))
 P_ACC=dict(achse=3.7,rand=1.2,fen=[('fensterstein',1.55,1.15,1.9,W1_,None,0),('fensterstein',5.8,1.12,2.4,W1_,None,0),('fensterstein',10.65,1.08,1.75,W1_,None,0)],gurte=[(.25,.5,.12,SB_),(4.65,.26,.16,SB_),(9.6,.26,.16,SB_)],ecke=(.6,.06,SB_),gesims=(.85,.48,(.62,.46,.32)),zahn=(1.0,.2,.34,SB_,.5),blind=lambda F:F.n[0]<-.8)
+P_MEN=dict(achse=3.7,rand=.9,fen=[('fensterstein',1.0,1.15,2.1,W1_,None,0),('fensterstein',5.25,1.3,2.6,W1_,None,0),('fensterstein',10.0,1.1,1.6,W1_,None,0)],gurte=[(.35,.9,.14,MEN),(4.35,.30,.14,MEN),(9.35,.24,.12,MEN)],ecke=(.62,.09,MEN),gesims=(.44,.40,MEN))
 P_MIC=dict(achse=2.75,rand=.7,fen=[('fensterstein',2.45,1.05,1.85,W1_,None,0),('fensterstein',5.8,1.05,2.2,W1_,None,0)],gurte=[(.68,1.36,.14,(.80,.71,.63))],gesims=(.7,.4,(.70,.70,.66)))
 P_REI=dict(achse=6.5,rand=1.6,fen=[('fenster',2.8,1.6,3.0,W1_,(.94,.84,.70),0)],gurte=[(.22,.5,.12,(.94,.84,.70))],ecke=(.7,.09,(.94,.84,.70)),quader=True,gesims=(.34,.36,(.94,.84,.70)))
 ba=[(z,.16,.05,SYD) for z in(.9,1.7,2.5,3.3)]
@@ -277,9 +278,10 @@ for n_,d_ in gz.items():
     for T in TEILE:
         if T['fp'].intersection(name[n_]).area>.4*T['fp'].area: T['st']={**T['st'],**gb,**d_}
 nah_=lambda lon,lat,a:min((T for T in TEILE if T['fp'].area>a and T['innen'] and not T['kirche']),key=lambda T:T['fp'].distance(Point(lok(lon,lat))))
-MI=nah_(9.9325,51.53458,150); HB=nah_(9.93692,51.53597,120); print('Michaelishaus',MI['id'],round(MI['fp'].area),'Hardenberg',HB['id'],round(HB['fp'].area))
+MI=nah_(9.9325,51.53458,150); HB=nah_(9.93692,51.53597,120); ME=min((T for T in TEILE if T['innen'] and T['fp'].area>150),key=lambda T:T['fp'].distance(Point(231.6,80.3))); print('Michaelishaus',MI['id'],round(MI['fp'].area),'Hardenberg',HB['id'],round(HB['fp'].area))
 for T in TEILE:
     if T['id']==MI['id']: T['st']={**T['st'],**gb,'inf':(.88,.74,.68),'schiefer':False,'dach':(.86,.78,.76),'plan':P_MIC}
+    if T['id']==ME['id']: T['st']={**T['st'],**gb,'inf':(.93,.86,.72),'schiefer':False,'dach':(1,.90,.84),'plan':P_MEN}   # Alte Mensa: kein Laden im Erdgeschoss
     if T['id']==HB['id']: T['st']={**T['st'],'art':'fach','typ':'spaet','holz':(.46,.32,.28),'inf':(.95,.94,.91),'schild':'-','tor':False,'erker':False,'keine':True,'name':'Hardenberger Hof'}
     if T['kirche'] and T['fp'].intersection(name['Paulinerkirche']).area>1: T['st'].update(pauliner=True,kf=(.92,.82,.70),schiefer=False,dach=(1,.90,.84))
 def hardenberg_front(F,c,w,he,Q):
@@ -292,7 +294,7 @@ for T_,ziel_,fn_ in((MI,(-118,160),michaelis),):
 for n_ in('Auditorium','Deutsches Theater','Accouchierhaus'):
     for T in TEILE:
         if T['fp'].intersection(name[n_]).area>.4*T['fp'].area: T['innen']=True; T['st']['innen']=True
-spez((258.28,118.28),(.402,-.916),aula); spez((17.23,579.67),(-.974,-.227),auditorium); spez((416.71,386.64),(.383,-.924),theater)
+spez((258.28,118.28),(.402,-.916),aula); spez((17.23,579.67),(-.974,-.227),auditorium); spez((416.71,386.64),(.383,-.924),theater); spez((231.6,80.3),(.927,.375),mensa)
 an=name['Accouchierhaus'].centroid; spez((an.x-11,an.y),(-1,0),accou_west); spez((an.x,an.y-15.5),(0,-1),accou_sued); rn=np.array(REIT.exterior.coords); ro_=np.array([.974,.227]); spez(np.array([.4,402.1])+ro_*8.7,ro_,reitstall); so_=np.array([math.cos(SR),math.sin(SR)]); spez(sy(16.2,0),so_,syn_ost)
 soll_zuordnen()
 exec(open('innen.py').read()); KANTEN=collections.defaultdict(collections.Counter)

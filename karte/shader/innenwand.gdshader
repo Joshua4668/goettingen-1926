@@ -8,6 +8,12 @@ uniform sampler2D holz : source_color, filter_linear_mipmap_anisotropic, repeat_
 
 float strich(float x, float a, float b, float w) { return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
 
+varying float steil;
+
+void vertex() {
+	steil = 1.0 - abs(NORMAL.y);
+}
+
 void fragment() {
 	float stil = floor(UV.x / 64.0 + 0.0005);
 	vec2 p = vec2(UV.x - 64.0 * stil, UV.y);
@@ -45,6 +51,9 @@ void fragment() {
 	} else if (stil < 3.5) {
 		float leiste = smoothstep(0.12 + w, 0.12 - w, p.y);
 		f = mix(f, texture(holz, p.xy * 0.6).rgb * vec3(0.26, 0.15, 0.08) * mix(1.0, 1.4, smoothstep(0.10, 0.115, p.y)), leiste);
+	}
+	if (stil > 3.5) {
+		f *= mix(1.0, 0.58, steil);   // Fensterlaibungen stehen im vollen Tageslicht und glühten von außen gesehen
 	}
 	ALBEDO = f;
 	ROUGHNESS = rau;

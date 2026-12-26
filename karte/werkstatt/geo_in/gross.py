@@ -69,6 +69,16 @@ def aula(F,c,w,he,Q):
     st_=(.90,.87,.80); F.modul('figur_fluegel',U(0),16.05,1.45,1.42,st_,y=.34,t=1.3)
     for s in(-1,1): F.modul('figur_steht',U(s*1.75),16.05,1.15*s,1.15,st_,y=.34,t=1.2) if s>0 else F.modul('figur_steht',U(s*1.75),16.05,1.15,1.15,st_,y=.34,t=1.2); F.modul('figur_sitzt',U(s*3.3),16.05,1.1,1.0,st_,y=.34,t=1.2); F.modul('figur_sitzt',U(s*4.8),16.05,1.25,.62,st_,y=.34,t=1.1); F.balken(U(s*5.6),16.25,U(s*6.9),16.2,.36,.5,st_,'stein')
     F.modul('palmette',U(0),19.72,2.2,2.0,GRAU,y=.45); [F.modul('palmette',U(s*8.95),16.25,1.1,1.0,GRAU,y=.4) for s in(-1,1)]
+# --- Alte Mensa: Fensterachsen nach den Sälen dahinter, Haustür im Süden der Ostfront. Aussehen erfunden, kein Bild gefunden
+MEN=(.86,.76,.60)
+def mensa(F,c,w,he,Q):
+    U=lambda u:c+u; u0,u1=Q.bounds[0],Q.bounds[2]; prep=Q.buffer(-.05)
+    band(F,u0,u1,.35,.9,.14,MEN); band(F,u0,u1,4.35,.30,.14,MEN); band(F,u0,u1,9.35,.24,.12,MEN); band(F,u0,u1,he-.22,.44,.40,MEN); band(F,u0,u1,he-.56,.14,.22,MEN)
+    for e in(u0+.32,u1-.32): F.balken(e,0,e,he-.4,.62,.09,MEN,'stein')
+    F.modul('tuer',U(0),0,1.0,.98,(.24,.34,.30),y=.03); [F.balken(U(s*.92),0,U(s*.92),2.7,.30,.16,MEN,'stein') for s in(-1,1)]; band(F,U(-1.2),U(1.2),2.82,.30,.30,MEN); band(F,U(-1.35),U(1.35),3.02,.12,.44,MEN)   # Türmaß wie das Blatt in mensa.glb
+    for z,h,X in((1.0,2.1,((-2.9,1.15),(2.5,1.15),(5.0,1.15),(8.4,1.15),(12.6,1.15))),(5.25,2.6,((-3.6,1.15),(-.9,1.15),(1.8,1.15),(4.5,1.15),(7.8,1.15),(11.15,1.4),(14.0,1.15))),(10.0,1.6,((-3.6,1.1),(-.9,1.1),(1.8,1.1),(4.5,1.1),(7.8,1.1),(11.15,1.1),(14.0,1.1)))):
+        for x,b in X:
+            if prep.contains(box(U(x)-b/2,z,U(x)+b/2,z+h)): fen(F,'fensterstein',U(x),z,b,h,(1,1,1)); z==5.25 and band(F,U(x-b/2-.2),U(x+b/2+.2),z+h+.34,.16,.22,MEN)
 # --- Auditorium
 def auditorium(F,c,w,he,Q):
     U=lambda u:c+u; b=10.9; EG=(.76,.62,.55); OG=(.95,.92,.85); W_=(.72,.69,.61); T_=he

@@ -351,10 +351,29 @@ def fehlende(T):
                     p,s=np.array(g.coords[0])-v*.02,np.array(g.coords[-1])-v*.02; aus.append([np.array([[*p,zu],[*s,zu],[*s,z(s)],[*p,z(p)]])]); stat['Wand ergänzt']+=1
     return aus
 def fuss(T): return min(w[0][:,2].min() for w in T['wall'])
+def zusammen(W):
+    """Der Laserscan teilt ebene Giebelwände oft am First. Benachbarte Stücke in einer Ebene wieder zu einer Wand verbinden,
+    sonst ist jede Hälfte zu schmal für eine Straßenfront und hat eigene Eckpfeiler"""
+    G=[]; aus=[]
+    for w in W:
+        r=np.asarray(w[0],float); n=newell(r)
+        if len(w)>1 or not n.any() or abs(n[2])>.03: aus.append(w); continue
+        n=np.array([n[0],n[1],0])/np.hypot(n[0],n[1])
+        for g in G:
+            if g['n']@n<.9995 or np.abs((r-g['o'])@g['n']).max()>.03: continue
+            q=Polygon(np.c_[(r-g['o'])@g['d'],r[:,2]]).buffer(0)
+            if q.is_empty or q.buffer(.02).intersection(g['q'].buffer(.02)).area<.04: continue   # mindestens 1 m gemeinsame Kante
+            v=unary_union([q.buffer(.004,join_style='mitre'),g['q'].buffer(.004,join_style='mitre')]).buffer(-.004,join_style='mitre')
+            if v.geom_type=='Polygon' and not v.interiors and v.area>.98*(q.area+g['q'].area): g.update(q=v.simplify(.01),neu=True); stat['Wandhälften verbunden']+=1; break
+        else: G.append(dict(n=n,d=np.cross(UP,n),o=r[0]*[1,1,0],q=Polygon(np.c_[(r-r[0])@np.cross(UP,n),r[:,2]]).buffer(0),w=w,neu=False))
+    for g in G:
+        if not g['neu']: aus.append(g['w']); continue
+        c=np.array(shapely.geometry.polygon.orient(g['q']).exterior.coords)[:-1]; aus.append([g['o']+c[:,:1]*g['d']+c[:,1:2]*UP])
+    return aus
 def waende_von(T):
     """Alle Wände, zuerst die vom Boden aus, dann Giebel und andere Stücke, die erst weiter oben anfangen"""
     if not T['wall']: return []
-    T['fuss']=fuss(T); T['alle']=sorted(T['wall'],key=lambda w:w[0][:,2].min()>T['fuss']+1)+fehlende(T); return T['alle']
+    T['fuss']=fuss(T); T['alle']=sorted(zusammen(T['wall']),key=lambda w:w[0][:,2].min()>T['fuss']+1)+fehlende(T); return T['alle']
 def dreiecke(q):
     """Polygon in Dreiecke zerlegen, alle gegen den Uhrzeigersinn"""
     v,ix=ear(q); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; return v,ix.ravel()
@@ -408,6 +427,9 @@ def dachteile(T,r,h,v,x0,x1):
         if c: g.append(a)
         c.append(f)
     return np.array(g+[x1+1]),c
+def blick(p,n,L):
+    """Schaut eine Wand frei auf die Straße L? An Plätzen und breiten Straßen liegt die Achse weiter weg als 11 m"""
+    z=np.array(shapely.ops.nearest_points(Point(p),L)[1].coords[0]); s=LineString([p,z]); return (z-p)@n>.5*s.length and not any(shapely.intersects(FP[j],s) for j in TF.query(s))
 def wand(T,ring,st):
     r=ring[0]; b=r[:,2].min(); lo=r[r[:,2]<b+.35][:,:2]
     n=newell(r)
@@ -442,7 +464,7 @@ def wand(T,ring,st):
     if offen: T['gang']=zb+3.4; Q=max(teile(Q.intersection(box(-1,3.4,w+1,99))),key=lambda q:q.area,default=None)
     if Q is None: return
     ms=Point(m+n[:2]*3.0); nah=TN.query_nearest(ms); dist=NAMSTR[nah[0]][1].distance(ms); sicht=LineString([m+n[:2]*.6,m+n[:2]*5.5]); frei=not any(shapely.intersects(FP[j],sicht) for j in TF.query(sicht) if FP[j] is not T['fp'])
-    front=dist<(24 if T.get('aussen') else 11) and frei and cov<1 and Q.bounds[1]<2 and w>2.6 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
+    front=(dist<(24 if T.get('aussen') else 11) or dist<18 and frei and blick(m+n[:2]*.6,n[:2],NAMSTR[nah[0]][1])) and frei and cov<1 and Q.bounds[1]<2 and w>2.2 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
     ob,he,ge,ng,hg,Z=geschosse(Q,st); H_=Q.bounds[3]; ends=(0,0); F.Z=list(Z)
     F.soll=soll_seite(st,F,w) if st.get('soll') and cov<1 and Q.bounds[1]<1 and he>7 else None
     if F.soll and st['art']=='fach' and H_-he<.8:
