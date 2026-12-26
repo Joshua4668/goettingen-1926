@@ -11,6 +11,13 @@ def _masse():
         for p in m['primitives']: a=j['accessors'][p['attributes']['POSITION']]; lo,hi=aus.get(t,(np.full(3,9.),np.full(3,-9.))); aus[t]=(np.minimum(lo,a['min']),np.maximum(hi,a['max']))
     return aus
 DM=_masse(); DE=collections.Counter()
+def zugebaut(p):
+    """Kommt eine Person (Halbmesser 0,32 m, dazu der Sockel) von hier keine 2,8 m weit, steht der Gegenstand in einem Schlitz zwischen Häusern. Wer dort hineinfällt, sitzt fest"""
+    q=Point(p[:2]); um=q.buffer(2.9); frei=um.difference(unary_union([FP[j] for j in TF.query(um)]).buffer(.42))
+    return not any(t.distance(q)<.9 and t.distance(um.exterior)<.1 for t in teile(frei))
+for k_ in sorted(INS):
+    for typ in DECKUNG:
+        if typ in INS[k_]: n_=len(INS[k_][typ]); INS[k_][typ]=[a for a in INS[k_][typ] if not zugebaut(np.asarray(a[9:12],float))]; DE['im Schlitz weg']+=n_-len(INS[k_][typ])
 for k_ in sorted(INS):
     da=[(q.min(0),q.max(0)) for q in(np.asarray(a,float).reshape(-1,3) for a in KOL[k_])] if k_ in KOL else []; da=[(a,b) for a,b in da if (b-a)[:2].max()<4]
     A_=np.array([a for a,_ in da]).reshape(-1,3); B_=np.array([b for _,b in da]).reshape(-1,3)

@@ -101,7 +101,8 @@ Regeln in `werkstatt/geo_in/fas2.py`, sie gelten bei jedem Bau:
   jede zu schmal für eine Straßenfront und bekommt eigene Eckpfeiler und kaum Fenster.
 - **Straßenfront** ist eine Wand bis 11 m neben der Straßenachse, an Plätzen und breiten Straßen bis 18 m, wenn sie frei auf die Straße schaut (`blick()`).
 - **Lange Wände teilen:** ab 15,5 m in Abschnitte mit eigenem Stil (`abschnitte()`). Wohnzeilen mit gemeinsamer Nummer bekommen je Teil einen Stil (`stilschluessel()` in `bauen.py`).
-- **Zu hohe Häuser** stauchen, flache Deckel werden Walmdächer, dünne Splitter und heutige Garagen fallen weg (alles in `bauen.py`). Die Nummern der Teile bleiben dabei gleich,
+- **Zu hohe Häuser** stauchen, flache Deckel werden Walmdächer, dünne Splitter und heutige Garagen fallen weg (alles in `bauen.py`). `hoehen.py` senkt danach
+  jedes nicht belegte Haus auf eine eigene Traufhöhe: Hauptstraßen rund 10,5 bis 12,5 m, Nebenstraßen 8 bis 11 m. Belegte, öffentliche und begehbare behalten ihre. Die Nummern der Teile bleiben dabei gleich,
   daran hängen die begehbaren Häuser.
 - **Belegte Häuser** am Markt stehen in `bekannt2.py` (`markt(...)`), Quellen in `recherche/markt_1926.md`. Die Alte Mensa hat eine eigene Front in `gross.py`: Fensterachsen nach den
   Sälen dahinter, Aussehen erfunden.
@@ -113,6 +114,8 @@ Regeln in `werkstatt/geo_in/fas2.py`, sie gelten bei jedem Bau:
 - **Kerben** am Fuß einer Wand schließt `kerben_zu()`, dünne Scan-Splitter fallen nur weg, wenn dahinter eigene Wand steht (`wand_dahinter()` in `bauen.py`).
 - **Gehwege bleiben frei:** Stände, Kisten, Laternen und Zäune halten Abstand zum nächsten Gehweg (`weg_ab()` in `deko_streuen.py`). Bäume an der Fahrbahn stehen in einer Baumscheibe.
 - **Ladennamen** wiederholen sich frühestens nach 170 m (`laden_neu()`). Hat eine Ladenachse keinen Platz für ein Schaufenster, hängt dort ein Emailleschild.
+- **Schaufenster** haben hinter der Ware eine gemalte Rückwand und eine Messingstange, darüber ist der Laden dunkel (`shader/auslage.gdshaderinc`). Markisen (`markise`)
+  hängen in Geschäftsstraßen an 72 % der Schaufenster, sonst an 38 %, nie dort, wo etwas im Weg ist.
 - **Nachts** brennt in gut einem Drittel der gemalten Fenster Licht (`stube.gdshaderinc`). Laternenglas ist am Tag milchig und leuchtet erst ab der Dämmerung (`laternen_an()`).
 - **Türrahmen innen** sind starr, die Wände krumm gezogen. Die Öffnung ist deshalb 3,5 cm höher und 2 cm breiter als der Rahmen, sonst schaut Tapete unter dem Sturz heraus.
 
@@ -159,7 +162,8 @@ Flächen halten nur von ihrer Vorderseite. Liegt eine verkehrt herum, sinkt die 
 
 - **Kästen** (Wagen, Pumpen, Stände) immer mit `kasten_kol()` oder `kasten_k()` anlegen: rundum und oben zu, Seiten nach außen.
 - **Deckung:** `deckung.py` läuft zuletzt und macht Fässer, Kisten, Holzstapel, Bücherkarren, Auslagetische, Regentonnen, Kübel und Bänke fest, mit den Maßen des Bauteils.
-  Frei bleibt, was schon einen Kasten hat, auf einem Wagen liegt oder den Durchgang auf unter 1,20 m verengen würde (`GASSE`). Neue Arten kommen in die Liste `DECKUNG`.
+  Frei bleibt, was schon einen Kasten hat, auf einem Wagen liegt oder den Durchgang auf unter 1,20 m verengen würde (`GASSE`). In zugebauten Schlitzen zwischen
+  Häusern, aus denen man nicht hinauskäme, steht gar nichts (`zugebaut()`). Neue Arten kommen in die Liste `DECKUNG`.
 - **Laufflächen** mit `nach_oben()` anlegen, das dreht sie richtig herum.
 - **Treppen am Wall:** eine glatte Rampe über den Stufen samt Wangen, an beiden Enden 70 cm Anlauf ins Gelände.
 - **Prüfung:** `tests/stecken.gd` lässt die Figur auf Wagen fallen und über alle Walltreppen laufen, auch bei `pruefen.sh lauf`. Mit `-- 0 1 umher x z` läuft sie
@@ -200,7 +204,8 @@ statt schwarze Schatten, ruhige Flächen und dafür Kleinteile in Gruppen, gemal
 warme Fenster gegen blaue Nacht.
 
 ## Was echt ist und was nicht
-- Umrisse, Höhen, Dächer, Gelände, Straßen und Bäume sind heutige Daten. 36 große moderne
+- Umrisse, Dachformen, Gelände, Straßen und Bäume sind heutige Daten, die Höhen auch, außer bei
+  nicht belegten Wohnhäusern mit mehr als zwei bis drei Obergeschossen (erfunden, `hoehen.py`). 36 große moderne
   Blöcke wurden durch erfundene Altbauzeilen ersetzt, viele Flachdächer durch Satteldächer.
 - 38 bekannte Häuser (z. B. Junkernschänke, Bornemannsches Haus, Ratsapotheke, Schrödersches
   Haus, Schwarzer Bär) haben recherchierte Bauart, Farben und Merkmale. Vorlage sind meist

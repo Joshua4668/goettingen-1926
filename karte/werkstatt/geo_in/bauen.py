@@ -157,7 +157,6 @@ for id_,poly,ze,hd,art_ in(('REITSTALL',REIT,7.7,9.9,'walm'),('SYNAGOGE',SYT['be
 print(len(TEILE),'Teile',dict(stat),time.time()-t0)
 _nah=ALT.buffer(VORSTADT); shapely.prepare(_nah); TEILE=[t for t in TEILE if t['id'] not in WEG]; FERNE=[t for t in TEILE if not _nah.contains(t['fp'].centroid)]; TEILE=[t for t in TEILE if _nah.contains(t['fp'].centroid)]; INNEN=FERN=_nah   # FERNE: nur einfache Häuser, siehe umland.py
 for t in TEILE: t['aussen']=aussen_(t['fp'].centroid)
-exec(open('anbau.py').read())
 FP=[t['fp'] for t in TEILE]; TF=STRtree(FP); shapely.prepare(FP)
 HAUPT=('Weender Straße','Groner Straße','Lange-Geismar-Straße','Kurze-Geismar-Straße','Theaterstraße','Markt','Johannisstraße','Rote Straße','Kornmarkt','Prinzenstraße','Barfüßerstraße','Jüdenstraße','Düstere Straße','Papendiek','Nikolaistraße','Goetheallee','Wilhelmsplatz','Kurze Straße','Lange Geismarstraße','Kurze Geismarstraße')
 INF=[(.96,.90,.78),(.90,.75,.52),(.86,.66,.55),(.82,.84,.72),(.97,.94,.88),(.97,.94,.88),(.76,.82,.84),(.94,.85,.64),(.95,.88,.75),(.88,.81,.72),(.95,.91,.82)]
@@ -307,7 +306,7 @@ for n_ in('Auditorium','Deutsches Theater','Accouchierhaus'):
         if T['fp'].intersection(name[n_]).area>.4*T['fp'].area: T['innen']=True; T['st']['innen']=True
 spez((258.28,118.28),(.402,-.916),aula); spez((17.23,579.67),(-.974,-.227),auditorium); spez((416.71,386.64),(.383,-.924),theater); spez((231.6,80.3),(.927,.375),mensa)
 an=name['Accouchierhaus'].centroid; spez((an.x-11,an.y),(-1,0),accou_west); spez((an.x,an.y-15.5),(0,-1),accou_sued); rn=np.array(REIT.exterior.coords); ro_=np.array([.974,.227]); spez(np.array([.4,402.1])+ro_*8.7,ro_,reitstall); so_=np.array([math.cos(SR),math.sin(SR)]); spez(sy(16.2,0),so_,syn_ost)
-soll_zuordnen()
+soll_zuordnen(); exec(open('hoehen.py').read()); exec(open('anbau.py').read())
 exec(open('innen.py').read()); KANTEN=collections.defaultdict(collections.Counter)
 for T in TEILE:
     for w in T['roof']:

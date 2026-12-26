@@ -241,7 +241,7 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
             if not seg.is_empty and seg.length>1 and (edel or front and st['vor']>.02):
                 if edel: F.balken(seg.bounds[0],zi,seg.bounds[2],zi,.22,.12,stei,'stein')
                 else: F.balken(seg.bounds[0],zi+.06,seg.bounds[2],zi+.06,.16,.07,tuple(np.clip(np.array(inf)*.8,0,1)))
-            fz=min(1.75 if typ!='klassik' else 1.62,(hg if zi<he-.5 else 2.55)-1.12) if 'gh' not in st else (2.5 if zi<he-.5 else 1.3)
+            fz=min(1.75 if typ!='klassik' else 1.62,(hg if zi<he-.5 else 2.60)-1.17) if 'gh' not in st else (2.5 if zi<he-.5 else 1.3)
             for i in range(n):
                 x=u0+B*(i+.5)
                 if fz>.6 and passt(x,zi+.75,1.0,fz+.3) and (front or r.random()<.7):
