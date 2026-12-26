@@ -238,7 +238,7 @@ func _runden_zeigen() -> void:
 func _eigene_adresse() -> String:
 	var gut: Array[String] = []
 	for a in IP.get_local_addresses():
-		if a.begins_with("192.168.") or a.begins_with("10."):
+		if a.begins_with("192.168.") or a.begins_with("10.") or a.begins_with("172.20.10."):   # zuletzt der Hotspot eines iPhones
 			gut.append(a)
 	return " oder ".join(gut) if not gut.is_empty() else "unbekannt, bist du im WLAN?"
 

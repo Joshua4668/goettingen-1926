@@ -33,6 +33,10 @@ func _ready() -> void:
 	spieler.start = Karte.START
 	spieler.kopf.rotation.y = PI / 2.0 - 0.1
 	karte.folgen(spieler)
+	if OS.has_feature("macos"):
+		var blenden := Sichtblenden.new()
+		blenden.karte = karte
+		add_child(blenden)
 	passanten = Node3D.new()
 	passanten.set_script(load("res://spiel/passanten.gd"))
 	add_child(passanten)
@@ -216,7 +220,7 @@ func _process(delta: float) -> void:
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   C hocken   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
+		hinweis.text = "WASD laufen  Maus links schießen, rechts zielen  R nachladen  2x W rennen  %s langsam  C hocken  Leertaste springen  F halten befreien  V Ansicht  T Tageszeit  F3 FPS  Esc Menü" % ("Shift" if OS.has_feature("macos") else "Strg")
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""

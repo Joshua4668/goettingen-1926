@@ -16,6 +16,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `kutsche.gd`, `kutsche.glb`, `werkstatt/kutsche.py` | Droschke in Spielerfarbe am Startplatz, Tür geht auf und zu. Das Skript baut das Modell in Blender |
 | `farbschleier.gd` | Farbspritzer auf dem Bildschirm, wenn man getroffen ist |
 | `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
+| `sichtblenden.gd` | Nur auf dem Mac: lässt weg, was ganz hinter Häusern liegt. In begehbaren Häusern aus |
 | `befreien.gd` | F gedrückt halten: Wer feststeckt, steht wieder auf seinem eigenen Weg, meist zwei bis drei Meter zurück |
 | `koerper.gd` | Die sichtbare Figur: wann welche Bewegung läuft, Hände an der Waffe, welche der vier Figuren. Für eigene Figur und Mitspieler dieselbe |
 | `waffe.gd` | Abzug, Zielen, Trommel mit 50 Schuss und Nachladen (R), Haltung der Waffe, Fadenkreuz. Meldet jeden Schuss mit `geschossen`, Klicken und Ladegeräusche mit `geraeusch` |
@@ -112,6 +113,17 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 - Alles bleibt auf dem eigenen Rechner. Die letzten 12 Spiele bleiben liegen, Ordner mit Bericht immer.
 - **Leistung:** kein messbarer Unterschied (Aula und Altes Rathaus, 1080p, RTX 4070 Laptop).
 
+## Auf dem Mac
+
+- **Einstellungen** stehen in `project.godot` mit der Endung `.macos`, Windows liest sie nicht. Das 3D-Bild wird in halber Auflösung gerechnet und mit Apples MetalFX hochskaliert,
+  dazu eine kleinere Schattenkarte und das indirekte Licht in halber Auflösung. Mehr Kantenglättung verträgt MetalFX nicht.
+- **Sichtblenden** (`sichtblenden.gd`): Die Grafikeinheit ist voll ausgelastet, der Prozessor kaum. Er sortiert deshalb vorher aus, was hinter Häusern liegt.
+  Die Blenden stehen 0,5 m hinter der Wand, sonst verschwinden Fensterrahmen, die flach darauf sitzen. Im Haus sind sie aus.
+  Gewinn: Weender Straße 4 bis 6 ms je Bild, Markt und Rote Straße kaum etwas.
+- **Gemessen** (MacBook Air M2 mit 8 Grafikkernen, 8 GB, macOS 15.8, 2940 mal 1782): vorher 10 bis 12 FPS, jetzt Markt 28 (nachts 26), Weender Straße 26, Rote Straße 23 bis 25, Aula 30, im Haus 28. Am Markt bleibt das über fünf Minuten Last gleich.
+- **Verworfen:** Ausgabe in 1920 statt 2940 (3 bis 4 FPS mehr, aber sichtbar weicher), 4-facher Texturfilter und echtes Vollbild (kein Unterschied).
+- **Schneller, aber flacher:** Mit `--rendering-method mobile` und `scaling_3d/mode.macos=3` sind es 45 bis 52 FPS (Skala 0,65 bis 0,5). Dafür fehlt das indirekte Licht, vor allem nachts und in Häusern.
+
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, C hocken und aufstehen, Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg (Mac: Shift) langsam gehen, C hocken und aufstehen, Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad oder zwei Finger auf dem Trackpad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

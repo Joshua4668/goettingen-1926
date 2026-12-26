@@ -120,6 +120,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			abstand = maxf(1.8, abstand - 0.3)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			abstand = minf(6.0, abstand + 0.3)
+	elif event is InputEventPanGesture:   # zwei Finger auf dem Trackpad (Mac). Godot 4.8 meldet jede Geste doppelt
+		abstand = clampf(abstand + event.delta.y * 0.005, 1.8, 6.0)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_W:
 			var jetzt := Time.get_ticks_msec()
@@ -252,7 +254,9 @@ func _physics_process(delta: float) -> void:
 	# Gerannt wird, bis W losgelassen wird
 	if not _taste(KEY_W) or visier > 0.0:
 		rennt = false
-	var tempo := LANGSAM if _taste(KEY_CTRL) else RENNEN if rennt else LAUFEN
+	# Auf dem Mac auch Shift, dort macht das System aus Strg und Linksklick einen Rechtsklick
+	var langsam := _taste(KEY_CTRL) or (OS.has_feature("macos") and _taste(KEY_SHIFT))
+	var tempo := LANGSAM if langsam else RENNEN if rennt else LAUFEN
 	if drinnen or visier > 0.0:
 		tempo = minf(tempo, IM_HAUS)
 	if hockt:
