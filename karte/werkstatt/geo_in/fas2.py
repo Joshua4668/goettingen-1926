@@ -87,6 +87,7 @@ def geschosse(Q,st):
     he=max(min(ob(u0+.15),ob(u1-.15)),2.4); gh=st.get('gh',st.get('gv',2.75)); ge=3.25+(gh-2.75)*.8 if he>5 else min(3.0,he); ng=max(0,round((he-ge)/gh)); hg=(he-ge)/ng if ng else 0; 
     if st.get('soll') and he>7.5: ng=st['soll']['ng']; ge=min(4.4,he*(.355 if ng==2 else .27)); hg=(he-ge)/ng
     return ob,he,ge,ng,hg,[ge+i*hg for i in range(ng+1)]
+GESCHAEFT={'Markt','Weender Straße','Kornmarkt','Groner Straße','Kurze-Geismar-Straße','Theaterstraße'}   # auf Fotos der zwanziger Jahre hat hier fast jeder Laden eine Markise
 def fassade(F,Q,st,front,strasse,r,sn=''):
     u0,zq,u1,H_=Q.bounds; w=u1-u0; prep=Q.buffer(-.10); shapely.prepare(prep); ob,he,ge,ng,hg,Z=geschosse(Q,st); typ=st['typ']
     for p_,n_,fn in SPEZ:
@@ -161,8 +162,8 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
                 key=next((k for k in LADK if TAF[k]['text'].startswith(st['schild'])),None) if st['schild'] else LADK[int(r.integers(len(LADK)))]
                 if key and TAF[key]['art']!='wandschrift' or st['schild']: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec,'laden')
                 elif key: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec,'laden')
-                if r.random()<.38 and not kn:
-                    c_=MAR[int(r.integers(4))]
+                if r.random()<(.72 if sn in GESCHAEFT else .38) and (not kn or st.get('markise')):
+                    c_=st.get('markise') or MAR[int(r.integers(4))]
                     if not any(F.versperrt(c+q*(B/2-.35),1.3,2.6) for q in(-1,1)): F.modul('markise',c,2.62,B-.7,1,c_,y=.1)
                 for s_ in(-1,1):
                     if r.random()<.24: e=EMA[int(r.integers(len(EMA)))]; F.bild('schilder2',TAF[e]['u'],c+s_*(B/2-.34),1.55+r.uniform(-.1,.2),.40,.53,.14,None,'ema')
@@ -378,10 +379,10 @@ def abschnitte(T):
     """Heutige Blöcke sind oft 20 bis 50 m lang. 1926 standen dort schmale Häuser: lange Wände in Abschnitte mit eigenem Stil teilen.
     Gibt (Wand, Stil, Hausnummer) zurück. Bekannte, öffentliche und begehbare Häuser bleiben ganz."""
     st=T['st']; nr=HA_NR[T['id']]; aus=[]; T['teilung']=[]
-    ganz=not T['innen'] or T['aussen'] or T['kirche'] or st['klein'] or st.get('name') or st.get('plan') or st.get('soll') or T.get('fest') or T['nr'] in BEGEHBAR or T['fn'].startswith('31001_3') and T['fp'].area>300
+    ganz=not T['innen'] or T['aussen'] or T['kirche'] or st['klein'] or st.get('plan') or st.get('soll') or T.get('fest') or T['nr'] in BEGEHBAR or T['fn'].startswith('31001_3') and T['fp'].area>300
     for w in waende_von(T):
         r=w[0]; n=newell(r); d=np.array([-n[1],n[0],0.]); L_=math.hypot(*d[:2]); lang=float(np.ptp((r@(d/L_)))) if L_>.5 else 0
-        if ganz or lang<15.5 or r[:,2].min()>T['fuss']+1 or len(w)>1: aus.append((w,st,nr)); continue
+        if ganz or lang<(20 if st.get('name') else 15.5) or r[:,2].min()>T['fuss']+1 or len(w)>1: aus.append((w,st,nr)); continue
         d/=L_; u=(r-r[0])@d; o=r[0]+d*u.min(); u=u-u.min(); m=o+d*lang/2; k=f"{T['id']}t{m[0]:.0f}{m[1]:.0f}"; q=rng(k); N=max(2,round(lang/9.2)); g=np.cumsum(q.uniform(.78,1.22,N)); g=np.r_[0,g/g[-1]*lang]
         Q=Polygon(np.c_[u,r[:,2]]).buffer(0); innen_=-1 if T['fp'].contains(Point((m+n*.3)[:2])) else 1; nv=n*innen_; nb=[st]
         for i in range(N):

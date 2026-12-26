@@ -156,7 +156,7 @@ void fragment() {
 	float feucht = smoothstep(0.22, 0.50, pf) * trocken;
 	pf = smoothstep(0.44, 0.56, pf) * trocken;
 	c *= mix(vec3(1.0), vec3(0.66, 0.61, 0.57), feucht);
-	c = mix(c, c * vec3(0.52, 0.55, 0.60), pf);   // man sieht das Pflaster durch das flache Wasser, den Himmel spiegelt der Glanz
+	c = mix(c, c * vec3(0.72, 0.75, 0.80), pf);   // man sieht das Pflaster durch das flache Wasser, den Himmel spiegelt der Glanz
 	n = mix(n, vec3(0.5, 0.5, 1.0), pf * 0.94);
 	ALBEDO = c;
 	NORMAL_MAP = n;
@@ -168,6 +168,6 @@ void fragment() {
 	NORMAL_MAP_DEPTH = mix(0.85, 0.35, max(ru, fern)) * (1.0 - fw);
 	ROUGHNESS = mix(mix(mix(0.78, 0.95, max(fg, ki)), 0.08, fw), 0.55, feucht);
 	ROUGHNESS = mix(mix(ROUGHNESS, 0.07 + 0.5 * wschaum, fw), 0.10, pf);
-	METALLIC = 0.12 * pf;
+	METALLIC = 0.30 * pf;
 	SPECULAR = mix(mix(0.5, 0.6, fw), 0.9, pf);
 }

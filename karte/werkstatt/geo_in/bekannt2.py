@@ -31,6 +31,19 @@ erg('Weender Straße 27',ziegel=(1,.90,.86),pfeiler=(.93,.85,.70),fenart={1:('ru
 erg('Barfüßerstraße 6',laden=(.66,.28,.24),holz=(.68,.29,.26),markise=(.78,.24,.16),zwerch=(.5,.62))
 erg('Barfüßerstraße 16/17',putz=(.93,.78,.62),rahm=(1,1,1),lisenen=(.96,.90,.82),laden=(.62,.58,.52),steinunten=1); S_['Barfüßerstraße 16/17']['id']='ECK1617'
 erg('Barfüßerstraße 18',laden=(.52,.54,.48),holz=(.52,.55,.49))
+# ---------- Häuser am Markt nach Fotos von 1913 bis 1932, Quellen und Erfundenes in recherche/markt_1926.md
+def markt(name,id_,ng,seiten,**k): S_[name]=dict(name=name,id=id_,farben={},vor={},traufe=0,ng=ng,seiten=[dict(n=np.array(HIM[r],float),b=b,achsen=len(eg),EG=list(eg),**{f'{i}OG':list(c) for i,c in o.items()}) for r,b,eg,o in seiten],**k)
+markt('Markt 1','BG5',3,[('Süd',10.2,'LLtLLL',{}),('Ost',6.8,'LtL',{2:'FBF'})],putz=(.93,.89,.79),rahm=(1,1,1),gurt=(.98,.95,.88),laden=(.26,.38,.33),schild='Conditorei',markise=(.78,.24,.16),zwerch=(.5,.8))
+markt('Markt 28','zQm',3,[('West',12.5,'LLLtLLL',{})],putz=(.93,.80,.56),rahm=(1,1,1),gurt=(.98,.93,.82),laden=(.44,.28,.18),schild='Manufacturwaren',markise=(.80,.58,.22),zwerch=(.5,1.))
+markt('Markt 26','BHS',3,[('West',6.8,'LtLL',{})],putz=(.95,.94,.90),rahm=(1,1,1),gurt=(.86,.87,.88),laden=(.22,.34,.46),schild='Papier',markise=(.24,.40,.52))
+markt('Markt 24','An9',4,[('West',9.9,'LLtLL',{})],putz=(.82,.85,.74),rahm=(1,1,1),gurt=(.95,.94,.86),laden=(.36,.26,.20),schild='Uhren',markise=(.20,.42,.32))
+markt('Weender Straße 22','AcS',3,[('West',8.1,'LLtLL',{1:'FFDDF'})],putz=(.86,.74,.58),rahm=(.98,.94,.86),gurt=(.80,.66,.50),pfeiler=(.84,.71,.54),dachgesims=(.80,.66,.50),fenart={1:('rundfenster',1.05,2.4,.7),2:('fensterstein',1.05,2.1,.75),3:('rundfenster',.95,1.9,.7)},steinunten=2,laden=(.30,.24,.21),schild='Musikalien',prunk=True)
+markt('Weender Straße 20','Bpt',3,[('West',5.6,'LtL',{})],putz=(.90,.70,.62),rahm=(1,1,1),gurt=(.97,.92,.84),laden=(.52,.22,.18),schild='Cigarren',markise=(.78,.24,.16),giebel=(4.4,1.9,2.3))
+markt('Markt 18','ChA',3,[('West',13.,'LLLtLLL',{}),('Süd',30.8,'LLLLtFFFFFtFFFF',{}),('Südwest',4.2,'LL',{})],ziegel=(.98,.82,.76),pfeiler=(.86,.76,.62),rahm=(.96,.92,.84),fenart={1:('rundfenster',1.15,2.5,.75),2:('rundfenster',1.1,2.3,.75),3:('fensterstein',1.05,1.9,.8)},laden=(.24,.28,.26),schild='Putzgesch',markise=(.20,.42,.32))
+markt('Markt 8','A4f',3,[('Nord',17.8,'LLLtLLL',{}),('Süd',18.,'FFFtFFF',{})],putz=(.90,.86,.76),rahm=(1,1,1),gurt=(.80,.74,.64),lisenen=(.95,.92,.84),laden=(.30,.34,.30),schild='Buchbinderei',markise=(.24,.40,.52),giebel=(6.4,1.4,2.9))
+markt('Kornmarkt 9','Bqy',3,[('Nord',16.8,'LLLtLLLLL',{}),('Ost',10.3,'LLtLL',{}),('Nordost',3.,'t',{2:'B'}),('Nord',5.2,'LtL',{}),('Nord',4.6,'LL',{}),('Ost',7.,'LtLL',{})],putz=(.92,.76,.50),rahm=(1,1,1),gurt=(.97,.90,.76),laden=(.32,.24,.20),schild='Schuhwaren',markise=(.80,.58,.22))
+MARKTSTIL=[('A5r',dict(typ='raster',inf=(.92,.87,.76),holz=(.42,.27,.20),rahmen=(1,1,1),schild='Friseur',markise=(.24,.40,.52),name='Markt 2')),('zp9',dict(typ='klassik',art='putz',inf=(.86,.77,.62),stein=(.95,.90,.80),gv=2.65,schild='Spielwaren',markise=(.78,.24,.16),name='Markt 3')),('zVJ',dict(inf=(.92,.86,.74),holz=(.40,.24,.19),schild='Seifen',markise=(.20,.42,.32))),
+ ('CoF',dict(typ='klassik',art='putz',inf=(.70,.66,.56),stein=(.93,.89,.80),schild='Eisenwaren',markise=(.80,.58,.22)))]
 def soll_zuordnen():
     n=0; w47=min((T for T in TEILE if T['innen'] and T['fp'].area>50),key=lambda T:T['fp'].distance(Point(42,241)))['id']; S_['Weender Straße 47']['id']=w47
     for nm,d in SOLL.items():
@@ -40,6 +53,9 @@ def soll_zuordnen():
             st.update(soll=d,name=nm,art='fach' if fach else 'putz',typ='raster' if fach else 'klassik' if 'putz' in d else 'stuck',mat='backstein' if 'ziegel' in d else None,ziegelf=d.get('ziegel',(1,1,1)),holz=d.get('holz',tuple(f.get('holz',(.4,.3,.25)))),inf=tuple(np.clip(np.array(d.get('putz',f.get('gefach',(.9,.88,.84)))),0,1)),rahmen=tuple(np.clip(np.array(d.get('rahm',f.get('rahmen',(1,1,1))))*1.12,0,1)),vor=0,behang=False,erker=False,zwerch=bool(d.get('zwerch')),zwu=d.get('zwerch'),tor=False,balkon=False,schild='-',inschrift=None,wappen=False,lp=0.,blumen=0.,schiefer=nm in('Weender Straße 49','Weender Straße 27'),dach=(1,.92,.86) if nm not in('Weender Straße 49','Weender Straße 27') else (.92,.96,1),stein=d.get('pfeiler',(.95,.90,.82)),schmuck=0,schnitz=False)
         n+=bool(TT); 
         if not TT: print('nicht gefunden:',nm,d['id'])
+    for e,d in MARKTSTIL:
+        for T in TEILE:
+            if T['id'].endswith(e): T['st'].update(klein=False,erker=False,balkon=False,behang=False,**d)
     print('achsgenaue Häuser',n)
 def soll_seite(st,F,w):
     b=None
@@ -153,6 +169,8 @@ def plan_haus(F,Q,st,S,w,he,H_):
                 b-a>3 and [fen(F,'fenster',(u0+u1)/2+q_*.55,z+.8,.85,1.2,ra) for q_ in(-1,1)]; z+=2.55
             co=list(Q.exterior.coords); [F.balken(a,b-.12,c,e-.12,.24,.14,hz_) for (a,b),(c,e) in zip(co,co[1:]) if abs(c-a)>.3 and abs(e-b)>.3 and min(b,e)>he-1.2]
     nm=d['name']
+    if d.get('giebel') and FERTIG[('gie',nm)]<1:   # Giebel in Straßenflucht, breite, Höhe bis zur Traufe, Giebelhöhe
+        FERTIG[('gie',nm)]+=1; gb_,g1,g2=d['giebel']; aufsatz(F,(u0+u1)/2,gb_,he,he+g1,g2,min(4.5,gb_*.8),inf,d.get('gurt',st['stein']),(-gb_*.2,gb_*.2) if gb_>5 else (0,),min(1.5,g1+.1))
     if d.get('inschrift') and FERTIG[('ins',nm)]<1:
         k=next((k for k in INSK if TAF[k]['text'].startswith(d['inschrift'])),None)
         if k: FERTIG[('ins',nm)]+=1; b=min((u1-u0)*.72,7.2); F.bild('schilder2',TAF[k]['u'],(u0+u1)/2+(0 if not er else (1 if ea>n/2 else 1)*0),ge-.12,b,b/24.4,.20,hz_,'ins')

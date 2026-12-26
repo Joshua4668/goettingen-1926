@@ -194,8 +194,8 @@ const ZEITEN := [
 		"schwelle": 0.9, "belichtung": 1.0, "satt": 1.12, "kontrast": 1.08, "abend": 0.45
 	},
 	{
-		"name": "Nacht", "sonne": Vector3(-0.60, -0.62, -0.50), "farbe": "8fb0ff", "kraft": 0.30,
-		"weich": 1.0, "schatten": 0.85, "fuell": "4a6aa0", "fuellkraft": 0.10,
+		"name": "Nacht", "sonne": Vector3(-0.60, -0.62, -0.50), "farbe": "8fb0ff", "kraft": 0.44,
+		"weich": 1.0, "schatten": 0.85, "fuell": "4a6aa0", "fuellkraft": 0.18,
 		"zenit": "0b1730", "mitte": "1b3354", "dunst": "33506a", "dunst_gegen": "2a4260", "licht": "7d98b8", "wmitte": "40587c",
 		"wschatten": "1c2b47", "umgebung": "9fb4e0", "sterne": 0.8, "menge": 0.55, "hinten": 1.0,
 		"nebel": 0.0020, "nebelfarbe": "22344c", "streu": 0.05, "luft": 0.18, "glow": 0.8,

@@ -42,14 +42,26 @@ def mansarde(q,zb,ze):
     """Steiles Dach mit Rücksprung ringsum. Bei verwinkelten Grundrissen fallen erst kurze Kanten weg, dann wird der Rücksprung kleiner; flach bleibt es nur, wenn gar nichts geht"""
     for g,f in((0,1),(.8,1),(1.6,1),(.8,.65),(1.6,.65),(2.4,.8),(1.6,.4),(2.4,.4)):
         p=q.simplify(g) if g else q; w,d=_mansarde(p,zb,ze,f) if p.geom_type=='Polygon' else (0,())
-        if len(d)>1: return w,d
-    return _mansarde(q,zb,ze,1)
-def _mansarde(q,zb,ze,f):
+        if len(d)>1:
+            i=Polygon(d[-1][0][:,:2]); u=_mansarde(i,0,d[-1][0][0,2],1,.46,.55)[1] if i.area>14 else ()   # flacher Deckel: oben ein zweites, sanftes Dach statt Teerpappe
+            return w,d[:-1]+u if len(u)>1 else d
+    return sattel_frei(q.simplify(.8) if q.simplify(.8).geom_type=='Polygon' else q,zb,ze)
+def sattel_frei(q,zb,ze,steig=.95):
+    """Satteldach über beliebigem Grundriss: First längs der größten Ausdehnung, die Wände reichen bis unter die Dachfläche"""
+    m=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; L=[np.hypot(*(m[1]-m[0])),np.hypot(*(m[2]-m[1]))]; k=0 if L[0]>=L[1] else 1; u=(m[(k+1)%4]-m[k])/L[k]; v=np.array([-u[1],u[0]]); c=m.mean(0); b=L[1-k]/2; h=min(b*steig,7.); z=lambda p:ze+h*(1-abs((np.asarray(p)-c)@v)/b)
+    r=np.array(shapely.geometry.polygon.orient(q).exterior.coords)[:-1]; wl,rf=[],[]
+    for a,e in zip(r,np.roll(r,-1,0)):
+        sa,se=(a-c)@v,(e-c)@v; o=[a]+([a+(e-a)*sa/(sa-se)] if sa*se<0 else [])+[e]; wl.append([np.array([[*a,zb],[*e,zb],*[[*p,z(p)] for p in o[::-1]]])])
+    for s in(1,-1):
+        halb=Polygon([c-u*99,c+u*99,c+u*99+v*s*99,c-u*99+v*s*99])
+        for p in teile(q.intersection(halb)): e=np.array(shapely.geometry.polygon.orient(p).exterior.coords)[:-1]; rf.append([np.array([[*x,z(x)] for x in e])])
+    return wl,rf
+def _mansarde(q,zb,ze,f,tief=.3,steig=1.35):
     r=np.array(q.exterior.coords)[:-1]; 
     if not q.exterior.is_ccw: r=r[::-1]
-    mr=np.array(q.minimum_rotated_rectangle.exterior.coords); mn=min(math.hypot(*(mr[1]-mr[0])),math.hypot(*(mr[2]-mr[1]))); d=min(2.6,mn*.3)*f; e=np.roll(r,-1,0)-r; e/=np.linalg.norm(e,axis=1)[:,None]; n=np.stack([-e[:,1],e[:,0]],1); np_=np.roll(n,1,0); b=n+np_; b/=np.maximum((b*n).sum(1),.35)[:,None]; i=r+b*d
+    mr=np.array(q.minimum_rotated_rectangle.exterior.coords); mn=min(math.hypot(*(mr[1]-mr[0])),math.hypot(*(mr[2]-mr[1]))); d=min(2.6 if tief==.3 else 9,mn*tief)*f; e=np.roll(r,-1,0)-r; e/=np.linalg.norm(e,axis=1)[:,None]; n=np.stack([-e[:,1],e[:,0]],1); np_=np.roll(n,1,0); b=n+np_; b/=np.maximum((b*n).sum(1),.35)[:,None]; i=r+b*d
     if not Polygon(i).is_valid or Polygon(i).area<.15*q.area or not Polygon(i).exterior.is_ccw: return waende(r,zb,ze),[[np.c_[r,np.full(len(r),ze)]]]
-    h=d*1.35; rf=[[np.array([[*r[j],ze],[*r[(j+1)%len(r)],ze],[*i[(j+1)%len(r)],ze+h],[*i[j],ze+h]])] for j in range(len(r))]; rf.append([np.c_[i,np.full(len(i),ze+h)]]); return waende(r,zb,ze),rf
+    h=d*steig; rf=[[np.array([[*r[j],ze],[*r[(j+1)%len(r)],ze],[*i[(j+1)%len(r)],ze+h],[*i[j],ze+h]])] for j in range(len(r))]; rf.append([np.c_[i,np.full(len(i),ze+h)]]); return waende(r,zb,ze),rf
 G=collections.defaultdict(list)
 TURM={'864118','864120','864853','864861','864357','864161','866152'}; TURMZ={(-51.6,8.9),(-51.1,23.0),(89.9,234.5),(89.6,234.2),(464.4,86.1),(-308.6,-38.8),(103.6,-211.4)}
 raus={'31001_2463','51009_1610','31001_2460','51009_1611'}
@@ -108,8 +120,9 @@ for id_,ps in G.items():
         wl=[[q-[0,0,Z0] for q in w] for w in p['wall']]; rf=[[q-[0,0,Z0] for q in w] for w in p['roof']]; zt=max(r[0][:,2].max() for r in rf); zmin=min(r[0][:,2].min() for r in rf); he=zmin-zb; q=p['fp']; flach=all(abs(newell(r[0])[2])>.97 for r in rf)
         if q.area<9 and he>5.5 and id_.endswith('003A2e'): continue   # freistehendes dünnes Türmchen
         if not wl: wl=waende(np.array(q.exterior.coords)[:-1],zb-1.5,zmin)
-        if max(math.degrees(math.acos(min(1,abs(newell(r[0])[2])))) for r in rf)<14 and innen and not kirche and q.area>38 and he>2.6:
-            mr=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; a_=Polygon(mr).area; kz=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); ze=zmin-(1.2 if he>7 else 0); ze=min(ze,zb+13.) if aussen_(c) else ze
+        deckel=sum(Polygon(r[0][:,:2]).buffer(0).area for r in rf if abs(newell(r[0])[2])>.985)   # Teerpappe in der Dachmitte heutiger Blöcke
+        if (max(math.degrees(math.acos(min(1,abs(newell(r[0])[2])))) for r in rf)<14 or deckel>60 and deckel>.3*q.area) and innen and not kirche and q.area>38 and he>2.6:
+            mr=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; a_=Polygon(mr).area; kz=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); ze=zmin-(1.2 if he>7 else 0); ze=min(ze,zb+13.) if aussen_(c) else min(ze,zb+13.2)
             if q.area/a_>.84 and kz<14.5: wl,rf=satteldach(mr,zb-1.5,ze,1.0)
             else: wl,rf=mansarde(q.simplify(.4),zb-1.5,ze)
             stat['Flachdach umgebaut']+=1
@@ -337,6 +350,10 @@ for t,g,i in W:
 gut=[]
 for p in LAT:
     if all(math.hypot(p[0]-q[0],p[1]-q[1])>17 for q in gut) and not MARKT.contains(Point(p)): gut.append(p); ins(kach(*p),'laterne',(1,0,0),(0,1,0),(0,0,1),(*p,float(hz([p[0]],[p[1]])[0])))
+# Markt: Bogenlampe vor dem Rathaus (belegt auf Fotos von 1928 und 1930), Kandelaber am Rand des Platzes (Standorte geschätzt)
+for x_,y_,typ_,w_ in((56.2,5.2,'bogenlampe',90),(77.6,10.5,'kandelaber',0),(77.6,-2.5,'kandelaber',0),(77.4,-17.,'kandelaber',0),(66.,-29.,'kandelaber',0),(52.4,-28.6,'kandelaber',0),(60.5,15.6,'kandelaber',0)):
+    a_=math.radians(w_); s_=1.12 if typ_=='kandelaber' else 1.; c_=np.array([math.cos(a_),math.sin(a_),0]); z_=float(hz([x_],[y_])[0]); ins(kach(x_,y_),typ_,c_*s_,np.array([-c_[1],c_[0],0])*s_,(0,0,s_),(x_,y_,z_))
+    KOL[kach(x_,y_)].append(np.array([[x_+.22*math.cos(q*1.2566),y_+.22*math.sin(q*1.2566),z_+zz] for q0 in range(5) for q,zz in((q0,-.5),(q0+1,-.5),(q0+1,3),(q0,-.5),(q0+1,3),(q0,3))]))
 # ---------- Straßenleben
 exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read()); exec(open('deckung.py').read())
 # ---------- Schreiben
