@@ -26,6 +26,19 @@ def rampe(F,u,b,t0,t1,z0,z1):
 def fen(F,typ,u,z,b,h,c=(1,1,1),sohl=None,y=.0):
     F.modul(typ,u,z,b,h,c,y=y,t=1.0)
     if sohl is not None: F.balken(u-b/2-.12,z-.07,u+b/2+.12,z-.07,.14,.17,sohl,'stein')
+def giebelfenster(F,Q,z,he,fm,ra,stein):
+    """Verputzte Giebel: Fenster in jedem Dachgeschoss ab Höhe z, im Spitz eine Luke, am Rand ein Ortgang. Ohne sie steht über dem Gesims eine leere Fläche"""
+    p=Q.buffer(-.12); co=list(Q.exterior.coords); ux,o=max(co,key=lambda c:c[1])
+    while z<o-1.3:
+        q=p.intersection(LineString([(-99,z+2.1),(999,z+2.1)]))
+        if q.is_empty or q.bounds[2]-q.bounds[0]<1.2: break
+        a,_,b,_=q.bounds; n=max(1,min(4,int((b-a)/1.9)))
+        for i in range(n):
+            x=(a+b)/2+(i-(n-1)/2)*1.75
+            if p.contains(box(x-.5,z+.7,x+.5,z+2.1)) and F.frei(x-.5,z+.7,x+.5,z+2.1): fen(F,fm,x,z+.75,.86,1.25,ra)
+        z+=2.6
+    if p.contains(box(ux-.3,o-1.75,ux+.3,o-1.1)) and z>o-1.6+.4 and F.frei(ux-.3,o-1.75,ux+.3,o-1.1): fen(F,'fenster',ux,o-1.75,.5,.6,ra)
+    [F.balken(a,b-.10,c,e-.10,.20,.10,stein,'stein') for (a,b),(c,e) in zip(co,co[1:]) if abs(c-a)>.3 and abs(e-b)>.3 and min(b,e)>he-1.2]
 def plan(F,Q,st,w,he,H_):
     P=st['plan']; prep=Q.buffer(-.05); u0,zq,u1,_=Q.bounds
     for z,h,t,c in P.get('gurte',()):

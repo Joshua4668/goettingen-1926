@@ -3,10 +3,17 @@
 		float wa = floor(art_ware * 32.0 + 0.5);
 		int ia = int(clamp(wa, 0.0, 25.0));
 		vec2 ub = u + blick * 0.85;
-		c = mix(vec3(0.115, 0.062, 0.036), vec3(0.33, 0.195, 0.10), smoothstep(-0.1, 0.95, ub.y) * (0.75 + 0.5 * pinsel));
+		// Rückwand der Auslage aus gestrichenen Brettern, in jedem Laden anders. Darüber sieht man ins dunkle Geschäft
+		float tonwahl = h1(wa * 3.7 + 0.9);
+		vec3 ton = tonwahl < 0.28 ? vec3(0.095, 0.150, 0.115) : tonwahl < 0.52 ? vec3(0.200, 0.062, 0.052) : tonwahl < 0.78 ? vec3(0.215, 0.130, 0.072) : vec3(0.110, 0.140, 0.175);
+		float fuge = smoothstep(0.40, 0.49, abs(fract(ub.x * masse.x / 0.24) - 0.5));
+		vec3 wand = ton * (0.72 + 0.5 * pinsel) * (0.70 + 0.55 * ub.y) * (1.0 - 0.45 * fuge);
+		vec3 raum = mix(vec3(0.050, 0.040, 0.042), vec3(0.125, 0.092, 0.070), smoothstep(0.62, 1.0, ub.y)) * (0.8 + 0.4 * pinsel);
+		c = mix(wand, raum, smoothstep(0.660, 0.668, ub.y));
+		c = mix(c, vec3(0.46, 0.33, 0.15), smoothstep(0.014, 0.008, abs(ub.y - 0.672)));   // Messingstange
 		an = 1.0;
-		c *= 1.0 - 0.45 * smoothstep(0.25, 0.62, abs(ub.x - 0.5));
-		c = mix(c, vec3(0.42, 0.225, 0.085) * (0.45 + 0.75 * ub.y), 0.80 * abend);
+		c *= 1.0 - 0.40 * smoothstep(0.25, 0.62, abs(ub.x - 0.5));
+		c = mix(c, c * vec3(1.45, 0.98, 0.50) + vec3(0.085, 0.040, 0.011) * (0.45 + 0.75 * ub.y), 0.85 * abend);
 		for (int r = 1; r >= 0; r--) {
 			float tief = (r == 0 ? 0.16 : 0.55) * (FRONT_FACING ? 1.0 : -1.0);
 			vec2 v = u + blick * tief;

@@ -178,7 +178,7 @@ for i,(n_,l) in enumerate(nb_[:60]):
 for nm,x_,y_,z_,n_ in(('Johannis',-51,16,44,11),('Jacobi',89,234,50,9),('Albani',464,86,34,8),('Marien',-308,-39,20,6),('Markt',55,-5,26,9),('Wilhelmsplatz',262,108,20,7)):
     DK=rng('vogel'+nm); zb_=float(hz([x_],[y_])[0]); [ins(kach(x_,y_),'vogel',(1,0,0),(0,1,0),UP,np.array([x_,y_,zb_+z_]),(float(DK.random()),float(DK.uniform(.28,.75)),float(DK.random()))) for _ in range(n_)]
 # Gehwege für Passanten
-HINDER+=[(float(a[9]),float(a[10]),.6) for k_ in INS for t_ in('kandelaber','laterne') for a in INS[k_].get(t_,())]+[(float(p[0]),float(p[1]),.75) for p in BAUMP]+[(50.2,14.2,1.3)]   # Laternenmasten, Bäume und der Löwe an der Rathaustreppe
+HINDER+=[(float(a[9]),float(a[10]),.6) for k_ in INS for t_ in('kandelaber','laterne') for a in INS[k_].get(t_,())]+[(float(p[0]),float(p[1]),.75) for p in BAUMP]+[(50.2,14.2,1.3),(256.3,115.4,.9)]   # Laternenmasten, Bäume, Freitreppe der Aula und der Löwe an der Rathaustreppe
 KET=[]; KN=[]; HIN=[np.array(q) for q in HINDER]; HT=STRtree([Point(q[:2]) for q in HIN]) if HIN else None
 def gut_(x,y): return frei_p(x,y,.62) and baumfrei((x,y),.95) and GRENZE.exterior.distance(Point(x,y))>1.3 and (HT is None or not any(HIN[j][2]>math.hypot(HIN[j][0]-x,HIN[j][1]-y) for j in HT.query(Point(x,y).buffer(3)))) and not (MARKT.contains(Point(x,y)) and x<49)
 def strecke(a,b):

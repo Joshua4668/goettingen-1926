@@ -156,7 +156,7 @@ def plan_haus(F,Q,st,S,w,he,H_):
     if d.get('prunk') and n==5:   # Steinerker mit Loggia
         a,b=xs[2]-.1,xs[4]+.1; m=(a+b)/2; c=st['stein']; F.balken(a,Z[0]+.1,b,Z[0]+.1,.5,1.15,c,'stein'); [F.balken(m+q*(b-a)*.36,ge-.75,m+q*(b-a)*.36,ge-.05,.42,.85,c,'stein') for q in(-1,1)]; F.balken(a,Z[0]+hg*.5+.2,b,Z[0]+hg*.5+.2,hg-.3,1.0,c,'stein'); [fen(F,'rundfenster',m+q*(b-a)*.25,Z[0]+.75,1.2,2.4,(1,.96,.88),None,1.0) for q in(-1,1)]
         F.balken(a-.1,Z[1]+.05,b+.1,Z[1]+.05,.28,1.2,c,'stein'); [F.modul('saeule_kor',m+q*(b-a)*.44,Z[1]+.2,.62,hg-.45,c,y=.85) for q in(-1,0,1)]; F.balken(a-.1,Z[2]+.02,b+.1,Z[2]+.02,.34,1.2,c,'stein'); F.balken(a,Z[2]+.65,b,Z[2]+.65,.18,1.12,c,'stein'); [F.balken(a+.12+q*(b-a-.24)/9,Z[2]+.2,a+.12+q*(b-a-.24)/9,Z[2]+.6,.12,1.08,c,'stein') for q in range(10)]; aufsatz(F,m,3.6,he,he+2.6,1.9,2.2,(.93,.85,.70),c,(0,),1.6)
-    if not fach: g_=d.get('dachgesims',st['stein']); F.balken(u0,he-.32,u1,he-.32,.62,.42,g_,'stein'); F.balken(u0,he-.05,u1,he-.05,.16,.55,g_,'stein'); zahn(F,u0+.1,u1-.1,he-.62,.18,.26,g_,.45)
+    if not fach: g_=d.get('dachgesims',st['stein']); F.balken(u0,he-.32,u1,he-.32,.62,.42,g_,'stein'); F.balken(u0,he-.05,u1,he-.05,.16,.55,g_,'stein'); zahn(F,u0+.1,u1-.1,he-.62,.18,.26,g_,.45); H_>he+1.2 and giebelfenster(F,Q,he,he,'fenster',ra,g_)
     else:
         if d['traufe'] and H_-he<.8:
             for i in range(n+1): x=min(max(xs[i],u0+.1),u1-.1); F.balken(x,he-.72,x,he-.05,.16,.30,hz_)

@@ -347,6 +347,10 @@ func _lampen_merken(n: String, typ: String, puffer: PackedFloat32Array) -> void:
 ## Echte Lichter gibt es nur für die nächsten Lampen und Schaufenster. Die äußersten blenden aus, damit beim Gehen keines aufspringt.
 func laternen_an(an: bool) -> void:
 	licht_an = an
+	# Tags milchiges Glas, erst ab der Dämmerung glüht es
+	var glas: StandardMaterial3D = Materialien.hol("licht")
+	glas.emission_energy_multiplier = 0.8 if an else 0.04
+	glas.albedo_color = Color.WHITE if an else Color(0.8, 0.92, 1.3)
 	_lichter_setzen()
 
 
@@ -354,7 +358,7 @@ func _lichter_setzen() -> void:
 	if lichter.is_empty():
 		for i in LICHTER:
 			var l := OmniLight3D.new()
-			l.light_color = Color(1.0, 0.70, 0.40)
+			l.light_color = Color(1.0, 0.75, 0.48)
 			l.light_specular = 0.35
 			l.omni_attenuation = 1.3
 			l.visible = false

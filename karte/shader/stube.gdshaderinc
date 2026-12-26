@@ -7,12 +7,13 @@
 		float z3 = h1(z1 * 5.3 + z2 * 3.1);
 		float z4 = h1(z2 * 8.7 + z1 * 2.9);
 		c = mix(vec3(0.080, 0.066, 0.075), vec3(0.17, 0.165, 0.19), u.y) * (0.85 + 0.4 * pinsel);
-		an = step(z2, 0.62);
+		an = step(z2, 0.36);
 		float glut = an * abend;
 		// Stube am Abend: warme Wand, heller um die Lampe, unten dunkler
 		vec2 lampe = z3 < 0.5 ? vec2(0.5, 0.80) : vec2(0.34 + 0.32 * z4, 0.42);
 		float r = length((u - lampe) * vec2(1.0, m) * 1.15);
 		vec3 innen = mix(vec3(0.92, 0.52, 0.19), vec3(0.42, 0.155, 0.042), smoothstep(0.05, 0.95, r)) * (0.72 + 0.3 * pinsel);
+		innen *= hs > 0.7 ? vec3(0.92, 1.18, 1.9) : vec3(1.0);   // Petroleum oder schon elektrisches Licht
 		c = mix(c, innen, glut);
 		vec2 v = vec2(UV.x, UV.y);
 		if (z3 < 0.5) {   // Hängelampe

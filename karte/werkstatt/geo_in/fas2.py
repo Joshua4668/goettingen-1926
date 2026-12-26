@@ -61,12 +61,13 @@ def bekannt():
 FERTIG=collections.Counter(); WFR=[]; WFP=[]; SCHILDLETZT=collections.defaultdict(list)
 OFFEN=SPAET=None   # nur bei begehbaren Häusern Listen, siehe innen.py: Türen und Fenster, Wände und Kollision
 class Fas:
-    def __init__(s,k,o,d,n): s.k,s.o,s.d,s.n=k,o,d,n; s.st=[]; s.bel=[]; s.tueren=[]; s.schau=[]; s.fen=[]; s.ofen=[]
+    def __init__(s,k,o,d,n): s.k,s.o,s.d,s.n=k,o,d,n; s.st=[]; s.bel=[]; s.tueren=[]; s.schau=[]; s.fen=[]; s.ofen=[]; s.wand=None
     def off(s,z): return sum(a for q,a in s.st if z>q)
     def p(s,u,z,y=0,zr=None): return s.o+s.d*u+UP*z+s.n*(y+s.off(z if zr is None else zr))
     def balken(s,u0,z0,u1,z1,b,t,c,typ='balken',y=0):
         v=s.d*(u1-u0)+UP*(z1-z0); L=np.linalg.norm(v)
         if L<.08: return
+        if s.wand is not None and y<.3 and not s.wand.covers(l:=LineString([(u0,z0),(u1,z1)])) and l.intersection(s.wand).length<.6*L: stat['Balken neben der Wand weg']+=1; return   # Kreuze neben der Giebelschräge hingen in der Luft
         if OFFEN and (q:=um_tueren(s,u0,z0,u1,z1,b)) is not None: [s.balken(p,z0,e,z1,b,t,c,typ,y) for p,e in q]; return
         x=v/L; q=np.cross(x,-s.n); ins(s.k,typ,v,-s.n*t,q*b,s.p((u0+u1)/2,(z0+z1)/2,y),lin(c))
     def modul(s,typ,u,z,b=1,h=1,c=(1,1,1),y=0,t=1):
@@ -82,6 +83,9 @@ class Fas:
         if mat=='schilder2' and sum(s.versperrt(u+q*b,1.5,z) for q in(-.4,0,.4))>1: return   # hinter dem Nachbarhaus sieht es niemand
         schild_vormerken(s.k,mat=mat,uv=uv,o=s.p(u,z,y,z),d=s.d,n=s.n,z=z,b=b,h=h,y=y,brett=brett,art=art)   # aufgehängt wird erst nach dem Verzug, siehe abstand.py
     def frei(s,u0,z0,u1,z1): return not any(u0<b[2] and u1>b[0] and z0<b[3] and z1>b[1] for b in s.bel)
+def laden_neu(i,p,ab=170):
+    """Ladenschild ab Nummer i, das im Umkreis noch nicht hängt. Sonst steht zweimal Gasthaus zum Lamm in einem Blick"""
+    k=next((q for j in range(len(LADK)) if all(math.hypot(p[0]-x[0],p[1]-x[1])>ab for x in SCHILDLETZT[q:=LADK[(i+j)%len(LADK)]])),LADK[i]); SCHILDLETZT[k].append(p[:2]); return k
 LADK=[k for k,v in TAF.items() if k.startswith('laden')]; EMA=[k for k in TAF if k.startswith('emaille')]; INSK=[k for k in TAF if k.startswith('inschrift')]; WSCH=[k for k in LADK if TAF[k]['art']=='wandschrift']; BUNT=[(.62,.18,.14),(.18,.34,.26),(.16,.24,.42),(.80,.66,.34),(.22,.20,.19)]
 def geschosse(Q,st):
     u0,zq,u1,H_=Q.bounds; ob=lambda u:max([z for z in (lambda g:[] if g.is_empty else [g.bounds[3]])(Q.intersection(LineString([(u,-9),(u,60)])))] or [0])
@@ -164,7 +168,7 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
                     if o:=next(((x+v*q,f*q) for f,v in((1,0),(.72,-.14),(.72,.14),(.5,-.25),(.5,.25)) if passt(x+v*q,.6,f*q,2.0)),None): F.modul('auslage',o[0],.55,o[1],2.05,ec)   # neben Vorsprüngen schmaler, sonst bleibt unter dem Ladenschild eine leere Wand
                 F.balken(c-B/2+.25,2.92,c+B/2-.25,2.92,.46,.16,ec); [F.balken(c+s_*(B/2-.32),0,c+s_*(B/2-.32),2.75,.24,.12,ec) for s_ in(-1,1)]
                 if art_==2: F.balken(c-B/2+.15,3.17,c+B/2-.15,3.17,.10,.30,ec)
-                key=next((k for k in LADK if TAF[k]['text'].startswith(st['schild'])),None) if st['schild'] else LADK[int(r.integers(len(LADK)))]
+                key=next((k for k in LADK if TAF[k]['text'].startswith(st['schild'])),None) if st['schild'] else laden_neu(int(r.integers(len(LADK))),F.p(c,0))
                 if key and TAF[key]['art']!='wandschrift' or st['schild']: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec,'laden')
                 elif key: b=min(3.7,B-.8); F.bild('schilder2',TAF[key]['u'],c,2.92,b,b/6.4,.20,ec,'laden')
                 if r.random()<(.72 if sn in GESCHAEFT else .38) and (not kn or st.get('markise')):
@@ -221,7 +225,7 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
             if r.random()<(.30 if front else .42):
                 b=r.uniform(.45,1.15); h=b*r.uniform(.55,.95); x=u0+r.uniform(.5,w-.5); z=r.choice([.35,.35,he*.5,he-1.0])*r.uniform(.9,1.1)
                 if passt(x,z,b,h) and (z<1.2 or st['art']=='putz'): F.modul('putzloch',x,z,b,h,inf,y=.004)
-    if zq<1: F.balken(u0,.12,u1,.12,.7,.10,(.95,.91,.86) if typ!='backstein' else (.80,.62,.54),'stein')
+    if zq<1: F.balken(u0,.12,u1,.12,.7,.10,(.95,.91,.86) if typ!='backstein' else (.78,.69,.62),'stein')
     sm=st['schmuck']
     if st['art']=='putz':
         stei=st['stein']; edel=typ in('klassik','stuck','backstein'); fm='fensterstein' if edel else 'fenster'
@@ -246,6 +250,7 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
                     if front and typ=='stuck' and zi<he-.5: F.balken(x-.70,zi+.99+fz,x,zi+1.24+fz,.10,.20,stei,'stein') if li==0 else None; F.balken(x,zi+1.24+fz,x+.70,zi+.99+fz,.10,.20,stei,'stein') if li==0 else None
                     if front and r.random()<st['blumen'] and zi<he-1: F.modul('blumen',x,zi+(.75 if edel else .80),.86,1,y=.05)
         F.balken(u0,he-.12,u1,he-.12,.26,.26,stei,'stein')
+        if H_>he+1.2: giebelfenster(F,Q,he+2.6,he,'fenster',st['rahmen'],stei)
         if typ=='stuck' and front: [F.balken(q-.08,he-.42,q+.08,he-.42,.26,.20,stei,'stein') for q in np.arange(u0+.4,u1-.3,.75)]
         if typ=='backstein' and front: [F.balken(u0+.42,zi-.42,u1-.42,zi-.42,.12,.04,(.93,.86,.70),'stein') for zi in Z[1:ng+1]]
     else:
@@ -472,7 +477,7 @@ def wand(T,ring,st):
             if FP[j] is not T['fp'] and shapely.intersects(FP[j],pt): c=max(c,TEILE[j]['ztop']-zb)
         cov=min(cov,c)
     k=kach(*m); top=zz.max()
-    mat=st['mat'] if st.get('mat') else 'bruchstein' if st['art']=='kirche' and not st.get('kputz') else 'backstein' if st['typ']=='backstein' and not st['klein'] else ('holz' if st['klein'] and st['brett'] else 'putz'); col=lin(st.get('kf',(1,.96,.9))) if mat=='bruchstein' else lin((.60,.49,.38)) if mat=='holz' else lin(np.clip(np.array(st.get('ziegelf',(1,.97,.94))),0,1)) if mat=='backstein' else lin((1,.96,.90)) if mat=='klinker' and st['typ']=='backstein' else lin(st['inf'])
+    mat=st['mat'] if st.get('mat') else 'bruchstein' if st['art']=='kirche' and not st.get('kputz') else 'backstein' if st['typ']=='backstein' and not st['klein'] else ('holz' if st['klein'] and st['brett'] else 'putz'); col=lin(st.get('kf',(1,.96,.9))) if mat=='bruchstein' else lin((.60,.49,.38)) if mat=='holz' else lin(np.clip(np.array(st.get('ziegelf',(1,.97,.94))),0,1)) if mat=='backstein' else lin((.80,.82,.92)) if mat=='klinker' and st['typ']=='backstein' else lin(st['inf'])
     sichtbar=lambda g:[q for q in teile(g) if not q.buffer(-.01).is_empty]
     if lose: stat['Lücke unter Wand geschlossen']+=len(lose); rest(k,o,d,n,lose,mat,col)
     if w<.12 or cov>1 or cov>=top-.4:
@@ -485,7 +490,7 @@ def wand(T,ring,st):
     if offen: T['gang']=zb+3.4; Q=max(teile(Q.intersection(box(-1,3.4,w+1,99))),key=lambda q:q.area,default=None)
     if Q is None: return
     ms=Point(m+n[:2]*3.0); nah=TN.query_nearest(ms); dist=NAMSTR[nah[0]][1].distance(ms); sicht=LineString([m+n[:2]*.6,m+n[:2]*5.5]); frei=not any(shapely.intersects(FP[j],sicht) for j in TF.query(sicht) if FP[j] is not T['fp'])
-    front=(dist<(24 if T.get('aussen') else 11) or dist<18 and frei and blick(m+n[:2]*.6,n[:2],NAMSTR[nah[0]][1])) and frei and cov<1 and Q.bounds[1]<2 and w>2.2 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
+    front=(dist<(24 if T.get('aussen') else 11) or dist<18 and frei and blick(m+n[:2]*.6,n[:2],NAMSTR[nah[0]][1])) and frei and cov<1 and Q.bounds[1]<2 and w>2.2 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.wand=Q.buffer(.3); shapely.prepare(F.wand); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
     ob,he,ge,ng,hg,Z=geschosse(Q,st); H_=Q.bounds[3]; ends=(0,0); F.Z=list(Z)
     F.soll=soll_seite(st,F,w) if st.get('soll') and cov<1 and Q.bounds[1]<1 and he>7 else None
     if F.soll and st['art']=='fach' and H_-he<.8:

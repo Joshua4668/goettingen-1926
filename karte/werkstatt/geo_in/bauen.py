@@ -157,6 +157,7 @@ for id_,poly,ze,hd,art_ in(('REITSTALL',REIT,7.7,9.9,'walm'),('SYNAGOGE',SYT['be
 print(len(TEILE),'Teile',dict(stat),time.time()-t0)
 _nah=ALT.buffer(VORSTADT); shapely.prepare(_nah); TEILE=[t for t in TEILE if t['id'] not in WEG]; FERNE=[t for t in TEILE if not _nah.contains(t['fp'].centroid)]; TEILE=[t for t in TEILE if _nah.contains(t['fp'].centroid)]; INNEN=FERN=_nah   # FERNE: nur einfache Häuser, siehe umland.py
 for t in TEILE: t['aussen']=aussen_(t['fp'].centroid)
+exec(open('anbau.py').read())
 FP=[t['fp'] for t in TEILE]; TF=STRtree(FP); shapely.prepare(FP)
 HAUPT=('Weender Straße','Groner Straße','Lange-Geismar-Straße','Kurze-Geismar-Straße','Theaterstraße','Markt','Johannisstraße','Rote Straße','Kornmarkt','Prinzenstraße','Barfüßerstraße','Jüdenstraße','Düstere Straße','Papendiek','Nikolaistraße','Goetheallee','Wilhelmsplatz','Kurze Straße','Lange Geismarstraße','Kurze Geismarstraße')
 INF=[(.96,.90,.78),(.90,.75,.52),(.86,.66,.55),(.82,.84,.72),(.97,.94,.88),(.97,.94,.88),(.76,.82,.84),(.94,.85,.64),(.95,.88,.75),(.88,.81,.72),(.95,.91,.82)]
@@ -374,11 +375,20 @@ for t,g,i in W:
         p=g[0]
         if BODEN.contains(Point(p)) and not MARKT.contains(Point(p)) and BAND.distance(Point(p))>0 and im_ausschnitt(*p):
             rb=rng(f'baum{p[0]:.1f}{p[1]:.1f}'); s=rb.uniform(.75,1.3); a=rb.uniform(0,6.28); z=float(hz([p[0]],[p[1]])[0]); ins(kach(*p),'baum',(s*math.cos(a),s*math.sin(a),0),(-s*math.sin(a),s*math.cos(a),0),(0,0,s*rb.uniform(.9,1.2)),(*p,z-.1),np.full(3,rb.uniform(.8,1.1))); nb+=1; KOL[kach(*p)].append(np.array([[p[0]+.3*math.cos(q),p[1]+.3*math.sin(q),z+zz] for q0 in range(5) for q,zz in((q0*1.2566,-.5),((q0+1)*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,3))]))
+for k_ in sorted(INS):   # Bäume an der Straße stehen in einer Baumscheibe: Erde mit Einfassung statt Stamm direkt im Pflaster
+    for a in INS[k_]['baum']:
+        p=np.array(a[9:12]); L_=FAHR.boundary; q=Point(p[:2])
+        if FAHR.distance(q)>2.5: continue
+        t=np.array(shapely.ops.nearest_points(L_,q)[0].coords[0])-p[:2]; t=t/np.hypot(*t) if np.hypot(*t)>.05 else np.array([1.,0]); x=np.array([*t,0]); y=np.array([-t[1],t[0],0]); u=.72
+        z=lambda v:float(hz([v[0]],[v[1]])[0]); m=np.array([*p[:2],z(p)]); ins(k_,'stein',x*2*u,-UP*.10,y*2*u,m-UP*.04,lin((.36,.28,.21)))
+        for e,f in((x,y),(y,x)):
+            for s in(-1,1): o=p+e*s*u; ins(k_,'stein',f*(2*u+.16),-UP*.20,np.cross(f,-UP)*.16,(*o[:2],z(o)-.08),lin((.80,.77,.72)))
 gut=[]
 for p in LAT:
     if all(math.hypot(p[0]-q[0],p[1]-q[1])>17 for q in gut) and not MARKT.contains(Point(p)): gut.append(p); ins(kach(*p),'laterne',(1,0,0),(0,1,0),(0,0,1),(*p,float(hz([p[0]],[p[1]])[0])))
 # Markt: Bogenlampe vor dem Rathaus (belegt auf Fotos von 1928 und 1930), Kandelaber am Rand des Platzes (Standorte geschätzt)
 for x_,y_,typ_,w_ in((56.2,5.2,'bogenlampe',90),(77.6,10.5,'kandelaber',0),(77.6,-2.5,'kandelaber',0),(77.4,-17.,'kandelaber',0),(66.,-29.,'kandelaber',0),(52.4,-28.6,'kandelaber',0),(60.5,15.6,'kandelaber',0)):
+    if FAHR.buffer(.3).contains(Point(x_,y_)): r_=np.array(shapely.ops.nearest_points(FAHR.boundary,Point(x_,y_))[0].coords[0])-(x_,y_); x_,y_=np.array((x_,y_))+r_*(1+.55/max(np.hypot(*r_),.05))   # nicht auf der Fahrbahn, sondern hinter den Bordstein
     a_=math.radians(w_); s_=1.12 if typ_=='kandelaber' else 1.; c_=np.array([math.cos(a_),math.sin(a_),0]); z_=float(hz([x_],[y_])[0]); ins(kach(x_,y_),typ_,c_*s_,np.array([-c_[1],c_[0],0])*s_,(0,0,s_),(x_,y_,z_))
     KOL[kach(x_,y_)].append(np.array([[x_+.22*math.cos(q*1.2566),y_+.22*math.sin(q*1.2566),z_+zz] for q0 in range(5) for q,zz in((q0,-.5),(q0+1,-.5),(q0+1,3),(q0,-.5),(q0+1,3),(q0,3))]))
 # ---------- Straßenleben

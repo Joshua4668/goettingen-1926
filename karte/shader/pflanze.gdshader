@@ -36,10 +36,10 @@ void fragment() {
 	float fern = 1.0 + 0.25 * max(textureQueryLod(bild, UV).x, 0.0);
 	ALPHA = clamp(b.a * seite * fern, 0.0, 1.0);
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
-	vec3 c = b.rgb * COLOR.rgb * kraft;
+	vec3 c = b.rgb * COLOR.rgb * kraft * mix(vec3(1.0), vec3(1.10, 0.86, 0.68), smoothstep(0.0, 0.45, abend));
 	ALBEDO = min(c, vec3(0.92));
 	BACKLIGHT = c * vec3(0.60, 0.58, 0.25);
-	EMISSION = eigen * c * vec3(0.24, 0.27, 0.19) * mix(1.0, 0.07, smoothstep(0.6, 1.0, abend));
+	EMISSION = eigen * c * vec3(0.24, 0.27, 0.19) * mix(1.0, 0.07, smoothstep(0.1, 1.0, abend));
 	ROUGHNESS = 0.82;
 	SPECULAR = 0.2;
 }
