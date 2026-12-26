@@ -5,6 +5,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | Datei | Aufgabe |
 |---|---|
 | `spiel.tscn`, `spiel.gd` | Startszene des Spiels: lädt `start.tscn` und legt das Menü darüber |
+| `protokoll.gd` | Schreibt jede Sekunde mit, was los ist, falls das Spiel abstürzt. Läuft nur im richtigen Spiel, nicht in Tests |
 | `start.tscn` | Die Welt ohne Menü, enthält nur `welt.gd`. Damit arbeiten auch alle Tests |
 | `welt.gd` | Setzt Karte, Spieler, Passanten und Anzeige zusammen, wertet Tasten aus |
 | `menue.gd` | Startmenü und Pause mit Esc: allein spielen, Runde eröffnen, beitreten. Merkt sich Name und Farbe |
@@ -98,6 +99,18 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 - **Tests:** `Godot --headless --path . res://tests/mehrspieler.tscn` (zwei Spiele, Verbindung) und `res://tests/paintball.tscn` (drei Spiele, eine ganze Runde), je unter einer Minute.
   Nacheinander starten, und es darf keine andere Runde auf dem Rechner laufen. Bilder und Bildrate zu viert: `tests/paintball_bilder.gd`.
 - **Leistung:** zu viert mit Kutschen 75 FPS in Ruhe, 70, wenn alle dauernd schießen, mit 300 Klecksen, und 55 bis 64 mit rund 500 zerbrochenen Scheiben (1080p, RTX 4070 Laptop, die drei anderen nachgestellt).
+
+## Absturzprotokoll
+
+- **Wo:** Windows `%APPDATA%\Godot\app_userdata\Göttingen 1926\absturz`, Mac `~/Library/Application Support/Godot/app_userdata/Göttingen 1926/absturz`. Je Spiel ein Ordner mit Datum und Uhrzeit.
+- **`spiel.txt`** (`protokoll.gd`): jede Sekunde Bildrate, Ort, Straße, Blick, Tageszeit, Bildspeicher, neu gebaute Shader, Schüsse. Zeilen mit `*` sind Ereignisse wie Tür, Haus oder Menü.
+  Endet die Datei nicht mit „Ende: normal beendet“, ist das Spiel abgestürzt. Die letzte Zeile ist höchstens rund eine Sekunde älter als der Absturz.
+- **Nur Windows, nur über `Spiel starten.bat`:** `werkzeuge/waechter.ps1` läuft unsichtbar mit und schreibt `grafikkarte.csv` (Temperatur, Watt, Takt, Speicher, nur NVIDIA) und `strom.txt`.
+  Nach einem Absturz sammelt er alles samt Windows-Meldungen und Godots Protokoll in **`bericht.txt`**, das dauert rund 30 Sekunden.
+- Das Spiel startet dort mit `--accurate-breadcrumbs`: Hängt die Grafikkarte, nennt Godot genauer, was sie zuletzt gezeichnet hat. Das ändert den Ablauf in der Grafikkarte ein wenig.
+  Bleiben die Abstürze damit aus, kann auch das ein Hinweis sein.
+- Alles bleibt auf dem eigenen Rechner. Die letzten 12 Spiele bleiben liegen, Ordner mit Bericht immer.
+- **Leistung:** kein messbarer Unterschied (Aula und Altes Rathaus, 1080p, RTX 4070 Laptop).
 
 ## Tasten
 
