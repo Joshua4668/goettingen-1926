@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| aemuna | Mac-Version: Spiel auf dem Mac spielbar machen, ein gemeinsames `main` für Mac und Windows | `aemuna/mac-version` |
 
 ## Zuletzt passiert
 
