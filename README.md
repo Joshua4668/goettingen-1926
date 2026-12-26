@@ -10,7 +10,9 @@ Begehbare Göttinger Innenstadt um 1926 als Godot-Spiel im gemalten Stil.
 2. [Godot 4.8](https://godotengine.org/download) laden, die normale Version ohne .NET. Dazu [Git](https://git-scm.com/downloads).
 3. Repo holen, am einfachsten mit [GitHub Desktop](https://desktop.github.com) oder:
    `git clone https://github.com/Joshua4668/goettingen-1926.git`
-4. Godot öffnen, „Importieren“, `project.godot` wählen. Der erste Import dauert ein paar Minuten, dann F5.
+4. Im Projektordner doppelklicken: **`Spiel starten.bat`** (Windows) oder **`Spiel starten.command`** (Mac). Das holt den neuesten Stand von `main` und startet das Spiel.
+   Beim ersten Mal dauert es ein paar Minuten. Liegen eigene Änderungen im Ordner oder steht er auf einem anderen Branch, startet dieser Stand, geholt wird dann nichts.
+5. Zum Bauen: Godot öffnen, „Importieren“, `project.godot` wählen, dann F5.
 
 ## Mit Claude arbeiten
 
@@ -30,7 +32,7 @@ E am Brunnen, F3 FPS, Esc Menü.
 
 ## Zusammen spielen
 
-Alle brauchen denselben Stand (`git pull`) und dasselbe WLAN. Einer klickt „Runde im WLAN eröffnen“, bei den anderen erscheint sie im Menü unter „Offene Runden“.
+Alle brauchen denselben Stand (mit `Spiel starten` oder `git pull`) und dasselbe WLAN. Einer klickt „Runde im WLAN eröffnen“, bei den anderen erscheint sie im Menü unter „Offene Runden“.
 Sind alle da, startet der Gastgeber mit Esc im Menü das Paintball: Ein Treffer reicht, wer zuerst zehn hat, gewinnt.
 
 Taucht sie nicht auf oder antwortet der Gastgeber nicht:
