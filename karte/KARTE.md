@@ -108,6 +108,13 @@ Regeln in `werkstatt/geo_in/fas2.py`, sie gelten bei jedem Bau:
 - **Licht am Abend:** `LAMPEN` in `skripte/stadt.gd` nennt je Lampenart Höhe, Kraft und Reichweite. Die Bogenlampe und der Kandelaber stehen am Markt, Schaufenster werfen einen warmen
   Schein auf den Gehweg. Es leuchten höchstens die 22 nächsten (`LICHTER`), am Rand blenden sie weich ein und aus.
 - **Gauben** haben eine leichte Fernstufe (`gaube_fern`, Umschaltung ab 70 m in `WEITE`).
+- **Flache Anbauten** und Treppentürme von heute bekommen ein Zwerchgiebel-, Schlepp-, Pult- oder Satteldach (`anbau.py`), begehbare und öffentliche Häuser nicht.
+- **Verputzte Giebel** haben Fenster in jedem Dachgeschoss und einen Ortgang (`giebelfenster()` in `gross.py`). Balken, die neben der eigenen Wand lägen, setzt `Fas.balken()` nicht.
+- **Kerben** am Fuß einer Wand schließt `kerben_zu()`, dünne Scan-Splitter fallen nur weg, wenn dahinter eigene Wand steht (`wand_dahinter()` in `bauen.py`).
+- **Gehwege bleiben frei:** Stände, Kisten, Laternen und Zäune halten Abstand zum nächsten Gehweg (`weg_ab()` in `deko_streuen.py`). Bäume an der Fahrbahn stehen in einer Baumscheibe.
+- **Ladennamen** wiederholen sich frühestens nach 170 m (`laden_neu()`). Hat eine Ladenachse keinen Platz für ein Schaufenster, hängt dort ein Emailleschild.
+- **Nachts** brennt in gut einem Drittel der gemalten Fenster Licht (`stube.gdshaderinc`). Laternenglas ist am Tag milchig und leuchtet erst ab der Dämmerung (`laternen_an()`).
+- **Türrahmen innen** sind starr, die Wände krumm gezogen. Die Öffnung ist deshalb 3,5 cm höher und 2 cm breiter als der Rahmen, sonst schaut Tapete unter dem Sturz heraus.
 
 ## Abstand von Fenstern, Schildern und Haustüren
 

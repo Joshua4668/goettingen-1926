@@ -25,9 +25,11 @@ def anbau_dach(T,H):
     T['wall']=[[np.array([p(b,unten),p(c,unten),p(c,za),p(b,zi)])],[np.array([p(c,unten),p(d,unten),p(d,za),p(c,za)])],[np.array([p(d,unten),p(a,unten),p(a,zi),p(d,za)])]]; T['roof']=[[np.array([p(a,zi),p(b,zi),p(c,za),p(d,za)])]]; T['ztop']=za; return art
 _G=collections.defaultdict(list); _B={b.rsplit('_',1)[0] for b in json.load(open('begehbar.json'))}; ANB=collections.Counter()
 for T in TEILE: _G[T['id']].append(T)
+_BF=unary_union([T['fp'] for T in TEILE if T['id'] in _B])
 for T in TEILE:
     if T['kirche'] or T['fn'].startswith('31001_3') or T.get('splitter') or T.get('fest') or T['id'] in _B or not T['roof'] or not 5<=T['fp'].area<=60: continue   # begehbare Häuser bleiben, ihre Räume sind auf die Wände abgestimmt
     if min(abs(newell(r[0])[2]) for r in T['roof'])<.985 or min(r[0][:,2].min() for r in T['roof'])-T['zb']<4.6: continue
+    if T['fp'].minimum_rotated_rectangle.distance(_BF)<2.5: continue   # das neue Dach darf nicht in die Zimmer eines begehbaren Nachbarhauses ragen
     N=[o for o in _G[T['id']] if o is not T and o['fp'].area>T['fp'].area and o['roof'] and o['fp'].distance(T['fp'])<.3]
     ANB[anbau_dach(T,max(N,key=lambda o:o['fp'].boundary.intersection(T['fp'].buffer(.2)).length) if N else None)]+=1
 print('Anbaudächer',dict(ANB))

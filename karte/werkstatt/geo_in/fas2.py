@@ -85,7 +85,7 @@ class Fas:
     def frei(s,u0,z0,u1,z1): return not any(u0<b[2] and u1>b[0] and z0<b[3] and z1>b[1] for b in s.bel)
 def laden_neu(i,p,ab=170):
     """Ladenschild ab Nummer i, das im Umkreis noch nicht hängt. Sonst steht zweimal Gasthaus zum Lamm in einem Blick"""
-    k=next((q for j in range(len(LADK)) if all(math.hypot(p[0]-x[0],p[1]-x[1])>ab for x in SCHILDLETZT[q:=LADK[(i+j)%len(LADK)]])),LADK[i]); SCHILDLETZT[k].append(p[:2]); return k
+    reihe=LADK[i:]+LADK[:i]; k=next((q for q in reihe if all(math.hypot(p[0]-x[0],p[1]-x[1])>ab for x in SCHILDLETZT[q])),reihe[0]); SCHILDLETZT[k].append(p[:2]); return k
 LADK=[k for k,v in TAF.items() if k.startswith('laden')]; EMA=[k for k in TAF if k.startswith('emaille')]; INSK=[k for k in TAF if k.startswith('inschrift')]; WSCH=[k for k in LADK if TAF[k]['art']=='wandschrift']; BUNT=[(.62,.18,.14),(.18,.34,.26),(.16,.24,.42),(.80,.66,.34),(.22,.20,.19)]
 def geschosse(Q,st):
     u0,zq,u1,H_=Q.bounds; ob=lambda u:max([z for z in (lambda g:[] if g.is_empty else [g.bounds[3]])(Q.intersection(LineString([(u,-9),(u,60)])))] or [0])
@@ -161,11 +161,12 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
         if laden:
             m=2 if wl>12.5 else 1; B=wl/m; art_=int(r.integers(3))
             for i in range(m):
-                c=a_+B*(i+.5); sb=min(2.7,(B-1.9)/2-.15); seitl=art_==1 and B<8; tx=c if not seitl else a_+B*i+1.0
+                c=a_+B*(i+.5); sb=min(3.6,(B-1.9)/2-.15); seitl=art_==1 and B<8; tx=c if not seitl else a_+B*i+1.0
                 if passt(tx,.0,1.1,2.4): F.modul('tuer',tx,0,1.05,1.0,ec)
                 xs=[(c+s_*(.75+sb/2),sb) for s_ in(-1,1)] if not seitl else [(a_+B*i+1.75+(B-2.1)*(j+.5)/2,(B-2.1)/2-.16) for j in range(2)]
                 for x,q in xs:
                     if o:=next(((x+v*q,f*q) for f,v in((1,0),(.72,-.14),(.72,.14),(.5,-.25),(.5,.25)) if passt(x+v*q,.6,f*q,2.0)),None): F.modul('auslage',o[0],.55,o[1],2.05,ec)   # neben Vorsprüngen schmaler, sonst bleibt unter dem Ladenschild eine leere Wand
+                    elif passt(x,1.0,.75,1.0): F.bild('schilder2',TAF[EMA[int(abs(x*7+F.o[0]))%len(EMA)]]['u'],x,1.55,.62,.82,.06,None,'ema'); stat['Emailleschild statt Schaufenster']+=1   # kein Platz für eine Auslage
                 F.balken(c-B/2+.25,2.92,c+B/2-.25,2.92,.46,.16,ec); [F.balken(c+s_*(B/2-.32),0,c+s_*(B/2-.32),2.75,.24,.12,ec) for s_ in(-1,1)]
                 if art_==2: F.balken(c-B/2+.15,3.17,c+B/2-.15,3.17,.10,.30,ec)
                 key=next((k for k in LADK if TAF[k]['text'].startswith(st['schild'])),None) if st['schild'] else laden_neu(int(r.integers(len(LADK))),F.p(c,0))
