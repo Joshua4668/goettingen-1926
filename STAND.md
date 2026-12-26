@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Absturzprotokoll: mitschreiben, was vor einem Grafikkarten-Absturz los war | `joshua/absturzprotokoll` |
 
 ## Zuletzt passiert
 
