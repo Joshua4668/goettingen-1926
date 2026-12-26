@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| aemuna | Grafik und Atmosphäre der Altstadt, Marktplatz zuerst (Karte, mit Joshua abgesprochen, kommt nur mit seiner Freigabe nach `main`). Bitte bis dahin keine Kacheln neu bauen | `aemuna/karte-altstadt` |
 
 ## Zuletzt passiert
 
