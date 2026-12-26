@@ -50,3 +50,8 @@ void fragment() {
 	ROUGHNESS = rau;
 	SPECULAR = 0.3;
 }
+
+// Die gekalkten Wände sind heller als jeder Außenputz. Direkte Sonne durchs Fenster überstrahlte sie zu einem weißen Loch.
+void light() {
+	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? 0.5 : 1.0);
+}

@@ -37,8 +37,8 @@ markt('Markt 1','BG5',3,[('Süd',10.2,'LLtLLL',{}),('Ost',6.8,'LtL',{2:'FBF'})],
 markt('Markt 28','zQm',3,[('West',12.5,'LLLtLLL',{})],putz=(.93,.80,.56),rahm=(1,1,1),gurt=(.98,.93,.82),laden=(.44,.28,.18),schild='Manufacturwaren',markise=(.80,.58,.22),zwerch=(.5,1.))
 markt('Markt 26','BHS',3,[('West',6.8,'LtLL',{})],putz=(.95,.94,.90),rahm=(1,1,1),gurt=(.86,.87,.88),laden=(.22,.34,.46),schild='Papier',markise=(.24,.40,.52))
 markt('Markt 24','An9',4,[('West',9.9,'LLtLL',{})],putz=(.82,.85,.74),rahm=(1,1,1),gurt=(.95,.94,.86),laden=(.36,.26,.20),schild='Uhren',markise=(.20,.42,.32))
-markt('Weender Straße 22','AcS',3,[('West',8.1,'LLtLL',{1:'FFDDF'})],putz=(.86,.74,.58),rahm=(.98,.94,.86),gurt=(.80,.66,.50),pfeiler=(.84,.71,.54),dachgesims=(.80,.66,.50),fenart={1:('rundfenster',1.05,2.4,.7),2:('fensterstein',1.05,2.1,.75),3:('rundfenster',.95,1.9,.7)},steinunten=2,laden=(.30,.24,.21),schild='Musikalien',prunk=True)
-markt('Weender Straße 20','Bpt',3,[('West',5.6,'LtL',{})],putz=(.90,.70,.62),rahm=(1,1,1),gurt=(.97,.92,.84),laden=(.52,.22,.18),schild='Cigarren',markise=(.78,.24,.16),giebel=(4.4,1.9,2.3))
+markt('Weender Straße 22','AcS',3,[('West',8.1,'LLtLL',{1:'FFDDF'})],putz=(.72,.65,.54),rahm=(.92,.87,.78),gurt=(.62,.55,.45),pfeiler=(.68,.61,.50),dachgesims=(.62,.55,.45),fenart={1:('rundfenster',1.05,2.4,.7),2:('fensterstein',1.05,2.1,.75),3:('rundfenster',.95,1.9,.7)},steinunten=2,laden=(.30,.24,.21),schild='Musikalien',prunk=True)
+markt('Weender Straße 20','Bpt',3,[('West',5.6,'LtL',{})],putz=(.95,.89,.76),rahm=(1,1,1),gurt=(.89,.76,.57),laden=(.52,.22,.18),schild='Cigarren',markise=(.78,.24,.16),giebel=(4.4,1.9,2.3))
 markt('Markt 18','ChA',3,[('West',13.,'LLLtLLL',{}),('Süd',30.8,'LLLLtFFFFFtFFFF',{}),('Südwest',4.2,'LL',{})],ziegel=(.98,.82,.76),pfeiler=(.86,.76,.62),rahm=(.96,.92,.84),fenart={1:('rundfenster',1.15,2.5,.75),2:('rundfenster',1.1,2.3,.75),3:('fensterstein',1.05,1.9,.8)},laden=(.24,.28,.26),schild='Putzgesch',markise=(.20,.42,.32))
 markt('Markt 8','A4f',3,[('Nord',17.8,'LLLtLLL',{}),('Süd',18.,'FFFtFFF',{})],putz=(.90,.86,.76),rahm=(1,1,1),gurt=(.80,.74,.64),lisenen=(.95,.92,.84),laden=(.30,.34,.30),schild='Buchbinderei',markise=(.24,.40,.52),giebel=(6.4,1.4,2.9))
 markt('Kornmarkt 9','Bqy',3,[('Nord',16.8,'LLLtLLLLL',{}),('Ost',10.3,'LLtLL',{}),('Nordost',3.,'t',{2:'B'}),('Nord',5.2,'LtL',{}),('Nord',4.6,'LL',{}),('Ost',7.,'LtLL',{})],putz=(.92,.76,.50),rahm=(1,1,1),gurt=(.97,.90,.76),laden=(.32,.24,.20),schild='Schuhwaren',markise=(.80,.58,.22))
@@ -144,7 +144,9 @@ def plan_haus(F,Q,st,S,w,he,H_):
             if s<ng: F.balken(u0,zt,u1,zt,.24,.16,d.get('gurt',st_),'stein')
             for i in range(n):
                 m=(xs[i]+xs[i+1])/2; c=C[i]; typ,fb,h,dz=fa; cc=ra if typ!='rundfenster' else st_
-                if d.get('lisenen'): F.balken(m,z0+.15,m,zt-.12,fb+.75,.05,d['lisenen'],'stein')
+                if d.get('lisenen'):   # helles Feld als Rahmen um das Fenster, dahinter liegt bei begehbaren Häusern eine echte Öffnung
+                    wf={'D':2*fb+.34,'B':1.15}.get(c,fb); zu,zo=(z0+.12,z0+.12+min(2.45,hg-.35)) if c=='B' else (z0+dz,z0+dz+h); [F.balken(m+q*(wf/2+.18),z0+.15,m+q*(wf/2+.18),zt-.12,.38,.05,d['lisenen'],'stein') for q in(-1,1)]
+                    [F.balken(m,v,m,w_,wf,.05,d['lisenen'],'stein') for v,w_ in((z0+.15,zu),(zo,zt-.12)) if w_-v>.05]
                 if c=='D': [fen(F,typ,m+q*(fb*.5+.17),z0+dz,fb,h,cc) for q in(-1,1)]; F.balken(m,z0+dz,m,z0+dz+h*.78,.22,.18,st_,'stein')
                 elif c=='B': fen(F,'rundfenster' if s==ng else 'fensterstein',m,z0+.12,1.15,min(2.45,hg-.35),(.95,.94,.92)); balkon(F,m,z0,min(1.55,(u1-u0)/2-.05))
                 else: fen(F,typ,m,z0+dz,fb,h,cc)

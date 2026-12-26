@@ -182,7 +182,7 @@ warme Fenster gegen blaue Nacht.
 - 38 bekannte Häuser (z. B. Junkernschänke, Bornemannsches Haus, Ratsapotheke, Schrödersches
   Haus, Schwarzer Bär) haben recherchierte Bauart, Farben und Merkmale. Vorlage sind meist
   heutige Fotos, die Farben sind nach Augenmaß bestimmt. Einzelne Schnitzfiguren sind vereinfacht.
-- 16 davon haben Fassaden mit der gezählten Zahl an Fensterachsen und Geschossen.
+- 25 Häuser haben Fassaden mit der gezählten Zahl an Fensterachsen und Geschossen.
 - Eigene Fronten nach Fotos: Aula, Auditorium, Deutsches Theater, Accouchierhaus, Michaelishaus,
   Hardenberger Hof, Altes Rathaus und Gänseliesel-Brunnen (Stand Postkarte um 1910).
   Achsen und Aufbau sind an Bildern abgelesen, viele Einzelmaße und Farben geschätzt.
@@ -196,9 +196,12 @@ warme Fenster gegen blaue Nacht.
   Garten und das Bismarckhäuschen. Dessen Form, der Belag, die Abstände der Bäume, Bänke, Laternen und Geländer sind geschätzt.
 - Gärten, Zäune, Lauben und Straßensperren sind erfunden. Die Vorstadt nutzt heutige Umrisse, moderne Blöcke sind durch
   erfundene Altbauten ersetzt. Weiter draußen sind Häuser, Felder und Bäume erfunden, Leinetal und Hainberg nur grob nachgeformt.
-- Asphalt liegt dort, wo er für 1925/26 belegt ist (Weender, Groner, Nikolaistraße, Markt,
-  Kornmarkt, Theaterplatz), dazu geschätzt in Theater- und Kurze-Geismar-Straße. Der Markt
-  selbst ist gepflastert dargestellt. Die übrigen Beläge sind geschätzt.
+- Weender, Groner, Nikolaistraße, Markt, Kornmarkt, Theaterplatz, Theater- und Kurze-Geismar-Straße haben kleines Reihenpflaster. Eine Bauakte belegt dort
+  Asphaltarbeiten für 1925/26, ohne Umfang und Aussehen. Das Pflaster zeigt den Zustand davor und ist eine gestalterische Entscheidung, siehe
+  `werkstatt/recherche/markt_1926.md`. Die übrigen Beläge sind geschätzt.
+- Zwölf Häuser am Markt und am Anfang der Weender Straße folgen Fotos von 1910 bis 1932 (Achsen, Geschosse, Giebel, Läden). Farben und Gewerbe sind erfunden.
+- Häuser aus dem heutigen Stadtmodell, die für 1926 zu hoch wären, sind auf 12,6 bis etwa 14 m Traufhöhe gestaucht, nur Kirchen und die großen Gebäude nicht.
+- Lange heutige Fassaden sind in erfundene Einzelhäuser von 7 bis 11 m geteilt, Wohnzeilen mit einer gemeinsamen Nummer bekommen je Teil einen eigenen Stil.
 - 11 Gedenktafeln hängen an ihren heutigen Stellen. Inschriften sind teils echt, teils aus der Region.
 - Alle anderen Häuser: 10 Haustypen mit zeittypischen Farben und Details, zufällig verteilt.
 - Ladenschilder, Reklame, Zunftzeichen und Fahnen sind erfunden.

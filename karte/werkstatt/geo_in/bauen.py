@@ -71,7 +71,7 @@ def _mansarde(q,zb,ze,f):
     h=d*1.35; rf=[[np.array([[*r[j],ze],[*r[(j+1)%len(r)],ze],[*i[(j+1)%len(r)],ze+h],[*i[j],ze+h]])] for j in range(len(r))]; rf.append([np.c_[i,np.full(len(i),ze+h)]]); return waende(r,zb,ze),rf
 G=collections.defaultdict(list)
 TURM={'864118','864120','864853','864861','864357','864161','866152'}; TURMZ={(-51.6,8.9),(-51.1,23.0),(89.9,234.5),(89.6,234.2),(464.4,86.1),(-308.6,-38.8),(103.6,-211.4)}
-raus={'31001_2463','51009_1610','31001_2460','51009_1611'}
+raus={'31001_2463','51009_1610','31001_2460','51009_1611','51009_1750'}
 name={}
 for t,g,i in W:
     if 'building' in t and len(g)>3 and t.get('name'): name[t['name']]=Polygon(g).buffer(0)
@@ -95,13 +95,14 @@ STR=[(t,LineString(g)) for t,g,i in W if t.get('highway') in('residential','pede
 NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t]; TN=STRtree([l for _,l in NAMSTR])
 ECHT=('aussen','residential','pedestrian','living_street','tertiary','secondary','primary','unclassified'); QUER=[l for t,l in STR if t['highway'] in ECHT]; TQ=STRtree(QUER)
 KIR=[name[n] for n in('Sankt Johannis','St. Jacobi','St. Nikolai','St. Albani','Sankt Marien','Paulinerkirche','St. Michael') if n in name]
+GROSSE=list(json.load(open('gross.json',encoding='utf8')).values())
 for id_,ps in G.items():
     fp=unary_union([p['fp'] for p in ps]); c=fp.centroid
     if fp.intersection(rh).area>.3*fp.area or box(8,-10,12.5,8).intersects(fp) and fp.area<60: weg.append(id_); continue
     innen=INNEN.contains(c); zb=float(hz([c.x],[c.y])[0]); fl=sum(p['fp'].area for p in ps if all(abs(newell(r[0])[2])>.97 for r in p['roof'])); A_=sum(p['fp'].area for p in ps); fn=ps[0]['fn']
     kirche=any(fp.intersection(k).area>.5*fp.area for k in KIR) or fn=='31001_3041'
     if any(fp.intersection(q).area>.06*fp.area or fp.intersection(q).area>12 for q in RES) and not(fl>.6*A_ and fp.area>480): stat['Platz gemacht']+=1; continue
-    if fn in raus and A_<400: stat['Garage weg']+=1; continue
+    if fn in raus and A_<400 or A_<16 and min(np.linalg.norm(np.diff(np.array(fp.minimum_rotated_rectangle.exterior.coords)[:3],axis=0),axis=1))<1.7: stat['Garage weg']+=1; continue   # auch Fahrradboxen und Müllhäuschen: schmale Klötze am Gehweg
     if innen and not kirche and (fl>.6*A_ and fp.area>480 or aussen_(c) and fp.area>300 and neubau(fp)): # moderner Block -> Altbauzeile
         stat['ersetzt']+=1; pl=[]; g=unary_union([fp]).simplify(1.2)
         if id_.endswith('003AtP'):
@@ -123,9 +124,13 @@ for id_,ps in G.items():
                     if TQ.query(o.buffer(1.5),predicate='intersects').size: continue
                     pl.append(o); s=f'{id_}n{len(pl)}'; rr=rng(s); ze=float(rr.choice([6.1,8.9,8.9,11.6]))+rr.uniform(-.25,.25); ww,rf=satteldach(R4,zb-1.5,zb+ze,rr.uniform(1.05,1.35),quer=0 if rr.random()<.7 else 1); TEILE.append(dict(id=s,wall=ww,roof=rf,fp=o,zb=zb,innen=True,neu=True,kirche=False,fn='31001_1000',ztop=zb+ze))
         continue
-    for p in ps:
-        wl=[[q-[0,0,Z0] for q in w] for w in p['wall']]; rf=[[q-[0,0,Z0] for q in w] for w in p['roof']]; zt=max(r[0][:,2].max() for r in rf); zmin=min(r[0][:,2].min() for r in rf); he=zmin-zb; q=p['fp']; flach=all(abs(newell(r[0])[2])>.97 for r in rf)
-        if q.area<9 and he>5.5 and id_.endswith('003A2e'): continue   # freistehendes dünnes Türmchen
+    ps_=[p for p in ps if not (p['fp'].area<9 and id_.endswith('003A2e'))]   # ohne ein freistehendes dünnes Türmchen
+    for nt,p in enumerate(ps_):
+        if len(ps)>1 and p['fp'].area<3: stat['Splitter weg']+=1; continue   # Messreste vor der Wand des Hauptteils, bekämen sonst eine zweite Fassade
+        wl=[[q-[0,0,Z0] for q in w] for w in p['wall']]; rf=[[q-[0,0,Z0] for q in w] for w in p['roof']]; zmin=min(r[0][:,2].min() for r in rf); he=zmin-zb; q=p['fp']
+        if innen and not kirche and he>12.6 and not any(np.hypot(g['ort'][0]-c.x,g['ort'][1]-c.y)<45 for g in GROSSE if 'ort' in g):   # heutige Fünf- und Sechsgeschosser auf die Traufhöhe von 1926 stauchen, das Dach bleibt wie es ist
+            h2=12.6+(he-12.6)*.2; tiefer=lambda w:[np.c_[r[:,:2],np.where(r[:,2]>=zmin,r[:,2]-he+h2,np.where(r[:,2]>zb,zb+(r[:,2]-zb)*h2/he,r[:,2]))] for r in w]; wl,rf=[tiefer(w) for w in wl],[tiefer(w) for w in rf]; stat['gestaucht']+=1
+        zt=max(r[0][:,2].max() for r in rf); zmin=min(r[0][:,2].min() for r in rf); he=zmin-zb; flach=all(abs(newell(r[0])[2])>.97 for r in rf)
         if not wl: wl=waende(np.array(q.exterior.coords)[:-1],zb-1.5,zmin)
         deckel=sum(Polygon(r[0][:,:2]).buffer(0).area for r in rf if abs(newell(r[0])[2])>.985)   # Teerpappe in der Dachmitte heutiger Blöcke
         if (max(math.degrees(math.acos(min(1,abs(newell(r[0])[2])))) for r in rf)<14 or deckel>60 and deckel>.3*q.area and not fn.startswith('31001_3')) and innen and not kirche and q.area>38:
@@ -133,7 +138,7 @@ for id_,ps in G.items():
             if q.area/a_>.84 and kz<14.5: wl,rf=satteldach(mr,zb-1.5,ze,1.0)
             else: wl,rf=mansarde(q.simplify(.4),zb-1.5,ze)
             stat['Flachdach umgebaut']+=1
-        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,klein=(he<4.0 and q.area<60 or q.area<22 and he<6) and not vorsatz(q,ps)))
+        TEILE.append(dict(id=id_,wall=wl,roof=rf,fp=q,zb=zb,innen=innen,kirche=kirche,fn=fn,ztop=zmin if not flach else zt,neu=False,teil=(nt,len(ps_)),klein=(he<4.0 and q.area<60 or q.area<22 and he<6) and not vorsatz(q,ps)))
 def walm(poly,zb,ze,h):
     r=np.array(poly.exterior.coords)[:-1]; r=r if poly.exterior.is_ccw else r[::-1]; L=[np.hypot(*(r[(i+1)%4]-r[i])) for i in range(4)]; a,b,c,d=np.roll(r,0 if L[0]>L[1] else -1,0); w=min(L); u=(b-a)/max(L); m1=(a+d)/2+u*w*.5; m2=(b+c)/2-u*w*.5; p=lambda q,z:np.array([*q,z])
     return waende(r,zb-1.5,zb+ze),[[np.array([p(a,zb+ze),p(b,zb+ze),p(m2,zb+ze+h),p(m1,zb+ze+h)])],[np.array([p(c,zb+ze),p(d,zb+ze),p(m1,zb+ze+h),p(m2,zb+ze+h)])],[np.array([p(b,zb+ze),p(c,zb+ze),p(m2,zb+ze+h)])],[np.array([p(d,zb+ze),p(a,zb+ze),p(m1,zb+ze+h)])]]
@@ -228,14 +233,17 @@ def dach(T,ring,st):
         if q.contains(Point(u,vv)): P=ab(u,vv); ins(k,'schornstein',h if abs(h[2])<.1 else (1,0,0),np.cross(UP,h),UP,P,(1,1,1))
 STI={}; GF=collections.defaultdict(list)
 for T in TEILE: GF[T['id']].append(T)
-for T in sorted(TEILE,key=lambda T:-T['fp'].area):
-    if T['id'] not in STI:
-        nb=[]
-        for j in TF.query(T['fp'].buffer(1.2)):
-            q=TEILE[j]['id']
-            if q!=T['id'] and q in STI and FP[j].distance(T['fp'])<1.2: nb.append(STI[q])
-        STI[T['id']]=stil(T,nb); STI[T['id']]['id']=T['id']
-    T['st']={**STI[T['id']],'klein':T.get('klein',False),'art':'kirche' if T['kirche'] else STI[T['id']]['art']}
+def stilschluessel(T):
+    """Heutige Wohnzeilen stehen mit vielen Teilen unter einer Nummer. Jeder größere Teil wird ein eigenes Haus, Anbauten folgen dem nächsten"""
+    g=[o for o in GF[T['id']] if o['fp'].area>35]
+    if len(g)<4 or T['kirche'] or T['fn'].startswith('31001_3'): return T['id']
+    c=min(g,key=lambda o:0 if o is T else o['fp'].distance(T['fp'])+.01)['fp'].centroid; return f"{T['id']}#{c.x:.0f}_{c.y:.0f}"
+SK=[stilschluessel(T) for T in TEILE]
+for T,sk in sorted(zip(TEILE,SK),key=lambda q:-q[0]['fp'].area):
+    if sk not in STI:
+        nb=[STI[SK[j]] for j in TF.query(T['fp'].buffer(1.2)) if SK[j]!=sk and SK[j] in STI and FP[j].distance(T['fp'])<1.2]
+        STI[sk]=stil(T,nb,sk); STI[sk]['id']=T['id']
+    T['st']={**STI[sk],'klein':T.get('klein',False),'art':'kirche' if T['kirche'] else STI[sk]['art']}
 for T in TEILE:
     if T['kirche']:
         kf,pf=(.90,.80,.70),(.80,.66,.58)

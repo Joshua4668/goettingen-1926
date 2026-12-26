@@ -7,8 +7,8 @@ PUTZ0=[(.80,.745,.645),(.60,.56,.55),(.91,.81,.57),(.56,.63,.49),(.87,.76,.74),(
 PUTZ=[tuple(np.array(c)*.68+np.array((.90,.86,.78))*.32) for c in PUTZ0]
 TYPEN=dict(spaet=.09,renais=.08,kreuz=.12,raster=.15,verputzt=.19,klassik=.13,klein=.09,backstein=.07,stuck=.06,heimat=.02)
 DACHF=[(1,1,1),(.92,.84,.82),(1,.90,.82),(.95,.86,.84),(.80,.73,.70),(.74,.64,.56),(.86,.80,.70)]
-def stil(T,nachb):
-    r=rng(T['id']); a=T['fp'].area; oeff=T['fn'].startswith('31001_3') and T['fn']!='31001_3041'; art='kirche' if T['kirche'] else 'fach'
+def stil(T,nachb,schl=None):
+    r=rng(schl or T['id']); a=T['fp'].area; oeff=T['fn'].startswith('31001_3') and T['fn']!='31001_3041'; art='kirche' if T['kirche'] else 'fach'
     tp=dict(TYPEN_AUSSEN if T.get('aussen') else TYPEN)
     if a<70: tp.update(klein=.35,backstein=.02,stuck=.01)
     if oeff and a>120: tp=dict(klassik=.7,stuck=.2,backstein=.1)
@@ -27,6 +27,7 @@ def stil(T,nachb):
     vor=dict(spaet=.15,renais=.12,kreuz=.07,verputzt=.05).get(typ,0)*r.uniform(.85,1.15)
     def zahm(c,m): c=np.clip(np.asarray(c,float),0,1); g_=c.max(); s=(g_-c.min())/max(g_,.01); return c if s<=m else g_-(g_-c)*(m/s)
     inf=zahm(inf,.30); holz=zahm(holz,.44)
+    if inf[0]>inf[1]+.03 and inf[2]>inf[1]-.09: inf[1]+=.01; inf[2]=inf[1]-.10   # Rosa wird im blauen Schatten zu Flieder, deshalb Richtung Lachs und Ocker
     if art=='fach' and typ not in('klassik','stuck','backstein','verputzt'):   # Holz und Gefach müssen sich klar absetzen, sonst wird das Haus ein dunkler Klotz
         lu=lambda c:float(np.dot(c,(.3,.59,.11)))
         if lu(holz)>.55: holz=holz*(.36/lu(holz))
@@ -85,7 +86,10 @@ LADK=[k for k,v in TAF.items() if k.startswith('laden')]; EMA=[k for k in TAF if
 def geschosse(Q,st):
     u0,zq,u1,H_=Q.bounds; ob=lambda u:max([z for z in (lambda g:[] if g.is_empty else [g.bounds[3]])(Q.intersection(LineString([(u,-9),(u,60)])))] or [0])
     he=max(min(ob(u0+.15),ob(u1-.15)),2.4); gh=st.get('gh',st.get('gv',2.75)); ge=3.25+(gh-2.75)*.8 if he>5 else min(3.0,he); ng=max(0,round((he-ge)/gh)); hg=(he-ge)/ng if ng else 0; 
-    if st.get('soll') and he>7.5: ng=st['soll']['ng']; ge=min(4.4,he*(.355 if ng==2 else .27)); hg=(he-ge)/ng
+    if st.get('soll') and he>7.5:   # niedrige Flügel eines bekannten Hauses: lieber ein Geschoss weniger als Zimmer unter 2,4 m
+        ng=st['soll']['ng']; eg=lambda n:min(4.4,he*(.355 if n<=2 else .27))
+        while ng>1 and (he-eg(ng))/ng<2.4: ng-=1
+        ge=eg(ng); hg=(he-ge)/ng
     return ob,he,ge,ng,hg,[ge+i*hg for i in range(ng+1)]
 GESCHAEFT={'Markt','Weender Straße','Kornmarkt','Groner Straße','Kurze-Geismar-Straße','Theaterstraße'}   # auf Fotos der zwanziger Jahre hat hier fast jeder Laden eine Markise
 def fassade(F,Q,st,front,strasse,r,sn=''):
@@ -156,7 +160,7 @@ def fassade(F,Q,st,front,strasse,r,sn=''):
                 if passt(tx,.0,1.1,2.4): F.modul('tuer',tx,0,1.05,1.0,ec)
                 xs=[(c+s_*(.75+sb/2),sb) for s_ in(-1,1)] if not seitl else [(a_+B*i+1.75+(B-2.1)*(j+.5)/2,(B-2.1)/2-.16) for j in range(2)]
                 for x,q in xs:
-                    if passt(x,.6,q,2.0): F.modul('auslage',x,.55,q,2.05,ec)
+                    if o:=next(((x+v*q,f*q) for f,v in((1,0),(.72,-.14),(.72,.14),(.5,-.25),(.5,.25)) if passt(x+v*q,.6,f*q,2.0)),None): F.modul('auslage',o[0],.55,o[1],2.05,ec)   # neben Vorsprüngen schmaler, sonst bleibt unter dem Ladenschild eine leere Wand
                 F.balken(c-B/2+.25,2.92,c+B/2-.25,2.92,.46,.16,ec); [F.balken(c+s_*(B/2-.32),0,c+s_*(B/2-.32),2.75,.24,.12,ec) for s_ in(-1,1)]
                 if art_==2: F.balken(c-B/2+.15,3.17,c+B/2-.15,3.17,.10,.30,ec)
                 key=next((k for k in LADK if TAF[k]['text'].startswith(st['schild'])),None) if st['schild'] else LADK[int(r.integers(len(LADK)))]
