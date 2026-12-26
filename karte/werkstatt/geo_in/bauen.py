@@ -43,9 +43,16 @@ def mansarde(q,zb,ze):
     for g,f in((0,1),(.8,1),(1.6,1),(.8,.65),(1.6,.65),(2.4,.8),(1.6,.4),(2.4,.4)):
         p=q.simplify(g) if g else q; w,d=_mansarde(p,zb,ze,f) if p.geom_type=='Polygon' else (0,())
         if len(d)>1:
-            i=Polygon(d[-1][0][:,:2]); u=_mansarde(i,0,d[-1][0][0,2],1,.46,.55)[1] if i.area>14 else ()   # flacher Deckel: oben ein zweites, sanftes Dach statt Teerpappe
-            return w,d[:-1]+u if len(u)>1 else d
+            return w,d[:-1]+walm_frei(d[-1][0][:,:2],d[-1][0][0,2])   # flacher Deckel: oben ein sanftes Walmdach statt Teerpappe
     return sattel_frei(q.simplify(.8) if q.simplify(.8).geom_type=='Polygon' else q,zb,ze)
+def walm_frei(r,z,steig=.55):
+    """Walmdach über einem Ring (gegen den Uhrzeiger): jede Kante läuft zum First in der Mitte. Dreiecke, weil die Flächen bei schiefen Ringen windschief sind"""
+    m=np.array(Polygon(r).minimum_rotated_rectangle.exterior.coords)[:-1]; L=[np.hypot(*(m[1]-m[0])),np.hypot(*(m[2]-m[1]))]; k=0 if L[0]>=L[1] else 1; u=(m[(k+1)%4]-m[k])/L[k]; b=L[1-k]/2; hl=max(L[k]/2-b,0); c=m.mean(0); o=[]
+    f=lambda p:np.array([*(c+u*np.clip((p-c)@u,-hl,hl)),z+b*steig]); e=lambda p:np.array([*p,z])
+    for p,q in zip(r,np.roll(r,-1,0)):
+        for t in([e(p),e(q),f(q)],[e(p),f(q),f(p)]):
+            if np.linalg.norm(np.cross(t[1]-t[0],t[2]-t[0]))>.05: o.append([np.array(t)])
+    return o
 def sattel_frei(q,zb,ze,steig=.95):
     """Satteldach über beliebigem Grundriss: First längs der größten Ausdehnung, die Wände reichen bis unter die Dachfläche"""
     m=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; L=[np.hypot(*(m[1]-m[0])),np.hypot(*(m[2]-m[1]))]; k=0 if L[0]>=L[1] else 1; u=(m[(k+1)%4]-m[k])/L[k]; v=np.array([-u[1],u[0]]); c=m.mean(0); b=L[1-k]/2; h=min(b*steig,7.); z=lambda p:ze+h*(1-abs((np.asarray(p)-c)@v)/b)
@@ -56,12 +63,12 @@ def sattel_frei(q,zb,ze,steig=.95):
         halb=Polygon([c-u*99,c+u*99,c+u*99+v*s*99,c-u*99+v*s*99])
         for p in teile(q.intersection(halb)): e=np.array(shapely.geometry.polygon.orient(p).exterior.coords)[:-1]; rf.append([np.array([[*x,z(x)] for x in e])])
     return wl,rf
-def _mansarde(q,zb,ze,f,tief=.3,steig=1.35):
+def _mansarde(q,zb,ze,f):
     r=np.array(q.exterior.coords)[:-1]; 
     if not q.exterior.is_ccw: r=r[::-1]
-    mr=np.array(q.minimum_rotated_rectangle.exterior.coords); mn=min(math.hypot(*(mr[1]-mr[0])),math.hypot(*(mr[2]-mr[1]))); d=min(2.6 if tief==.3 else 9,mn*tief)*f; e=np.roll(r,-1,0)-r; e/=np.linalg.norm(e,axis=1)[:,None]; n=np.stack([-e[:,1],e[:,0]],1); np_=np.roll(n,1,0); b=n+np_; b/=np.maximum((b*n).sum(1),.35)[:,None]; i=r+b*d
+    mr=np.array(q.minimum_rotated_rectangle.exterior.coords); mn=min(math.hypot(*(mr[1]-mr[0])),math.hypot(*(mr[2]-mr[1]))); d=min(2.6,mn*.3)*f; e=np.roll(r,-1,0)-r; e/=np.linalg.norm(e,axis=1)[:,None]; n=np.stack([-e[:,1],e[:,0]],1); np_=np.roll(n,1,0); b=n+np_; b/=np.maximum((b*n).sum(1),.35)[:,None]; i=r+b*d
     if not Polygon(i).is_valid or Polygon(i).area<.15*q.area or not Polygon(i).exterior.is_ccw: return waende(r,zb,ze),[[np.c_[r,np.full(len(r),ze)]]]
-    h=d*steig; rf=[[np.array([[*r[j],ze],[*r[(j+1)%len(r)],ze],[*i[(j+1)%len(r)],ze+h],[*i[j],ze+h]])] for j in range(len(r))]; rf.append([np.c_[i,np.full(len(i),ze+h)]]); return waende(r,zb,ze),rf
+    h=d*1.35; rf=[[np.array([[*r[j],ze],[*r[(j+1)%len(r)],ze],[*i[(j+1)%len(r)],ze+h],[*i[j],ze+h]])] for j in range(len(r))]; rf.append([np.c_[i,np.full(len(i),ze+h)]]); return waende(r,zb,ze),rf
 G=collections.defaultdict(list)
 TURM={'864118','864120','864853','864861','864357','864161','866152'}; TURMZ={(-51.6,8.9),(-51.1,23.0),(89.9,234.5),(89.6,234.2),(464.4,86.1),(-308.6,-38.8),(103.6,-211.4)}
 raus={'31001_2463','51009_1610','31001_2460','51009_1611'}
@@ -121,8 +128,8 @@ for id_,ps in G.items():
         if q.area<9 and he>5.5 and id_.endswith('003A2e'): continue   # freistehendes dünnes Türmchen
         if not wl: wl=waende(np.array(q.exterior.coords)[:-1],zb-1.5,zmin)
         deckel=sum(Polygon(r[0][:,:2]).buffer(0).area for r in rf if abs(newell(r[0])[2])>.985)   # Teerpappe in der Dachmitte heutiger Blöcke
-        if (max(math.degrees(math.acos(min(1,abs(newell(r[0])[2])))) for r in rf)<14 or deckel>60 and deckel>.3*q.area) and innen and not kirche and q.area>38 and he>2.6:
-            mr=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; a_=Polygon(mr).area; kz=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); ze=zmin-(1.2 if he>7 else 0); ze=min(ze,zb+13.) if aussen_(c) else min(ze,zb+13.2)
+        if (max(math.degrees(math.acos(min(1,abs(newell(r[0])[2])))) for r in rf)<14 or deckel>60 and deckel>.3*q.area and not fn.startswith('31001_3')) and innen and not kirche and q.area>38:
+            mr=np.array(q.minimum_rotated_rectangle.exterior.coords)[:-1]; a_=Polygon(mr).area; kz=min(np.hypot(*(mr[1]-mr[0])),np.hypot(*(mr[2]-mr[1]))); ze=max(zmin-(1.2 if he>7 else 0),zb+2.7); ze=min(ze,zb+13.) if aussen_(c) else min(ze,zb+13.2)
             if q.area/a_>.84 and kz<14.5: wl,rf=satteldach(mr,zb-1.5,ze,1.0)
             else: wl,rf=mansarde(q.simplify(.4),zb-1.5,ze)
             stat['Flachdach umgebaut']+=1

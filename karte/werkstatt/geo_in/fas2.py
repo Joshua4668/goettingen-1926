@@ -379,7 +379,7 @@ def abschnitte(T):
     """Heutige Blöcke sind oft 20 bis 50 m lang. 1926 standen dort schmale Häuser: lange Wände in Abschnitte mit eigenem Stil teilen.
     Gibt (Wand, Stil, Hausnummer) zurück. Bekannte, öffentliche und begehbare Häuser bleiben ganz."""
     st=T['st']; nr=HA_NR[T['id']]; aus=[]; T['teilung']=[]
-    ganz=not T['innen'] or T['aussen'] or T['kirche'] or st['klein'] or st.get('plan') or st.get('soll') or T.get('fest') or T['nr'] in BEGEHBAR or T['fn'].startswith('31001_3') and T['fp'].area>300
+    ganz=not T['innen'] or T['aussen'] or T['kirche'] or st['klein'] or st.get('plan') or st.get('soll') or T.get('fest') or T['nr'] in BEGEHBAR or T['fn'].startswith('31001_3') and T['fp'].area>120
     for w in waende_von(T):
         r=w[0]; n=newell(r); d=np.array([-n[1],n[0],0.]); L_=math.hypot(*d[:2]); lang=float(np.ptp((r@(d/L_)))) if L_>.5 else 0
         if ganz or lang<(20 if st.get('name') else 15.5) or r[:,2].min()>T['fuss']+1 or len(w)>1: aus.append((w,st,nr)); continue

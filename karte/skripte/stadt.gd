@@ -7,14 +7,14 @@ const PUFFER := 70.0
 const WEITE := {
 	"balken": [65.0, 400.0], "stein": [90.0, 400.0], "fenster": [90.0, 400.0],
 	"fensterstein": [90.0, 400.0], "fensterrahmen": [90.0, 400.0], "steinrahmen": [90.0, 400.0], "auslagerahmen": [90.0, 300.0], "tuer": [100.0, 300.0], "auslage": [90.0, 300.0],
-	"baum": [80.0, 420.0], "schnitz": [90.0, 300.0],
+	"gaube": [70.0, 340.0], "baum": [80.0, 420.0], "schnitz": [90.0, 300.0],
 	"linde": [80.0, 420.0], "obstbaum": [70.0, 380.0], "hecke": [55.0, 300.0], "beet": [45.0, 170.0],
 	"staketen": [55.0, 240.0], "staketen_weiss": [55.0, 240.0], "staketen_gruen": [55.0, 240.0],
 	"bretterzaun": [55.0, 260.0], "eisenzaun": [60.0, 260.0]
 }
 ## Bauteile ohne Fernstufe: Sichtweite in Metern, sonst WEITE_SONST
 const WEITE_EINFACH := {
-	"laden": 190.0, "markise": 260.0, "gaube": 340.0, "schornstein": 340.0, "first": 200.0,
+	"laden": 190.0, "markise": 260.0, "schornstein": 340.0, "first": 200.0,
 	"rinne": 170.0, "rohr": 150.0, "putzloch": 130.0, "zwerch": 380.0, "erker": 300.0,
 	"erkerfuss": 220.0, "erkerdach": 340.0, "laterne": 220.0, "portal": 180.0, "rosette": 90.0,
 	"rauch": 330.0, "vogel": 320.0, "zunftarm": 130.0, "bettzeug": 120.0, "leine": 160.0, "draht": 160.0, "drahtmast": 220.0, "girlande": 160.0,
@@ -260,7 +260,7 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 			_lampen_merken(k.n, typ, puffer)
 		if WEITE.has(typ):
 			var nah := multimesh(w, typ, anzahl, puffer, 0.0, WEITE[typ][0])
-			if typ in GROSSTUER:
+			if typ in GROSSTUER or typ == "gaube":
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": nah.multimesh, "puffer": puffer}
 			var fern := multimesh(w, typ + "_fern", anzahl, puffer, WEITE[typ][0], WEITE[typ][1])
 			if typ in ["fensterrahmen", "steinrahmen", "auslagerahmen"]:
@@ -273,7 +273,7 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": gb.multimesh, "puffer": puffer}
 		else:
 			var mi := multimesh(w, typ, anzahl, puffer, 0.0, WEITE_EINFACH.get(typ, WEITE_SONST))
-			if typ in ["scheibe", "schauscheibe", "rundscheibe", "tuerblatt", "gaube", "zwerch", "schornstein"] or typ in GROSSTUER:
+			if typ in ["scheibe", "schauscheibe", "rundscheibe", "tuerblatt", "zwerch", "schornstein"] or typ in GROSSTUER:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": mi.multimesh, "puffer": puffer}
 
 
