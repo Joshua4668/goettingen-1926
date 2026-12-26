@@ -2,6 +2,7 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **24.12.2026, Joshua:** Die Aufgabe für die Mac-Version ist aufgeschrieben, mit Anleitung für den Mitbewohner mit MacBook und sein Claude. Im Spiel ändert sich noch nichts. (`AUFGABE_MAC.md`)
 - **24.12.2026, Joshua:** Fertige Arbeit kommt jetzt ohne Nachfrage nach `main`. Stört sie eine andere laufende Arbeit, wartet sie als Pull Request mit dem Label `wartet`
   und wird danach nachgeholt. Im Spiel ändert sich nichts. (`werkzeuge/uebernehmen.sh`, `CLAUDE.md`)
 - **24.12.2026, Joshua:** Breitere Straßen haben jetzt echte Bürgersteige mit Bordsteinkante, die Fahrbahn liegt 11 cm tiefer. Markt und Wilhelmsplatz haben eine erhöhte Mitte,
