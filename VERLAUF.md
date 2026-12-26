@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **24.12.2026, Joshua:** Fertige Arbeit kommt jetzt ohne Nachfrage nach `main`. Stört sie eine andere laufende Arbeit, wartet sie als Pull Request mit dem Label `wartet`
+  und wird danach nachgeholt. Im Spiel ändert sich nichts. (`werkzeuge/uebernehmen.sh`, `CLAUDE.md`)
 - **24.12.2026, Joshua:** Breitere Straßen haben jetzt echte Bürgersteige mit Bordsteinkante, die Fahrbahn liegt 11 cm tiefer. Markt und Wilhelmsplatz haben eine erhöhte Mitte,
   enge Gassen bleiben flach. Häuser und Türen sind unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/bordstein.py`, `deko_streuen.py`)
 - **24.12.2026, Joshua:** Die Spielfigur hat jetzt Joshuas Gesicht: Sie blinzelt, schaut umher und bewegt beim Stehen die Miene. Am besten zu sehen, wenn man stehen bleibt und die
