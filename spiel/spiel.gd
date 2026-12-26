@@ -8,3 +8,7 @@ func _ready() -> void:
 	var menue := Menue.new()
 	menue.welt = welt
 	add_child(menue)
+	if DisplayServer.get_name() != "headless":
+		var protokoll := Protokoll.new()
+		protokoll.welt = welt
+		add_child(protokoll)

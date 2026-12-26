@@ -65,5 +65,11 @@ if (-not $stand -or -not (Test-Path -LiteralPath $merker) -or (Get-Content -Lite
 	elseif ($stand) { Set-Content -LiteralPath $merker -Value $stand }
 }
 Write-Host 'Das Spiel startet.'
-Start-Process -FilePath $godot -ArgumentList "--path ""$ordner""" -WorkingDirectory $ordner
+
+# --- Spiel starten, dazu unsichtbar den Wächter, der bei einem Absturz einen Bericht schreibt (nur Windows).
+# --accurate-breadcrumbs: Stürzt die Grafikkarte ab, nennt Godot genauer, was sie gerade gezeichnet hat.
+$env:GOETTINGEN_PROTOKOLL = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
+$spiel = Start-Process -FilePath $godot -ArgumentList "--accurate-breadcrumbs --path ""$ordner""" -WorkingDirectory $ordner -PassThru
+$waechter = Join-Path $PSScriptRoot 'waechter.ps1'
+Start-Process -FilePath "$PSHOME\powershell.exe" -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File ""$waechter"" -Spiel $($spiel.Id) -Stempel $env:GOETTINGEN_PROTOKOLL"
 exit 0
