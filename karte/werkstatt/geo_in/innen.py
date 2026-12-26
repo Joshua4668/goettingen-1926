@@ -381,7 +381,7 @@ def innentueren(H,zf):
             e=np.array([1.,0]) if ax else np.array([0,1.]); n=np.array([-e[1],e[0]]); f=(.90,.87,.79) if i>0 else (.60,.44,.30); rs=[R for R in H.raeume if R['i']==i and R['name'] in(a_,b_)]
             if len(rs)<2 or any(not any(p<s_<q and o is None for K in R['kanten'] if abs((np.array([x,y])-K['p'])@K['m'])<.09 for s_ in[(np.array([x,y])-K['p'])@K['t']] for p,q,_,o in K['tueren']) for R in rs): raise Ungeeignet(f'Tür {a_}-{b_} passt nicht')
             H.g=next(R['nr'] for R in rs if R['name']==(b_ if a_=='flur' else a_)); H.teil('zarge',(*e,0),(*n,0),(0,0,1),(x,y,zf[i]),f)
-            ec=lambda z,h=.005:[(x+e[0]*u*TB+n[0]*v*(HALB+h),y+e[1]*u*TB+n[1]*v*(HALB+h),zf[i]+z) for u,v in((-1,-1),(1,-1),(1,1),(-1,1))]; H.viereck('dielen',ec(-.002),(0,0,1),(.70,.54,.38),0,False); H.viereck('dielen',ec(1.99,.028),(0,0,-1),f,0,False)   # Schwelle und Türsturz, ohne Kollision, sonst bleibt man an der Kante hängen
+            ec=lambda z,h=.005:[(x+e[0]*u*TB+n[0]*v*(HALB+h),y+e[1]*u*TB+n[1]*v*(HALB+h),zf[i]+z) for u,v in((-1,-1),(1,-1),(1,1),(-1,1))]; H.viereck('dielen',ec(-.002),(0,0,1),(.70,.54,.38),0,False); H.viereck('dielen',ec(1.95,.028),(0,0,-1),f,0,False); [H.viereck('dielen',[ec(z,.028)[i_] for z,i_ in q_],(*(n*v_),0),f,0,False) for v_,q_ in((-1,((1.95,0),(1.95,1),(2.06,1),(2.06,0))),(1,((1.95,3),(1.95,2),(2.06,2),(2.06,3))))]   # Schwelle und Türsturz, ohne Kollision, sonst bleibt man an der Kante hängen. Der Sturz ist ein Kasten, der Rahmen dahinter ist starr und stünde sonst über einem Spalt
             for R in rs:
                 if R['name']!=(b_ if a_=='flur' else a_): continue
                 m=n if R['Q'].contains(Point(np.array([x,y])+n*.4)) else -n

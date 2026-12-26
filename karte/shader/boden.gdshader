@@ -156,7 +156,7 @@ void fragment() {
 	float feucht = smoothstep(0.22, 0.50, pf) * trocken;
 	pf = smoothstep(0.44, 0.56, pf) * trocken;
 	c *= mix(vec3(1.0), vec3(0.80, 0.76, 0.73), feucht);
-	c = mix(c, mix(c * 0.78, vec3(dot(c, vec3(0.33))) * vec3(0.76, 0.94, 1.06), 0.62), pf);   // flaches Wasser: Pflaster scheint durch, dazu etwas Himmel, sonst wird die Pfütze im Schatten ein schwarzes Loch
+	c = mix(c, mix(c * 0.78, vec3(dot(c, vec3(0.33))) * vec3(0.88, 0.95, 0.98), 0.45), pf);   // flaches Wasser: Pflaster scheint durch, dazu etwas Himmel, sonst wird die Pfütze im Schatten ein schwarzes Loch
 	n = mix(n, vec3(0.5, 0.5, 1.0), pf * 0.94);
 	ALBEDO = c;
 	NORMAL_MAP = n;

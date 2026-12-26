@@ -182,9 +182,10 @@ HINDER+=[(float(a[9]),float(a[10]),.6) for k_ in INS for t_ in('kandelaber','lat
 KET=[]; KN=[]; HIN=[np.array(q) for q in HINDER]; HT=STRtree([Point(q[:2]) for q in HIN]) if HIN else None
 def gut_(x,y): return frei_p(x,y,.62) and baumfrei((x,y),.95) and GRENZE.exterior.distance(Point(x,y))>1.3 and (HT is None or not any(HIN[j][2]>math.hypot(HIN[j][0]-x,HIN[j][1]-y) for j in HT.query(Point(x,y).buffer(3)))) and not (MARKT.contains(Point(x,y)) and x<49)
 def strecke(a,b):
-    """Führt das Wegstück von a nach b an allen Karren und Ständen vorbei?"""
-    if HT is None: return True
-    l=LineString([a,b]); return not any(HIN[j][2]>l.distance(Point(HIN[j][:2])) for j in HT.query(l.buffer(3)))
+    """Führt das Wegstück von a nach b an allen Hausecken, Karren und Ständen vorbei?"""
+    l=LineString([a,b])
+    if any(FP[j].distance(l)<.35 for j in TF.query(l.buffer(.35))): return False
+    return HT is None or not any(HIN[j][2]>l.distance(Point(HIN[j][:2])) for j in HT.query(l.buffer(3)))
 for i_,(n_,l) in enumerate(NAMSTR):
     if l.length<14 or not ALT.buffer(90).intersects(l): continue
     for sg in(-1,1):
