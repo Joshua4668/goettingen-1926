@@ -113,7 +113,7 @@ for F,w,he,ge in FASS:
     if not la:
         for u in fe:
             if DK.random()<.30 and not any(x-.1<u<y+.1 for x,y in sperr): F.modul('kellerfenster',u,max(zg(u),0)+.06); DZ['kellerfenster_wand']+=1
-        if DK.random()<.02 and len(fe)>2 and fern('aushang',mitte,120): F.modul('aushang',(fe[0]+fe[1])/2,1.65,.8,.8); DZ['aushang']+=1
+        if DK.random()<.02 and len(fe)>2 and not any(abs(u-(fe[0]+fe[1])/2)<b/2+.6 for u,b in tu) and fern('aushang',mitte,120): F.modul('aushang',(fe[0]+fe[1])/2,1.65,.8,.8); DZ['aushang']+=1
     for u,b in tu:
         if b>2.2:
             for s in(-1,1): leg('prellstein',F.p(u+s*(b/2-.05),0,.16),F.d,F.n,0 if s>0 else 180)

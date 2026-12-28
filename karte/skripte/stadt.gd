@@ -47,6 +47,14 @@ const LAMPEN := {
 	"bogenlampe": [Vector3(0, 6.1, 1.5), 9.0, 22.0], "schauscheibe": [Vector3.ZERO, 1.5, 6.5], "auslage": [Vector3.ZERO, 1.5, 6.5]
 }
 const LICHTER := 22
+const AUFRICHTEN := ["marktschirm", "marktschirm2", "marktschirm3", "laubhaufen", "figur_sitzt"]
+## Stoffe der alten Formen, die bleiben, wenn ein gemaltes Bauteil sie ersetzt: Blumen und Wasser immer, dazu Obst auf den Ständen, Licht in Lampen und Blätter auf dem Grab
+const BLEIBT := {"stand": "kram", "stand2": "kram", "schranke": "licht", "pendel": "licht", "grab_platte": "pflanze_ruhig"}
+## Was in markt.glb fest eingebaut war und jetzt einzeln steht: Bauteil, Ort und Drehung in Grad (im Markt, siehe _markt_einrichten)
+const MARKT := [
+	["stand", 13.0, 14.5, -60.0], ["stand2", 14.2, 20.6, -85.0], ["saeule", -17.5, 22.5, 0.0], ["rad", 5.6, 3.75, 3.0], ["badeschild", 2.9, 19.6, 18.0],
+	["tauben", -9.4, 14.6, 40.0], ["tauben", -6.0, 20.9, 100.0], ["tauben", -0.9, 23.1, 200.0], ["tauben", 1.4, 8.0, 10.0], ["tauben", 5.0, 17.9, 300.0]
+]
 
 var spieler: Node3D
 var plan := {}
@@ -83,7 +91,9 @@ func _ready() -> void:
 	_gemaltes_laden("zunft")
 	_gemaltes_laden("kleinkram")
 	_gemaltes_laden("tiere")
-	_bilder_haengen()
+	_gemaltes_laden("hausrat")
+	_gemaltes_laden("standbilder", "hausrat")
+	_uhr_einbauen()
 	for skript in ["strassenkram", "ranken"]:
 		var k := Node.new()
 		k.set_script(load("res://karte/skripte/%s.gd" % skript))
@@ -136,15 +146,15 @@ func _pflanzen_laden() -> void:
 
 ## Gemalte Wagen und Karren (werkstatt/gen/wagen.py), Zunftzeichen und Fahnen (zunft.py), Kleinkram (kleinkram.py) statt der einfachen aus module.glb.
 ## Blumen in Töpfen und Wasser im Trog bleiben, wie sie sind.
-func _gemaltes_laden(name_: String) -> void:
+func _gemaltes_laden(name_: String, stoff_ := name_) -> void:
 	var szene := (load("res://karte/stadt/%s.glb" % name_) as PackedScene).instantiate()
 	for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
 		var netz: ArrayMesh = mi.mesh
-		netz.surface_set_material(0, Materialien.hol(name_))
+		netz.surface_set_material(0, Materialien.hol("markise" if mi.name == "markise" else stoff_))
 		var alt: ArrayMesh = teile.get(String(mi.name))
 		for s in (alt.get_surface_count() if alt else 0):
 			var stoff := alt.surface_get_material(s)
-			if stoff in [Materialien.hol("blume"), Materialien.hol("wasser")]:
+			if stoff in [Materialien.hol("blume"), Materialien.hol("wasser"), Materialien.hol(BLEIBT.get(String(mi.name), "blume"))]:
 				netz.shadow_mesh = null   # das mitgelieferte Schattennetz kennt nur die eine Fläche
 				netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, alt.surface_get_arrays(s))
 				netz.surface_set_material(netz.get_surface_count() - 1, stoff)
@@ -165,16 +175,40 @@ func _heu(w: Node, leiterwagen: PackedFloat32Array, truhen: PackedFloat32Array) 
 		multimesh(w, "heu", puffer.size() / 16, puffer, 0.0, WEITE_EINFACH["leiterwagen"])
 
 
-## Gemälde in den Stuben und das Zifferblatt der Wanduhr: eine Fläche mit Bild vor dem einfarbigen Teil
-func _bilder_haengen() -> void:
-	for z in [["bild1", 0.62, 0.42, 0], ["bild2", 0.36, 0.48, 1], ["bild3", 0.52, 0.36, 0]]:
-		var netz: ArrayMesh = teile[z[0]]
-		if z[0] == "bild2":   # der plastische Kopf aus Kugeln fällt weg
-			for i in range(netz.get_surface_count() - 1, -1, -1):
-				if netz.surface_get_material(i) == Materialien.hol("neutral"):
-					netz.surface_remove(i)
-		_bildflaeche(netz, int(z[3]), Vector2(z[1], z[2]) * 0.5, 0.0, 0.036, 0)
+## Zifferblatt der Wanduhr: eine Fläche mit Bild vor dem Gehäuse
+func _uhr_einbauen() -> void:
+	teile["wanduhr"].shadow_mesh = null
 	_bildflaeche(teile["wanduhr"], 2, Vector2(0.115, 0.115), 0.13, 0.1207, 28)
+
+
+## Stände, Litfaßsäule, Fahrrad, Schild und Tauben auf dem Marktplatz. Obst, Kisten und Fässer stecken weiter in markt.glb.
+func markt_einrichten(markt: Node3D) -> void:
+	for alt: MeshInstance3D in markt.find_children("deko_*", "MeshInstance3D", true, false):
+		if alt.name != "deko_kram":
+			alt.queue_free()
+	for m: Array in MARKT:
+		var b := Basis(Vector3.UP, deg_to_rad(m[3]))
+		var ort := Vector3(m[1], 0.0, m[2])
+		var puffer := PackedFloat32Array([b.x.x, b.y.x, b.z.x, ort.x, b.x.y, b.y.y, b.z.y, ort.y, b.x.z, b.y.z, b.z.z, ort.z, 1.0, 1.0, 1.0, 1.0])
+		if TIERE.has(m[0]):
+			_tiere(markt, m[0], puffer)
+		else:
+			multimesh(markt, m[0], 1, puffer, 0.0, WEITE_EINFACH.get(m[0], WEITE_SONST))
+
+
+## Gemalte Bauteile sind geschlossene Körper: Gespiegelt aufgestellt zeigten sie ihre Innenseite, deshalb werden sie zurückgedreht.
+## Sitzende Figuren in den Giebelecken sind gestaucht, sie werden kleiner statt breiter.
+func _aufrichten(typ: String, puffer: PackedFloat32Array) -> void:
+	for i in range(0, puffer.size(), 16):
+		var x := Vector3(puffer[i], puffer[i + 4], puffer[i + 8])
+		var y := Vector3(puffer[i + 1], puffer[i + 5], puffer[i + 9])
+		var z := Vector3(puffer[i + 2], puffer[i + 6], puffer[i + 10])
+		if x.cross(y).dot(z) < 0.0:
+			x = -x
+		if typ == "figur_sitzt":
+			x = x.normalized() * minf(x.length(), y.length() * 1.15)
+		for k in 3:
+			puffer[i + 4 * k] = x[k]
 
 
 func _bildflaeche(netz: ArrayMesh, art: int, halb: Vector2, mitte: float, tief: float, rund: int) -> void:
@@ -305,6 +339,8 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 		var typ: String = eintrag[0]
 		var anzahl := int(eintrag[1])
 		var puffer := datei.get_buffer(anzahl * 64).to_float32_array()
+		if typ in AUFRICHTEN:
+			_aufrichten(typ, puffer)
 		if ladung.has(typ):
 			ladung[typ] = puffer
 		if typ == "efeu":   # dort wachsen die Ranken aus ranken.gd

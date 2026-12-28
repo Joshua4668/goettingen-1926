@@ -193,7 +193,7 @@ func _platz_fehler(platz: Array) -> Array[String]:
 			for u in 40:
 				var weg := kette[j].lerp(kette[j + 1], u / 40.0)
 				var o: Vector3 = k.to_local(welt.passanten.umgehen(weg))
-				if absf(o.y) < 2.0 and absf(o.x) < 1.2 and o.z > -3.9 and o.z < 1.4 and not schlecht.has("Passanten laufen hindurch"):
+				if absf(o.y) < 2.0 and absf(o.x) < 1.2 and o.z > -4.7 and o.z < 1.4 and not schlecht.has("Passanten laufen hindurch"):
 					schlecht.append("Passanten laufen hindurch")
 				if absf(welt.passanten.umgehen(weg).y - weg.y) > 0.3 and not schlecht.has("Höhe neben der Kutsche"):
 					schlecht.append("Höhe neben der Kutsche")
@@ -221,4 +221,8 @@ func _steht_frei(k: Kutsche) -> bool:
 	frage.shape = form
 	frage.exclude = [k._koerper.get_rid(), welt.spieler.get_rid()]
 	frage.transform = k.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, -0.2))
+	if not k.get_world_3d().direct_space_state.intersect_shape(frage, 1).is_empty():
+		return false
+	form.size = Vector3(0.9, 1.4, 2.8)   # das Pferd davor
+	frage.transform = k.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.15, -3.35))
 	return k.get_world_3d().direct_space_state.intersect_shape(frage, 1).is_empty()

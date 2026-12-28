@@ -447,7 +447,9 @@ func _vorfahren(nummer: int, platz: int, aussteigen: bool) -> void:
 
 func _wegfahren(nummer: int) -> void:
 	if kutschen.has(nummer):
-		kutsche_weg.emit((kutschen[nummer] as Kutsche).position)
+		var k: Kutsche = kutschen[nummer]
+		kutsche_weg.emit(k.position)
+		kutsche_weg.emit(k.position - k.basis.z * 3.2)   # dort steht das Pferd
 		kutschen[nummer].queue_free()
 	kutschen.erase(nummer)
 	wagen.erase(nummer)

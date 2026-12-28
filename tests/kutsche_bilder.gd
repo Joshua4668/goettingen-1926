@@ -32,7 +32,7 @@ func _ready() -> void:
 		var d: Vector2 = (platz[1] - platz[0]).normalized()
 		var vorn := Vector3(d.x, 0.0, d.y)
 		var quer := vorn.cross(Vector3.UP) * -(platz[2] as float)
-		aussen.look_at_from_position(k.global_position + vorn * 4.2 + quer * 4.6 + Vector3.UP * 1.9, k.global_position + Vector3.UP * 0.9 + quer * 0.5)
+		aussen.look_at_from_position(k.global_position + vorn * 5.6 + quer * 5.6 + Vector3.UP * 1.9, k.global_position + vorn * 1.4 + Vector3.UP * 0.9)
 		if i == 0:
 			for b in 8:
 				aussen.make_current()
