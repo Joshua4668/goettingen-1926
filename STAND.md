@@ -6,9 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Neue Spielart Gänsejagd, danach Mister X | `joshua/gaensejagd` |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Die Karte nennt dem Spiel jetzt alle Haustüren begehbarer Häuser in einem Umkreis, gebraucht für Laternen an offenen Häusern. Im Spiel sieht man davon noch nichts.
+  (`karte.haustueren()` in `karte/karte.gd`, `karte/KARTE.md`)
 - **28.12.2026, Joshua:** Oben rechts gibt es einen runden, gemalten Stadtplan im schmiedeeisernen Rahmen, der sich mitdreht, darunter hängt das Straßenschild. Offene Häuser sind ziegelrot, große Gebäude dunkelrot, Gegner zeigt er nicht.
   Die Leben stehen unten links auf einer Leiste statt auf der Taschenuhr und laden sich erst nach 30 Sekunden ohne Treffer auf. (`spiel/minimap.gd`, `lebensleiste.gd`, `spiel/werkstatt/plan.py`, `tests/minimap.gd`)
 - **28.12.2026, Joshua:** Im Paintball hat jeder drei Leben. Eine Leiste unten links zeigt sie, wer flüchtet, erholt sich langsam. Shift halten heißt
@@ -57,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   sie lehnt sich beim Rennen vor und federt beim Landen ein. (`spiel/spieler.gd`, `tests/schritte.gd`)
 - **24.12.2026, Joshua:** Plan für schnellere Bewegung und richtige Animationen, mit fertigen Bausteinen und dem Grund, warum die Figur heute rutscht. Mehrspieler erst
   einmal nur im selben WLAN. Im Spiel ändert sich noch nichts. (`spiel/BEWEGUNG.md`, `spiel/PAINTBALL.md`)
-- **24.12.2026, Joshua:** Der Plan für das Spiel steht: Paintball in der Stadt, ein Treffer reicht, Passanten weichen aus, Scheiben gehen zu Bruch. Dazu eine Liste fertiger
-  Bausteine für Godot. Im Spiel ändert sich noch nichts. (`spiel/PAINTBALL.md`)
 
 ## Als Nächstes
 

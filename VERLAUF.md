@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **24.12.2026, Joshua:** Der Plan für das Spiel steht: Paintball in der Stadt, ein Treffer reicht, Passanten weichen aus, Scheiben gehen zu Bruch. Dazu eine Liste fertiger
+  Bausteine für Godot. Im Spiel ändert sich noch nichts. (`spiel/PAINTBALL.md`)
 - **24.12.2026, Joshua:** Die neue Grafik (Himmel, Pflanzen, Häuser, Straßen, Ranken, Läden, Gänseliesel, Wasser) liegt als Testversion bereit, das normale Spiel ist unverändert.
   Anspielen mit `spielen.cmd`. Sie ist einmal abgestürzt, die Ursache ist offen. (`karte/werkstatt/grafik_neu`)
 - **24.12.2026, Joshua:** Haustüren reichen jetzt bis zur Schwelle. Bei rund 2.500 Türen lag vorher der Steinsockel oder ein Balken quer davor.

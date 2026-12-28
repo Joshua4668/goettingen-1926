@@ -17,6 +17,7 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 | `karte.tuer(punkt)` | Haustür in Reichweite: `"auf"`, `"zu"` oder leer |
 | `karte.tuer_bewegen(punkt)` | Öffnet oder schließt diese Haustür |
 | `karte.tuer_setzen(ort, offen)`, `karte.offene_tueren()` | Bestimmte Haustür stellen, auch wenn ihr Haus nicht geladen ist. Offene Türen bleiben offen, auch wenn man weggeht |
+| `karte.haustueren(punkt, umkreis)` | Alle Haustüren der begehbaren kleinen Häuser im Umkreis, mit Ort und Richtung nach draußen |
 | Signal `karte.tuer_bewegt(ort, offen)` | nach `tuer_bewegen`, für den Mehrspieler |
 | `karte.scheibe_brechen(nr, ort, richtung)`, `karte.scheibe_heilen(nr)`, `karte.kaputte_scheiben()` | Fensterscheiben begehbarer Häuser, jede mit fester Nummer. Ohne Ort fallen keine Splitter |
 | `karte.ausstieg(punkt, blick)` | Fenster, aus dem man hier springen kann, sonst leer |
