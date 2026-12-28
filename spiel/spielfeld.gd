@@ -62,6 +62,13 @@ func aufbauen(mitte: Vector3, weite: float, tueren: Array[Dictionary]) -> void:
 		var vorlage := LATERNE.instantiate()
 		_form = (vorlage if vorlage is MeshInstance3D else vorlage.find_children("*", "MeshInstance3D", true, false)[0]).mesh
 		vorlage.free()
+		# Glas und Kerze wie bei den Laternen der Stadt, nur brennen diese auch am Tag: Sie zeigen die offenen Häuser
+		for i in _form.get_surface_count():
+			var name_ := _form.surface_get_material(i).resource_name
+			if name_ in ["laternenglas", "laternenscheibe"]:
+				var glas := Materialien.hol(name_).duplicate() as ShaderMaterial
+				glas.set_shader_parameter("an", 1.0)
+				_form.surface_set_material(i, glas)
 
 
 func _physics_process(delta: float) -> void:

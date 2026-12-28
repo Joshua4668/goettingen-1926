@@ -2,6 +2,10 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **25.12.2026, Joshua:** 13 große Gebäude sind begehbar: Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater, Reitstall, Paulinerkirche (Bibliothek), Synagoge und
+  fünf Kirchen mit Empore und Orgel. Haustür mit E. (`karte/innen/gross`, `karte/skripte/grossbau.gd`, `karte/werkstatt/gross`)
+- **25.12.2026, Joshua:** Die Waffe hat Ton, draußen mit Nachhall, und eine Trommel mit 50 Schuss. Mit R oder wenn sie leer ist wird die Trommel sichtbar gewechselt,
+  rechts unten steht der Vorrat. (`spiel/waffe.gd`, `spiel/klang.gd`, `tests/schiessen_film.gd`)
 - **24.12.2026, Joshua:** Beim Treffer spritzen Farbtropfen und feiner Nebel weg statt heller Putzkrümel, passend auf Holz und Glas. Die Waffe ist nachts und im Gegenlicht
   gut zu erkennen. (`spiel/kruemel.gd`, `spiel/waffe.gd`)
 - **24.12.2026, Joshua:** Die Waffe ist jetzt ein richtiges Modell aus schwarzem, zerkratztem Stahl und dunklem Holz, mit echten Händen in der Ego-Ansicht. Farbkleckse sind

@@ -30,9 +30,24 @@ class Schmied:
         s.schmieden(r, **a)
     def niet(s, p, r=.0075, farbe=KANTE):
         v = bmesh.ops.create_icosphere(s.bm, subdivisions=1, radius=r, matrix=Matrix.Translation(p))['verts']; s.malen({f for e in v for f in e.link_faces}, farbe)
-    def scheibe(s, q):   # Ecken: unten links, unten rechts, oben rechts, oben links
-        f = s.bm.faces.new([s.bm.verts.new(p) for p in q]); f.material_index = 1
-        for l, u in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[s.uv].uv = u; l[s.farbe] = (1, 1, 1, 1)
+    # Glas und Kerze. laternenglas.png hat vier Felder: oben zwei glühende Scheiben, unten links die Schlieren im Glas, unten rechts Wachs
+    def scheibe(s, q, feld, stoff):   # Ecken von der sichtbaren Seite: unten links, unten rechts, oben rechts, oben links
+        f = s.bm.faces.new([s.bm.verts.new(p) for p in q]); f.material_index = stoff
+        for l, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[s.uv].uv = ((feld[0] + .02 + .96 * u) / 2, (feld[1] + .02 + .96 * v) / 2); l[s.farbe] = (1, 1, 1, 1)
+    def kerze(s, m, unten, oben, r, flamme, n=8):   # Wachs mit unebenem Rand, darüber die Flamme. Die Flamme hat u ab 2 und v von 0 (unten) bis 1, daran erkennt sie laterne.gdshader
+        x, y = m; hoch = [wuerfel.uniform(-.10, .10) * (oben - unten) for _ in range(n)]
+        def ring(z, r, uneben=0): return [Vector((x + math.cos(2 * math.pi * i / n) * r, y + math.sin(2 * math.pi * i / n) * r, z + uneben * hoch[i])) for i in range(n)]
+        def rund(ringe, uv):
+            v = [[s.bm.verts.new(p) for p in g] for g in ringe]; fl = []
+            for j in range(len(v) - 1):
+                for i in range(n):
+                    f = s.bm.faces.new((v[j][i], v[j][(i + 1) % n], v[j + 1][(i + 1) % n], v[j + 1][i])); f.material_index = 1; f.smooth = True; fl.append(f)
+                    for l, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))): l[s.uv].uv = uv(a / n, b); l[s.farbe] = (1, 1, 1, 1)
+            return v
+        h = (0, .97, 1.); w = lambda a, b: ((1.02 + .96 * a) / 2, (.02 + .96 * h[b]) / 2) if b < 3 else (.75, .45)
+        rund([ring(unten, r * 1.12), ring(oben, r, 1), ring(oben, r * .78, 1), ring(oben - .12 * (oben - unten), r * .08)], w)
+        st = ((0, .10), (.10, .70), (.25, 1.), (.42, .86), (.62, .50), (.82, .20), (1., .02)); L = flamme; u = oben + .06 * (oben - unten)
+        rund([ring(u + L * t, L * .24 * q) for t, q in st], lambda a, b: (2 + a, st[b][0]))
     def kopf(s, m, g=1., fein=True):   # der Laternenkopf, sein Dachknauf sitzt bei m, g ist die Größe. Von oben nach unten. Ohne fein: weniger Flächen, für die vielen Laternen der Stadt
         x0, y0, z0 = m; z = lambda h: z0 - h * g; e = lambda *st, **a: s.eckig([(z(h), r * g) for h, r in st], (x0, y0), **a)
         e((.0, .012), (.012, .021), (.024, .012), n=8 if fein else 6, farbe=MESSING, kante=GLANZ, fase=.002 if fein else 0)
@@ -54,13 +69,16 @@ class Schmied:
                     s.niet((x0 + sx * r * g, p.y, p.z), .006 * g); s.niet((p.x, y0 + sy * r * g, p.z), .006 * g)
                 s.band([(x0 + sx * .070 * g, y0 + sy * .070 * g, z(.456)), (x0 + sx * .058 * g, y0 + sy * .058 * g, z(.480)), (x0 + sx * .030 * g, y0 + sy * .030 * g, z(.496)), (x0 + sx * .014 * g, y0 + sy * .014 * g, z(.515))][::1 if fein else 3], .012 * g, .012 * g, fase=.002 if fein else 0)
         for w in range(4):
-            d = Matrix.Rotation(math.pi / 2 * w, 3, 'Z'); s.scheibe([Vector((x0, y0, 0)) + d @ Vector((x * g, -y * g, 0)) + Vector((0, 0, z(h))) for x, y, h in ((-.070, .072, .420), (.070, .072, .420), (.094, .096, .204), (-.094, .096, .204))])
-    def nach_geo(s, G, eisen='metall', glas='laternenglas', dreh=None):   # an die Werkstatt der Karte übergeben, dort ist vorn bei -y
+            d = Matrix.Rotation(math.pi / 2 * w, 3, 'Z'); q = [Vector((x0, y0, 0)) + d @ Vector((x * g, -y * g, 0)) + Vector((0, 0, z(h))) for x, y, h in ((-.070, .072, .420), (.070, .072, .420), (.094, .096, .204), (-.094, .096, .204))]
+            s.scheibe(q, (0, 0), 2); s.scheibe([q[1], q[0], q[3], q[2]], (w % 2, 1), 1)   # vorn dünnes Glas, dahinter sieht man die anderen Scheiben von innen glühen
+        s.scheibe([Vector((x0 + x * .108 * g, y0 + y * .108 * g, z(.208))) for x, y in ((-1, 1), (1, 1), (1, -1), (-1, -1))], (1, 1), 1)   # die Decke, man schaut ja meist von unten hinein
+        s.kerze((x0, y0), z(.419), z(.345), .026 * g, .078 * g, 10 if fein else 8)
+    def nach_geo(s, G):   # an die Werkstatt der Karte übergeben, dort ist vorn bei -y
         s.bm.normal_update()
         for f in s.bm.faces:
             c = f.loops[0][s.farbe]; P = [(-l.vert.co.x, -l.vert.co.y, l.vert.co.z) for l in f.loops]
-            if f.material_index: G.add(glas, [P], [[tuple(l[s.uv].uv) for l in f.loops]]); continue
-            for q in ([P] if len(P) < 5 else [[P[0], P[i], P[i + 1]] for i in range(1, len(P) - 1)]): G.add(eisen, [q], None, tuple(c[:3]))
+            if f.material_index: G.add(('laternenglas', 'laternenscheibe')[f.material_index - 1], [P], [[tuple(l[s.uv].uv) for l in f.loops]]); continue
+            for q in ([P] if len(P) < 5 else [[P[0], P[i], P[i + 1]] for i in range(1, len(P) - 1)]): G.add('metall', [q], None, tuple(c[:3]))
         s.bm.free()
 
 # Laternen der Stadt, je mit dem Fuß oder dem Wandblech im Ursprung
