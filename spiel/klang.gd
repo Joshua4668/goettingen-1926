@@ -1,7 +1,7 @@
 class_name Klang
 extends Node3D
 ## Alle Geräusche: Waffe, Farbkugeln, Scheiben und Schritte. Bekommt nur gesagt, was wo passiert, siehe welt.gd.
-## Die Klänge mischt spiel/werkstatt/klang.py, die Schritte spiel/werkstatt/schritte.py.
+## Die Klänge mischt spiel/werkstatt/klang.py, die Schritte spiel/werkstatt/schritte.py, die Gans spiel/werkstatt/schnattern.py.
 
 const BUS := "Waffe"
 ## Schritte im Freien und Schritte hinter einer Wand, die sind dumpf und leiser
@@ -32,6 +32,7 @@ var _glas: Array[AudioStreamPlayer3D] = []
 var _schritte: Array[AudioStreamPlayer3D] = []
 var _eigene := AudioStreamPlayer.new()
 var _boden := {}
+var _gans := AudioStreamPlayer3D.new()
 
 
 func _ready() -> void:
@@ -80,6 +81,8 @@ func _ready() -> void:
 		var a := AudioStreamPlayer3D.new()
 		add_child(a)
 		_schritte.append(a)
+	_gans.stream = _mischung("gans", 5, 1.06)
+	add_child(_gans)
 	_eigene.max_polyphony = 3
 	_eigene.bus = BUS_SCHRITTE
 	add_child(_eigene)
@@ -96,6 +99,20 @@ func schritt_eigen(weit: float, boden: String) -> void:
 
 ## Ein Mitspieler tritt auf, weit sagt, wie viele Meter weit man das hört. Gibt zurück, ob es hier zu hören ist.
 func schritt(ort: Vector3, weit: float, boden: String) -> bool:
+	var a: AudioStreamPlayer3D = _schritte.pop_front()
+	_schritte.append(a)
+	a.stream = _boden[boden]
+	return _von_weitem(a, ort, weit, "schritt")
+
+
+## Die Gans schnattert. Trägt man sie selbst, ist sie leiser, damit man die anderen noch hört
+func schnattern(ort: Vector3, weit: float, eigene: bool) -> bool:
+	_gans.volume_db = -11.0 if eigene else 2.0
+	return _von_weitem(_gans, ort, weit, "gans")
+
+
+## Spielt ein Geräusch in der Welt ab, wenn man es hier hört: hinter einer Wand dumpf und nicht so weit
+func _von_weitem(a: AudioStreamPlayer3D, ort: Vector3, weit: float, name_: String) -> bool:
 	var ohr := get_viewport().get_camera_3d()
 	if ohr == null or ohr.global_position.distance_to(ort) > weit:
 		return false
@@ -106,15 +123,13 @@ func schritt(ort: Vector3, weit: float, boden: String) -> bool:
 		weit *= DURCH_WAND
 		if ohr.global_position.distance_to(ort) > weit:
 			return false
-	var a: AudioStreamPlayer3D = _schritte.pop_front()
-	_schritte.append(a)
-	a.stream = _boden[boden]
 	a.bus = BUS_DUMPF if dumpf else BUS_SCHRITTE
 	a.max_distance = weit
 	a.unit_size = weit * 0.22
 	a.global_position = ort
 	a.play()
-	gespielt["schritt_dumpf" if dumpf else "schritt"] = gespielt.get("schritt_dumpf" if dumpf else "schritt", 0) + 1
+	var n := name_ + ("_dumpf" if dumpf else "")
+	gespielt[n] = gespielt.get(n, 0) + 1
 	return true
 
 

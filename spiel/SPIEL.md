@@ -11,7 +11,12 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `menue.gd` | Startmenü und Pause mit Esc: allein spielen, Runde eröffnen, beitreten. Merkt sich Name und Farbe |
 | `netz.gd` | Mehrspieler: Runde eröffnen, finden, beitreten, Türen und Tageszeit abgleichen |
 | `mitspieler.gd` | Eine Figur im Netz: verschickt den eigenen Stand, spielt den der anderen ab |
-| `paintball.gd` | Regeln der Runde: Vorlauf, Treffer, drei Leben, Neustart, Schutz, Punkte, Sieg. Zahlen und Startplätze stehen oben |
+| `paintball.gd` | Ablauf jeder Runde: Vorlauf, Treffer, drei Leben, Neustart, Schutz, Punkte, Sieg. Zahlen und Startplätze stehen oben, die Spielarten in `arten` |
+| `spielart.gd` | Grundlage jeder Spielart und zugleich das gewöhnliche Paintball: Startplätze, was ein Treffer wert ist, wer gewinnt, was auf Schild und Karte steht |
+| `gaensejagd.gd` | Die Gänsejagd: wer die Gans hat, Sekunden, Viertel mit Startplätzen, Schnattern |
+| `gans.gd`, `gans.glb`, `werkstatt/gans.py` | Die Gans mit ihren Bewegungen. Das Skript gibt dem gekauften Modell in Blender ein Skelett |
+| `spielfeld.gd`, `laterne.glb`, `werkstatt/laterne.py` | Schimmernde Wand an der Grenze des Viertels und Laternen an den offenen Häusern |
+| `spielschild.gd` | Emailleschild oben in der Mitte mit dem Zeichen der Spielart. Die Zeichen schneidet `werkstatt/zeichen.py` zu |
 | `lebensleiste.gd` | Lebensanzeige unten links, nur während einer Runde. Den eisernen Rahmen schneidet `werkstatt/rahmen.py` zu |
 | `minimap.gd`, `werkstatt/plan.py`, `werkstatt/rahmen.py` | Runder Stadtplan oben rechts mit Straßenschild. `marken` nimmt weitere Punkte auf. `plan.py` malt den Plan aus der fertigen Karte: nach jeder Änderung an Häusern oder Straßen neu laufen lassen |
 | `fenster.gd` | Zerbrochene Fenster im Mehrspieler abgleichen, nach 90 Sekunden wieder heil machen |
@@ -90,7 +95,7 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 - **Schüsse** gehen einzeln hinaus (`netz.gd`), mit Startzahl für die Streuung. So fliegt jede Kugel überall gleich und macht dieselben Kleckse. Jede Figur hat ihren eigenen Vorrat an Kugeln.
 - **Treffer** prüft der Rechner des Schützen, denn er sieht, worauf er zielt. Der Gastgeber zählt sie (`paintball.gd`, `_werten`) und sagt allen Bescheid. Figuren liegen dafür auf
   der Ebene `Mitspieler.EBENE_TREFFER`, die nur Kugeln und Zielstrahl beachten.
-- **Regeln:** Ein Treffer reicht, 3 Sekunden liegen, Neustart weit weg von den anderen, 3 Sekunden Schutz (endet beim ersten eigenen Schuss). Wer zuerst 10 Treffer hat, gewinnt,
+- **Regeln:** Drei Leben, der dritte Treffer wirft raus. 3 Sekunden liegen, Neustart weit weg von den anderen, 3 Sekunden Schutz (endet beim ersten eigenen Schuss). Wer zuerst 10 Treffer hat, gewinnt,
   nach 12 Sekunden beginnt die nächste Runde. Ohne gestartetes Paintball gibt ein Treffer nur Flecken.
 - **Startplätze:** acht Stellen, je 163 bis 178 m Weg bis zum Gänseliesel, in `Paintball.PLAETZE`.
 - **Kutschen:** Jeder hat eine, sie steht 2 m neben seinem Startplatz und zieht beim Neustart mit um. Passanten laufen um sie herum (`passanten.gd`, `umgehen`).
@@ -101,6 +106,15 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 - **Tests:** `Godot --headless --path . res://tests/mehrspieler.tscn` (zwei Spiele, Verbindung) und `res://tests/paintball.tscn` (drei Spiele, eine ganze Runde), je unter einer Minute.
   Nacheinander starten, und es darf keine andere Runde auf dem Rechner laufen. Bilder und Bildrate zu viert: `tests/paintball_bilder.gd`.
 - **Leistung:** zu viert mit Kutschen 75 FPS in Ruhe, 70, wenn alle dauernd schießen, mit 300 Klecksen, und 55 bis 64 mit rund 500 zerbrochenen Scheiben (1080p, RTX 4070 Laptop, die drei anderen nachgestellt).
+
+## Spielarten
+
+- Der Gastgeber wählt im Menü. `Paintball.arten` ist die Liste, `Paintball.art` die laufende. `paintball.gd` führt Vorlauf, Leben, Neustart und Sieg, die Spielart nur das, was bei ihr anders ist.
+- **Neue Spielart:** Datei mit `extends Spielart`, Eintrag in `arten`, Zeichen in `bilder/`, danach `Netz.FASSUNG` erhöhen. Welche Funktionen man überschreiben kann, steht in `spielart.gd`.
+- **Gänsejagd, 2 bis 4 Spieler:** Wer die Gans zusammen 60 Sekunden trägt, gewinnt. Mit Gans kann man nicht schießen und rennt langsamer, beim dritten Treffer entwischt sie.
+  Nach 20 Sekunden im selben Haus zählt nichts mehr, bis man 2 Sekunden draußen war. Sie schnattert alle paar Sekunden, und alle 10 Sekunden zeigt die Karte, wo sie ist.
+- **Viertel:** Jede Runde spielt in einem von acht (`Gaensejagd.VIERTEL`), 75 m um die Mitte. Neue sucht `tests/viertel_suchen.tscn`.
+- **Test:** `Godot --headless --path . res://tests/gaensejagd.tscn` (drei Spiele, nie zugleich mit den anderen Netztests). Bilder: `tests/gaensejagd_bilder.tscn` mit Zielordner hinter `--`.
 
 ## Absturzprotokoll
 

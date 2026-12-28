@@ -9,6 +9,7 @@ Für alle drei und jedes Claude. Stand 28.12.2026. **Gebaut sind Schritt 1 und 3
 - **Zuerst ein offenes Spiel,** jeder schießt auf jeden. Capture the Flag kommt später.
 - **Drei Leben (Joshua, 28.12.2026, vorher reichte ein Treffer):** Der dritte Treffer wirft raus. Nach jedem Treffer zählt eine halbe Sekunde lang keiner, sonst wären drei Treffer
   im Dauerfeuer nach 0,3 Sekunden da. Wer 30 Sekunden nicht getroffen wird, bekommt danach alle vier Sekunden ein Leben zurück.
+- **Spielarten (Joshua, 28.12.2026):** Gänsejagd ist gebaut, danach kommt Mister X. Regeln in `SPIEL.md`, Abschnitt „Spielarten“.
 - **Schleichen auf Shift, Rennen geht nach dem Zielen weiter,** solange man W hält (Joshua, 28.12.2026).
 - **Start und Neustart nah an der Mitte:** acht Plätze, je rund 170 m Weg bis zum Gänseliesel (Joshua, 25.12.2026). Von den Stadttoren aus wären es 67 bis 93 Sekunden Rennen, Tabelle unten.
 - **Kutschen (gebaut, Joshua, 25.12.2026):** Jeder steigt beim Neustart aus einer Kutsche in seiner Farbe. Ein Pferd hat sie noch nicht, die Schere liegt am Boden.
@@ -25,7 +26,6 @@ Für alle drei und jedes Claude. Stand 28.12.2026. **Gebaut sind Schritt 1 und 3
 - Gebaut: kein Fallschaden, stattdessen abrollen. Beim Durchquetschen ist man angreifbar.
 - Gebaut: drei Sekunden Schutz nach dem Neustart, damit niemand an der Kutsche abgefangen wird.
 - Gebaut: Die Scheibe ist nach 90 Sekunden wieder heil, wenn niemand daneben steht.
-- Bei Capture the Flag klaut man sich statt einer Flagge eine Gans vom Gänseliesel.
 
 ## Fertige Bausteine
 
@@ -111,6 +111,6 @@ Nicht nehmen:
 | 4 | **Fertig:** Scheiben brechen und hinausschießen | mittel | `karte/` (Joshua), `spiel/` |
 | 5 | **Fertig:** Durchs Fenster quetschen, springen, abrollen | mittel | `spiel/`, `figuren/` |
 | 6 | Mehrspieler im WLAN. **Fertig**, Aufbau in `SPIEL.md`. Zwischen zwei Rechnern noch nicht ausprobiert | groß | `spiel/` |
-| 7 | Capture the Flag | klein, wenn 6 steht | `spiel/` |
+| 7 | **Fertig:** Gänsejagd, statt Capture the Flag. Danach Mister X | mittel | `spiel/` |
 
 Vor dem Feinschliff an der Waffe kommt am besten das Skelett aus `BEWEGUNG.md`, weil die Haltung darauf aufbaut. Schritt 1 bis 3 gehen ohne Änderung an der Karte. Wer anfängt, trägt sich wie immer in `STAND.md` ein.
