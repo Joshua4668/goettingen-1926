@@ -1,9 +1,11 @@
 class_name Kutsche
 extends Node3D
 ## Droschke in der Farbe eines Spielers. Steht neben dem Startplatz, auf dem er gerade angefangen hat, siehe paintball.gd.
-## Das Modell baut spiel/werkstatt/kutsche.py.
+## Das Modell baut spiel/werkstatt/kutsche.py, das Pferd davor spiel/werkstatt/pferd.py.
 
 const MODELL := preload("res://spiel/kutsche.glb")
+const PFERD := preload("res://spiel/pferd.glb")
+const FELL := preload("res://spiel/pferd.gdshader")
 const FARBE := preload("res://spiel/kutsche.gdshader")
 const BILD := "res://spiel/bilder/kutsche_%s.webp"
 ## Gemalte Stoffe: Rauheit, Metall, Helligkeit, Farbe der abgestoßenen Kanten und wie stark sie zu sehen sind
@@ -19,12 +21,13 @@ const NEBEN := 2.0
 ## Wo man drinnen sitzt und wo der Tritt ist, für die rechte Tür
 const SITZ := Vector3(0.0, 0.62, 0.12)
 const TRITT := Vector3(0.85, 0.36, 0.0)
-## Räder, Kasten und Bock als Kästen für die Kollision: Mitte und Größe
+## Räder, Kasten, Bock und Pferd als Kästen für die Kollision: Mitte und Größe
 const FEST: Array[Array] = [
 	[Vector3(0.0, 1.38, 0.09), Vector3(1.36, 1.68, 1.82)], [Vector3(0.0, 1.06, -1.04), Vector3(1.04, 0.70, 0.54)],
 	[Vector3(0.0, 0.98, -1.62), Vector3(1.0, 0.56, 0.64)],
 	[Vector3(-0.80, 0.60, 0.95), Vector3(0.24, 1.20, 1.18)], [Vector3(0.80, 0.60, 0.95), Vector3(0.24, 1.20, 1.18)],
-	[Vector3(-0.80, 0.45, -1.28), Vector3(0.22, 0.90, 0.90)], [Vector3(0.80, 0.45, -1.28), Vector3(0.22, 0.90, 0.90)]
+	[Vector3(-0.80, 0.45, -1.28), Vector3(0.22, 0.90, 0.90)], [Vector3(0.80, 0.45, -1.28), Vector3(0.22, 0.90, 0.90)],
+	[Vector3(0.0, 0.80, -3.06), Vector3(0.74, 1.60, 1.80)], [Vector3(0.0, 1.45, -4.30), Vector3(0.40, 1.10, 0.76)]
 ]
 const HINTEN := 0.95
 const VORN := -1.28
@@ -44,6 +47,13 @@ func _ready() -> void:
 	for m: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			m.set_surface_override_material(i, _stoff(m.mesh.surface_get_material(i).resource_name))
+	var pferd := PFERD.instantiate()
+	add_child(pferd)
+	var fell := ShaderMaterial.new()
+	fell.shader = FELL
+	fell.set_shader_parameter("bild", load(BILD.replace("kutsche_%s", "pferd")))
+	for m: MeshInstance3D in pferd.find_children("*", "MeshInstance3D", true, false):
+		m.material_override = fell
 	for n: String in ["TuerL", "TuerR"]:
 		_tueren[n] = w.find_child(n, true, false)
 	for f in FEST:

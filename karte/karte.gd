@@ -54,6 +54,7 @@ func _ready() -> void:
 	markt.position = Vector3(47.3, 0.05, 5.2)
 	markt.rotation.y = PI / 2.0
 	Materialien.anwenden(markt)
+	stadt.markt_einrichten(markt)
 	# Der Sackkarren neben den Ständen
 	var karren := MeshInstance3D.new()
 	karren.mesh = stadt.teile["karren"]

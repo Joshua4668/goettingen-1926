@@ -279,10 +279,12 @@ def laterne(s):
             for i in f.loop_indices: c.data[i].color[1] = float(k)
     band([(s * .60, 1.42, -.68), (s * .70, 1.40, -.68), (s * .78, 1.36, -.68), (s * .835, 1.40, -.68)], .036, .028, 'metall', quer=(0, 0, 1), fase=.005); band([(s * .60, 1.60, -.68), (s * .66, 1.50, -.68), (s * .74, 1.40, -.68)], .026, .022, 'metall', quer=(0, 0, 1), fase=.004); kasten(sorted((s * .625, s * .65)), (1.36, 1.64), (-.715, -.645), 'metall', .007)
 beide(laterne)
-# --- Schere für das Pferd, liegt vorn auf dem Boden ---
+# --- Schere, liegt rechts und links am Pferd an (pferd.py), dazu Schlaufen am Bauchgurt und Zügel bis zum Bock ---
 def schere(s):
-    band([(s * .38, .52, VORN + .02), (s * .43, .47, VORN - .4), (s * .41, .36, VORN - .9), (s * .36, .21, VORN - 1.5), (s * .33, .10, VORN - 2.0), (s * .28, .045, VORN - 2.42)], lambda u: .078 - .024 * u, lambda u: .078 - .024 * u, 'holz', fase=.015, krumm=.007)
-    for z, y, x in ((-.10, .513, .39), (-.42, .466, .43), (-1.5, .21, .36), (-2.36, .055, .285)): kasten(sorted((s * x - .046, s * x + .046)), (y - .046, y + .046), (VORN + z - .025, VORN + z + .025), 'metall', .007)
+    band([(s * .38, .52, VORN + .02), (s * .43, .53, VORN - .4), (s * .47, .66, VORN - 1.0), (s * .47, .82, VORN - 1.7), (s * .445, .90, VORN - 2.3), (s * .42, .93, VORN - 2.75)], lambda u: .078 - .022 * u, lambda u: .078 - .022 * u, 'holz', fase=.015, krumm=.006)
+    for z, y, x in ((-.10, .522, .39), (-.42, .535, .432), (-1.7, .82, .47), (-2.70, .928, .423)): kasten(sorted((s * x - .046, s * x + .046)), (y - .046, y + .046), (VORN + z - .025, VORN + z + .025), 'metall', .007)
+    kasten(sorted((s * .445 - .052, s * .445 + .052)), (.845, .955), (VORN - 2.33, VORN - 2.26), 'schwarz', .010)
+    band([(s * .12, 1.40, VORN - .30), (s * .14, 1.36, VORN - 1.1), (s * .14, 1.52, VORN - 1.9), (s * .17, 1.60, VORN - 2.42), (s * .20, 1.47, VORN - 2.85), (s * .185, 1.36, VORN - 3.19)], .022, .009, 'schwarz', quer=(0, 1, 0), fase=.002)
 beide(schere); kasten((-.46, .46), (.43, .50), (VORN - .46, VORN - .38), 'holz', .014, krumm=.006); band([(-.62, .47, VORN - .22), (0, .485, VORN - .20), (.62, .47, VORN - .22)], .06, .05, 'holz', quer=(0, 1, 0), fase=.012)
 
 # --- Biegen: Der Kasten wird unten schmal und oben breit, Gurt und Dach schwingen. Alles ist ein wenig krumm ---

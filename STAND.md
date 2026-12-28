@@ -10,6 +10,10 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **29.12.2026, Joshua:** Vor jeder Kutsche steht jetzt ein Pferd mit Geschirr und Zügeln. Es atmet, nickt und schlägt mit dem Schweif, Passanten und Spieler laufen darum herum.
+  (`spiel/pferd.*`, `spiel/kutsche.*`, `spiel/werkstatt/pferd.py`)
+- **29.12.2026, Joshua:** Der Rest der Stadt ist neu gebaut und gemalt: Denkmäler aus Bronze, Steinfiguren, Litfaßsäule mit Plakaten, Marktstände, Schirme, Markisen, Lauben, Wäsche, Gräber und alle Möbel in den Stuben.
+  Alles steht, wo es stand, nur drei Aushänge vor Haustüren sind weg. (`karte/stadt/hausrat.glb`, `standbilder.glb`, `karte/werkstatt/gen`)
 - **28.12.2026, Joshua:** Auch die Katzen sind neu: rote und graue mit Streifen und grünen Augen. Sie schauen sich um, der Schwanz zuckt, und sie sitzen jetzt vor statt in den Kisten.
   (`karte/stadt/tiere.glb`, `karte/shader/tiere.gdshader`, `karte/skripte/stadt.gd`)
 - **28.12.2026, Joshua:** Hühner und Tauben sind neu, mit gemalten Federn, und sie leben: Sie laufen ein paar Schritte, picken und schauen sich um, jedes Tier für sich.
@@ -56,15 +60,11 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   und man kann hinaufspringen. In engen Gassen bleiben sie durchlässig. (`karte/stadt`, `karte/werkstatt/geo_in/deckung.py`, `tests/stecken.gd`)
 - **25.12.2026, Joshua:** Man hört die Schritte der Mitspieler: rennend 45 m weit, laufend 25 m, langsam 8 m, geduckt 3 m, hinter Wänden dumpf und leiser. Mit C hockt man sich hin (0,88 m), zum Zielen
   und Schießen kommt die Figur auf ein Knie hoch, nachgeladen wird unten. Alle brauchen den neuen Stand. (`spiel/koerper.gd`, `klang.gd`, `spieler.gd`, `mitspieler.gd`, `tests/hocken.gd`)
-- **25.12.2026, Joshua:** Die alte Spielfigur und Joshuas Gesicht sind gelöscht, das Spiel benutzt nur noch die vier neuen Figuren. In älteren Ständen auf GitHub gibt es beides weiterhin.
-  (`figuren/kopf`, `figuren/student.glb`, `figuren/werkstatt`)
-- **25.12.2026, Joshua:** Vier neue Spielfiguren mit Mantel, Schiebermütze und Uhrkette, je Spielerfarbe eine eigene. Sie haben ein Skelett und echte Bewegungen: gehen, rennen, zielen, Fenstersprung,
-  abrollen, aussteigen, umfallen. Wer sechs Sekunden steht, wirft sich die Waffe über die Schulter. (`spiel/koerper.gd`, `figuren/spieler`, `tests/figuren_bilder.gd`)
 
 ## Als Nächstes
 
 - **Mehrspieler, erster Test zu zweit:** Bisher nur mit zwei Spielen auf einem Rechner geprüft, noch nie mit zwei Rechnern im WLAN und nie mit dem Mac. Anleitung in `README.md`.
-- **Paintball:** Startplätze bleiben nah an der Mitte (entschieden). Kutschen und zerbrechende Fenster sind fertig, als Nächstes eigene Köpfe. Die Kutschen haben noch kein Pferd. Regeln in `spiel/PAINTBALL.md`.
+- **Paintball:** Startplätze bleiben nah an der Mitte (entschieden). Kutschen und zerbrechende Fenster sind fertig, als Nächstes eigene Köpfe. Regeln in `spiel/PAINTBALL.md`.
 - **Neue Grafik:** auf schwächeren Rechnern und dem Mac messen. Auf der RTX 4070 Laptop kostet sie 1 bis 2 ms je Bild (höchstens 12 ms) und rund 270 MB mehr Bildspeicher.
 - **Mac-Version:** auf dem MacBook testen, Bildrate anpassen, fertige App bauen. Alles Nötige steht in `AUFGABE_MAC.md`.
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,
