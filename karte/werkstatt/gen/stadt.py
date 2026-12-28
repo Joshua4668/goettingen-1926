@@ -1,3 +1,4 @@
+import laternen
 import numpy as np, math
 from geo import *
 G=Geo(); R=np.random.default_rng(1926)
@@ -270,13 +271,7 @@ def liesel(z):
     def gans(x,y,zz,s,rz):
         G.push(T(x,y,zz,rz=rz,s=s)); g=(.56,.46,.32); G.ball(m,(0,0,.17),.16,10,g,(.8,1.35,.8)); G.tube(m,[(0,-.17,.2),(0,-.25,.32),(0,-.23,.45),(0,-.27,.50)],[.06,.042,.034,.04],8,g); G.tube(m,[(0,-.28,.50),(0,-.37,.475)],[.028,.008],6,(.7,.5,.25)); G.tube(m,[(0,.18,.2),(0,.30,.26)],[.07,.01],6,g); G.pop()
     gans(-.17,-.14,.78,.9,30); gans(.30,-.08,.0,.95,-25); gans(-.28,-.10,.0,.85,50); G.lathe(m,[(.10,.50),(.13,.56),(.14,.68),(.12,.68)],(.28,-.04,0),10,h); G.tube(m,[(.16,-.04,.67),(.22,-.04,.80),(.34,-.04,.80),(.40,-.04,.67)],.012,5,h); gans(.28,-.02,.56,.6,0); G.pop()
-def laterne(x,y,z=0,arm=False):
-    e=(.13,.17,.15); G.push(T(x,y,z)); h=3.1 if not arm else .75
-    if not arm: G.lathe('metall',[(.24,0),(.24,.12),(.17,.2),(.15,.55),(.19,.6),(.10,.72),(.065,.9),(.055,2.2),(.085,2.25),(.05,2.35),(.045,h),(.10,h+.06),(.05,h+.12)],n=10,col=e); G.tube('metall',[(-.32,0,2.75),(.32,0,2.75)],.018,6,e); [G.ball('metall',(s*.33,0,2.75),.035,6,e) for s in(-1,1)]
-    else: G.tube('metall',[(0,0,-.1),(0,0,h)],.04,8,e)
-    G.lathe('licht',[(.13,h+.16),(.21,h+.62)],n=4,rot=45,col=(1,.80,.48))
-    for i in range(4): a=(45+90*i)*D2; G.tube('metall',[(math.cos(a)*.135,math.sin(a)*.135,h+.13),(math.cos(a)*.218,math.sin(a)*.218,h+.64)],.016,5,e)
-    G.lathe('metall',[(.16,h+.10),(.16,h+.16)],n=4,rot=45,col=e); G.lathe('metall',[(.29,h+.62),(.25,h+.68),(.11,h+.84),(.10,h+.92),(.13,h+.94),(.02,h+1.03),(.01,h+1.14)],n=4,rot=45,col=e); G.pop()
+def laterne(x,y,z=0,arm=False): G.push(T(x,y,z)); (laternen.klein if arm else laternen.strasse)(G); G.pop()   # arm: ohne Mast, auf der Treppe am Rathaus
 def baum(x,y,h=8.5,r=2.7):
     k=(.42,.32,.24); g=R; G.tube('holz',[(x,y,0),(x+.05,y,h*.2),(x-.05,y+.05,h*.42),(x,y,h*.62)],[.34,.24,.20,.12],9,k)
     for i in range(7): a=i*.9+g.random(); q=r*.62; G.tube('holz',[(x,y,h*(.34+.03*i)),(x+math.cos(a)*q*.5,y+math.sin(a)*q*.5,h*(.47+.03*i)),(x+math.cos(a)*q,y+math.sin(a)*q,h*(.56+.03*i))],[.10,.07,.03],6,k)

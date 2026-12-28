@@ -9,6 +9,8 @@ const RAUHEIT := {
 }
 const OHNE_BILD := ["blatt", "licht"]
 const SCHILDER := ["schilder", "schilder2", "strschild"]
+## Bilder ohne Relief
+const GLATT := ["laternenglas"]
 const BILD := {"stoffhell": "stoff", "bronze": "metall"}
 ## Wandartige Flächen: [Ruhe 0..1, Tiefe der Normalmap, Rauheit, Meter je Kachel (wie TILE in
 ## der Werkstatt), Sockel 0..1, Wetterspuren 0..1]
@@ -182,11 +184,17 @@ static func _standard(n: String) -> StandardMaterial3D:
 	else:
 		var bild: String = BILD.get(n, n)
 		m.albedo_texture = load(PFAD % bild)
-		if bild not in SCHILDER:
+		if bild not in SCHILDER and bild not in GLATT:
 			m.normal_enabled = true
 			m.normal_scale = 0.6
 			m.normal_texture = load(PFAD % (bild + "_n"))
 	match n:
+		"laternenglas":   # gemalte Flamme hinter Glas, wie hell sie brennt, setzt stadt.gd
+			m.emission_enabled = true
+			m.emission = Color.BLACK
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+			m.emission_texture = m.albedo_texture
+			m.roughness = 0.35
 		"rinde":
 			m.albedo_color = Color(1.45, 1.38, 1.28)   # das Bild ist dunkler als das alte Holz
 			m.metallic_specular = 0.3
