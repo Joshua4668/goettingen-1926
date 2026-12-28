@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **24.12.2026, Joshua:** Beim Treffer spritzen Farbtropfen und feiner Nebel weg statt heller Putzkrümel, passend auf Holz und Glas. Die Waffe ist nachts und im Gegenlicht
+  gut zu erkennen. (`spiel/kruemel.gd`, `spiel/waffe.gd`)
 - **24.12.2026, Joshua:** Die Waffe ist jetzt ein richtiges Modell aus schwarzem, zerkratztem Stahl und dunklem Holz, mit echten Händen in der Ego-Ansicht. Farbkleckse sind
   flach mit Spritzern und dünnen Nasen, die Delle passt auch auf Balken und Glas. (`spiel/waffe.glb`, `spiel/klecks.gd`, `spiel/werkstatt`)
 - **24.12.2026, Joshua:** Man kann schießen: links Schnellfeuer, rechts gehalten schaut man durchs Visier. An Wänden und Boden bleiben Farbkleckse mit kleiner Delle,
