@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Katzen neu, mit Bewegung | `joshua/karte-katze` |
 
 ## Zuletzt passiert
 
