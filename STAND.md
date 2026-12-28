@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Neue Spielart Mister X | `joshua/misterx` |
+| niemand | | |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Neue Spielart Mister X, am besten ab drei: Einer flieht mit 20 Sekunden Vorsprung, die anderen jagen ihn vier Minuten lang. Alle 20 Sekunden und bei jedem Schuss zeigt die Karte,
+  wo er ist, drei Treffer fangen ihn. Jeder ist einmal dran. Alle brauchen den neuen Stand. (`spiel/misterx.gd`, `spielfeld.gd`, `tests/misterx.gd`)
 - **28.12.2026, Joshua:** In der Stadt laufen neue gemalte Leute: viele Bauern, Marktfrauen, Studenten mit Mütze, Professoren mit Bart und Aktentasche, Damen, Handwerker und Kinder, 80 statt 60.
   Sie haben ein Skelett, tragen Körbe, Bücher oder Mistgabel, und Kleider- und Haarfarben wechseln. (`figuren/leute_*`, `figuren/werkstatt/gemalt`, `spiel/passanten.gd`, `tests/passanten_bilder.gd`)
 - **28.12.2026, Joshua:** Alle Laternen der Stadt sind neu: geschmiedete Pfosten mit Messing und gemalter Flamme, dazu Wand- und Bogenlampen im selben Stil. Ab der Dämmerung glühen sie warm.
@@ -58,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   fünf Kirchen mit Empore und Orgel. Haustür mit E. (`karte/innen/gross`, `karte/skripte/grossbau.gd`, `karte/werkstatt/gross`)
 - **25.12.2026, Joshua:** Die Waffe hat Ton, draußen mit Nachhall, und eine Trommel mit 50 Schuss. Mit R oder wenn sie leer ist wird die Trommel sichtbar gewechselt,
   rechts unten steht der Vorrat. (`spiel/waffe.gd`, `spiel/klang.gd`, `tests/schiessen_film.gd`)
-- **24.12.2026, Joshua:** Beim Treffer spritzen Farbtropfen und feiner Nebel weg statt heller Putzkrümel, passend auf Holz und Glas. Die Waffe ist nachts und im Gegenlicht
-  gut zu erkennen. (`spiel/kruemel.gd`, `spiel/waffe.gd`)
 
 ## Als Nächstes
 
