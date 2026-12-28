@@ -142,7 +142,7 @@ func traegt(an: bool) -> void:
 	if ich:
 		ich.traegt = an
 	if an:
-		koerper().umarmen()
+		koerper().unterm_arm()
 
 
 ## Wo die getragene Gans gerade ist. In der Ego-Ansicht unten im Bild
@@ -240,7 +240,7 @@ func _process(delta: float) -> void:
 	_koerper.waffe_halten(_waffe, Vector3(lerpf(a.blick.x, b.blick.x, anteil), lerp_angle(a.blick.y, b.blick.y, anteil), 0.0), _heben, _zielen, exp(-22.0 * _seit_schuss))
 	_waffe.visible = not _traegt
 	if _traegt:
-		_koerper.umarmen()
+		_koerper.unterm_arm()
 	visible = true
 
 
