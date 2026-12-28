@@ -38,6 +38,8 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
   solange die echte nicht geladen ist, `fern.glb` reicht bis zum Horizont. Dazu Bäume in `baum.glb` und `baeume.json`
 - `stadt/pflanzen.glb`: Bäume, Sträucher und Blumen, ersetzen beim Start die einfachen Formen aus `module.glb`. `stadt/ranken.*`, `strasse.*`, `wiese.bin`, `wasser.json`:
   Standorte von Ranken, Laub und Gras, Wasserlauf. `stadt/brunnen.*`: Gänseliesel mit Laube und Wasserstrahlen
+- `stadt/wagen.glb`: die gemalten Wagen und Karren, gebaut von `werkstatt/gen/wagen.py` (Blender, Aufruf steht oben im Skript, nicht in `bauen.sh`). Sie ersetzen beim Start die einfachen Formen gleichen
+  Namens aus `module.glb`, Umrisse und Ladehöhen müssen gleich bleiben. `heu` legt `stadt.gd` auf Leiterwagen ohne Umzugsgut, der Sackkarren am Markt steht in `karte.gd`. Bilder: `material/wagen.webp`
 - `skripte/wiese.gd`, `strassenkram.gd`, `ranken.gd`, `brunnen.gd`: setzen das um die Figur herum in die Stadt
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
