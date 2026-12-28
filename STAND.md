@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Hühner, Katzen und Tauben neu, mit Bewegung | `joshua/karte-tiere` |
 
 ## Zuletzt passiert
 
