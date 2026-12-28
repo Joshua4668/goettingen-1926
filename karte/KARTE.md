@@ -40,6 +40,8 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
   Standorte von Ranken, Laub und Gras, Wasserlauf. `stadt/brunnen.*`: Gänseliesel mit Laube und Wasserstrahlen
 - `stadt/wagen.glb`: die gemalten Wagen und Karren, gebaut von `werkstatt/gen/wagen.py` (Blender, Aufruf steht oben im Skript, nicht in `bauen.sh`). Sie ersetzen beim Start die einfachen Formen gleichen
   Namens aus `module.glb`, Umrisse und Ladehöhen müssen gleich bleiben. `heu` legt `stadt.gd` auf Leiterwagen ohne Umzugsgut, der Sackkarren am Markt steht in `karte.gd`. Bilder: `material/wagen.webp`
+- `stadt/zunft.glb`: die gemalten Zunftzeichen mit Arm, Aushängeschilder (`ausleger`) und Fahnen, gebaut von `werkstatt/gen/zunft.py`, mit demselben Baukasten `gen/wagner.py` wie die Wagen. Auch sie ersetzen die
+  einfachen Formen. `shader/zunft.gdshader` lässt sie schaukeln und wehen und sucht für die Tafeln nach dem Standort eins von sieben Motiven aus. Bilder: `material/zunft.webp`
 - `skripte/wiese.gd`, `strassenkram.gd`, `ranken.gd`, `brunnen.gd`: setzen das um die Figur herum in die Stadt
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
@@ -242,6 +244,6 @@ warme Fenster gegen blaue Nacht.
 - Lange heutige Fassaden sind in erfundene Einzelhäuser von 7 bis 11 m geteilt, Wohnzeilen mit einer gemeinsamen Nummer bekommen je Teil einen eigenen Stil.
 - 11 Gedenktafeln hängen an ihren heutigen Stellen. Inschriften sind teils echt, teils aus der Region.
 - Alle anderen Häuser: 10 Haustypen mit zeittypischen Farben und Details, zufällig verteilt.
-- Ladenschilder, Reklame, Zunftzeichen und Fahnen sind erfunden.
+- Ladenschilder, Reklame, Zunftzeichen und die Plätze der Fahnen sind erfunden. Die Farben der Fahnen gab es 1926: Schwarz-Rot-Gold, Preußen, Provinz Hannover, Göttingen.
 - Passanten, Karren, Marktstände, Wäscheleinen, Tiere und übrige Kleinteile stehen nach
   allgemeinem Wissen über die Zeit da, nicht nach Belegen für diese Stellen.

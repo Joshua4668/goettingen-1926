@@ -57,7 +57,7 @@ void fragment() {
 		b *= COLOR.rgb * (1.0 + 0.16 * falte);
 		BACKLIGHT = COLOR.rgb * vec3(0.45, 0.38, 0.28);
 	} else {
-		b *= eisen ? 1.25 : 1.1;
+		b *= eisen ? 1.35 : schicht > 0.5 && schicht < 7.5 ? 1.55 : 1.1;   // Tafeln hängen meist im Schatten der Häuser
 		vec3 hell = eisen ? vec3(0.42, 0.42, 0.46) : gold ? vec3(1.0, 0.80, 0.40) : vec3(0.62, 0.40, 0.20);
 		b = mix(b, hell, kante * (0.25 + 0.4 * smoothstep(0.05, 0.25, fleck)));
 	}

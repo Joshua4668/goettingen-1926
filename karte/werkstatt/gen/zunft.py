@@ -130,7 +130,7 @@ def z_schild():
     r = [(0, -.170), (.115, -.175), (.165, -.205), (.262, -.205), (.255, -.480), (.190, -.610), (0, -.735)]; brett(r + [(-a, b) for a, b in r[-2:0:-1]], (0, -.445), (.300, .300)); [niet((s * .040, y, t * z), .013, s=s) for s in (-1, 1) for t in (-1, 1) for z, y in ((.235, -.215), (.245, -.44), (.12, -.655))]; [kette(z, -.01, -.180) for z in (-.105, .105)]
 def ausleger():
     arm(.45, .98); fest = len(teile); r = [(.230 * math.sin(math.tau * k / 18) + .72, .030 + .275 * math.cos(math.tau * k / 18)) for k in range(18)]; brett(r, (.72, .030), (.262, .302), .045, .068); [kette(.72 + z, .44, .275) for z in (-.095, .095)]; return fest
-FAHNEN = dict(fahne_a=[(.90, .62, .12), (.74, .12, .10), (.10, .09, .10)], fahne_b=[(.92, .90, .84), (.92, .70, .16)], fahne_c=[(.92, .90, .84), (.10, .09, .10)], fahne_stadt=[(.92, .68, .16), (.10, .09, .10)])   # Schwarz-Rot-Gold, Provinz Hannover, Preußen, Göttingen. Von der Wand zur Spitze
+FAHNEN = dict(fahne_a=[(.86, .63, .22), (.68, .21, .17), (.16, .15, .17)], fahne_b=[(.90, .87, .80), (.87, .67, .24)], fahne_c=[(.90, .87, .80), (.16, .15, .17)], fahne_stadt=[(.87, .65, .23), (.16, .15, .17)])   # Schwarz-Rot-Gold, Provinz Hannover, Preußen, Göttingen. Von der Wand zur Spitze
 def fahne(farben):
     a = math.radians(40); e = Vector((0, math.sin(a), math.cos(a))); platte([(-.07, -.12), (0, -.17), (.07, -.12), (.07, .12), (0, .17), (-.07, .12)], .012, .030, 'metall', .006); [niet((0, y, .028), .014, 'z') for y in (-.11, .11)]
     band([e * .0, e * .22], .085, .085, 'metall', ecken=8); band([e * .05, e * .9, e * 1.7, e * 2.5], lambda t: .062 - .016 * t, lambda t: .062 - .016 * t, 'holz', ecken=7, krumm=.004); dreh([(-.075, .001), (-.055, .045), (0, .070), (.055, .045), (.075, .001)], tuple(e * 2.55), 'gold', 10, 'y', offen=True); dreh([(0, .034), (.03, .044), (.05, .030)], tuple(e * 2.42), 'messing', 8, 'y')
@@ -146,7 +146,7 @@ def fahne(farben):
     m.update(); o = fertig(m, 'leinen', uv=True); tuch = o.data.color_attributes.new('Tuch', 'FLOAT_COLOR', 'CORNER')
     for g in o.data.polygons:
         x = [sp[o.data.loops[c].vertex_index % k] for c in g.loop_indices]; naht = min(q[2] for q in x) * (.78 if max(o.data.loops[c].vertex_index // k for c in g.loop_indices) == len(zeilen) - 1 else 1)
-        for c in g.loop_indices: tuch.data[c].color = (*[a * naht for a in farben[x[0][1]]], 1)
+        for c in g.loop_indices: tuch.data[c].color = (*[(a * naht) ** 2.2 for a in farben[x[0][1]]], 1)
     [band([ort(s, 0) + Vector((.0, .0, .0)) + (Vector((1, 0, 0)) * math.cos(w) + Vector((1, 0, 0)).cross(e) * math.sin(w)) * .036 for w in (math.tau * i / 8 for i in range(9))], .030, .010, 'metall', quer=e) for s in (S0 + .03, (S0 + S1) / 2, S1 - .03)]
 
 fertige = []
