@@ -277,7 +277,7 @@ func _process(delta: float) -> void:
 		_vor_der_kamera(delta)
 	spieler.figur.waffe_halten(_hand, spieler.kopf.rotation, _heben, zielen, _stoss, _weg_hand())
 	if spieler.traegt:
-		spieler.figur.umarmen()
+		spieler.figur.unterm_arm()
 	_kreuz.visible = _maus_gefangen() and zielen < 0.5 and not spieler.traegt
 	_kreuz.queue_redraw()
 

@@ -68,6 +68,8 @@ func _process(delta: float) -> void:
 	for n: String in ["FussL", "FussR"]:
 		var seite := 1.0 if n == "FussR" else -1.0
 		_drehen(n, Vector3(-0.5 + 0.4 * sin(_zeit * 11.0 + seite * 1.5), 0.0, 0.0) if getragen else Vector3.ZERO)
+	# Unter dem Arm steckt der innere Fuß im Mantel und käme sonst vorn wieder heraus
+	_skelett.set_bone_pose_scale(_nr["FussR"], Vector3.ONE * (0.01 if getragen else 1.0))
 
 
 func _drehen(n: String, w: Vector3) -> void:

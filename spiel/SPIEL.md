@@ -59,6 +59,7 @@ p.y = karte.boden(p.x, p.z)
   Die Hände im Modell gehören nur zur Ego-Ansicht. Ein schwaches Licht an der Kamera (`EBENE_EGO`) trifft nur diese Waffe, sonst wäre sie im Gegenlicht schwarz.
 - **Kleckse:** malt `werkstatt/klecks.py`, die Farbe kommt erst im Spiel dazu. Die Delle ist nur dunklere Farbe, damit sie auf Putz, Holz und Glas passt.
 - `Koerper.waffe_halten()` dreht beim Zielen Rücken und Arme zum Ziel. Sonst liegt die Waffe so in der Hand, wie die Bewegung es vorgibt. Ärmel und Haut in der Ego-Ansicht: `Waffe.HAENDE`.
+- `Koerper.unterm_arm()` klemmt danach die Gans unter den linken Arm: `GANS` ist ihr Ort an der Brust, `HAND_GANS` der Griff der Hand, der freie Arm schwingt gegen das Bein.
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/schiessen.tscn`, ohne `--headless` mit echten Mausklicks. Bilder und Bildrate: `tests/schiessen_bilder.gd`, Film mit Ton: `tests/schiessen_film.gd`.
 - **Leistung:** Bildrate im Dauerfeuer mit 135 Klecksen im Bild fast unverändert (82 und 80 FPS, Jüdenstraße, 1080p, RTX 4070 Laptop).
 

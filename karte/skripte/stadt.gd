@@ -34,7 +34,7 @@ const OHNE_SCHATTEN := ["linde_fern", "obstbaum_fern", "hecke_fern", "beet", "be
 
 ## Leuchten: Lage des Lichts am Bauteil, Stärke, Reichweite. Schaufenster werfen einen warmen Schein auf den Gehweg.
 const LAMPEN := {
-	"laterne": [Vector3(0, 3.35, 0), 4.2, 13.0], "wandlampe": [Vector3(0, 0.1, 0.62), 2.6, 9.0], "kandelaber": [Vector3(0, 2.95, 0), 4.2, 13.0],
+	"laterne": [Vector3(0, 3.55, 0), 4.2, 13.0], "wandlampe": [Vector3(0, 0.4, 0.46), 2.6, 9.0], "kandelaber": [Vector3(0, 3.1, 0), 4.2, 13.0],
 	"bogenlampe": [Vector3(0, 6.1, 1.5), 9.0, 22.0], "schauscheibe": [Vector3.ZERO, 1.5, 6.5], "auslage": [Vector3.ZERO, 1.5, 6.5]
 }
 const LICHTER := 22
@@ -351,6 +351,11 @@ func laternen_an(an: bool) -> void:
 	var glas: StandardMaterial3D = Materialien.hol("licht")
 	glas.emission_energy_multiplier = 0.8 if an else 0.04
 	glas.albedo_color = Color.WHITE if an else Color(0.8, 0.92, 1.3)
+	var flamme: StandardMaterial3D = Materialien.hol("laternenglas")
+	flamme.emission = Color(1.0, 0.86, 0.66) if an else Color.BLACK
+	flamme.emission_energy_multiplier = 2.8
+	# Das Licht der Lampe sitzt mitten im Glas und würde es sonst weiß ausbleichen
+	flamme.albedo_color = Color(0.12, 0.12, 0.12) if an else Color(0.78, 0.84, 0.95)
 	_lichter_setzen()
 
 

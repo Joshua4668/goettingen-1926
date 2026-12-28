@@ -6,12 +6,16 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Straßenlaternen neu (Karte) und neue Spielart Mister X | `joshua/karte-laternen`, `joshua/misterx` |
+| Joshua | Neue Spielart Mister X | `joshua/misterx` |
 
 ## Zuletzt passiert
 
 - **28.12.2026, Joshua:** In der Stadt laufen neue gemalte Leute: viele Bauern, Marktfrauen, Studenten mit Mütze, Professoren mit Bart und Aktentasche, Damen, Handwerker und Kinder, 80 statt 60.
   Sie haben ein Skelett, tragen Körbe, Bücher oder Mistgabel, und Kleider- und Haarfarben wechseln. (`figuren/leute_*`, `figuren/werkstatt/gemalt`, `spiel/passanten.gd`, `tests/passanten_bilder.gd`)
+- **28.12.2026, Joshua:** Alle Laternen der Stadt sind neu: geschmiedete Pfosten mit Messing und gemalter Flamme, dazu Wand- und Bogenlampen im selben Stil. Ab der Dämmerung glühen sie warm.
+  Sie stehen, wo sie standen, für das Spiel ändert sich nichts. (`karte/stadt`, `karte/werkstatt/gen/laternen.py`)
+- **28.12.2026, Joshua:** Wer die Gans hat, klemmt sie sich unter den linken Arm und hält sie mit der Hand fest, der rechte Arm schwingt beim Laufen mit.
+  Vorher hielt man sie steif vor dem Bauch. (`spiel/koerper.gd`, `gans.gd`)
 - **28.12.2026, Joshua:** Neue Spielart Gänsejagd für zwei bis vier: Wer die Gans zusammen 60 Sekunden trägt, gewinnt, der Gastgeber wählt sie im Menü. Jede Runde spielt in einem anderen Viertel,
   an offenen Häusern hängen Laternen. Alle brauchen den neuen Stand. (`spiel/gaensejagd.gd`, `spielart.gd`, `gans.gd`, `spielfeld.gd`, `tests/gaensejagd.gd`)
 - **28.12.2026, Joshua:** Die Karte nennt dem Spiel jetzt alle Haustüren begehbarer Häuser in einem Umkreis, gebraucht für Laternen an offenen Häusern. Im Spiel sieht man davon noch nichts.
@@ -56,10 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   rechts unten steht der Vorrat. (`spiel/waffe.gd`, `spiel/klang.gd`, `tests/schiessen_film.gd`)
 - **24.12.2026, Joshua:** Beim Treffer spritzen Farbtropfen und feiner Nebel weg statt heller Putzkrümel, passend auf Holz und Glas. Die Waffe ist nachts und im Gegenlicht
   gut zu erkennen. (`spiel/kruemel.gd`, `spiel/waffe.gd`)
-- **24.12.2026, Joshua:** Die Waffe ist jetzt ein richtiges Modell aus schwarzem, zerkratztem Stahl und dunklem Holz, mit echten Händen in der Ego-Ansicht. Farbkleckse sind
-  flach mit Spritzern und dünnen Nasen, die Delle passt auch auf Balken und Glas. (`spiel/waffe.glb`, `spiel/klecks.gd`, `spiel/werkstatt`)
-- **24.12.2026, Joshua:** Man kann schießen: links Schnellfeuer, rechts gehalten schaut man durchs Visier. An Wänden und Boden bleiben Farbkleckse mit kleiner Delle,
-  höchstens 150. (`spiel/waffe.gd`, `farbkugel.gd`, `klecks.gd`, `kruemel.gd`, `tests/schiessen.gd`)
 
 ## Als Nächstes
 
