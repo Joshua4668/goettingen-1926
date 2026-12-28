@@ -37,12 +37,11 @@ const ARME := ["LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "Rig
 ## Lage der Waffe in der rechten Hand, in allen Bewegungen gleich (spielfigur_neu/LIESMICH.md)
 const IN_DER_HAND := Transform3D(Vector3(1.0507, -0.3848, -0.0485), Vector3(-0.0223, -0.1997, 1.1018), Vector3(-0.3872, -1.0327, -0.1950), Vector3(0.0030, 0.1701, 0.0528))
 
-## Die Gans in den Armen, gemessen von der Brust, und in der Ego-Ansicht von der Kamera. Und wo die Hände an ihr liegen, von ihren Füßen gemessen
-const GANS := Vector3(0.05, -0.47, 0.27)
-const GANS_DREH := PI + 0.55
-const GANS_EGO := Transform3D(Vector3(0.9553, 0.0, 0.2955), Vector3(0.0, 1.0, 0.0), Vector3(-0.2955, 0.0, 0.9553), Vector3(0.20, -0.80, -0.56))
-const HAND_UNTEN := Vector3(0.02, 0.17, 0.02)
-const HAND_SEITE := Vector3(-0.17, 0.29, 0.02)
+## Die Gans unter dem linken Arm, gemessen von der Brust, und in der Ego-Ansicht von der Kamera. Und wo die Hand an ihr liegt, von ihren Füßen gemessen
+const GANS := Vector3(0.21, -0.55, 0.03)
+const GANS_DREH := Vector3(-0.12, PI - 0.06, 0.0)
+const GANS_EGO := Transform3D(Vector3(0.9801, 0.0, -0.1987), Vector3(0.0, 1.0, 0.0), Vector3(0.1987, 0.0, 0.9801), Vector3(-0.34, -0.84, -0.48))
+const HAND_GANS := Vector3(-0.175, 0.20, -0.13)
 
 ## Körperteile zum Anhängen und Nachmessen: Rumpf und Kopf
 var teile := {}
@@ -50,7 +49,7 @@ var teile := {}
 var landung := 0.0
 ## Getroffen und am Boden
 var liegt := false
-## Wo die Gans ist, wenn die Figur sie trägt, setzt umarmen()
+## Wo die Gans ist, wenn die Figur sie trägt, setzt unterm_arm()
 var gans := Transform3D.IDENTITY
 ## Welche der vier Figuren es ist, 1 bis 4
 var figur := 0
@@ -395,19 +394,28 @@ func waffe_halten(waffe: Node3D, blick: Vector3, heben: float, _zielen := 0.0, s
 	waffe.global_transform = _skelett.global_transform * w
 
 
-## Nimmt die Gans vor die Brust: eine Hand unter dem Bauch, eine an der Seite. Jedes Bild nach waffe_halten() aufrufen.
-func umarmen() -> void:
+## Klemmt die Gans unter den linken Arm, der rechte schwingt frei mit den Beinen. Jedes Bild nach waffe_halten() aufrufen.
+func unterm_arm() -> void:
 	var vorn := Basis(Vector3.UP, global_rotation.y)
-	var brust := (_skelett.global_transform * _lage("UpperChest")).origin
-	gans = Transform3D(vorn * Basis(Vector3.UP, GANS_DREH), brust + vorn * GANS)
+	var raum := _skelett.global_transform
+	var brust := (raum * _lage("UpperChest")).origin
+	gans = Transform3D(vorn * Basis.from_euler(GANS_DREH), brust + vorn * GANS)
+	_hand_legen("Left", gans * HAND_GANS, vorn * Vector3(-0.70, -0.25, 0.67), vorn * Vector3(-0.72, 0.25, -0.65), vorn * Vector3(1.0, 0.25, -0.35))
+	# Der freie Arm geht mit dem linken Bein nach vorn
+	var schritt := (vorn.inverse() * (raum.basis * (_lage("LeftFoot").origin - _lage("RightFoot").origin))).z
+	var schwung := clampf(schritt * 0.45, -0.32, 0.32)
+	var schulter := (raum * _lage("RightUpperArm")).origin
+	var hand := schulter + vorn * Vector3(-0.08, -0.47 + absf(schwung) * 0.45, 0.05 + schwung)
+	_hand_legen("Right", hand, vorn * Vector3(0.05, -1.0, 0.25 + schwung * 1.5), vorn * Vector3.RIGHT, vorn * Vector3(-0.35, 0.0, -1.0))
+
+
+## Legt eine Hand an einen Ort in der Welt. Die Finger zeigen nach finger, flach ist die Richtung aus der Handfläche, der Ellbogen geht nach ellbogen
+func _hand_legen(seite: String, ort: Vector3, finger: Vector3, flach: Vector3, ellbogen: Vector3) -> void:
 	var hinein := _skelett.global_transform.affine_inverse()
-	for h: Array in [["Right", HAND_UNTEN, Vector3(0.85, 0.10, 0.45), Vector3.UP], ["Left", HAND_SEITE, Vector3(-0.55, -0.05, 0.85), Vector3(1.0, 0.0, 0.5)]]:
-		# Finger zeigen nach y, der Handrücken von der Gans weg
-		var finger := (vorn * (h[2] as Vector3)).normalized()
-		var flach := (vorn * (h[3] as Vector3)).normalized()
-		var quer := finger.cross(flach).normalized()
-		var b := Basis(quer, finger, quer.cross(finger))
-		_glied(h[0] + "UpperArm", h[0] + "LowerArm", h[0] + "Hand", Transform3D((hinein.basis * b).orthonormalized(), hinein * (gans * (h[1] as Vector3))))
+	finger = finger.normalized()
+	var quer := finger.cross(flach).normalized()
+	var b := Basis(quer, finger, quer.cross(finger))
+	_glied(seite + "UpperArm", seite + "LowerArm", seite + "Hand", Transform3D((hinein.basis * b).orthonormalized(), hinein * ort), hinein.basis * ellbogen)
 
 
 ## Dreht den Oberkörper so, dass die Brust am Ende richtig steht, verteilt auf drei Wirbel
@@ -429,8 +437,8 @@ func _drehen(name_: String, b: Basis) -> void:
 	_skelett.set_bone_pose_rotation(i, (oben.inverse() * b).get_rotation_quaternion())
 
 
-## Streckt oder beugt einen Arm oder ein Bein, bis Hand oder Fuß bei ziel ist. Ellbogen und Knie bleiben auf ihrer Seite.
-func _glied(oben: String, unten: String, ende: String, ziel: Transform3D) -> void:
+## Streckt oder beugt einen Arm oder ein Bein, bis Hand oder Fuß bei ziel ist. Ellbogen und Knie bleiben auf ihrer Seite, außer seite sagt, wohin.
+func _glied(oben: String, unten: String, ende: String, ziel: Transform3D, seite := Vector3.ZERO) -> void:
 	var a := _lage(oben)
 	var m := _lage(unten)
 	var e := _lage(ende)
@@ -439,7 +447,7 @@ func _glied(oben: String, unten: String, ende: String, ziel: Transform3D) -> voi
 	var weg := ziel.origin - a.origin
 	var l := clampf(weg.length(), absf(la - lb) + 0.01, la + lb - 0.001)
 	var r := weg.normalized()
-	var pol := m.origin - a.origin
+	var pol := seite if seite != Vector3.ZERO else m.origin - a.origin
 	pol = (pol - r * pol.dot(r)).normalized()
 	var winkel := acos(clampf((la * la + l * l - lb * lb) / (2.0 * la * l), -1.0, 1.0))
 	var gelenk := a.origin + (r * cos(winkel) + pol * sin(winkel)) * la
