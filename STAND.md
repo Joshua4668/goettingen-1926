@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Alles restliche Grobe neu: Denkmäler, Litfaßsäule, Stände, Schirme, Lauben, Gräber, Möbel, dazu ein Pferd | `joshua/karte-rest` |
 
 ## Zuletzt passiert
 
