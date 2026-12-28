@@ -247,6 +247,12 @@ func _huellen() -> void:
 func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 	var w := szene.instantiate()
 	Materialien.anwenden(w)
+	# Was in der Kachel selbst als Glas steckt, sind runde Giebel- und Turmfenster: keine Wohnzimmer. Die Synagoge hat Bleiglas
+	var synagoge: bool = k.get("haus", "") == "synagoge"
+	for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			if mi.get_surface_override_material(i) == Materialien.hol("glas"):
+				mi.set_surface_override_material(i, Materialien.hol("bleiglas" if synagoge else "glasklar"))
 	add_child(w)
 	aktiv[k.n] = w
 	var datei := FileAccess.open("res://karte/stadt/kacheln/%s.bin" % k.n, FileAccess.READ)
@@ -269,6 +275,8 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 				multimesh(w, "balken_saum", anzahl, puffer, 0.0, 75.0)
 		elif typ in GROSSBAU:
 			var gb := multimesh(w, typ, anzahl, puffer, 0.0, WEITE_BAU)
+			if synagoge and typ == "rundfenster":
+				gb.multimesh.mesh = _bunt()
 			if typ in GROSSTUER or typ in ["rundrahmen", "kreuzrahmen"]:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": gb.multimesh, "puffer": puffer}
 		else:
@@ -298,6 +306,17 @@ func multimesh(
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.add_child(mi)
 	return mi
+
+
+## Das Rundbogenfenster mit Bleiglas statt eines gemalten Zimmers
+func _bunt() -> Mesh:
+	if not teile.has("rundfenster_bunt"):
+		var netz: ArrayMesh = teile["rundfenster"].duplicate()
+		for i in netz.get_surface_count():
+			if netz.surface_get_material(i) == Materialien.hol("glas"):
+				netz.surface_set_material(i, Materialien.hol("bleiglas"))
+		teile["rundfenster_bunt"] = netz
+	return teile["rundfenster_bunt"]
 
 
 ## Nächste benannte Straße zur Position, leer wenn keine in der Nähe ist.
@@ -351,11 +370,8 @@ func laternen_an(an: bool) -> void:
 	var glas: StandardMaterial3D = Materialien.hol("licht")
 	glas.emission_energy_multiplier = 0.8 if an else 0.04
 	glas.albedo_color = Color.WHITE if an else Color(0.8, 0.92, 1.3)
-	var flamme: StandardMaterial3D = Materialien.hol("laternenglas")
-	flamme.emission = Color(1.0, 0.86, 0.66) if an else Color.BLACK
-	flamme.emission_energy_multiplier = 2.8
-	# Das Licht der Lampe sitzt mitten im Glas und würde es sonst weiß ausbleichen
-	flamme.albedo_color = Color(0.12, 0.12, 0.12) if an else Color(0.78, 0.84, 0.95)
+	for n: String in ["laternenglas", "laternenscheibe"]:
+		(Materialien.hol(n) as ShaderMaterial).set_shader_parameter("an", 1.0 if an else 0.0)
 	_lichter_setzen()
 
 

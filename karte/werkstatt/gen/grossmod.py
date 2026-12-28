@@ -1,13 +1,13 @@
 # ================= Bauteile für Universitätsbauten, Synagoge, Reitstall =================
 g('rundfenster')   # Einheit 1 x 1, echt etwa 1.3 x 2.9; Kämpfer bei .776
 einheit(1.3,2.9); R=.65; zk=2.9-R; t=np.linspace(0,np.pi,11); B_=[(-R*math.cos(a),zk+R*math.sin(a)) for a in t]
-for a,b in zip(B_,B_[1:]): G.add('glas',np.array([[(0,-.014,zk),(b[0],-.014,b[1]),(a[0],-.014,a[1])][::-1]]),np.array([[(.5,.78),(a[0]/1.3+.5,a[1]/2.9),(b[0]/1.3+.5,b[1]/2.9)]]))
-G.quad('glas',[(-R,-.014,0),(R,-.014,0),(R,-.014,zk),(-R,-.014,zk)],[(0,0),(1,0),(1,.78),(0,.78)]); pg=[(-R,0)]+B_+[(R,0)]
+for a,b in zip(B_,B_[1:]): G.add('glas',np.array([[(0,-.014,zk),(b[0],-.014,b[1]),(a[0],-.014,a[1])]]),np.array([[(.5,zk/2.9),(b[0]/1.3+.5,b[1]/2.9),(a[0]/1.3+.5,a[1]/2.9)]]))
+G.quad('glas',[(-R,-.014,0),(R,-.014,0),(R,-.014,zk),(-R,-.014,zk)],[(0,0),(1,0),(1,zk/2.9),(0,zk/2.9)]); pg=[(-R,0)]+B_+[(R,0)]
 for a,b in zip(pg,pg[1:]): s=1.12; G.beam((a[0]*s,-.07,zk+(a[1]-zk)*(s if a[1]>zk else 1)),(b[0]*s,-.07,zk+(b[1]-zk)*(s if b[1]>zk else 1)),.17,.16,'stein',(1,1,1),.02); G.beam((a[0]*.955,-.04,zk+(a[1]-zk)*(.955 if a[1]>zk else 1)),(b[0]*.955,-.04,zk+(b[1]-zk)*(.955 if b[1]>zk else 1)),.06,.06,'holz',EN,.008)
 G.box('holz',(0,-.04,zk*.5),(.07,.06,zk),.01,EN); G.box('holz',(0,-.04,zk),(1.24,.06,.07),.01,EN); [G.box('holz',(0,-.035,z),(1.24,.045,.04),.006,EN) for z in(.75,1.5)]; ring('holz',(0,-.05,zk+.26),.22,.028,EN,12,'y'); G.box('stein',(0,-.11,-.07),(1.66,.24,.14),.03,(1,1,1)); G.pop()
 def bogenmod(n,b,h,rahmen,torcol,fach,fratze=False):
     g(n); R=b/2; zk=h-R; t=np.linspace(0,np.pi,13); B_=[(-R*math.cos(a),zk+R*math.sin(a)) for a in t]
-    for a,b2 in zip(B_,B_[1:]): G.add('glasklar' if fach else 'holz',np.array([[(0,-.02,zk),(b2[0],-.02,b2[1]),(a[0],-.02,a[1])][::-1]]),None,(1,1,1) if fach else torcol)
+    for a,b2 in zip(B_,B_[1:]): G.add('glasklar' if fach else 'holz',np.array([[(0,-.02,zk),(b2[0],-.02,b2[1]),(a[0],-.02,a[1])]]),None,(1,1,1) if fach else torcol)
     G.quad('holz',[(-R,-.02,0),(R,-.02,0),(R,-.02,zk),(-R,-.02,zk)],None,torcol); [G.beam((0,-.05,zk),(math.cos(a)*R*.95,-.05,zk+math.sin(a)*R*.95),.05,.05,'holz',torcol,.01) for a in np.linspace(.5,np.pi-.5,4)] if fach else None
     for s in(-1,1):
         G.box('holz',(s*R*.5,-.05,zk*.28),(R*.72,.06,zk*.42),.03,tuple(min(q*1.25,1) for q in torcol)); G.box('holz',(s*R*.5,-.05,zk*.74),(R*.72,.06,zk*.40),.03,tuple(min(q*1.25,1) for q in torcol))

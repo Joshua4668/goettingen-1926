@@ -1,6 +1,6 @@
 import numpy as np, bpy, math, os
 D2=math.pi/180
-TILE=dict(pflaster=2.2,bruchstein=2.6,sandstein=2.4,platten=2.6,putz=3.2,holz=1.6,ziegel=1.6,schiefer=1.3,neutral=1.5,glas=2,blatt=1,wasser=2,metall=1,bronze=1,schilder=1,stoff=1.5,licht=1,stein=2.0,stoffhell=1.5,backstein=1.5,schnitz=1.0,saum=1,schauglas=1,bleiglas=1,glasklar=1,laub=1,tuch=1,pholz=1.6,pmetall=1.5,rauch=1,dampf=1,wirbel=1,laternenglas=1)
+TILE=dict(pflaster=2.2,bruchstein=2.6,sandstein=2.4,platten=2.6,putz=3.2,holz=1.6,ziegel=1.6,schiefer=1.3,neutral=1.5,glas=2,blatt=1,wasser=2,metall=1,bronze=1,schilder=1,stoff=1.5,licht=1,stein=2.0,stoffhell=1.5,backstein=1.5,schnitz=1.0,saum=1,schauglas=1,bleiglas=1,glasklar=1,laub=1,tuch=1,pholz=1.6,pmetall=1.5,rauch=1,dampf=1,wirbel=1,laternenglas=1,laternenscheibe=1)
 def T(x=0,y=0,z=0,rz=0,rx=0,ry=0,s=1):
     cx,sx,cy,sy,cz,sz=[f(a*D2) for a in(rx,ry,rz) for f in(math.cos,math.sin)]
     R=np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]])@np.array([[cy,0,sy],[0,1,0],[-sy,0,cy]])@np.array([[1,0,0],[0,cx,-sx],[0,sx,cx]])
@@ -40,11 +40,14 @@ class Geo:
     def kram(s,feld,**k): return Kram(s,feld,**k)
     def push(s,M): s.L.append(s.L[-1]@M)
     def pop(s): s.L.pop()
+    def scheibe(s):
+        """Nummer der nächsten Fensterscheibe im Bauteil. Sie steckt als 2*Nummer in u, damit fenster.gdshader nicht jede gleich bemalt"""
+        s.sch=getattr(s,'sch',{}); s.sch[s.g]=s.sch.get(s.g,-1)+1; return s.sch[s.g]
     def add(s,mat,P,uv=None,col=(1,1,1),along=None):
         P=np.asarray(P,float); m,k=P.shape[:2]; n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); 
         if k==4: n=n+np.cross(P[:,2]-P[:,0],P[:,3]-P[:,0])
         if uv is None and mat in('glas','schauglas','bleiglas','glasklar'):
-            if k==4: uv=np.broadcast_to(np.array([(0,0),(1,0),(1,1),(0,1)],float),(m,4,2))
+            if k==4: uv=np.broadcast_to(np.array([(0,0),(1,0),(1,1),(0,1)],float),(m,4,2)); uv=uv+np.array([[[2.*s.scheibe(),0]] for _ in range(m)])
             else: uv=P[:,:,[0,2]]+np.array([.5,0])
         if uv is None:
             a=np.abs(n); uv=np.empty((m,k,2)); A=a.argmax(1); t=TILE[mat]
@@ -208,12 +211,12 @@ def material(name):
     ro=dict(glas=.12,wasser=.05,metall=.45,bronze=.38,ziegel=.8,pflaster=.72,schilder=.5).get(name,.88); b.inputs['Roughness'].default_value=ro
     if name in('metall','bronze'): b.inputs['Metallic'].default_value=.75
     vc=nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name='Col'
-    texn=dict(stoff='neutral',stoffhell='neutral',blatt=None,glas=None,wasser=None,metall='neutral',bronze='neutral',licht=None,**{k:None for k in('kram','saum','schauglas','bleiglas','glasklar','laub','tuch','pholz','pmetall','rauch','dampf','wirbel','vogel')}).get(name,name)
+    texn=dict(stoff='neutral',stoffhell='neutral',blatt=None,glas=None,wasser=None,metall='neutral',bronze='neutral',licht=None,**{k:None for k in('kram','saum','schauglas','bleiglas','glasklar','laub','tuch','pholz','pmetall','rauch','dampf','wirbel','vogel','laternenglas','laternenscheibe')}).get(name,name)
     if texn:
         t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(os.path.abspath(f'tex/{texn}.png'),check_existing=True)
         mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1
         nt.links.new(t.outputs[0],mx.inputs[6]); nt.links.new(vc.outputs[0],mx.inputs[7]); nt.links.new(mx.outputs[2],b.inputs['Base Color'])
-        if texn not in('schilder','laternenglas'):
+        if texn!='schilder':
             n=nt.nodes.new('ShaderNodeTexImage'); n.image=bpy.data.images.load(os.path.abspath(f'tex/{texn}_n.png'),check_existing=True); n.image.colorspace_settings.name='Non-Color'
             nm=nt.nodes.new('ShaderNodeNormalMap'); nm.inputs[0].default_value=.8; nt.links.new(n.outputs[0],nm.inputs[1]); nt.links.new(nm.outputs[0],b.inputs['Normal'])
     else: nt.links.new(vc.outputs[0],b.inputs['Base Color'])

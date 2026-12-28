@@ -6,6 +6,7 @@ uniform float klar_ab = 12.0;
 uniform float gemalt_ab = 18.0;   // wie KLAR in innen.gd
 uniform bool schau = false;   // Schaufenster, gemalt wie Art 1 in fenster.gdshader
 const bool gardinen = true;
+const bool wohnung = true;
 global uniform float abend;
 varying flat float z1;
 varying flat float z2;
@@ -27,7 +28,11 @@ void vertex() {
 }
 
 void fragment() {
+	vec2 v = UV;
 	vec2 u = vec2(UV.x, 1.0 - UV.y);
+	vec2 dx = dFdx(UV);
+	vec2 dy = dFdy(UV);
+	vec2 echt = masse;
 	vec2 blick = clamp(auge.xy / max(auge.z, 0.15), vec2(-1.2), vec2(1.2));
 	vec4 vorn = vec4(0.0);
 	float pinsel = texture(gross, u * vec2(0.23, 0.11) + z1).g;
@@ -44,7 +49,7 @@ void fragment() {
 	float strich = smoothstep(0.12, 0.02, abs(fract(s * 0.62) - 0.42) - 0.09 * pinsel) * (1.0 - 0.75 * abend) * smoothstep(0.05, 0.75, u.y);
 	vec3 himmel = vec3(0.52, 0.64, 0.74);
 	c = mix(c, himmel, strich * 0.26);
-	float gemalt = smoothstep(klar_ab, gemalt_ab, weit);
+	float gemalt = FRONT_FACING ? smoothstep(klar_ab, gemalt_ab, weit) : 0.0;   // von innen schaut man immer hinaus, auch durch die ferne Wand eines Saals
 	// klar: von innen fast unsichtbar, von außen spiegelt etwas Himmel
 	float glanz = FRONT_FACING ? 0.10 + 0.22 * strich : 0.03 + 0.05 * strich;
 	ALBEDO = mix(himmel * (1.0 - 0.85 * abend), c * (1.0 - 0.8 * an * abend), gemalt);

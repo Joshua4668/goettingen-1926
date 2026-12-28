@@ -2,18 +2,21 @@ shader_type spatial;
 // Gemalte Fensterscheibe: Gardinen, Blick ins Dunkle, Himmelsspiegelung, abends Licht
 uniform bool gardinen = true;
 uniform float art = 0.0;                 // 0 Wohnhaus, 1 Schaufenster, 2 Bleiglas
+uniform bool wohnung = true;             // Lampen, Blumen und Schatten hinter dem Glas
 uniform sampler2D gross : source_color, filter_linear_mipmap, repeat_enable;
 global uniform float abend;
 varying flat float z1;
 varying flat float z2;
 varying flat vec2 masse;
+varying flat float nummer;               // Scheibe im Bauteil, siehe scheibe() in gen/geo.py
 #include "res://karte/shader/scheiben.gdshaderinc"
 
 void vertex() {
 	hausnr = floor(COLOR.a * 255.0 + 0.5);
 	vec3 o = MODEL_MATRIX[3].xyz;
-	z1 = fract(sin(dot(o, vec3(12.99, 78.23, 37.72))) * 437.58);
-	z2 = fract(sin(dot(o, vec3(39.35, 11.14, 83.16))) * 243.13);
+	nummer = floor(UV.x * 0.5 + 0.0001);
+	z1 = fract(sin(dot(o, vec3(12.99, 78.23, 37.72))) * 437.58 + nummer * 0.618);
+	z2 = fract(sin(dot(o, vec3(39.35, 11.14, 83.16))) * 243.13 + nummer * 0.377);
 	masse = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
 	art_ware = COLOR.a;
 	// Blickrichtung in Fensterbreiten je Meter Tiefe
@@ -22,7 +25,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 u = vec2(UV.x, 1.0 - UV.y);       // u.y = 0 unten
+	vec2 v = vec2(UV.x - 2.0 * nummer, UV.y);
+	vec2 u = vec2(v.x, 1.0 - v.y);         // u.y = 0 unten
+	vec2 dx = dFdx(UV);
+	vec2 dy = dFdy(UV);
+	vec2 echt = meter(dFdx(VERTEX), dFdy(VERTEX), dx, dy, masse);
 	vec2 blick = clamp(auge.xy / max(auge.z, 0.15), vec2(-1.2), vec2(1.2));
 	vec4 vorn = vec4(0.0);
 	float pinsel = texture(gross, u * vec2(0.23, 0.11) + z1).g;
@@ -37,7 +44,7 @@ void fragment() {
 #include "res://karte/shader/auslage.gdshaderinc"
 	} else {
 		// Bleiglas
-		vec2 f = vec2(u.x * 3.0, u.y * 9.0);
+		vec2 f = (u - vec2(0.5, 0.0)) * echt / clamp(echt.x / 3.0, 0.2, 0.52);
 		vec2 q = abs(fract(vec2(f.x + f.y, f.x - f.y) * 0.5) - 0.5);
 		vec2 id = floor(vec2(f.x + f.y, f.x - f.y) * 0.5);
 		float a1 = h1(id.x * 3.1 + id.y * 7.7 + z1 * 11.0);
@@ -45,10 +52,10 @@ void fragment() {
 		c *= 0.55 + 0.35 * u.y;
 		c = mix(c, vec3(0.07, 0.07, 0.09), step(0.455, max(q.x, q.y)));
 		an = 1.0;
-		c = mix(c, c * vec3(3.0, 2.2, 1.3), abend);
+		c = mix(c, c * vec3(1.05, 0.72, 0.46), abend);
 	}
 	// Himmel spiegelt sich als schräger Pinselstrich
-	float s = u.x * masse.x * 0.9 + u.y * masse.y * 0.7 + z1 * 3.0;
+	float s = u.x * echt.x * 0.9 + u.y * echt.y * 0.7 + z1 * 3.0;
 	float strich = smoothstep(0.12, 0.02, abs(fract(s * 0.62) - 0.42) - 0.09 * pinsel);
 	c = mix(c, vec3(0.52, 0.64, 0.74), strich * (art < 1.5 ? 0.26 : 0.10) * (1.0 - 0.75 * abend) * smoothstep(0.05, 0.75, u.y));
 	ALBEDO = c * (1.0 - 0.8 * an * abend);
