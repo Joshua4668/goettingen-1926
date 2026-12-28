@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Neue Spielart Mister X | `joshua/misterx` |
+| niemand | | |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Neue Spielart Mister X, am besten ab drei: Einer flieht mit 20 Sekunden Vorsprung, die anderen jagen ihn vier Minuten lang. Alle 20 Sekunden und bei jedem Schuss zeigt die Karte,
+  wo er ist, drei Treffer fangen ihn. Jeder ist einmal dran. Alle brauchen den neuen Stand. (`spiel/misterx.gd`, `spielfeld.gd`, `tests/misterx.gd`)
 - **28.12.2026, Joshua:** Alle Laternen der Stadt sind neu: geschmiedete Pfosten mit Messing und gemalter Flamme, dazu Wand- und Bogenlampen im selben Stil. Ab der Dämmerung glühen sie warm.
   Sie stehen, wo sie standen, für das Spiel ändert sich nichts. (`karte/stadt`, `karte/werkstatt/gen/laternen.py`)
 - **28.12.2026, Joshua:** Wer die Gans hat, klemmt sie sich unter den linken Arm und hält sie mit der Hand fest, der rechte Arm schwingt beim Laufen mit.
@@ -58,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   rechts unten steht der Vorrat. (`spiel/waffe.gd`, `spiel/klang.gd`, `tests/schiessen_film.gd`)
 - **24.12.2026, Joshua:** Beim Treffer spritzen Farbtropfen und feiner Nebel weg statt heller Putzkrümel, passend auf Holz und Glas. Die Waffe ist nachts und im Gegenlicht
   gut zu erkennen. (`spiel/kruemel.gd`, `spiel/waffe.gd`)
-- **24.12.2026, Joshua:** Die Waffe ist jetzt ein richtiges Modell aus schwarzem, zerkratztem Stahl und dunklem Holz, mit echten Händen in der Ego-Ansicht. Farbkleckse sind
-  flach mit Spritzern und dünnen Nasen, die Delle passt auch auf Balken und Glas. (`spiel/waffe.glb`, `spiel/klecks.gd`, `spiel/werkstatt`)
 
 ## Als Nächstes
 

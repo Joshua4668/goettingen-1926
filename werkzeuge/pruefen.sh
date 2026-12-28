@@ -16,7 +16,7 @@ if [ "${1:-}" = lauf ]; then timeout 900 "$GODOT" --headless --path . res://test
   for i in 0 1 2; do wait "${P[$i]}" || F=1; grep -E "Großfenstertest|FEHLER|SCRIPT ERROR" "$L.$i"; rm -f "$L.$i"; done
   for t in schritte hocken leben minimap; do   # Füße und Takt der Schritte, Hocken, Hörweite, drei Leben, Stadtplan
     timeout 120 "$GODOT" --headless --fixed-fps 60 --path . "res://tests/$t.tscn" 2>&1 | grep -E "Schritttest|Hocktest|Lebenstest|Minimaptest|FEHLER|SCRIPT ERROR"; [ "${PIPESTATUS[0]}" = 0 ] || F=1; done
-  for t in mehrspieler paintball gaensejagd; do   # mehrere Spiele in einer Runde, nacheinander, weil beide denselben Anschluss brauchen
+  for t in mehrspieler paintball gaensejagd misterx; do   # mehrere Spiele in einer Runde, nacheinander, weil beide denselben Anschluss brauchen
     timeout 120 "$GODOT" --headless --path . "res://tests/$t.tscn" 2>&1 | grep -E "Mehrspielertest|FEHLER|SCRIPT ERROR"; [ "${PIPESTATUS[0]}" = 0 ] || F=1; done; fi
 if git rev-parse -q --verify origin/main >/dev/null 2>&1; then
   B="$(git merge-base HEAD origin/main)"; K="$( (git diff --name-only "$B" -- karte; git ls-files -o --exclude-standard -- karte) | sort -u)"

@@ -25,7 +25,15 @@ void fragment() {
 	ALPHA = (0.10 + 0.42 * strich) * nah * hoch;
 }"
 
+## So nah muss man einer Tür kommen, damit ihre Laterne hängt. Weiter weg sind die Wände noch nicht geladen
+const NAH := 100.0
+const SICHT := 130.0
+
 var _teile: Array[Node] = []
+## Türen, an denen noch keine Laterne hängt
+var _ohne: Array[Dictionary] = []
+var _form: Mesh
+var _warten := 0.0
 
 
 func aufbauen(mitte: Vector3, weite: float, tueren: Array[Dictionary]) -> void:
@@ -48,26 +56,45 @@ func aufbauen(mitte: Vector3, weite: float, tueren: Array[Dictionary]) -> void:
 	wand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wand.position = Vector3(mitte.x, 10.0, mitte.z)
 	_dazu(wand)
-	if tueren.is_empty():
+	_ohne = tueren.duplicate()
+	_warten = 0.0
+	if _form == null:
+		var vorlage := LATERNE.instantiate()
+		_form = (vorlage if vorlage is MeshInstance3D else vorlage.find_children("*", "MeshInstance3D", true, false)[0]).mesh
+		vorlage.free()
+
+
+func _physics_process(delta: float) -> void:
+	_warten -= delta
+	var kamera := get_viewport().get_camera_3d()
+	if _ohne.is_empty() or _warten > 0.0 or kamera == null:
 		return
-	var vorlage := LATERNE.instantiate()
-	var form: MeshInstance3D = vorlage if vorlage is MeshInstance3D else vorlage.find_children("*", "MeshInstance3D", true, false)[0]
-	var viele := MultiMesh.new()
-	viele.transform_format = MultiMesh.TRANSFORM_3D
-	viele.mesh = form.mesh
-	viele.instance_count = tueren.size()
-	for i in tueren.size():
-		viele.set_instance_transform(i, lage(tueren[i]))
-	vorlage.free()
-	var laternen := MultiMeshInstance3D.new()
-	laternen.multimesh = viele
-	laternen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_dazu(laternen)
-	Kleckse.schuetzen(laternen)
+	_warten = 0.5
+	for i in range(_ohne.size() - 1, -1, -1):
+		var tuer := _ohne[i]
+		if (tuer.ort as Vector3).distance_to(kamera.global_position) > NAH:
+			continue
+		var l: Variant = lage(tuer)
+		if l == null:
+			continue
+		var laterne := MeshInstance3D.new()
+		laterne.mesh = _form
+		laterne.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		laterne.visibility_range_end = SICHT
+		_dazu(laterne)
+		laterne.global_transform = l
+		Kleckse.schuetzen(laterne)
+		_ohne.remove_at(i)
+
+
+## Wie viele Laternen hängen schon?
+func laternen() -> int:
+	return maxi(_teile.size() - 1, 0)
 
 
 ## Wo die Laterne einer Tür hängt, tuer kommt von karte.haustueren(). Das Wandblech sitzt auf der Wand, die ein Strahl von der Straße aus trifft.
-func lage(tuer: Dictionary) -> Transform3D:
+## null, solange dort keine Wand geladen ist.
+func lage(tuer: Dictionary) -> Variant:
 	var aus: Vector3 = tuer.aus
 	var b := Basis(Vector3.UP, atan2(-aus.x, -aus.z))
 	var raum := get_world_3d().direct_space_state
@@ -84,13 +111,14 @@ func lage(tuer: Dictionary) -> Transform3D:
 			fern = maxf(fern, tief)
 		if fern - nah < 0.03:
 			return Transform3D(b, ort + aus * nah)
-	return Transform3D(b, (tuer.ort as Vector3) + b.x * PLAETZE[0].x + Vector3.UP * PLAETZE[0].y + aus * 0.1)
+	return null
 
 
 func abbauen() -> void:
 	for t in _teile:
 		t.queue_free()
 	_teile.clear()
+	_ohne.clear()
 
 
 func _dazu(k: Node3D) -> void:

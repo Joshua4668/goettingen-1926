@@ -1,7 +1,7 @@
 class_name Paintball
 extends Node
 ## Was in jeder Runde gleich ist: Vorlauf, Treffer, Leben, Neustart, Kutschen, Sieg. Kind von netz.gd.
-## Worum es geht, sagt die Spielart (spielart.gd): gewöhnliches Paintball oder Gänsejagd.
+## Worum es geht, sagt die Spielart (spielart.gd): gewöhnliches Paintball, Gänsejagd oder Mister X.
 ## Der Gastgeber entscheidet alles und sagt es den anderen, jeder Rechner führt es bei sich aus.
 
 ## Punkte, Phase oder Mitspieler haben sich geändert
@@ -49,7 +49,7 @@ const PLAETZE: Array[Array] = [
 var netz: Netz
 var phase := Phase.FREI
 ## Alle Spielarten in der Reihenfolge des Menüs und die, die gerade gespielt wird
-var arten: Array[Spielart] = [Spielart.new(), Gaensejagd.new()]
+var arten: Array[Spielart] = [Spielart.new(), Gaensejagd.new(), MisterX.new()]
 var art := arten[0]
 ## Nummer des Spielers und seine Punkte, bei jeder Spielart etwas anderes
 var punkte := {}

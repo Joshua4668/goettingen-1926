@@ -16,7 +16,7 @@ signal getrennt(grund: String)
 const PORT := 19260
 const SPIELER := 4
 ## Bei jeder Änderung an dem, was übers Netz geht, um eins erhöhen. Nur gleiche Fassungen spielen zusammen.
-const FASSUNG := 6
+const FASSUNG := 7
 const KENNUNG := "goettingen-1926"
 const FARBEN: Array[Color] = [Color("0fa3b1"), Color("f2b705"), Color("d81e5b"), Color("5b3fd6")]
 const FARBNAMEN: Array[String] = ["Türkis", "Sonnengelb", "Himbeere", "Blauviolett"]

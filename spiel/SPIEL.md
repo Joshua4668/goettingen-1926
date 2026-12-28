@@ -14,6 +14,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `paintball.gd` | Ablauf jeder Runde: Vorlauf, Treffer, drei Leben, Neustart, Schutz, Punkte, Sieg. Zahlen und Startplätze stehen oben, die Spielarten in `arten` |
 | `spielart.gd` | Grundlage jeder Spielart und zugleich das gewöhnliche Paintball: Startplätze, was ein Treffer wert ist, wer gewinnt, was auf Schild und Karte steht |
 | `gaensejagd.gd` | Die Gänsejagd: wer die Gans hat, Sekunden, Viertel mit Startplätzen, Schnattern |
+| `misterx.gd` | Mister X: wer flieht, Vorsprung, Meldungen, wer schon dran war |
 | `gans.gd`, `gans.glb`, `werkstatt/gans.py` | Die Gans mit ihren Bewegungen. Das Skript gibt dem gekauften Modell in Blender ein Skelett |
 | `spielfeld.gd`, `laterne.glb`, `werkstatt/laterne.py` | Schimmernde Wand an der Grenze des Viertels und Laternen an den offenen Häusern |
 | `spielschild.gd` | Emailleschild oben in der Mitte mit dem Zeichen der Spielart. Die Zeichen schneidet `werkstatt/zeichen.py` zu |
@@ -114,8 +115,12 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 - **Neue Spielart:** Datei mit `extends Spielart`, Eintrag in `arten`, Zeichen in `bilder/`, danach `Netz.FASSUNG` erhöhen. Welche Funktionen man überschreiben kann, steht in `spielart.gd`.
 - **Gänsejagd, 2 bis 4 Spieler:** Wer die Gans zusammen 60 Sekunden trägt, gewinnt. Mit Gans kann man nicht schießen und rennt langsamer, beim dritten Treffer entwischt sie.
   Nach 20 Sekunden im selben Haus zählt nichts mehr, bis man 2 Sekunden draußen war. Sie schnattert alle paar Sekunden, und alle 10 Sekunden zeigt die Karte, wo sie ist.
-- **Viertel:** Jede Runde spielt in einem von acht (`Gaensejagd.VIERTEL`), 75 m um die Mitte. Neue sucht `tests/viertel_suchen.tscn`.
-- **Test:** `Godot --headless --path . res://tests/gaensejagd.tscn` (drei Spiele, nie zugleich mit den anderen Netztests). Bilder: `tests/gaensejagd_bilder.tscn` mit Zielordner hinter `--`.
+- **Mister X, am besten ab 3 Spielern** (`misterx.gd`): Einer flieht, die anderen warten 20 Sekunden und jagen dann bis zu 4 Minuten. Drei Treffer, und er ist gefangen. Alle 20 Sekunden
+  erfahren die Jäger Straße und Ort, ein Schuss verrät ihn sofort, und über dem Kopf steht kein Name. Jeder ist einmal dran, wer am längsten durchhält, gewinnt.
+  Gespielt wird 235 m um das Gänseliesel, weiter draußen wird er alle paar Sekunden gemeldet. Jäger steigen nah an der letzten Meldung neu ein, aber mindestens 70 m von ihm.
+- **Laternen an offenen Häusern** hängt `spielfeld.gd` erst auf, wenn man näher als 100 m kommt, vorher sind die Wände nicht geladen.
+- **Viertel der Gänsejagd:** Jede Runde spielt in einem von acht (`Gaensejagd.VIERTEL`), 75 m um die Mitte. Neue sucht `tests/viertel_suchen.tscn`.
+- **Tests:** `Godot --headless --path . res://tests/gaensejagd.tscn` und `res://tests/misterx.tscn` (je drei Spiele, nie zugleich mit den anderen Netztests). Bilder: `tests/gaensejagd_bilder.tscn`, `tests/misterx_bilder.tscn` mit Zielordner hinter `--`.
 
 ## Absturzprotokoll
 
