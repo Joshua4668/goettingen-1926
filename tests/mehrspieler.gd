@@ -202,11 +202,9 @@ func _gast() -> void:
 	await _sekunden(1.0)
 	_melden("steht", [s.global_position.x, s.global_position.y, s.global_position.z])
 	await _sekunden(1.0)
-	_taste(KEY_C, true)
-	_taste(KEY_C, false)
+	_taste(KEY_SHIFT, true)
 	await _warten("hocken_gesehen")
-	_taste(KEY_C, true)
-	_taste(KEY_C, false)
+	_taste(KEY_SHIFT, false)
 	# Vor eine Haustür stellen und warten, bis ihr Haus geladen ist
 	welt.karte.laden(tueren[1])
 	s.global_position = tueren[1]

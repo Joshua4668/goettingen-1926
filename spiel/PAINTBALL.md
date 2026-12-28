@@ -1,13 +1,15 @@
 # Paintball: Plan und fertige Bausteine
 
-Für alle drei und jedes Claude. Stand 25.12.2026. **Gebaut sind Schritt 1 und 3 bis 6**, Aufbau in `SPIEL.md`.
+Für alle drei und jedes Claude. Stand 28.12.2026. **Gebaut sind Schritt 1 und 3 bis 6**, Aufbau in `SPIEL.md`.
 „Festgelegt“ kommt von Joshua, „Vorschlag“ ist offen und darf geändert werden.
 
 ## Festgelegt
 
 - **Paintball statt Shooter:** Farbe statt Blut, das Spiel bleibt niedlich. Später gegeneinander im Mehrspieler, erst einmal nur im selben WLAN.
 - **Zuerst ein offenes Spiel,** jeder schießt auf jeden. Capture the Flag kommt später.
-- **Ein Treffer reicht,** dann startet man neu.
+- **Drei Leben (Joshua, 28.12.2026, vorher reichte ein Treffer):** Der dritte Treffer wirft raus. Nach jedem Treffer zählt eine halbe Sekunde lang keiner, sonst wären drei Treffer
+  im Dauerfeuer nach 0,3 Sekunden da. Wer sechs Sekunden nicht getroffen wird, bekommt danach alle vier Sekunden ein Leben zurück.
+- **Schleichen auf Shift, Rennen geht nach dem Zielen weiter,** solange man W hält (Joshua, 28.12.2026).
 - **Start und Neustart nah an der Mitte:** acht Plätze, je rund 170 m Weg bis zum Gänseliesel (Joshua, 25.12.2026). Von den Stadttoren aus wären es 67 bis 93 Sekunden Rennen, Tabelle unten.
 - **Kutschen (gebaut, Joshua, 25.12.2026):** Jeder steigt beim Neustart aus einer Kutsche in seiner Farbe. Ein Pferd hat sie noch nicht, die Schere liegt am Boden.
 - **Bewegung:** schneller und mit richtig coolen Animationen, Plan dazu in `BEWEGUNG.md`.
@@ -19,7 +21,7 @@ Für alle drei und jedes Claude. Stand 25.12.2026. **Gebaut sind Schritt 1 und 3
 ## Vorschläge, noch nicht entschieden
 
 - Farben der Spieler: Türkis, Sonnengelb, Himbeere, Blauviolett. Die Waffe selbst bleibt schwarz.
-- Schnellfeuer und „ein Treffer reicht“ zusammen sind stark. Zum Ausgleich: Streuung bei Dauerfeuer, sichtbar langsame Farbkugeln, Trommel mit 50 Schuss und spürbares Nachladen.
+- Zum Ausgleich: Streuung bei Dauerfeuer, sichtbar langsame Farbkugeln, Trommel mit 50 Schuss und spürbares Nachladen.
 - Gebaut: kein Fallschaden, stattdessen abrollen. Beim Durchquetschen ist man angreifbar.
 - Gebaut: drei Sekunden Schutz nach dem Neustart, damit niemand an der Kutsche abgefangen wird.
 - Gebaut: Die Scheibe ist nach 90 Sekunden wieder heil, wenn niemand daneben steht.

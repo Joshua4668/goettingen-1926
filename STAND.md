@@ -6,10 +6,11 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Schleichen auf Shift, Sprint nach dem Zielen, drei Leben mit Taschenuhr. Danach Minimap, Gänsejagd, Mister X | `joshua/steuerung-leben` |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Im Paintball hat jeder drei Leben. Eine Taschenuhr unten links zeigt sie: Jeder Treffer färbt ein Drittel, wer flüchtet, erholt sich langsam. Shift halten heißt
+  jetzt geduckt schleichen (statt Strg und C), und nach dem Zielen rennt man gleich weiter. Alle brauchen den neuen Stand. (`spiel/paintball.gd`, `taschenuhr.gd`, `spieler.gd`, `tests/leben.gd`)
 - **26.12.2026, aemuna:** Die Altstadt ist gründlich überarbeitet: Marktplatz und Häuser näher am Vorbild von 1926, eigene Schaufenster und Markisen, Steinpflaster statt Asphalt, wärmeres Licht am Abend,
   verschieden hohe Häuser. Dächer und Balken schweben nicht mehr, Gehwege sind frei, und es läuft etwas flüssiger. (`karte/stadt`, `karte/shader`, `karte/werkstatt/geo_in`, `karte/KARTE.md`)
 - **26.12.2026, Joshua:** Das Spiel schreibt mit, wo man ist und was die Grafikkarte macht. Stürzt es ab, liegt danach ein Bericht im Ordner `absturz`, man merkt beim Spielen nichts davon.
@@ -58,8 +59,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   Bausteine für Godot. Im Spiel ändert sich noch nichts. (`spiel/PAINTBALL.md`)
 - **24.12.2026, Joshua:** Die neue Grafik (Himmel, Pflanzen, Häuser, Straßen, Ranken, Läden, Gänseliesel, Wasser) liegt als Testversion bereit, das normale Spiel ist unverändert.
   Anspielen mit `spielen.cmd`. Sie ist einmal abgestürzt, die Ursache ist offen. (`karte/werkstatt/grafik_neu`)
-- **24.12.2026, Joshua:** Haustüren reichen jetzt bis zur Schwelle. Bei rund 2.500 Türen lag vorher der Steinsockel oder ein Balken quer davor.
-  Die Häuser sind sonst unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/abstand.py`)
 
 ## Als Nächstes
 

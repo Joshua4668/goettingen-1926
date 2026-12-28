@@ -14,6 +14,7 @@ func _ready() -> void:
 	s = welt.spieler
 	await _bilder(90)
 	await _haltungen()
+	await _rennen()
 	await _hoeren()
 	await _mitspieler()
 	if not OS.get_cmdline_user_args().is_empty():
@@ -31,10 +32,10 @@ func _scheitel(k: Koerper) -> float:
 func _haltungen() -> void:
 	s.ego = true
 	_pruefen(_scheitel(s.figur) > 1.7, "Steht aufrecht, Scheitel %.2f m" % _scheitel(s.figur))
-	_tippen(KEY_C)
+	_taste(KEY_SHIFT, true)
 	await _bilder(60)
 	var auge: float = s.kopf.global_position.y - s.global_position.y
-	_pruefen(s.hockt and _scheitel(s.figur) < 0.95, "C: hockt, Scheitel %.2f m, Augen %.2f m" % [_scheitel(s.figur), auge])
+	_pruefen(s.hockt and _scheitel(s.figur) < 0.95, "Shift: hockt, Scheitel %.2f m, Augen %.2f m" % [_scheitel(s.figur), auge])
 	_pruefen(absf(auge - 0.72) < 0.03, "Der Blick ist mit unten")
 	welt.waffe.zielt = true
 	# Im Test ist die Maus nicht gefangen, ohne Fenster lässt die Waffe trotzdem nicht los
@@ -45,15 +46,50 @@ func _haltungen() -> void:
 	welt.waffe.nachladen()
 	await _bilder(60)
 	_pruefen(welt.waffe.laedt and _scheitel(s.figur) < 0.95, "Nachladen geht unten, Scheitel %.2f m" % _scheitel(s.figur))
-	_tippen(KEY_C)
+	_taste(KEY_SHIFT, false)
 	await _bilder(60)
-	_pruefen(not s.hockt and _scheitel(s.figur) > 1.7, "C: steht wieder")
-	_tippen(KEY_C)
+	_pruefen(not s.hockt and _scheitel(s.figur) > 1.7, "Shift losgelassen: steht wieder")
+	_taste(KEY_SHIFT, true)
 	await _bilder(30)
 	_tippen(KEY_SPACE, 3)
 	await _bilder(5)
-	_pruefen(not s.hockt, "Springen richtet auf")
+	_pruefen(not s.hockt and not s.is_on_floor(), "Springen richtet auf")
 	await _bilder(60)
+	_pruefen(s.hockt, "Nach der Landung wieder geduckt, Shift ist noch gedrückt")
+	_taste(KEY_SHIFT, false)
+	await _bilder(30)
+
+
+## Zielen und Schleichen bremsen das Rennen nur. Danach rennt sie weiter, ohne neues Doppel-W.
+func _rennen() -> void:
+	_tippen(KEY_W)
+	await _bilder(3)
+	_taste(KEY_W, true)
+	await _bilder(60)
+	_pruefen(_tempo() > 7.0, "Zweimal W: rennt, %.1f m/s" % _tempo())
+	welt.waffe.zielt = true
+	await _bilder(40)
+	_pruefen(_tempo() < 3.7, "Zielen bremst, %.1f m/s" % _tempo())
+	welt.waffe.zielt = false
+	await _bilder(40)
+	_pruefen(_tempo() > 7.0, "Nicht mehr zielen: rennt sofort weiter, %.1f m/s" % _tempo())
+	_taste(KEY_SHIFT, true)
+	await _bilder(40)
+	_pruefen(_tempo() < 1.9 and s.hockt, "Shift: schleicht, %.1f m/s" % _tempo())
+	_taste(KEY_SHIFT, false)
+	await _bilder(40)
+	_pruefen(_tempo() > 7.0, "Shift losgelassen: rennt weiter, %.1f m/s" % _tempo())
+	_taste(KEY_W, false)
+	await _bilder(40)
+	_taste(KEY_W, true)
+	await _bilder(40)
+	_pruefen(absf(_tempo() - 5.0) < 0.3, "Einmal W nach dem Anhalten: läuft nur, %.1f m/s" % _tempo())
+	_taste(KEY_W, false)
+	await _bilder(40)
+
+
+func _tempo() -> float:
+	return Vector2(s.velocity.x, s.velocity.z).length()
 
 
 ## Ein Mitspieler geht in verschiedenen Entfernungen, freie Sicht und hinter einer Wand
@@ -126,7 +162,7 @@ func _fotos(ordner: String) -> void:
 		k.look_at_from_position(s.global_position + b * Vector3(2.4, 1.1, 1.9), s.global_position + Vector3.UP * 0.7)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [ordner, name_])
-	s.hockt = true
+	_taste(KEY_SHIFT, true)
 	await hin.call("hocken", false)
 	await hin.call("knien", true)
 	_taste(KEY_W, true)
@@ -137,6 +173,7 @@ func _fotos(ordner: String) -> void:
 	await _bilder(60)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(ordner + "/verfolger.png")
+	_taste(KEY_SHIFT, false)
 
 
 func _pruefen(gut: bool, was: String) -> void:

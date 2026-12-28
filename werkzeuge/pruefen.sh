@@ -14,8 +14,8 @@ if [ "${1:-}" = lauf ]; then timeout 900 "$GODOT" --headless --path . res://test
   timeout 300 "$GODOT" --headless --fixed-fps 60 --path . res://tests/fenster.tscn 2>&1 | grep -E "Fenstertest|FEHLER|SCRIPT ERROR"; [ "${PIPESTATUS[0]}" = 0 ] || F=1   # Scheiben und Sprung hinaus
   P=(); G=("aula mensa" auditorium "theater reitstall rathaus"); for i in 0 1 2; do timeout 300 "$GODOT" --headless --fixed-fps 60 --path . res://tests/grossfenster.tscn -- ${G[$i]} >"$L.$i" 2>&1 & P+=($!); done   # echte Fenster der großen Gebäude
   for i in 0 1 2; do wait "${P[$i]}" || F=1; grep -E "Großfenstertest|FEHLER|SCRIPT ERROR" "$L.$i"; rm -f "$L.$i"; done
-  for t in schritte hocken; do   # Füße und Takt der Schritte, Hocken, Hörweite
-    timeout 120 "$GODOT" --headless --fixed-fps 60 --path . "res://tests/$t.tscn" 2>&1 | grep -E "Schritttest|Hocktest|FEHLER|SCRIPT ERROR"; [ "${PIPESTATUS[0]}" = 0 ] || F=1; done
+  for t in schritte hocken leben; do   # Füße und Takt der Schritte, Hocken, Hörweite, drei Leben
+    timeout 120 "$GODOT" --headless --fixed-fps 60 --path . "res://tests/$t.tscn" 2>&1 | grep -E "Schritttest|Hocktest|Lebenstest|FEHLER|SCRIPT ERROR"; [ "${PIPESTATUS[0]}" = 0 ] || F=1; done
   for t in mehrspieler paintball; do   # mehrere Spiele in einer Runde, nacheinander, weil beide denselben Anschluss brauchen
     timeout 120 "$GODOT" --headless --path . "res://tests/$t.tscn" 2>&1 | grep -E "Mehrspielertest|FEHLER|SCRIPT ERROR"; [ "${PIPESTATUS[0]}" = 0 ] || F=1; done; fi
 if git rev-parse -q --verify origin/main >/dev/null 2>&1; then

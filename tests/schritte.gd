@@ -22,7 +22,7 @@ func _ready() -> void:
 	var knoechel: float = s.figur.knochen("LeftFoot").origin.y - s.global_position.y
 	var gut := true
 	s.figur.aufgetreten.connect(func(weit: float) -> void: gehoert.append(weit))
-	for art in [["langsam", [KEY_CTRL], false], ["laufen", [], false], ["rennen", [], true], ["im Haus", [], true], ["rückwärts", [], false], ["geduckt", [], false]]:
+	for art in [["laufen", [], false], ["rennen", [], true], ["im Haus", [], true], ["rückwärts", [], false], ["geduckt", [KEY_SHIFT], false]]:
 		s.drinnen = art[0] == "im Haus"
 		s.global_position = Vector3.ZERO
 		s.velocity = Vector3.ZERO
@@ -30,9 +30,6 @@ func _ready() -> void:
 		for t in art[1]:
 			_taste(t, true)
 		s.letztes_w = -10000
-		if art[0] == "geduckt":
-			_taste(KEY_C, true)
-			_taste(KEY_C, false)
 		_taste(vor, true)
 		if art[2]:
 			_taste(vor, false)
