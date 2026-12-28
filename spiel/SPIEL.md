@@ -21,7 +21,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `lebensleiste.gd` | Lebensanzeige unten links, nur während einer Runde. Den eisernen Rahmen schneidet `werkstatt/rahmen.py` zu |
 | `minimap.gd`, `werkstatt/plan.py`, `werkstatt/rahmen.py` | Runder Stadtplan oben rechts mit Straßenschild. `marken` nimmt weitere Punkte auf. `plan.py` malt den Plan aus der fertigen Karte: nach jeder Änderung an Häusern oder Straßen neu laufen lassen |
 | `fenster.gd` | Zerbrochene Fenster im Mehrspieler abgleichen, nach 90 Sekunden wieder heil machen |
-| `kutsche.gd`, `kutsche.glb`, `werkstatt/kutsche.py` | Droschke in Spielerfarbe am Startplatz, Tür geht auf und zu. Das Skript baut das Modell in Blender |
+| `kutsche.gd`, `kutsche.glb`, `kutsche.gdshader`, `bilder/kutsche_*`, `werkstatt/kutsche.py` | Droschke in Spielerfarbe am Startplatz, Tür geht auf und zu. Das Skript schneidet die gemalten Oberflächen zu und baut das Modell in Blender, der Shader färbt nur den Lack und lässt abgeplatztes Holz braun |
 | `farbschleier.gd` | Farbspritzer auf dem Bildschirm: kurz bei einem Treffer, bis zum Neustart nach dem dritten |
 | `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
 | `befreien.gd` | F gedrückt halten: Wer feststeckt, steht wieder auf seinem eigenen Weg, meist zwei bis drei Meter zurück |

@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Neue gemalte Kutsche (fertig gebaut, Joshua sieht sie sich noch an), danach die Wagen in der Stadt | `joshua/kutsche-gemalt` |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Die Kutsche am Startplatz ist neu gebaut und gemalt: dicke krumme Räder, geschwungener Kasten in Spielerfarbe, Lederdach, Laternen mit Flamme, gepolsterte Bank.
+  Ein- und Aussteigen geht wie vorher. (`spiel/kutsche.*`, `spiel/bilder/kutsche_*`, `spiel/werkstatt/kutsche.py`)
 - **28.12.2026, Joshua:** Neue Spielart Mister X, am besten ab drei: Einer flieht mit 20 Sekunden Vorsprung, die anderen jagen ihn vier Minuten lang. Alle 20 Sekunden und bei jedem Schuss zeigt die Karte,
   wo er ist, drei Treffer fangen ihn. Jeder ist einmal dran. Alle brauchen den neuen Stand. (`spiel/misterx.gd`, `spielfeld.gd`, `tests/misterx.gd`)
 - **28.12.2026, Joshua:** In der Stadt laufen neue gemalte Leute: viele Bauern, Marktfrauen, Studenten mit Mütze, Professoren mit Bart und Aktentasche, Damen, Handwerker und Kinder, 80 statt 60.
