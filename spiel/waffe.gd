@@ -155,7 +155,7 @@ func loslassen() -> void:
 func _physics_process(delta: float) -> void:
 	_seit_schuss += delta
 	_warten = maxf(_warten - delta, 0.0)
-	if spieler.fest or spieler.kunst != "":
+	if spieler.fest or spieler.traegt or spieler.kunst != "":
 		_klick = false
 		return
 	if laedt:
@@ -249,18 +249,19 @@ func _process(delta: float) -> void:
 	if not _maus_gefangen() and DisplayServer.get_name() != "headless":
 		loslassen()
 	# Beim Nachladen kommt die Waffe vom Auge herunter
-	var visiert: bool = zielt and not laedt and not spieler.fest and spieler.kunst == ""
+	var visiert: bool = zielt and not laedt and not spieler.fest and not spieler.traegt and spieler.kunst == ""
 	spieler.visier = BLICK_ZIEL if visiert else 0.0
 	# In der Hocke lädt man unten nach, zum Schießen kommt man hoch
 	var bereit: bool = zielt or abzug or _seit_schuss < 1.2
-	spieler.anschlag = not spieler.fest and spieler.kunst == "" and (bereit and not laedt if spieler.hockt else bereit or laedt)
+	spieler.anschlag = not spieler.fest and not spieler.traegt and spieler.kunst == "" and (bereit and not laedt if spieler.hockt else bereit or laedt)
 	# Erst wenn die Kamera im Kopf angekommen ist, geht die Waffe ans Auge
 	zielen = move_toward(zielen, 1.0 if visiert and spieler.nur_schatten else 0.0, delta / 0.16)
 	_heben = move_toward(_heben, 1.0 if spieler.anschlag else 0.0, delta / 0.12)
 	_stoss = lerpf(_stoss, 0.0, 1.0 - exp(-22.0 * delta))
 	for w in _wolke:
 		w.visible = _seit_schuss < 0.045
-	_vorn.visible = spieler.nur_schatten
+	_vorn.visible = spieler.nur_schatten and not spieler.traegt
+	_hand.visible = not spieler.traegt
 	_licht.visible = _vorn.visible
 	# Nachts ist das ganze Bild stärker belichtet, das Licht an der Waffe soll dabei nicht mitwachsen
 	var umwelt := get_world_3d().environment
@@ -275,7 +276,9 @@ func _process(delta: float) -> void:
 	if _vorn.visible:
 		_vor_der_kamera(delta)
 	spieler.figur.waffe_halten(_hand, spieler.kopf.rotation, _heben, zielen, _stoss, _weg_hand())
-	_kreuz.visible = _maus_gefangen() and zielen < 0.5
+	if spieler.traegt:
+		spieler.figur.umarmen()
+	_kreuz.visible = _maus_gefangen() and zielen < 0.5 and not spieler.traegt
 	_kreuz.queue_redraw()
 
 

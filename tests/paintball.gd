@@ -151,61 +151,67 @@ func _spaet() -> void:
 
 ## Nummer des Startplatzes, an dem dieser Ort liegt, sonst -1
 func _platz(ort: Vector3) -> int:
-	for i in Paintball.PLAETZE.size():
-		if (Paintball.PLAETZE[i][0] as Vector2).distance_to(Vector2(ort.x, ort.z)) < 2.3:
+	for i in spiel.art.plaetze().size():
+		if (spiel.art.plaetze()[i][0] as Vector2).distance_to(Vector2(ort.x, ort.z)) < 2.3:
 			return i
 	return -1
 
 
 ## Jeder Startplatz liegt frei auf der Straße, und man kann von dort losgehen
-func _plaetze() -> void:
+func _plaetze(liste: Array = Paintball.PLAETZE, wo := "") -> void:
 	var schlecht: Array[String] = []
-	var durch := {}
+	for i in liste.size():
+		for f in await _platz_fehler(liste[i]):
+			schlecht.append("%d: %s" % [i, f])
+	_pruefen(schlecht.is_empty(), "Alle %d Startplätze%s sind frei, auch mit Kutsche, und Passanten laufen herum %s" % [liste.size(), wo, ", ".join(schlecht)])
+
+
+## Was an einem Startplatz nicht stimmt, leer ist gut
+func _platz_fehler(platz: Array) -> Array[String]:
+	var schlecht: Array[String] = []
 	var frage := PhysicsShapeQueryParameters3D.new()
 	var form := CapsuleShape3D.new()
 	form.radius = 0.6
 	form.height = 1.7
 	frage.shape = form
 	frage.exclude = [welt.spieler.get_rid()]
-	for i in Paintball.PLAETZE.size():
-		var p: Vector2 = Paintball.PLAETZE[i][0]
-		var vorn := ((Paintball.PLAETZE[i][1] as Vector2) - p).normalized()
-		welt.karte.laden(Vector3(p.x, 0.0, p.y), 65.0)   # die nächste Kachelmitte ist bis zu 57 m entfernt
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-		# Mit Kutsche daneben: Sie steht frei auf der Straße, und die Passanten laufen um sie herum
-		var k := Kutsche.new()
-		add_child(k)
-		k.vorfahren(Paintball.PLAETZE[i])
-		if not k.visible or absf(rad_to_deg(k.rotation.x)) > 6.0 or not _steht_frei(k):
-			schlecht.append("Kutsche %d" % i)
-		for kette: PackedVector3Array in welt.passanten.ketten:
-			for j in kette.size() - 1:
-				if kette[j].distance_to(k.position) > 40.0:
-					continue
-				for u in 40:
-					var weg := kette[j].lerp(kette[j + 1], u / 40.0)
-					var o: Vector3 = k.to_local(welt.passanten.umgehen(weg))
-					if absf(o.y) < 2.0 and absf(o.x) < 1.2 and o.z > -3.9 and o.z < 1.4:
-						durch[i] = true
-					if absf(welt.passanten.umgehen(weg).y - weg.y) > 0.3:
-						schlecht.append("Höhe neben Kutsche %d" % i)
-		await get_tree().physics_frame
-		for m in [0.0, 1.5, 3.0, 5.0]:
-			var q: Vector2 = p + vorn * m
-			var h: float = welt.karte.boden(q.x, q.y)
-			frage.transform.origin = Vector3(q.x, h + 1.25, q.y)
-			if absf(h) > 5.0 or not (welt as Node3D).get_world_3d().direct_space_state.intersect_shape(frage, 1).is_empty():
-				schlecht.append("%d nach %.1f m, Boden %.1f" % [i, m, h])
-		var zweite := Kutsche.new()
-		add_child(zweite)
-		zweite.vorfahren(Paintball.PLAETZE[i])
-		if absf(zweite.position.y - k.position.y) > 0.05:
-			schlecht.append("Kutsche %d schwebt" % i)
-		zweite.queue_free()
-		k.queue_free()
-	_pruefen(schlecht.is_empty(), "Alle Startplätze sind frei, auch mit Kutsche " + ", ".join(schlecht))
-	_pruefen(durch.is_empty(), "Passanten laufen um die Kutschen herum %s" % [durch.keys() if durch else ""])
+	var p: Vector2 = platz[0]
+	var vorn := ((platz[1] as Vector2) - p).normalized()
+	welt.karte.laden(Vector3(p.x, 0.0, p.y), 65.0)   # die nächste Kachelmitte ist bis zu 57 m entfernt
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	# Mit Kutsche daneben: Sie steht frei auf der Straße, und die Passanten laufen um sie herum
+	var k := Kutsche.new()
+	add_child(k)
+	k.vorfahren(platz)
+	if not k.visible or absf(rad_to_deg(k.rotation.x)) > 6.0 or not _steht_frei(k):
+		schlecht.append("Kutsche steht schlecht")
+	for kette: PackedVector3Array in welt.passanten.ketten:
+		for j in kette.size() - 1:
+			if kette[j].distance_to(k.position) > 40.0:
+				continue
+			for u in 40:
+				var weg := kette[j].lerp(kette[j + 1], u / 40.0)
+				var o: Vector3 = k.to_local(welt.passanten.umgehen(weg))
+				if absf(o.y) < 2.0 and absf(o.x) < 1.2 and o.z > -3.9 and o.z < 1.4 and not schlecht.has("Passanten laufen hindurch"):
+					schlecht.append("Passanten laufen hindurch")
+				if absf(welt.passanten.umgehen(weg).y - weg.y) > 0.3 and not schlecht.has("Höhe neben der Kutsche"):
+					schlecht.append("Höhe neben der Kutsche")
+	await get_tree().physics_frame
+	for m in [0.0, 1.5, 3.0, 5.0]:
+		var q: Vector2 = p + vorn * m
+		var h: float = welt.karte.boden(q.x, q.y)
+		frage.transform.origin = Vector3(q.x, h + 1.25, q.y)
+		if absf(h) > 5.0 or not (welt as Node3D).get_world_3d().direct_space_state.intersect_shape(frage, 1).is_empty():
+			schlecht.append("nach %.1f m, Boden %.1f" % [m, h])
+	var zweite := Kutsche.new()
+	add_child(zweite)
+	zweite.vorfahren(platz)
+	if absf(zweite.position.y - k.position.y) > 0.05:
+		schlecht.append("Kutsche schwebt")
+	zweite.queue_free()
+	k.queue_free()
+	return schlecht
 
 
 func _steht_frei(k: Kutsche) -> bool:

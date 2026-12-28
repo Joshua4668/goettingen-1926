@@ -46,6 +46,9 @@ var ego := false
 var gesperrt := false
 ## Vor dem Start und nach einem Treffer: umschauen ja, laufen und schießen nein. Setzt paintball.gd
 var fest := false
+## Hat die Gans in den Armen: keine Waffe, und Rennen geht nur so schnell
+var traegt := false
+const RENNEN_GANS := 6.4
 ## Läuft gerade ein Kunststück? "fenster", "abrollen" oder "aussteigen", sonst leer. Solange hört die Figur auf keine Taste.
 var kunst := ""
 var kunst_zeit := 0.0
@@ -248,7 +251,7 @@ func _physics_process(delta: float) -> void:
 	# Gerannt wird, bis W losgelassen wird
 	if not _taste(KEY_W):
 		rennt = false
-	var tempo := RENNEN if rennt else LAUFEN
+	var tempo := (RENNEN_GANS if traegt else RENNEN) if rennt else LAUFEN
 	if drinnen or visier > 0.0:
 		tempo = minf(tempo, IM_HAUS)
 	if hockt:

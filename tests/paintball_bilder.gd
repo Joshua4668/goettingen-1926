@@ -58,7 +58,7 @@ func _ready() -> void:
 	await _bilder(50)
 	await _foto("geschuetzt")
 	await _messen()
-	spiel._sieg.rpc(50)
+	spiel._sieg.rpc([50])
 	await _bilder(50)
 	await _foto("sieg")
 	get_tree().quit()

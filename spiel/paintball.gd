@@ -1,6 +1,7 @@
 class_name Paintball
 extends Node
-## Die Regeln: Vorlauf, Treffer, Leben, Neustart, Punkte, Sieg. Kind von netz.gd.
+## Was in jeder Runde gleich ist: Vorlauf, Treffer, Leben, Neustart, Kutschen, Sieg. Kind von netz.gd.
+## Worum es geht, sagt die Spielart (spielart.gd): gewöhnliches Paintball oder Gänsejagd.
 ## Der Gastgeber entscheidet alles und sagt es den anderen, jeder Rechner führt es bei sich aus.
 
 ## Punkte, Phase oder Mitspieler haben sich geändert
@@ -18,7 +19,7 @@ signal gestreift(farbe: Color)
 ## FREI: zusammen herumlaufen, Treffer zählen nicht. START: alle stehen am Startplatz. ENDE: Pause nach dem Sieg.
 enum Phase { FREI, START, SPIEL, ENDE }
 
-## So viele Gegner muss man rauswerfen
+## So viele Gegner muss man beim gewöhnlichen Paintball rauswerfen
 const SIEG := 10
 ## So viele Treffer hält man aus, der letzte wirft einen raus
 const LEBEN := 3
@@ -47,7 +48,10 @@ const PLAETZE: Array[Array] = [
 
 var netz: Netz
 var phase := Phase.FREI
-## Nummer des Spielers und seine Treffer
+## Alle Spielarten in der Reihenfolge des Menüs und die, die gerade gespielt wird
+var arten: Array[Spielart] = [Spielart.new(), Gaensejagd.new()]
+var art := arten[0]
+## Nummer des Spielers und seine Punkte, bei jeder Spielart etwas anderes
 var punkte := {}
 ## Wer gerade am Boden liegt und wer nach dem Neustart noch geschützt ist
 var raus := {}
@@ -67,9 +71,14 @@ var _umzug := 0
 
 func _init() -> void:
 	name = "Paintball"
+	for a in arten:
+		a.paintball = self
+		add_child(a)
 
 
 func _ready() -> void:
+	for a in arten:
+		a.netz = netz
 	netz.geaendert.connect(_wer_ist_da)
 
 
@@ -79,37 +88,44 @@ func laeuft() -> bool:
 
 # Nur beim Gastgeber
 
-func starten() -> void:
+## Beginnt eine Runde. Ohne Angabe wird dasselbe noch einmal gespielt.
+func starten(neu: Spielart = art) -> void:
 	var leute := netz.figuren()
-	if not netz.ist_gastgeber() or leute.size() < 2:
-		return
-	# Gleichmäßig im Kreis verteilt, jede Runde an anderer Stelle
-	var plaetze := {}
-	var anfang := randi() % PLAETZE.size()
-	for i in leute.size():
-		@warning_ignore("integer_division")
-		plaetze[leute[i].nummer] = (anfang + i * PLAETZE.size() / leute.size()) % PLAETZE.size()
-	_aufstellen.rpc(plaetze)
+	if netz.ist_gastgeber() and leute.size() >= 2:
+		_aufstellen.rpc(arten.find(neu), neu.auswuerfeln(leute))
 
 
 func beenden() -> void:
 	if netz.ist_gastgeber() and laeuft():
-		_frei.rpc("Paintball ist beendet")
+		_frei.rpc(art.titel() + " ist beendet")
 
 
 ## Ein neuer Gast bekommt den Stand und fängt gleich mit an
 func dazu(nummer: int) -> void:
 	if not laeuft():
 		return
-	_stand.rpc_id(nummer, phase, uhr, punkte, raus.keys(), schutz.keys(), wagen, wunden)
+	_stand.rpc_id(nummer, arten.find(art), art.stand(), phase, uhr, punkte, raus.keys(), schutz.keys(), wagen, wunden)
 	if phase != Phase.ENDE:
-		_zurueck.rpc(nummer, _bester_platz(nummer), 0)
+		art.dazugekommen(nummer)
+		neu_einsteigen(nummer)
+
+
+## Schickt jemanden mit seiner Kutsche an einen Startplatz
+func neu_einsteigen(nummer: int) -> void:
+	_zurueck.rpc(nummer, _bester_platz(nummer), punkte.get(nummer, 0))
+
+
+func gewonnen(nummern: Array) -> void:
+	_sieg.rpc(nummern)
 
 
 ## Wer schießt, ist nicht mehr geschützt
 func hat_geschossen(nummer: int) -> void:
-	if netz.ist_gastgeber() and schutz.has(nummer):
+	if not netz.ist_gastgeber() or not laeuft():
+		return
+	if schutz.has(nummer):
 		_schutz_weg.rpc(nummer)
+	art.geschossen(nummer)
 
 
 func _process(delta: float) -> void:
@@ -117,19 +133,23 @@ func _process(delta: float) -> void:
 	if phase == Phase.START and ceili(uhr) != _gezeigt:
 		_gezeigt = ceili(uhr)
 		if _gezeigt > 0:
-			meldung.emit("Paintball! %d Treffer werfen jemanden raus.\nWer das zuerst %d-mal schafft, gewinnt\n%d" % [LEBEN, SIEG, _gezeigt], 1.5)
+			meldung.emit("%s\n%d" % [art.anleitung(), _gezeigt], 1.5)
 	for n: int in ruhe:
 		ruhe[n] += delta
+	if laeuft():
+		art.takt(delta)
 	if not netz.ist_gastgeber() or not laeuft():
 		return
 	if phase == Phase.START and uhr <= 0.0:
 		_los.rpc()
+	elif phase == Phase.SPIEL:
+		art.leiten(delta)
 	elif phase == Phase.ENDE and uhr <= 0.0:
 		starten()
 	for n: int in raus.keys():
 		raus[n] -= delta
-		if raus[n] <= 0.0:
-			_zurueck.rpc(n, _bester_platz(n), punkte.get(n, 0))
+		if raus[n] <= 0.0 and not art.ruht():
+			neu_einsteigen(n)
 	for n: int in schutz.keys():
 		schutz[n] -= delta
 		if schutz[n] <= 0.0:
@@ -148,21 +168,17 @@ func erholung(nummer: int) -> float:
 	return clampf((ruhe.get(nummer, 0.0) - RUHE) / ERHOLEN, 0.0, 1.0) if wunden.has(nummer) and not raus.has(nummer) else 0.0
 
 
-## Der Platz, von dem der nächste Gegner am weitesten weg ist, mit etwas Zufall. Wo eine fremde Kutsche steht, geht es nicht.
+## Der Platz, der der Spielart am besten gefällt, mit etwas Zufall. Wo eine fremde Kutsche steht, geht es nicht.
 func _bester_platz(nummer: int) -> int:
 	var bester := 0
-	var weite := -1.0
-	for i in PLAETZE.size():
-		var p: Vector2 = PLAETZE[i][0]
+	var weite := -INF
+	var plaetze := art.plaetze()
+	for i in plaetze.size():
 		if wagen.keys().any(func(n: int) -> bool: return n != nummer and wagen[n] == i):
 			continue
-		var nah := 1000.0
-		for f in netz.figuren():
-			if f.nummer != nummer:
-				nah = minf(nah, p.distance_to(Vector2(f.ort.x, f.ort.z)))
-		nah += randf() * 30.0
-		if nah > weite:
-			weite = nah
+		var wert := art.platzwert(nummer, plaetze[i][0]) + randf() * 30.0
+		if wert > weite:
+			weite = wert
 			bester = i
 	return bester
 
@@ -192,26 +208,31 @@ func _werten(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start
 		_getroffen.rpc(schuetze, opfer, stelle, normale, start, -1)
 	elif phase == Phase.SPIEL and not raus.has(opfer) and not schutz.has(opfer):
 		# Wer selbst schon liegt, darf mit einer Kugel, die noch flog, trotzdem treffen
-		if wunden.has(opfer) and ruhe[opfer] < LUFT:
+		if not art.zaehlt(schuetze, opfer) or (wunden.has(opfer) and ruhe[opfer] < LUFT):
 			_getroffen.rpc(schuetze, opfer, stelle, normale, start, -1)
 			return
 		_verwundet.rpc(schuetze, opfer)
-		_getroffen.rpc(schuetze, opfer, stelle, normale, start, int(punkte.get(schuetze, 0)) + 1 if leben(opfer) <= 0 else -1)
-		if punkte.get(schuetze, 0) >= SIEG:
-			_sieg.rpc(schuetze)
+		_getroffen.rpc(schuetze, opfer, stelle, normale, start, art.lohn(schuetze) if leben(opfer) <= 0 else -1)
+		if raus.has(opfer):
+			art.rausgeworfen(schuetze, opfer)
 
 
 # Ab hier läuft alles auf jedem Rechner
 
 @rpc("authority", "call_local", "reliable")
-func _aufstellen(plaetze: Dictionary) -> void:
+## d kommt aus auswuerfeln() der Spielart
+func _aufstellen(nr: int, d: Dictionary) -> void:
 	_leeren()
+	art = arten[nr]
+	art.einrichten(d)
+	var plaetze: Dictionary = d.plaetze
+	punkte = (d.get("punkte", {}) as Dictionary).duplicate()
 	netz.fenster.alle_heil()
 	phase = Phase.START
 	uhr = VORLAUF
 	_gezeigt = 0
 	for n: int in plaetze:
-		punkte[n] = 0
+		punkte.get_or_add(n, 0)
 		_vorfahren(n, plaetze[n], true)
 	var ich := netz.eigene()
 	if ich and plaetze.has(ich.nummer):
@@ -224,6 +245,7 @@ func _los() -> void:
 	phase = Phase.SPIEL
 	netz.spieler.fest = false
 	meldung.emit("Los!", 1.5)
+	art.los()
 	geaendert.emit()
 
 
@@ -260,9 +282,9 @@ func _heil(nummer: int) -> void:
 	ruhe.erase(nummer)
 
 
-## stand ist, wie viele der Schütze danach rausgeworfen hat. -1 heißt: Das Opfer bleibt im Spiel, es gibt nur Flecken
+## stand sind die Punkte des Schützen danach. -1 heißt: Das Opfer bleibt im Spiel, es gibt nur Flecken
 @rpc("authority", "call_local", "reliable")
-func _getroffen(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start: int, stand: int) -> void:
+func _getroffen(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start: int, stand: Variant) -> void:
 	var a := netz.figur(schuetze)
 	var b := netz.figur(opfer)
 	if a == null or b == null:
@@ -287,7 +309,7 @@ func _getroffen(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, st
 
 
 @rpc("authority", "call_local", "reliable")
-func _zurueck(nummer: int, platz: int, stand: int) -> void:
+func _zurueck(nummer: int, platz: int, stand: Variant) -> void:
 	raus.erase(nummer)
 	_heil(nummer)
 	schutz[nummer] = SCHUTZ
@@ -314,7 +336,7 @@ func _schutz_weg(nummer: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _sieg(nummer: int) -> void:
+func _sieg(nummern: Array) -> void:
 	var stand := punkte.duplicate()
 	var plaetze := wagen.duplicate()
 	_leeren()
@@ -323,9 +345,12 @@ func _sieg(nummer: int) -> void:
 		_vorfahren(n, plaetze[n], false)
 	phase = Phase.ENDE
 	uhr = PAUSE
-	var f := netz.figur(nummer)
-	if f:
-		meldung.emit(("Du hast gewonnen!" if f.ich else f.spielername + " hat gewonnen!") + "\nGleich beginnt die nächste Runde", PAUSE - 1.0)
+	var wer: Array[String] = []
+	for f in netz.figuren():
+		if nummern.has(f.nummer):
+			wer.append("Du" if f.ich and nummern.size() == 1 else f.spielername)
+	if not wer.is_empty():
+		meldung.emit("%s %s gewonnen!\nGleich beginnt die nächste Runde" % [" und ".join(wer), "haben" if wer.size() > 1 else "hast" if wer[0] == "Du" else "hat"], PAUSE - 1.0)
 	geaendert.emit()
 
 
@@ -337,7 +362,9 @@ func _frei(grund: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _stand(phase_: Phase, uhr_: float, punkte_: Dictionary, liegen: Array, geschuetzt: Array, plaetze: Dictionary, wunden_: Dictionary) -> void:
+func _stand(nr: int, d: Dictionary, phase_: Phase, uhr_: float, punkte_: Dictionary, liegen: Array, geschuetzt: Array, plaetze: Dictionary, wunden_: Dictionary) -> void:
+	art = arten[nr]
+	art.einrichten(d)
 	phase = phase_
 	uhr = uhr_
 	punkte = punkte_
@@ -361,6 +388,7 @@ func _stand(phase_: Phase, uhr_: float, punkte_: Dictionary, liegen: Array, gesc
 
 ## Alles auf Anfang: niemand liegt, niemand ist geschützt, keine Punkte
 func _leeren() -> void:
+	art.aufraeumen()
 	phase = Phase.FREI
 	punkte = {}
 	raus.clear()
@@ -385,6 +413,9 @@ func _wer_ist_da() -> void:
 		return
 	if not netz.aktiv():
 		_leeren()
+	for n: int in punkte.keys():
+		if netz.figur(n) == null:
+			art.gegangen(n)
 	for liste: Dictionary in [punkte, raus, schutz, wunden, ruhe]:
 		for n: int in liste.keys():
 			if netz.figur(n) == null:
@@ -393,7 +424,7 @@ func _wer_ist_da() -> void:
 		if netz.figur(n) == null:
 			_wegfahren(n)
 	if netz.ist_gastgeber() and laeuft() and netz.figuren().size() < 2:
-		_frei.rpc("Paintball ist beendet, du bist allein")
+		_frei.rpc(art.titel() + " ist beendet, du bist allein")
 	geaendert.emit()
 
 
@@ -407,11 +438,11 @@ func _vorfahren(nummer: int, platz: int, aussteigen: bool) -> void:
 		var k := Kutsche.new()
 		k.farbe = Netz.FARBEN[f.farbe]
 		add_child(k)
-		k.vorfahren(PLAETZE[platz])
+		k.vorfahren(art.plaetze()[platz])
 		kutschen[nummer] = k
 		wagen[nummer] = platz
 	if aussteigen:
-		(kutschen[nummer] as Kutsche).oeffnen(-PLAETZE[platz][2])
+		(kutschen[nummer] as Kutsche).oeffnen(-art.plaetze()[platz][2])
 
 
 func _wegfahren(nummer: int) -> void:
@@ -424,8 +455,9 @@ func _wegfahren(nummer: int) -> void:
 
 ## Setzt den eigenen Spieler in seine Kutsche am Startplatz, sobald dort der Boden geladen ist, und lässt ihn aussteigen
 func _hinstellen(platz: int) -> void:
-	var p: Vector2 = PLAETZE[platz][0]
-	var blick: Vector2 = PLAETZE[platz][1] - p
+	var eintrag: Array = art.plaetze()[platz]
+	var p: Vector2 = eintrag[0]
+	var blick: Vector2 = eintrag[1] - p
 	var s := netz.spieler
 	_umzug += 1
 	var nr := _umzug
@@ -442,8 +474,8 @@ func _hinstellen(platz: int) -> void:
 	s.kopf.rotation = Vector3(0.0, atan2(-blick.x, -blick.y), 0.0)
 	s.figur.rotation.y = s.kopf.rotation.y + PI
 	netz.waffe.voll()
-	var seite: float = -PLAETZE[platz][2]
-	var k := Kutsche.lage(PLAETZE[platz])
+	var seite: float = -eintrag[2]
+	var k := Kutsche.lage(eintrag)
 	k.origin.y = s.global_position.y - 0.1
 	s.aussteigen(k * Kutsche.SITZ, k * (Kutsche.TRITT * Vector3(seite, 1.0, 1.0)), s.global_position, seite)
-	s.fest = phase == Phase.START
+	s.fest = phase == Phase.START or art.haelt_fest()

@@ -26,6 +26,7 @@ const FENSTER := 16
 const ROLLT := 32
 const STEIGT_AUS := 64
 const HOCKT := 128
+const DRINNEN := 256
 
 ## Diese fünf gehen übers Netz
 var zeit := 0
@@ -39,6 +40,8 @@ var spielername := ""
 var farbe := 0
 ## Der Spieler an diesem Rechner, nur bei der eigenen Figur gesetzt
 var ich: CharacterBody3D
+## Kein Name über dem Kopf
+var namenlos := false
 ## Fliegende Kugeln dieser Figur, jeder hat seinen eigenen Vorrat
 var kugeln: Farbkugeln
 
@@ -60,6 +63,7 @@ var _wolke: MeshInstance3D
 var _schild: Label3D
 var _schuesse: Array[Array] = []
 var _seit_schuss := 10.0
+var _traegt := false
 
 
 func _init() -> void:
@@ -132,6 +136,22 @@ func koerper() -> Koerper:
 	return ich.figur if ich else _koerper
 
 
+## Hat diese Figur die Gans in den Armen? Dann ist die Waffe weg
+func traegt(an: bool) -> void:
+	_traegt = an
+	if ich:
+		ich.traegt = an
+	if an:
+		koerper().umarmen()
+
+
+## Wo die getragene Gans gerade ist. In der Ego-Ansicht unten im Bild
+func arme() -> Transform3D:
+	if ich and ich.nur_schatten:
+		return ich.kamera.global_transform * Koerper.GANS_EGO
+	return koerper().gans
+
+
 func treffbar(an: bool) -> void:
 	if _form:
 		_form.set_deferred("disabled", not an)
@@ -158,7 +178,7 @@ func _ablesen() -> void:
 	blick = Vector2(ich.kopf.rotation.x, ich.kopf.rotation.y)
 	dreh = ich.figur.rotation.y
 	zustand = BODEN * int(ich.is_on_floor()) | RUECKWAERTS * int(ich.rueckwaerts) | ANSCHLAG * int(ich.anschlag) | ZIELT * int(ich.visier > 0.0) \
-		| FENSTER * int(ich.kunst == "fenster") | ROLLT * int(ich.kunst == "abrollen") | STEIGT_AUS * int(ich.kunst == "aussteigen") | HOCKT * int(ich.hockt)
+		| FENSTER * int(ich.kunst == "fenster") | ROLLT * int(ich.kunst == "abrollen") | STEIGT_AUS * int(ich.kunst == "aussteigen") | HOCKT * int(ich.hockt) | DRINNEN * int(ich.drinnen)
 	global_position = ort
 
 
@@ -212,12 +232,15 @@ func _process(delta: float) -> void:
 	var v := Vector2(_tempo.x, _tempo.z).length()
 	_koerper.bewegen(v, am_boden, z & RUECKWAERTS != 0, delta, hockt)
 	# Der Name schwebt über dem Kopf und würde jeden hinter seiner Deckung verraten
-	_schild.visible = not hockt
+	_schild.visible = not hockt and not namenlos
 	_kunststueck("fenster" if z & FENSTER else "abrollen" if z & ROLLT else "aussteigen" if z & STEIGT_AUS else "fallen" if not am_boden and _tempo.y < -5.5 else "", delta)
 	_trefferform(1.1 if Koerper.DAUER.has(_kunst) else Koerper.geduckt(v, z & ANSCHLAG != 0).x if hockt and am_boden else 1.8, hockt)
 	_heben = move_toward(_heben, float(z & ANSCHLAG != 0), delta / 0.12)
 	_zielen = move_toward(_zielen, float(z & ZIELT != 0), delta / 0.16)
 	_koerper.waffe_halten(_waffe, Vector3(lerpf(a.blick.x, b.blick.x, anteil), lerp_angle(a.blick.y, b.blick.y, anteil), 0.0), _heben, _zielen, exp(-22.0 * _seit_schuss))
+	_waffe.visible = not _traegt
+	if _traegt:
+		_koerper.umarmen()
 	visible = true
 
 

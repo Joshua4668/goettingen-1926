@@ -21,6 +21,8 @@ var meldung: Label
 var fps: Label
 var leiste: Lebensleiste
 var minimap: Minimap
+## Oben in der Mitte: worum es gerade geht
+var schild: Spielschild
 var meldung_zeit := 0.0
 
 
@@ -64,6 +66,7 @@ func _ready() -> void:
 	leiste.paintball = netz.paintball
 	anzeige.add_child(leiste)
 	netz.paintball.meldung.connect(zeigen)
+	(netz.paintball.arten[1] as Gaensejagd).schnattert.connect(klang.schnattern)
 	netz.paintball.geaendert.connect(_mitspieler_zeigen)
 	netz.paintball.klatsch.connect(_spritzer)
 	netz.paintball.kutsche_weg.connect(func(ort_: Vector3) -> void: kleckse.abwischen(ort_, 2.6))
@@ -155,6 +158,8 @@ func _anzeige() -> void:
 	ebene.add_child(hinweis)
 	meldung = _text(38, Control.PRESET_CENTER_TOP)
 	ebene.add_child(meldung)
+	schild = Spielschild.new()
+	ebene.add_child(schild)
 	vorrat = _text(34, Control.PRESET_BOTTOM_RIGHT)
 	vorrat.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	vorrat.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -181,12 +186,12 @@ func menue_offen(offen: bool) -> void:
 	anzeige.visible = not offen
 
 
-## Links oben: wer dabei ist. Beim Paintball mit Treffern, sonst mit der Straße, in der die anderen gerade sind
+## Links oben: wer dabei ist. Während einer Runde mit Punkten, sonst mit der Straße, in der die anderen gerade sind
 func _mitspieler_zeigen() -> void:
 	var liste := netz.figuren()
 	var spiel := netz.paintball
 	if spiel.laeuft():
-		liste.sort_custom(func(a: Mitspieler, b: Mitspieler) -> bool: return spiel.punkte.get(a.nummer, 0) > spiel.punkte.get(b.nummer, 0))
+		liste.sort_custom(func(a: Mitspieler, b: Mitspieler) -> bool: return float(spiel.punkte.get(a.nummer, 0)) > float(spiel.punkte.get(b.nummer, 0)))
 	while mitspieler.get_child_count() > liste.size():
 		var l := mitspieler.get_child(-1)
 		mitspieler.remove_child(l)
@@ -200,7 +205,7 @@ func _mitspieler_zeigen() -> void:
 		var l: Label = mitspieler.get_child(i)
 		l.text = f.spielername + (" (du)" if f.ich else "")
 		if spiel.laeuft():
-			l.text = "%d   %s" % [spiel.punkte.get(f.nummer, 0), l.text]
+			l.text = "%s   %s%s" % [spiel.art.wertung(f.nummer), l.text, spiel.art.zusatz(f.nummer)]
 		elif not f.ich and karte.strasse(f.global_position) != "":
 			l.text += "  ·  " + karte.strasse(f.global_position)
 		l.modulate = Netz.FARBEN[f.farbe].lightened(0.35)
@@ -213,6 +218,7 @@ func _process(delta: float) -> void:
 	if klang.drinnen != spieler.drinnen:
 		klang.drinnen = spieler.drinnen
 	vorrat.text = "Lädt nach" if waffe.laedt else "%d / %d" % [waffe.magazin, Waffe.TROMMEL]
+	vorrat.visible = not spieler.traegt
 	vorrat.modulate = Color(1.0, 0.45, 0.35) if waffe.magazin <= 10 else Color.WHITE
 	var tuer := karte.tuer(p)
 	ausstieg = karte.ausstieg(p, -spieler.kamera.global_basis.z) if spieler.drinnen and spieler.kunst == "" and spieler.is_on_floor() else {}
@@ -224,9 +230,13 @@ func _process(delta: float) -> void:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
 		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Shift schleichen   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
-	# Gegner stehen nicht auf der Karte, beim freien Herumlaufen findet man sich so aber wieder
-	minimap.marken.clear()
-	if not netz.paintball.laeuft():
+	# In einer Runde sagt die Spielart, was auf der Karte steht. Beim freien Herumlaufen findet man sich darauf wieder
+	var runde := netz.paintball.laeuft()
+	minimap.marken = netz.paintball.art.marken() if runde else {}
+	minimap.kreis = netz.paintball.art.grenze() if runde else {}
+	schild.zeigen(netz.paintball.art.zeile() if runde else "", netz.paintball.art.zeichen())
+	meldung.position.y = 28.0 if not schild.visible else 118.0
+	if not runde:
 		for f in netz.figuren():
 			if not f.ich and f.visible:
 				minimap.marken[f.nummer] = {"ort": f.global_position, "farbe": Netz.FARBEN[f.farbe], "rand": true}

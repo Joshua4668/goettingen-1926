@@ -21,7 +21,9 @@ var _runden := VBoxContainer.new()
 var _adresse := LineEdit.new()
 var _verbinden: Button
 var _weiter: Button
-var _paintball: Button
+var _arten := HBoxContainer.new()
+var _arten_text: Label
+var _beenden: Button
 var _trennen: Button
 var _hinweis: Label
 
@@ -133,8 +135,24 @@ func _bauen() -> void:
 	_verbinden = _knopf("Beitreten", _von_hand)
 	von_hand.add_child(_verbinden)
 
-	_paintball = _knopf("", _paintball_schalten)
-	spalte.add_child(_paintball)
+	_arten.add_theme_constant_override("separation", 12)
+	spalte.add_child(_arten)
+	for a: Spielart in welt.netz.paintball.arten:
+		var k := _knopf(a.titel(), _spielen.bind(a))
+		k.icon = a.zeichen()
+		k.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		k.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		k.add_theme_constant_override("icon_max_width", 112)
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		k.mouse_entered.connect(func() -> void: _arten_text.text = a.kurz())
+		_arten.add_child(k)
+	_arten_text = _text("", 21, HELL)
+	_arten_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_arten_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arten_text.custom_minimum_size = Vector2(620.0, 58.0)
+	spalte.add_child(_arten_text)
+	_beenden = _knopf("", _spiel_beenden)
+	spalte.add_child(_beenden)
 	_trennen = _knopf("Runde verlassen", _runde_verlassen)
 	spalte.add_child(_trennen)
 	spalte.add_child(_knopf("Spiel beenden", func() -> void: get_tree().quit()))
@@ -200,9 +218,17 @@ func _stand() -> void:
 	_eingaben.visible = not aktiv
 	_trennen.visible = aktiv
 	_trennen.text = "Runde für alle beenden" if netz.ist_gastgeber() else "Runde verlassen"
-	_paintball.visible = netz.ist_gastgeber()
-	_paintball.disabled = netz.figuren().size() < 2
-	_paintball.text = "Paintball beenden" if netz.paintball.laeuft() else "Paintball starten (ab zwei Spielern)" if _paintball.disabled else "Paintball starten"
+	var laeuft := netz.paintball.laeuft()
+	var allein := netz.figuren().size() < 2
+	_arten.visible = netz.ist_gastgeber() and not laeuft
+	_arten_text.visible = _arten.visible
+	_arten_text.text = "Es geht los, sobald noch jemand da ist." if allein else "Was wollt ihr spielen?"
+	for k: Button in _arten.get_children():
+		k.disabled = allein
+		# Ausgegraut auch das Zeichen
+		k.add_theme_color_override("icon_disabled_color", Color(1.0, 1.0, 1.0, 0.45))
+	_beenden.visible = netz.ist_gastgeber() and laeuft
+	_beenden.text = netz.paintball.art.titel() + " beenden"
 	if not visible:
 		return
 	if aktiv:
@@ -272,11 +298,13 @@ func _beitreten(adresse: String, port: int) -> void:
 	welt.netz.beitreten(adresse, _name.text, _farbe, port)
 
 
-func _paintball_schalten() -> void:
-	if welt.netz.paintball.laeuft():
-		welt.netz.paintball.beenden()
-	else:
-		welt.netz.paintball.starten()
+func _spielen(a: Spielart) -> void:
+	welt.netz.paintball.starten(a)
+	schliessen()
+
+
+func _spiel_beenden() -> void:
+	welt.netz.paintball.beenden()
 	schliessen()
 
 
@@ -289,7 +317,7 @@ func _verbunden() -> void:
 	_warten(false)
 	if visible:
 		schliessen()
-	welt.zeigen("Runde eröffnet, die anderen können jetzt beitreten\nPaintball startest du mit Esc im Menü" if welt.netz.ist_gastgeber() else "Du bist dabei!", 5.0)
+	welt.zeigen("Runde eröffnet, die anderen können jetzt beitreten\nWas ihr spielt, wählst du mit Esc im Menü" if welt.netz.ist_gastgeber() else "Du bist dabei!", 5.0)
 
 
 func _getrennt(grund: String) -> void:

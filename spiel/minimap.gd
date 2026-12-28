@@ -5,6 +5,9 @@ extends Control
 ## Gegner zeigt er nicht. Was sonst darauf soll, kommt in marken.
 
 const BILDER := "res://spiel/bilder/"
+## Zeichen für Marken, zugeschnitten von werkstatt/zeichen.py
+const GANS: Texture2D = preload("res://spiel/bilder/zeichen_gans.png")
+const HUT: Texture2D = preload("res://spiel/bilder/zeichen_misterx.png")
 const GROSS := 304.0
 ## Das Straßenschild hängt an zwei Ketten darunter. Sein Bild ist doppelt so groß wie auf dem Schirm, die Enden (SCHILD_ENDE) ziehen sich nicht mit
 const SCHILD_HOCH := 72.0
@@ -41,6 +44,8 @@ var spieler: CharacterBody3D
 var karte: Karte
 ## Name → {"ort": Vector3, "farbe": Color}, dazu wahlweise "bild": Texture2D. Mit "rand": true bleibt die Marke am Rand stehen, wenn sie zu weit weg ist
 var marken := {}
+## Grenze des Spielfelds: {"ort": Vector3, "weite": Meter}, leer ohne
+var kreis := {}
 ## Steht auf dem Schild, leer nimmt es ab. Zusätze in Klammern passen nicht darauf
 var strasse := "":
 	set(s):
@@ -178,8 +183,25 @@ func _richtungen_malen() -> void:
 		_richtungen.draw_string(_schrift, stelle + Vector2(-g.x * 0.5, 5.5), b, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.45, 0.36) if i == 0 else Color(0.98, 0.90, 0.72))
 
 
+func _kreis_malen() -> void:
+	var halb := GROSS * 0.5
+	var stueck := PackedVector2Array()
+	for i in 361:
+		var l := lage((kreis.ort as Vector3) + Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(i)) * (kreis.weite as float))
+		# Unter dem Rahmen ist noch etwas Platz, dort hört der Strich auf
+		if l.length() < 1.02:
+			stueck.append(Vector2(halb, halb) + l * halb * OEFFNUNG)
+		if (l.length() >= 1.02 or i == 360) and stueck.size() > 1:
+			_ebene.draw_polyline(stueck, Color(0.17, 0.10, 0.07, 0.85), 7.0, true)
+			_ebene.draw_polyline(stueck, Color(1.0, 0.86, 0.55), 3.5, true)
+		if l.length() >= 1.02:
+			stueck.clear()
+
+
 func _marken_malen() -> void:
 	var halb := GROSS * 0.5
+	if not kreis.is_empty():
+		_kreis_malen()
 	for m: Dictionary in marken.values():
 		var l := lage(m.ort)
 		var fern := l.length() > 0.9
