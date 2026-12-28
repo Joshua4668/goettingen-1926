@@ -112,7 +112,7 @@ for s in(-1,1): G.beam((s*1.42,-.03,.68),(s*1.0,-.03,h-.2),.13,.10,col=dk); G.be
 G.roof((-w/2-.28,-.3,h-.17),(-w/2-.28,dp,h-.17),(0,dp,to+.1),(0,-.3,to+.1),sag=0,row=.3); G.roof((w/2+.28,dp,h-.17),(w/2+.28,-.3,h-.17),(0,-.3,to+.1),(0,dp,to+.1),sag=0,row=.3)
 G.g='ausleger'; ei=(.24,.23,.27); G.tube('metall',[(0,0,.45),(0,-1.05,.45)],.018,5,ei); G.tube('metall',[(0,0,0),(0,-.25,.10),(0,-.55,.40)],.014,5,ei); w=np.linspace(0,1.6*np.pi,10); G.tube('metall',np.c_[0*w,-.30-.12*np.cos(w)*(1-w/8),.62+.12*np.sin(w)*(1-w/8)],.012,4,ei)
 [G.tube('metall',[(0,-.62-q,.45),(0,-.62-q,.33)],.008,4,ei) for q in(0,.30)]; G.push(T(0,-.77,.02,rz=90)); G.box('stoff',(0,0,0),(.52,.045,.58),.03,W1); G.push(T(0,-.03,0,rx=90)); G.lathe('stoff',[(.17,0),(.17,.015),(.001,.02)],n=12,col=(.92,.72,.30)); G.pop(); G.push(T(0,.03,0,rx=-90)); G.lathe('stoff',[(.17,0),(.17,.015),(.001,.02)],n=12,col=(.92,.72,.30)); G.pop(); G.pop()
-G.g='wandlampe'; la_=stadt.laterne; G.tube('metall',[(0,0,.2),(0,-.3,.42),(0,-.62,.40)],.022,6,ei); G.push(T(0,-.62,-.9,s=.8)); la_(0,0,0,True) if 0 else None; G.pop(); G.lathe('licht',[(.09,0),(.15,.30)],c=(0,-.62,-.02),n=4,rot=45,col=(1,.8,.48)); G.lathe('metall',[(.21,.28),(.17,.34),(.05,.46),(.01,.5)],c=(0,-.62,0),n=4,rot=45,col=ei)
+G.g='wandlampe'; stadt.laternen.wand(G)
 G.g='efeu'      # Fläche 1x1, unten Mitte; Skalierung ca. 3 x 5 m
 r2=np.random.default_rng(9)
 for i in range(330):
