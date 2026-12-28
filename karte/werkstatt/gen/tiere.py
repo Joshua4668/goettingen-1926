@@ -16,12 +16,12 @@ if 'bilder' in sys.argv:
         if n == 'huhn':
             bein = bein * stufe(g / (r + .01), .62, .78); a = a * (1 - bein) + bein * np.array([.88, .62, .22]) * (.72 + .9 * a.mean(2, keepdims=True)); rot = stufe(r - 2.0 * g, .02, .14); gelb = stufe(g - 2.2 * b, .06, .16) * stufe(v, .55, .66); fest = np.clip(rot + gelb + bein, 0, 1)
             hell = np.clip(a.mean(2, keepdims=True) / .40, 0, 1.5) ** .75; zwei = np.array([.90, .86, .78]) * (.42 + .52 * hell); zwei = a * fest + zwei * (1 - fest)
-        elif n == 'katze': grau = a.mean(2, keepdims=True); warm = stufe(satt, .25, .5) * stufe(r - b, .15, .3); zwei = a * (1 - warm) + warm * np.array([.86, .88, .92]) * np.clip((grau - .30) * 1.25 + .26, .12, .8)
+        elif n == 'katze': a = a.mean(2, keepdims=True) * .14 + a * .86; grau = a.mean(2, keepdims=True); warm = stufe(satt, .25, .5) * stufe(r - b, .15, .3); zwei = a * (1 - warm) + warm * np.array([.93, .90, .87]) * np.clip((grau - .36) * 1.9 + .36, .12, .85); gruen = stufe(g - r, .0, .05); zwei = zwei * (1 - gruen) + a * gruen
         else:
             rot = stufe(r - g, .10, .22) * stufe(r - b, .05, .15); grau = a.mean(2, keepdims=True); bunt = np.clip(stufe(g - b, -.02, .08) + stufe(r - g, .03, .12), 0, 1); a = np.where(rot > .5, a * 1.15, (grau + (a - grau) * (.45 + .75 * bunt)) * 1.05 + .10)   # weniger blau, der Hals schillert weiter
             zwei = a * rot + (1 - rot) * np.array([1., .97, .92]) * np.clip(.38 + 1.0 * grau, 0, .95)
         for q in (a, zwei): farben.append(np.clip(q * (.72 + .28 * s ** .7), 0, 1))
-        reliefs += [lade(n + '_relief', 512)] * 2
+        v = lade(n + '_relief', 512); v = np.where(v[..., 2:] < .80, np.array([.5, .5, 1.]), v); v = np.array([.5, .5, 1.]) + (v - np.array([.5, .5, 1.])) * (.4 if n == 'katze' else 1); reliefs += [v] * 2   # steile Stellen sind Fehlgriffe am Rand, dort glatt
     for l, n in ((farben, 'tiere'), (reliefs, 'tiere_n')): Image.fromarray((np.concatenate(l) * 255).astype('uint8')).save(os.path.join(KARTE, 'material', n + '.webp'), quality=90, method=6)
     sys.exit()
 
@@ -72,14 +72,15 @@ for nr, (name, d) in enumerate(TIERE.items()):
     for art, typ, von in (('farbe', 'EMIT', bild), ('bein', 'EMIT', unten.outputs[0]), ('schatten', 'AO', None), ('relief', 'NORMAL', None)):
         i = bpy.data.images.new(f'{name}_{art}', 1024, 1024, float_buffer=False); i.colorspace_settings.name = 'sRGB' if art == 'farbe' else 'Non-Color'; ziel.image = i
         if von: leuchten(q, von)
-        wahl(klein, gross); bpy.ops.object.bake(type=typ, use_selected_to_active=True, cage_extrusion=d['hoch'] * .03, max_ray_distance=d['hoch'] * .08, margin=12); i.filepath_raw = f'{Z}/{name}_{art}.png'; i.file_format = 'PNG'; i.save()
+        eigen = art == 'schatten'; gross.hide_render = eigen; wahl(klein, *([] if eigen else [gross]))   # Schatten vom vereinfachten Körper selbst, sonst verdunkelt er das Original darunter
+        bpy.ops.object.bake(type=typ, use_selected_to_active=not eigen, cage_extrusion=d['hoch'] * .03, max_ray_distance=d['hoch'] * .08, margin=12); i.filepath_raw = f'{Z}/{name}_{art}.png'; i.file_format = 'PNG'; i.save()
     bpy.data.objects.remove(gross); h = d['hoch']; c = klein.data.color_attributes.new('Farbe', 'FLOAT_COLOR', 'POINT'); klein.data.color_attributes.active_color = c
     for v in klein.data.vertices:   # Gewichte, x, z wie in Godot, y Höhe, alles in Körperhöhen
         x, y, z = v.co.x / h, v.co.z / h, -v.co.y / h
-        if name == 'katze': r, g, s = 0, stufe(y, .55, .68), 0
+        if name == 'katze': r, g, s = 1, stufe(y, .52, .66), stufe(x, .17, .25) * stufe(z, -.28, .28) * stufe(y, .34, .24)
         elif name == 'huhn': r, g, s = stufe(y, .13, .21), stufe(y * .8 + z * .6, .62, .86) * stufe(y, .40, .55), stufe(-z, .16, .42) * stufe(y, .35, .5)
         else: r, g, s = stufe(y, .11, .20), stufe(y * .8 + z * .6, .66, .92) * stufe(y, .45, .62), stufe(-z, .35, 1.)
         c.data[v.index].color = (max(r, stufe(-z, .20, .30)), g, s, 1)   # was weit hinten liegt, ist nie ein Bein, auch wenn es tief hängt
-    print(name, len(klein.data.polygons), 'Dreiecke', [round(max(v.co[i] for v in klein.data.vertices) - min(v.co[i] for v in klein.data.vertices), 3) for i in range(3)]); fertige.append(klein)
+    print(name, len(klein.data.polygons), 'Dreiecke', [round(max(v.co[i] for v in klein.data.vertices) - min(v.co[i] for v in klein.data.vertices), 3) for i in range(3)]); fertige.append(klein); klein.hide_render = True   # sonst wirft es Schatten auf das nächste Tier
 for o in fertige: o.data.materials.clear()
 wahl(*fertige); bpy.ops.export_scene.gltf(filepath=os.path.join(KARTE, 'stadt', 'tiere.glb'), export_format='GLB', use_selection=True, export_yup=True, export_animations=False, export_vertex_color='ACTIVE', export_tangents=True); print('Fertig')

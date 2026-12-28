@@ -35,6 +35,7 @@ void vertex() {
 	float rumpf = COLOR.r;
 	float kopf = COLOR.g;
 	bool taube = bild > 3.5;
+	bool katze = bild > 1.5 && !taube;
 	// Ein Takt: erst ein paar Schritte, dann picken oder sich umschauen
 	float takt = TIME / (taube ? 3.4 : 5.2) * (0.85 + 0.3 * eigen) + eigen * 57.0;
 	float nr = floor(takt);
@@ -47,6 +48,25 @@ void vertex() {
 	float ruhe = smoothstep(0.0, 0.08, rast) * (1.0 - smoothstep(0.92, 1.0, rast));
 	float pickt = step(0.32, wuerfel) * ruhe * pow(0.5 - 0.5 * cos(rast * TAU * (2.0 + floor(wuerfel * 3.0))), 0.7);
 	float schaut = step(wuerfel, 0.32) * ruhe * sin(rast * TAU * 1.0);
+
+	if (katze) {
+		// Sitzt still, schaut mal hierhin, mal dorthin, die Schwanzspitze zuckt
+		float zeit = TIME / 4.6 + eigen * 37.0;
+		float von = zufall(floor(zeit) + eigen * 13.0) - 0.5;
+		float nach = zufall(floor(zeit) + 1.0 + eigen * 13.0) - 0.5;
+		float blick = mix(von, nach, smoothstep(0.0, 0.16, fract(zeit)));
+		vec3 nacken = vec3(0.0, 0.55 * h, 0.06 * h);
+		drehen(p, n, t, nacken, kopf * blick * 1.5);
+		nicken(p, n, t, nacken, kopf * (0.05 + 0.35 * abs(blick) * sin(eigen * 40.0 + floor(zeit + 0.92))) * 0.6);
+		float zuckt = sin(TIME * 2.4 + eigen * 50.0) * (0.35 + 0.65 * smoothstep(0.1, 0.9, sin(TIME * 0.5 + eigen * 30.0)));
+		p.x += COLOR.b * COLOR.b * (0.5 + 0.5 * zuckt) * 0.13 * h;
+		p.y += COLOR.b * COLOR.b * COLOR.b * max(zuckt, 0.0) * 0.09 * h;
+		p += n * 0.004 * h * sin(TIME * 1.9 + eigen * 9.0) * (1.0 - kopf);   // atmet
+		p.x += 0.05 * h;   // der Schwanz liegt rechts, der Körper soll in der Mitte sitzen
+		geht = 0.0;
+		pickt = 0.0;
+		schaut = 0.0;
+	}
 
 	// Beine: links und rechts im Wechsel
 	vec3 huefte = vec3(0.0, 0.20 * h, 0.0);
@@ -61,8 +81,10 @@ void vertex() {
 
 	// Kleine Runde um den eigenen Platz
 	float weg = (nr + smoothstep(0.0, 1.0, los)) * (taube ? 0.95 : 0.85) + eigen * TAU;
-	drehen(p, n, t, vec3(0.0), -weg);
-	p += vec3(cos(weg), 0.0, sin(weg)) * INSTANCE_CUSTOM.b;
+	if (!katze) {
+		drehen(p, n, t, vec3(0.0), -weg);
+		p += vec3(cos(weg), 0.0, sin(weg)) * INSTANCE_CUSTOM.b;
+	}
 	VERTEX = p;
 	NORMAL = n;
 	TANGENT = t;
