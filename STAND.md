@@ -10,6 +10,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Hühner und Tauben sind neu, mit gemalten Federn, und sie leben: Sie laufen ein paar Schritte, picken und schauen sich um, jedes Tier für sich. Die Katzen sind noch die alten.
+  (`karte/stadt/tiere.glb`, `karte/shader/tiere.gdshader`, `karte/werkstatt/gen/tiere.py`)
 - **28.12.2026, Joshua:** Der Kleinkram der Stadt ist neu gebaut und gemalt: verbeulte Eimer und Milchkannen, geflochtene Körbe mit Äpfeln und Broten, Fahrräder, Koffer, Truhen, Bücher, Kreidetafeln, Säcke, Pumpen,
   Stühle, Hühnerställe und mehr, 31 Sorten. Alles steht am selben Platz und ist gleich groß. (`karte/stadt/kleinkram.glb`, `karte/werkstatt/gen/kleinkram.py`)
 - **28.12.2026, Joshua:** Zunftzeichen, Ladentafeln und Fahnen sind neu gebaut und gemalt: goldene Brezel, Stiefel, Schlüssel, Uhr und mehr an geschmiedeten Armen, sieben Tafelmotive, Fahnen aus Stoff in Farben von 1926.
@@ -58,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   abrollen, aussteigen, umfallen. Wer sechs Sekunden steht, wirft sich die Waffe über die Schulter. (`spiel/koerper.gd`, `figuren/spieler`, `tests/figuren_bilder.gd`)
 - **25.12.2026, Joshua:** Fenster zerbrechen beim Schießen, man kann aus den oberen Stockwerken hinausschießen und mit E hinausspringen, unten rollt man sich ab. Im Paintball hat jeder
   eine Kutsche in seiner Farbe und steigt dort beim Neustart aus. Neu in der Karte: `scheibe_brechen()`, `ausstieg()`. (`karte/skripte/scheiben.gd`, `spiel/fenster.gd`, `kutsche.gd`)
-- **25.12.2026, Joshua:** Man bleibt nicht mehr stecken: Wagen, Karren und Pumpen haben oben eine feste Fläche, die Treppen und Mauern am Wall tragen richtig. Klemmt es doch einmal,
-  F gedrückt halten, dann steht man wieder frei, meist zwei bis fünf Meter weiter. (`spiel/befreien.gd`, `karte/stadt`, `karte/werkstatt/geo_in`, `tests/stecken.gd`)
 
 ## Als Nächstes
 

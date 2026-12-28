@@ -128,7 +128,7 @@ static func _besonders(n: String) -> Material:
 			k.normal_scale = 0.8
 			k.normal_texture = load(REIHE % "kram_n")
 			return k
-		"wagen", "zunft", "kleinkram":   # gemalte Bilder übereinander, gebaut von wagen.py, zunft.py und kleinkram.py in werkstatt/gen
+		"wagen", "zunft", "kleinkram", "tiere":   # gemalte Bilder übereinander, gebaut von wagen.py, zunft.py, kleinkram.py und tiere.py in werkstatt/gen
 			m = _shader(n)
 			m.set_shader_parameter("bilder", load(REIHE % n))
 			m.set_shader_parameter("reliefs", load(REIHE % (n + "_n")))

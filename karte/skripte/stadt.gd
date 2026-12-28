@@ -28,6 +28,12 @@ const WEITE_EINFACH := {
 	"waeschepfahl": 130.0, "huehnerstall": 150.0, "scheibe": 400.0, "rundscheibe": 400.0, "schauscheibe": 300.0, "tuerrahmen": 300.0, "tuerblatt": 300.0
 }
 const WEITE_SONST := 95.0
+## Tiergruppen werden einzeln aufgestellt, damit jedes Tier für sich läuft (shader/tiere.gdshader): Netz, Radius der Runde, Höhe wie in werkstatt/gen/tiere.py,
+## dann je Tier x, z und die Nummer des Bildes in material/tiere.webp
+const TIERE := {
+	"huehner": ["huhn", 0.2, 0.42, [[0.0, 0.0, 0], [0.62, -0.25, 1], [-0.5, -0.5, 0]]],
+	"tauben": ["taube", 0.17, 0.235, [[0.0, 0.0, 4], [0.55, -0.2, 4], [-0.45, -0.4, 5], [0.13, -0.8, 4], [-0.8, 0.16, 4], [0.97, 0.4, 4], [0.72, -0.8, 5]]],
+}
 const WEITE_BAU := 380.0
 const GROSSBAU := ["bismarckhaus", "baum_weit", "denkmal", "denkmal2", "hirte", "gotik", "rundfenster", "rundrahmen", "kreuzrahmen", "reittor", "bogentuer", "hoftor", "saeule_kor", "koenigswappen", "figur_steht", "figur_fluegel", "figur_sitzt", "figur_nische", "statue_baldachin", "palmette", "obelisk", "zackengiebel", "kandelaber", "bogenlampe"]
 ## Kleinkram ohne Schatten; alles andere wirft Schatten, solange es in der Nähe ist
@@ -74,6 +80,7 @@ func _ready() -> void:
 	_gemaltes_laden("wagen")
 	_gemaltes_laden("zunft")
 	_gemaltes_laden("kleinkram")
+	_gemaltes_laden("tiere")
 	_bilder_haengen()
 	for skript in ["strassenkram", "ranken"]:
 		var k := Node.new()
@@ -311,6 +318,8 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": nah.multimesh, "fern": fern.multimesh, "puffer": puffer}
 			if typ == "balken":
 				multimesh(w, "balken_saum", anzahl, puffer, 0.0, 75.0)
+		elif TIERE.has(typ):
+			_tiere(w, typ, puffer)
 		elif typ in GROSSBAU:
 			var gb := multimesh(w, typ, anzahl, puffer, 0.0, WEITE_BAU)
 			if synagoge and typ == "rundfenster":
@@ -345,6 +354,33 @@ func multimesh(
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.add_child(mi)
 	return mi
+
+
+## Aus jedem Platz einer Gruppe werden einzelne Tiere mit eigener Zeit und leicht verschiedener Größe
+func _tiere(w: Node, typ: String, puffer: PackedFloat32Array) -> void:
+	var art: Array = TIERE[typ]
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = teile[art[0]]
+	mm.instance_count = puffer.size() / 16 * art[3].size()
+	var nr := 0
+	for i in range(0, puffer.size(), 16):
+		var x := Vector3(puffer[i], puffer[i + 4], puffer[i + 8])
+		var y := Vector3(puffer[i + 1], puffer[i + 5], puffer[i + 9])
+		var z := Vector3(puffer[i + 2], puffer[i + 6], puffer[i + 10])
+		var ort := Vector3(puffer[i + 3], puffer[i + 7], puffer[i + 11])
+		for tier: Array in art[3]:
+			var p: Vector3 = ort + x * tier[0] + z * tier[1] + y * 0.012   # das Pflaster ist etwas uneben
+			var eigen := fposmod(sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453, 1.0)
+			mm.set_instance_transform(nr, Transform3D(Basis(x, y, z) * (0.92 + 0.16 * eigen), p))
+			mm.set_instance_custom_data(nr, Color(tier[2], eigen, art[1], art[2]))
+			nr += 1
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.extra_cull_margin = 0.5
+	mi.visibility_range_end = WEITE_SONST
+	w.add_child(mi)
 
 
 ## Das Rundbogenfenster mit Bleiglas statt eines gemalten Zimmers
