@@ -36,6 +36,10 @@ import wagner; wagner.einrichten(SCHICHT, dict.fromkeys(SCHICHT, 1) | dict(zink=
 from wagner import *
 cos, sin, pi, tau = math.cos, math.sin, math.pi, math.tau
 def ab(f, *a, **k): vor = len(teile); f(*a, **k); return teile[vor:]   # was f baut, als Liste
+def anders(o, stoff):   # ein anderes Bild auf dieselbe Form
+    for o_ in o if isinstance(o, list) else [o]:
+        for d in o_.data.uv_layers['art'].data: d.uv = (SCHICHT.index(stoff), d.uv[1])
+    return o
 def drehen(o, winkel, um_=(0, 0, 0), achse='y'):   # Grad
     c, s = cos(math.radians(winkel)), sin(math.radians(winkel)); a, b, d = um_
     return um(o, {'y': lambda x, y, z: (a + (x - a) * c + (z - d) * s, y, d - (x - a) * s + (z - d) * c), 'x': lambda x, y, z: (x, b + (y - b) * c - (z - d) * s, d + (y - b) * s + (z - d) * c), 'z': lambda x, y, z: (a + (x - a) * c - (y - b) * s, b + (x - a) * s + (y - b) * c, z)}[achse])
@@ -45,12 +49,12 @@ def beulen(o, mitte, r, tief):   # eine Beule im Blech
     def f(x, y, z): p = Vector((x, y, z)); d = (p - m).length; q = max(0, 1 - (d / r) ** 2); n = Vector((x, 0, z)).normalized() * tief * q; return tuple(p - n)
     return um(o, f)
 def bogen(mitte, r, a0, a1, n, quer=(1, 0, 0), hoch=(0, 1, 0)): m, q, h = Vector(mitte), Vector(quer), Vector(hoch); r1, r2 = r if isinstance(r, tuple) else (r, r); return [m + q * r1 * cos(math.radians(a0 + (a1 - a0) * i / n)) + h * r2 * sin(math.radians(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
-def reif(mitte, r, dick, stoff, n=16, ecken=6, **k): return band(bogen(mitte, r, 0, 360, n, **k), dick, dick, stoff, quer=(0, 1, 0) if not k else Vector(k['quer']).cross(Vector(k['hoch'])), ecken=ecken, zu=False)
-def zopf(weg, dick, stoff='reisig', drall=1.4, hell=1.):   # zwei umeinander gedrehte Weidenruten
+def reif(mitte, r, dick, stoff, n=16, ecken=6, quer=(1, 0, 0), hoch=(0, 1, 0)): return band(bogen(mitte, r, 0, 360, n, quer, hoch), dick, dick, stoff, quer=Vector(quer).cross(Vector(hoch)), ecken=ecken, zu=False)
+def zopf(weg, dick, stoff='holz', drall=1.4, hell=1.):   # zwei umeinander gedrehte Weidenruten
     for s in (0, pi):
         p = []
         for i, a in enumerate(weg): t = (weg[min(i + 1, len(weg) - 1)] - weg[max(i - 1, 0)]).normalized(); q = t.orthogonal().normalized() if abs(t.y) > .9 else t.cross(Vector((0, 1, 0))).normalized(); h = t.cross(q); w = i * drall + s; p.append(a + (q * cos(w) + h * sin(w)) * dick * .42)
-        farbe(band(p, dick, dick, stoff, ecken=4, krumm=.001, zu=False), hell * 1.5, hell * 1.15, hell * .8)
+        farbe(band(p, dick, dick, stoff, ecken=5, krumm=.001, zu=False), hell * 1.5, hell * 1.35, hell * .95)
 def blob(m, r, stoff, feld=None, n=8, ringe=4, dreht=0., blick=(0, .55, .83)):   # Knolle, Apfel, Brot. feld: (Mitte u, v, Radius) im Bild, von vorn oben aufgelegt
     r = r if isinstance(r, tuple) else (r, r, r); o = dreh([(-cos(pi * j / ringe), max(.001, sin(pi * j / ringe))) for j in range(ringe + 1)], (0, 0, 0), stoff, n, 'y', offen=True); b = Vector(blick).normalized(); q = Vector((1, 0, 0)); h = b.cross(q)
     if feld:
@@ -75,7 +79,7 @@ def korb():
     for x, z in ((0, .02), (.105, .03), (-.10, .05), (.05, -.09), (-.06, -.09), (.02, .125), (.13, -.06), (-.145, -.03), (.10, .12), (-.08, .14)): r = w_.uniform(.052, .060); y = .262 - .9 * (x * x + z * z); blob((x, y, z), (r, r * .92, r), 'apfel', (.5, .52, .46), 8, 4, w_.uniform(-.6, .6)); band([(x, y + r * .75, z), (x + .006, y + r * 1.25, z + .004)], .007, .007, 'holz', zu=True)
 def bein(a, b, d=.036): band([a, Vector(a).lerp(Vector(b), .5), b], lambda t: d * (1 + .22 * sin(pi * t)), lambda t: d * (1 + .22 * sin(pi * t)), 'holz', ecken=6)
 def schemel():
-    dreh([(.405, .150), (.415, .168), (.440, .172), (.449, .160)], (0, 0, 0), 'holz', 12, 'y', kante=(1, 2), offen=True); kreis(.161, .449, 'stirn', 12); q = [(pi / 2 + tau * k / 3) for k in range(3)]; [bein((cos(a) * .105, .415, sin(a) * .105), (cos(a) * .160, 0, sin(a) * .160)) for a in q]
+    dreh([(.405, .150), (.415, .168), (.440, .172), (.449, .160)], (0, 0, 0), 'holz', 18, 'y', kante=(1, 2), offen=True); kreis(.161, .449, 'stirn', 18); q = [(pi / 2 + tau * k / 3) for k in range(3)]; [bein((cos(a) * .105, .415, sin(a) * .105), (cos(a) * .160, 0, sin(a) * .160)) for a in q]
     e = [Vector((cos(a) * .138, .17 + .02 * i, sin(a) * .138)) for i, a in enumerate(q)]; [band([e[i], e[(i + 1) % 3]], .022, .022, 'holz', ecken=5) for i in range(3)]
 def stuhl(m=(0, 0, 0), grad=0., hell=.72):
     def f():
@@ -83,22 +87,23 @@ def stuhl(m=(0, 0, 0), grad=0., hell=.72):
         beide(lambda s: (bein((s * .155, .44, .155), (s * .195, 0, .195)), bein((s * .150, .44, -.155), (s * .185, 0, -.205)), band([(s * .165, .45, -.175), (s * .175, .68, -.205), (s * .185, .84, -.235)], .034, .030, 'holz', ecken=6), band([(s * .178, .17, .178), (s * .172, .19, -.185)], .022, .022, 'holz', ecken=5)))
         band([(-.17, .21, .172), (.17, .21, .172)], .022, .022, 'holz', ecken=5); [band([(x * .85, .46, -.180), (x, .82, -.232)], .017, .017, 'holz', ecken=5) for x in (-.09, -.03, .03, .09)]; band([(-.225, .845, -.215), (-.12, .860, -.240), (0, .865, -.247), (.12, .860, -.240), (.225, .845, -.215)], .030, lambda t: .080 + .030 * sin(pi * t), 'holz', quer=(0, 0, 1), fase=.010)
     o = farbe(ab(f), hell, hell * .92, hell * .86); drehen(o, grad); schieben(o, *m)
-def tuch(o, *c): return farbe(o, *c)
 def tisch():
-    n = 28; p = []; ring_ = [(.752, .001), (.752, .34), (.745, .405), (.66, .425), (.56, .445), (.50, .455)]
+    n = 28; p = []; ring_ = [(.752, .001), (.752, .34), (.745, .405), (.66, .425), (.56, .445), (.53, .450), (.505, .455)]
     for j, (y, r) in enumerate(ring_):
-        for k in range(n): a = tau * k / n; w = max(0, j - 2) / 3; p.append(((r + w * .030 * sin(7 * a + .4) + w * .012 * sin(13 * a)) * cos(a), y + w * .018 * sin(4 * a), (r + w * .030 * sin(7 * a + .4) + w * .012 * sin(13 * a)) * sin(a)))
-    netz(p, [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(len(ring_) - 1) for k in range(n)], 'leinen'); farbe(teile[-1], .98, .93, .84); reif((0, .545, 0), .452, .010, 'leinen', 22, 4); farbe(teile[-1], .75, .22, .18)
+        for k in range(n): a = tau * k / n; w = min(1, max(0, j - 2) / 2.5); p.append(((r + w * .030 * sin(7 * a + .4) + w * .012 * sin(13 * a)) * cos(a), y + w * .018 * sin(4 * a), (r + w * .030 * sin(7 * a + .4) + w * .012 * sin(13 * a)) * sin(a)))
+    netz(p, [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(len(ring_) - 1) for k in range(n)], 'leinen'); farbe(teile[-1], .98, .93, .84); d = teile[-1].data
+    for g in d.polygons:
+        if len(ring_) - 2 == g.index // n: [setattr(d.color_attributes['Farbe'].data[l], 'color', (.62, .10, .08, 1)) for l in g.loop_indices]
     band([(0, 0, 0), (0, .73, 0)], .055, .055, 'metall', ecken=8); [band([(cos(a) * .03, .16, sin(a) * .03), (cos(a) * .13, .10, sin(a) * .13), (cos(a) * .24, .015, sin(a) * .24)], .035, .03, 'metall', quer=(0, 1, 0), fase=.006) for a in (0, tau / 3, 2 * tau / 3)]; dreh([(.752, .030), (.775, .044), (.81, .040), (.835, .026), (.850, .032), (.848, .022), (.80, .001)], (.12, 0, -.05), 'leinen', 9, 'y', offen=True); farbe(teile[-1], .55, .72, .85)
     for a in (20, 140, 260): r = math.radians(a); stuhl((cos(r) * .74, 0, -sin(r) * .74), a + 90 + 180, .80)
 
 def truhe():
     for s in (-1, 1):
-        for i in range(2): kasten((-.44, .44), (.035 + .183 * i, .212 + .183 * i), (s * .215, s * .245), 'blau', .007); kasten((s * .415, s * .447), (.035 + .183 * i, .212 + .183 * i), (-.225, .225), 'blau', .007)
+        for i in range(2): band([(x, .1235 + .183 * i, s * .230) for x in (-.44, -.385, -.345, -.235, 0, .235, .345, .385, .44)], .030, .177, 'blau', quer=(0, 0, 1), fase=.007); band([(s * .431, .1235 + .183 * i, z) for z in (-.225, -.175, 0, .175, .225)], .032, .177, 'blau', quer=(1, 0, 0), fase=.007)
         kasten((s * .30, s * .45), (0, .045), (.13, .25), 'metall', .010); kasten((s * .30, s * .45), (0, .045), (-.25, -.13), 'metall', .010); e = [(-.245, .400)] + [(-.245 * cos(pi * k / 8), .400 + .130 * sin(pi * k / 8)) for k in range(1, 8)] + [(.245, .400)]; o = platte(e, 0, .032, 'blau', .006); um(o, lambda x, y, z: (s * .431 + z, y, x))
         band(bogen((s * .462, .27, 0), (.055, .055), 180, 360, 7, (0, 0, 1)), .016, .016, 'metall', ecken=5); [niet((s * .447, .272, z), .020, s=s) for z in (-.055, .055)]
     for k in range(5): a, b = pi * k / 5, pi * (k + 1) / 5; m = (a + b) / 2; q = Vector((0, .130 * cos(m), .245 * sin(m))).normalized(); band([(-.452, .402 + .131 * sin(m), -.246 * cos(m)), (.452, .402 + .131 * sin(m), -.246 * cos(m))], .026, .158 if k in (0, 4) else .150, 'blau', quer=Vector((0, .245 * sin(m), -.130 * cos(m))).normalized(), fase=.006)
-    for x in (-.30, 0, .30) if False else (-.29, .29): band([(x, .02, .252), (x, .39, .254)] + [(x, .405 + .146 * sin(t), .262 * cos(t)) for t in (pi * k / 9 for k in range(10))] + [(x, .39, -.254), (x, .02, -.252)], .060, .014, 'metall', quer=(1, 0, 0), fase=.003); [niet((x, y, .260), .014, 'z') for y in (.08, .20, .33)]; [niet((x + d, .404 + .152 * sin(.9), .272 * cos(.9)), .012, 'z') for d in (0,)]
+    for x in (-.29, .29): band([(x, .02, .252), (x, .39, .254)] + [(x, .405 + .146 * sin(t), .262 * cos(t)) for t in (pi * k / 9 for k in range(10))] + [(x, .39, -.254), (x, .02, -.252)], .060, .014, 'metall', quer=(1, 0, 0), fase=.003); [niet((x, y, .260), .014, 'z') for y in (.08, .20, .33)]; niet((x, .404 + .152 * sin(.9), .272 * cos(.9)), .012, 'z')
     beide(lambda s: [kasten((s * .418, s * .458), (.03, .40), (z - .022, z + .022), 'metall', .005) for z in (-.235, .235)]); band([(-.445, .392, .252), (.445, .392, .252)], .030, .012, 'metall', quer=(0, 1, 0)); platte([(-.055, .27), (0, .245), (.055, .27), (.055, .40), (.035, .425), (-.035, .425), (-.055, .40)], .262, .022, 'messing', .006); farbe(teile[-1], .72); kasten((-.008, .008), (.295, .345), (.266, .276), 'metall', 0); farbe(teile[-1], .25)
 def koffer():
     kasten((-.30, .30), (.004, .395), (-.095, .095), 'koffer', .030, .003); l = [(-.302, .03), (-.302, .37), (-.275, .397), (.275, .397), (.302, .37), (.302, .03), (.275, .002), (-.275, .002), (-.302, .03)]; [farbe(band([(x, y, z) for x, y in l], .010, .012, 'koffer', quer=(0, 0, 1), zu=False), .55) for z in (-.074, .020, .034, .074)]
@@ -119,12 +124,12 @@ def offensack(m, r, h, dreht, inhalt, *ton):
 def knollen(r, y): haufen(r, .055, 'kartoffel', (0, y, 0), 11); [kartoffel((r * .72 * q * cos(a), y + .062 - .03 * q, r * .72 * q * sin(a) * .9), w_.uniform(.038, .048)) for q, a in ((0, 0), (.75, .3), (.7, 1.5), (.75, 2.6), (.75, 3.8), (.7, 5.1))]
 def kohlen(r, y): haufen(r, .05, 'kohle', (0, y, 0), 10); [brocken((r * .7 * q * cos(a), y + .055 - .03 * q, r * .7 * q * sin(a)), w_.uniform(.035, .050)) for q, a in ((0, 0), (.7, .4), (.8, 1.7), (.7, 2.9), (.8, 4.1), (.75, 5.3))]
 def saecke(): offensack((-.225, 0, -.01), .205, .58, 20, knollen, 1.); sack((.235, 0, -.02), .205, .62, 1.2, .05); kartoffel((.02, .035, .20), .044); kartoffel((-.06, .034, .235), .040)
-def mehlsaecke(): farbe(ab(sack, (-.205, 0, 0), .205, .68, .4, 0.), 1.42, 1.50, 1.62); farbe(ab(sack, (.225, 0, -.03), .205, .63, 2.1, .06), 1.36, 1.42, 1.52)
+def mehlsaecke(): a = ab(sack, (-.205, 0, 0), .205, .68, .4, 0.); b = ab(sack, (.225, 0, -.03), .205, .63, 2.1, .06); [anders(o, 'leinen') for o in (a[0], b[0])]; farbe(a[0], .74, .66, .50); farbe(b[0], .68, .60, .45)
 def kohlensaecke(): t = (.50, .44, .42); farbe(ab(sack, (-.25, 0, 0), .21, .76, .3, 0.), *t); farbe(ab(sack, (.26, 0, -.03), .21, .79, 2., .03), .44, .39, .37); offensack((.02, 0, .34), .20, .62, 15, kohlen, .52, .46, .44)
 def kohlenhaufen(): haufen(.44, .24, 'kohle', (0, 0, 0), 14, lambda a: 1 + .08 * sin(3 * a)); [brocken((q * cos(a), max(.02, .25 - .58 * q), q * .82 * sin(a)), w_.uniform(.03, .058)) for q, a in ((w_.uniform(.02, .46), w_.uniform(0, tau)) for _ in range(20))]
 def sandhaufen():
-    o = haufen(1.08, .60, 'stein', (0, 0, 0), 20, lambda a: 1 + .06 * sin(3 * a + 1) + .03 * sin(7 * a)); farbe(o, 1.15, 1.02, .78); um(o, lambda x, y, z: (x * 1.12, y, z * .92)); farbe(blob((-.75, .05, .55), (.20, .09, .15), 'stein'), 1.15, 1.02, .78)
-    o = ab(schippe); schieben(o, 0, 0, -.33); drehen(o, 48, achse='z'); drehen(o, -30); schieben(o, .30, .16, .16)
+    o = haufen(1.08, .60, 'stein', (0, 0, 0), 20, lambda a: 1 + .06 * sin(3 * a + 1) + .03 * sin(7 * a)); farbe(o, .74, .64, .50); um(o, lambda x, y, z: (x * 1.12, y + .012 * sin(26 * y + 5 * x) * (y > .05), z * .92)); farbe(blob((-.75, .05, .55), (.20, .09, .15), 'stein'), .74, .64, .50)
+    o = ab(schippe); schieben(o, 0, 0, -.33); drehen(o, 24, achse='z'); drehen(o, -30); schieben(o, .42, .22, .30)
 def schippe():   # steht senkrecht, Blatt unten, vorn ist +z
     p = [(x, y, .012 * (x / .13) ** 2 * 2 - .010 * (y < .02)) for y in (0, .05, .30) for x in ((-.09, 0, .09) if y == 0 else (-.13, 0, .13))]; v = [(a, b, c - .012) for a, b, c in p]; netz([(a, b, c + .33) for a, b, c in p + v], [(j * 3 + i, j * 3 + i + 1, j * 3 + i + 4, j * 3 + i + 3) for j in range(2) for i in range(2)] + [(9 + j * 3 + i, 9 + j * 3 + i + 3, 9 + j * 3 + i + 4, 9 + j * 3 + i + 1) for j in range(2) for i in range(2)] + [(0, 9, 10, 1), (1, 10, 11, 2), (2, 11, 14, 5), (5, 14, 17, 8), (8, 17, 16, 7), (7, 16, 15, 6), (6, 15, 12, 3), (3, 12, 9, 0)], 'metall', .003)
     band([(0, .22, .345), (0, .30, .345), (0, .44, .330)], .046, .040, 'metall', ecken=7); band([(0, .40, .330), (.004, .78, .333), (0, 1.17, .330)], .032, .032, 'holz', ecken=7); band([(-.055, 1.265, .33), (-.050, 1.20, .33), (0, 1.16, .33), (.050, 1.20, .33), (.055, 1.265, .33)], .018, .016, 'metall', quer=(0, 0, 1), ecken=5); band([(-.062, 1.265, .33), (.062, 1.265, .33)], .030, .030, 'holz', ecken=7)
@@ -142,7 +147,7 @@ def hackklotz():
     n = 14; o = dreh([(0, .275), (.05, .252), (.15, .236), (.30, .228), (.46, .230), (.48, .222)], (0, 0, 0), 'rinde', n, 'y', offen=True); wulst = lambda x, z: 1 + .045 * sin(3 * math.atan2(z, x) + 1) + .025 * sin(5 * math.atan2(z, x)); um(o, lambda x, y, z: (x * wulst(x, z), y, z * wulst(x, z))); um(kreis(.224, .479, 'stirn', n), lambda x, y, z: (x * wulst(x, z), y, z * wulst(x, z))); farbe(teile[-1], 1.15)
     band([(-.055, .565, 0), (.10, .650, 0), (.25, .700, .004), (.40, .775, 0), (.43, .80, 0)], .030, lambda t: .040 + .012 * (t > .9), 'holz', quer=(0, 0, 1), fase=.008); platte([(-.075, .610), (-.020, .650), (.020, .560), (.050, .465), (-.020, .440), (-.085, .462), (-.062, .545)], 0, .034, 'metall', .005); um(teile[-1], lambda x, y, z: (x, y, z * (1.15 if y > .55 else .30 if y < .5 else .8)))
     for x, z, g, l in ((-.50, .10, 20, .34), (-.36, .38, -35, .32), (.44, .34, 60, .36), (.60, -.05, 100, .33), (-.55, -.26, -70, .30), (.10, .46, 8, .28)):   # Scheite: vorn gespalten, hinten Rinde
-        vor = len(teile); b = w_.uniform(.10, .13); netz([(a * l / 2, y, c) for a in (-1, 1) for y, c in ((0, -b * .8), (0, b * .75), (b * 1.0, -b * .1))], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2)], 'scheit', .006, .004) if False else None
+        vor = len(teile); b = w_.uniform(.10, .13)
         p = [(0, b * .80), (0, -b * .62), (b * .45, -b * .82), (b * .95, -b * .30)]; e = [(a * l / 2, y, c) for a in (-1, 1) for y, c in p]; netz(e, [(0, 4, 5, 1), (0, 3, 7, 4)], 'scheit', uv=[[(0, .1), (0, .1 + l), (b * 1.4, .1 + l), (b * 1.4, .1)], [(.12, 0), (.12 + b * 1.4, 0), (.12 + b * 1.4, l), (.12, l)]]); netz(e, [(1, 5, 6, 2), (2, 6, 7, 3)], 'rinde', uv=[[(0, 0), (0, l), (b * .5, l), (b * .5, 0)], [(b * .5, 0), (b * .5, l), (b * 1.2, l), (b * 1.2, 0)]])
         [flach([e[k] for k in q], 'stirn', [(.52 + c * 3.2, .5 + y * 3.2) for y, c in p], (s, 0, 0)) for s, q in ((-1, (0, 1, 2, 3)), (1, (4, 5, 6, 7)))]; m = [o for o in teile[vor:]]
         for o in m[:2]: d = bmesh.new(); d.from_mesh(o.data); mitte = V(0, b * .4, -b * .1); [bmesh.ops.reverse_faces(d, faces=[t]) for t in list(d.faces) if t.normal.dot(t.calc_center_median() - mitte) < 0]; d.to_mesh(o.data); d.free()
@@ -157,8 +162,10 @@ def kanne(x, z, deckel, grad, h=1.):
 def hut(x, y, z): farbe(dreh([(0, .108), (.010, .120), (.028, .118), (.042, .085), (.052, .035), (.060, .018), (.068, .030), (.084, .028), (.090, .001)], (x, y, z), 'zink', 12, 'y', kante=(1, 6), offen=True), .62, .66, .74)
 def milchkannen(): kanne(0, 0, True, 20); kanne(.36, .10, True, -35); kanne(.14, .36, False, 65); hut(.44, 0, .42)
 def zinkwanne():
-    vor = len(teile); o = dreh([(0, .300), (.012, .312), (.022, .306), (.14, .338), (.147, .346), (.156, .342), (.255, .362), (.262, .380), (.282, .380), (.282, .352), (.10, .318)], (0, 0, 0), 'zink', 24, 'y', kante=(1, 4, 7, 8), offen=True); beulen(o, (.20, .12, .28), .12, .018); beulen(o, (-.26, .16, .22), .10, .014); kreis(.350, .232, 'lauge', 20); ph = 1.3
-    for x, z, r, c in ((.10, .02, .13, (.95, .90, .80)), (-.02, .12, .10, (.80, .42, .40)), (.20, -.10, .10, (.62, .72, .82))): t = blob((x, .235, z), (r * 1.2, .060, r), 'leinen', None, 12, 5); farbe(t, *c); um(t, lambda a, b, d: (a * (1 + .10 * sin(23 * d + ph)), b + .016 * sin(31 * a + 19 * d) * (b > .24), d * (1 + .10 * sin(27 * a))))
+    vor = len(teile); o = dreh([(0, .300), (.012, .312), (.022, .306), (.14, .338), (.147, .346), (.156, .342), (.255, .362), (.262, .380), (.282, .380), (.282, .352), (.10, .318)], (0, 0, 0), 'zink', 24, 'y', kante=(1, 4, 7, 8), offen=True); beulen(o, (.20, .12, .28), .12, .018); beulen(o, (-.26, .16, .22), .10, .014); farbe(kreis(.350, .232, 'lauge', 20), 1.5); ph = 1.3
+    for x, z, r, c in ((.13, -.08, .14, (.95, .90, .80)), (.0, .12, .11, (.80, .36, .33)), (.24, .10, .09, (.55, .68, .85))): t = blob((x, .232, z), (r * 1.25, .050, r), 'leinen', None, 18, 7); farbe(t, *c); um(t, lambda a, b, d: (a * (1 + .10 * sin(23 * d + ph)), b + (.014 * sin(47 * a + 29 * d + ph) + .010 * sin(61 * d - 23 * a)) * (b > .236), d * (1 + .12 * sin(27 * a))))
+    weg = [(.12, .245), (.26, .262), (.345, .292), (.388, .294), (.400, .26), (.385, .17), (.378, .085)]; m = 10; q = [((.02 + .30 * i / m) + .010 * sin(5 * j), y - (.008 * sin(1.1 * i) if j == 6 else 0), z * math.sqrt(1 - ((.02 + .30 * i / m) / .46) ** 2) + (.009 * sin(2.4 * i) * min(1, j / 3) if j > 3 else 0) + (.006 if j > 3 else 0)) for j, (z, y) in enumerate(weg) for i in range(m + 1)]
+    farbe(netz(q, [(j * (m + 1) + i, (j + 1) * (m + 1) + i, (j + 1) * (m + 1) + i + 1, j * (m + 1) + i + 1) for j in range(6) for i in range(m)], 'leinen'), .92, .90, .86)
     um(teile[vor:], lambda x, y, z: (x, y, z * .66)); beide(lambda s: band(bogen((s * .372, .225, 0), (.030, .055), -90, 90, 6, (s, 0, 0), (0, 0, 1)), .014, .014, 'metall', ecken=5))
     o = ab(lambda: (beide(lambda s: band([(s * .105, 0, 0), (s * .105, .40, 0)], .030, .024, 'holz', fase=.005)), kasten((-.115, .115), (.30, .41), (-.013, .013), 'holz', .005), kasten((-.115, .115), (.03, .07), (-.012, .012), 'holz', .004), [band([(-.095, y, 0), (.095, y, 0)], .014, .020, 'zink', quer=(0, 1, 0), krumm=0, ecken=4) for y in (.09 + .023 * i for i in range(9))])); drehen(o, 28, achse='z'); drehen(o, 62); schieben(o, -.16, .06, -.02)
 def blumentoepfe():
@@ -169,17 +176,16 @@ def brotkorb():
     vor = len(teile); dreh([(0, .172), (.012, .178), (.115, .245), (.115, .228), (.05, .190), (.045, .001)], (0, 0, 0), 'korb', 20, 'y', offen=True); zopf(bogen((0, .118, 0), .238, 0, 360, 26, (1, 0, 0), (0, 0, 1)), .020)
     p = [((.215 + .035 * (i % 2)) * cos(a) if j else 0, (.100 if j == 1 else .108) + (.024 * sin(5 * a) + .01 if j == 1 else 0), (.215 + .035 * (i % 2)) * sin(a) if j else 0) for j in (0, 1) for i, a in enumerate(tau * k / 16 for k in range(16))]; farbe(netz(p, [(i, (i + 1) % 16, 16 + (i + 1) % 16, 16 + i) for i in range(16)], 'leinen'), 1., .96, .88); um(teile[vor:], lambda x, y, z: (x, y, z * .7))
     for x, y, z, g, l in ((-.10, .150, .02, 70, .115), (.0, .150, .0, 95, .12), (.10, .150, -.01, 80, .115), (-.045, .205, .01, 100, .11), (.06, .205, 0, 75, .11)):
-        o = ab(lambda: (blob((0, 0, 0), (l, .044, .050), 'brot', None, 9, 6), [farbe(band([(q - .016, .038, -.030), (q, .046, 0), (q + .016, .038, .030)], .014, .008, 'brot', quer=(1, 0, 0)), 1.35, 1.3, 1.2) for q in (-.05, 0, .05)])); drehen(o, g); schieben(o, x, y, z)
+        o = ab(lambda: (farbe(blob((0, 0, 0), (l, .046, .052), 'brot', (.5, .5, .42), 10, 6), .80, .62, .46), [farbe(band([(q + .5 * z, .0465 * math.sqrt(max(0, 1 - ((q + .5 * z) / l) ** 2 - (z / .052) ** 2)) - .0015, z) for z in (-.034, -.018, 0, .018, .034)], lambda t: .004 + .016 * sin(pi * t), .006, 'brot', quer=(1, 0, 0), zu=False), 1.45, 1.25, .95) for q in (-.060, -.020, .020, .060)])); drehen(o, g); schieben(o, x, y, z)
     um(teile[vor:], lambda x, y, z: (x, y, max(-.172, min(.172, z))))
 
 def rad():
     def f():
-        laub = lambda x: x
         for x in (-.55, .55):
-            reif((x, .36, 0), .335, .044, 'leinen', 26, 6, quer=(1, 0, 0), hoch=(0, 1, 0)); farbe(teile[-1], .10, .085, .075); reif((x, .36, 0), .306, .020, 'zink', 24, 4, quer=(1, 0, 0), hoch=(0, 1, 0)); [band([(x + .02 * cos(a + .8 * s), .36 + .02 * sin(a + .8 * s), s * .022), (x + .302 * cos(a), .36 + .302 * sin(a), 0)], .0055, .0055, 'zink', ecken=3, zu=False, krumm=0) for a, s in ((tau * k / 14, 1 if k % 2 else -1) for k in range(14))]
+            reif((x, .36, 0), .333, .054, 'leinen', 26, 6, quer=(1, 0, 0), hoch=(0, 1, 0)); farbe(teile[-1], .075, .062, .055); reif((x, .36, 0), .306, .020, 'zink', 24, 4, quer=(1, 0, 0), hoch=(0, 1, 0)); [band([(x + .02 * cos(a + .8 * s), .36 + .02 * sin(a + .8 * s), s * .022), (x + .302 * cos(a), .36 + .302 * sin(a), 0)], .0055, .0055, 'zink', ecken=3, zu=False, krumm=0) for a, s in ((tau * k / 14, 1 if k % 2 else -1) for k in range(14))]
             dreh([(-.045, .010), (-.040, .022), (-.012, .018), (.012, .018), (.040, .022), (.045, .010)], (0, 0, 0), 'metall', 7, offen=True); um(teile[-1], lambda a, b, c: (x + c, .36 + b, a))
-            b = bogen((x, .36, 0), .372, 20 if x > 0 else 35, 165 if x > 0 else 205, 12); farbe(band(b, .052, .012, 'metall', quer=(0, 0, 1), krumm=.002), .30, .30, .32); [farbe(band([(x, .36, s * .030), tuple(b[2 if x > 0 else 10] + Vector((0, 0, s * .022)))], .007, .007, 'metall', ecken=4), .4) for s in (-1, 1)]
-        sw = lambda w, d=.034: farbe(band(w, d, d, 'metall', ecken=7), .30, .30, .33); sw([(-.05, .33, 0), (-.215, .90, 0)]); sw([(-.05, .33, 0), (.18, .60, 0), (.375, .82, 0)], .038); sw([(-.20, .865, 0), (.10, .885, 0), (.365, .90, 0)]); sw([(.345, 1.01, 0), (.375, .90, 0), (.405, .78, 0)], .042)
+            b = bogen((x, .36, 0), .378, 20 if x > 0 else 35, 165 if x > 0 else 205, 12); farbe(band(b, .064, .013, 'metall', quer=(0, 0, 1), krumm=.002), .30, .30, .32); [farbe(band([(x, .36, s * .030), tuple(b[2 if x > 0 else 10] + Vector((0, 0, s * .022)))], .007, .007, 'metall', ecken=4), .4) for s in (-1, 1)]
+        sw = lambda w, d=.042: farbe(band(w, d, d, 'metall', ecken=7), .30, .30, .33); sw([(-.05, .33, 0), (-.215, .90, 0)]); sw([(-.05, .33, 0), (.18, .60, 0), (.375, .82, 0)], .046); sw([(-.20, .865, 0), (.10, .885, 0), (.365, .90, 0)]); sw([(.345, 1.01, 0), (.375, .90, 0), (.405, .78, 0)], .050)
         beide(lambda s: (sw([(-.55, .36, s * .040), (-.30, .345, s * .045), (-.05, .33, s * .030)], .020), sw([(-.55, .36, s * .040), (-.36, .64, s * .035), (-.205, .86, s * .018)], .018), sw([(.405, .79, s * .030), (.455, .62, s * .040), (.55, .36, s * .040)], .024)))
         dreh([(-.040, .001), (-.038, .092), (-.030, .098), (-.026, .092), (-.026, .050)], (0, 0, 0), 'metall', 16, kante=(2,), offen=True); um(teile[-1], lambda a, b, c: (-.05 + c, .33 + b, -a)); farbe(teile[-1], .8); band([(-.05, .426, .034), (-.30, .415, .046), (-.55, .398, .046)], .008, .012, 'metall'); band([(-.05, .236, .034), (-.30, .29, .046), (-.55, .322, .046)], .008, .012, 'metall')
         for s, a in ((1, -.9), (-1, 2.24)): e = Vector((-.05 + .165 * cos(a), .33 + .165 * sin(a), s * .060)); band([(-.05, .33, s * .045), e], .018, .014, 'metall', ecken=5); kasten((e.x - .045, e.x + .045), (e.y - .012, e.y + .012), (s * .068, s * .130), 'metall', .005); farbe(teile[-1], .45)
@@ -195,7 +201,7 @@ def fahrradstaender():
 def klapptafel():
     def seite(s):
         def f():
-            beide(lambda q: kasten((q * .245, q * .300), (-.965, 0), (-.018, .018), 'holz', .007)); [kasten((-.25, .25), y, (-.016, .016), 'holz', .006) for y in ((-.075, -.010), (-.86, -.79))]; kasten((-.25, .25), (-.79, -.07), (-.010, .004), 'holz', 0); flach([(-.247, -.795, .006), (.247, -.795, .006), (.247, -.070, .006), (-.247, -.070, .006)], 'tafel1' if s > 0 else 'tafel2', [(.10, .01), (.90, .01), (.90, .99), (.10, .99)], (0, 0, 1)); farbe(teile[-1], 1.25)
+            beide(lambda q: kasten((q * .245, q * .300), (-.965, 0), (-.018, .018), 'holz', .007)); [kasten((-.25, .25), y, (-.016, .016), 'holz', .006) for y in ((-.075, -.010), (-.86, -.79))]; kasten((-.25, .25), (-.80, -.06), (-.012, -.007), 'holz', 0); flach([(-.247, -.795, .006), (.247, -.795, .006), (.247, -.070, .006), (-.247, -.070, .006)], 'tafel1' if s > 0 else 'tafel2', [(.10, .01), (.90, .01), (.90, .99), (.10, .99)], (0, 0, 1)); farbe(teile[-1], 1.25)
             kasten((-.10, .10), (-.800, -.788), (.012, .042), 'holz', .003); farbe(band([(-.03, -.780, .030), (.03, -.780, .028)], .012, .012, 'leinen', ecken=5), 1.3)
         o = ab(f); farbe(o[:-3], .72, .64, .58)
         if s < 0: drehen(o, 180)
@@ -206,9 +212,9 @@ def pumpe():
     band([(0, 1.10, .08), (0, 1.10, .24), (0, 1.075, .36), (0, 1.00, .425), (0, .92, .435)], lambda t: .115 - .02 * t, lambda t: .115 - .02 * t, 'gruen', quer=(1, 0, 0), ecken=9); dreh([(0, .056), (.02, .062), (.04, .056)], (0, .91, .435), 'messing', 9, 'y', offen=True); band([(0, 1.10, .13), (0, 1.10, .165)], .15, .15, 'gruen', quer=(1, 0, 0), ecken=9)
     beide(lambda s: kasten((s * .028, s * .046), (1.42, 1.60), (-.21, -.10), 'gruen', .006)); band([(.0, 1.44, -.04), (.0, 1.53, -.17), (.0, 1.565, -.34), (.0, 1.47, -.47), (.0, 1.22, -.53), (.0, .90, -.545), (.0, .78, -.56)], lambda t: .050 - .012 * t, lambda t: .060 - .020 * t, 'gruen', quer=(1, 0, 0), fase=.008); band([(0, .80, -.555), (0, .66, -.575)], .050, .050, 'holz', quer=(1, 0, 0), ecken=8); dreh([(-.056, .018), (.056, .018)], (0, 1.52, -.155), 'messing', 7)
     def trog():
-        for s in (-1, 1): kasten((s * .285, s * .41), (0, .50), (.20, 1.24), 'stein', .035, .012); kasten((-.33, .33), (0, .495), (.72 + s * .43, .72 + s * .535), 'stein', .032, .010)
+        for s in (-1, 1): kasten((s * .285, s * .41), (0, .50), (.20, 1.24), 'stein', .050, .012); kasten((-.33, .33), (0, .495), (.72 + s * .43, .72 + s * .535), 'stein', .046, .010)
         kasten((-.30, .30), (.02, .10), (.25, 1.2), 'stein', 0)
-    farbe(ab(trog), .92, .88, .82)
+    farbe(ab(trog), .46, .56, .68)
 def bettzeug():
     for s, c in ((-1, ((.98, .96, .90),) * 2), (1, ((.94, .94, .92), (.50, .62, .80)))):
         weg = [(-.13, .19), (-.02, .255), (.09, .235), (.165, .13), (.185, -.05), (.180, -.25), (.150, -.40), (.10, -.435), (.045, -.40), (.030, -.20), (.028, .02), (-.02, .06), (-.13, .06)]; n = 12; m = len(weg); p = []
@@ -217,12 +223,8 @@ def bettzeug():
         for g in o.data.polygons: x = sum(o.data.vertices[v].co.x for v in g.vertices) / len(g.vertices); q = c[int((x - s * .235 + .2275) / .455 * n) % 2]; [setattr(d[l], 'color', (*[a * b for a, b in zip(d[l].color, q)], 1)) for l in g.loop_indices]
         beide(lambda t: farbe(band([(s * .235 + t * .232, -.36, .13), (s * .235 + t * .234, -.1, .12), (s * .235 + t * .232, .16, .08)], .012, .012, 'leinen', ecken=4), .8))
 def briefkasten():
-    o = kasten((-.17, .17), (.99, 1.505), (.012, .205), 'post', .022, .002); d = o.data.uv_layers['uv'].data
-    for g in o.data.polygons:
-        for l in g.loop_indices: c = o.data.vertices[o.data.loops[l].vertex_index].co; d[l].uv = (.5 + c.x / .34 * .90, .5 + (c.z - 1.21) / .515 * 1.0) if g.normal.y < -.5 else (.12 + .7 * (c.z - .99) / .52, .80 + .5 * abs(c.y) / .5 * .2)
-    blau = lambda o: ([setattr(q, 'uv', (.2 + (q.uv[0] * 1.3) % .6, .82 + (q.uv[1] * .3) % .10)) for q in o.data.uv_layers['uv'].data], o)[1]; o = kasten((-.20, .20), (1.505, 1.575), (0, .245), 'post', .020, .002); um(o, lambda x, y, z: (x, y + .030 * (1 - (x / .2) ** 2) * (y > 1.54) - .10 * z * (y > 1.54), z)); d = o.data.uv_layers['uv'].data
-    for g in o.data.polygons:
-        for l in g.loop_indices: c = o.data.vertices[o.data.loops[l].vertex_index].co; d[l].uv = (.5 + c.x * 1.6, .82 + abs(c.y) * .35)
+    blau = (.045, .125, .56); farbe(kasten((-.17, .17), (.99, 1.505), (.012, .200), 'zink', .020, .002), *blau); flach([(-.155, 1.003, .2025), (.155, 1.003, .2025), (.155, 1.455, .2025), (-.155, 1.455, .2025)], 'post', [(.055, .03), (.945, .03), (.945, 1.), (.055, 1.)], (0, 0, 1)); farbe(teile[-1], 1.4)
+    o = farbe(kasten((-.20, .20), (1.505, 1.575), (0, .245), 'zink', .020, .002), *blau); um(o, lambda x, y, z: (x, y + .030 * (1 - (x / .2) ** 2) * (y > 1.54) - .10 * z * (y > 1.54), z))
     farbe(kasten((-.115, .115), (1.425, 1.462), (.196, .2085), 'metall', .002, 0), .16); kasten((-.135, .135), (1.455, 1.490), (.200, .226), 'messing', .006, .001); um(teile[-1], lambda x, y, z: (x, y - .35 * max(0, z - .205), z)); farbe(kasten((-.012, .012), (1.02, 1.045), (.204, .210), 'metall', .002, 0), .5); beide(lambda s: kasten((s * .10, s * .14), (.93, 1.0), (0, .03), 'metall', .004))
 def huehnerstall():
     for s in (-1, 1):
@@ -240,4 +242,4 @@ ALLES = [eimer, korb, schemel, stuhl, tisch, truhe, koffer, buecherstapel, saeck
 RUND = ('apfel', 'kartoffel', 'brot', 'leinen', 'sack', 'zink', 'korb', 'reisig', 'ton'); fertige = []
 for nr, b in enumerate(ALLES):
     name, bauen = b if isinstance(b, tuple) else (b.__name__, b); neu(name); bauen(); fertige.append(verbinden(name, .004 if name in ('rad', 'briefkasten', 'buecherstapel', 'schemel', 'zinkwanne') else .009, nr * 7.3, rund=RUND)); zeigen(fertige[-1])
-backen(fertige); speichern(fertige, os.path.join(KARTE, 'stadt', 'kleinkram.glb'))
+backen(fertige); farbe(fertige, .625); speichern(fertige, os.path.join(KARTE, 'stadt', 'kleinkram.glb'))

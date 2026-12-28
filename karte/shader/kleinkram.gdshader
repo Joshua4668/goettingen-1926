@@ -30,9 +30,9 @@ void fragment() {
 	b = mix(b, hell, (1.0 - UV2.y) * 0.6 * smoothstep(0.03, 0.22, fleck));
 	b *= mix(vec3(0.90, 0.86, 0.82), vec3(1.05, 1.04, 1.02), lage);
 	// Unten sammelt sich der Schmutz der Straße
-	float dreck = (1.0 - smoothstep(0.0, 0.05 + 0.35 * fleck, ort.y)) * 0.45 * step(-0.02, ort.y);
+	float dreck = (1.0 - smoothstep(0.0, 0.04 + 0.28 * fleck, ort.y)) * 0.38 * step(-0.02, ort.y);
 	b = mix(b, vec3(0.115, 0.085, 0.06), dreck);
-	ALBEDO = b * COLOR.rgb * 1.4;
+	ALBEDO = b * COLOR.rgb * 2.24;   // die Farben sind beim Bauen mal 0.625 genommen, damit auch Aufhellen geht
 	NORMAL_MAP = texture(reliefs, vec3(UV, schicht)).rgb;
 	NORMAL_MAP_DEPTH = 0.7;
 	ROUGHNESS = mix(blech ? 0.48 : messing ? 0.36 : lack ? 0.42 : schicht == LAUGE ? 0.15 : 0.8, 0.95, dreck);

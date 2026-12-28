@@ -42,6 +42,8 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
   Namens aus `module.glb`, Umrisse und Ladehöhen müssen gleich bleiben. `heu` legt `stadt.gd` auf Leiterwagen ohne Umzugsgut, der Sackkarren am Markt steht in `karte.gd`. Bilder: `material/wagen.webp`
 - `stadt/zunft.glb`: die gemalten Zunftzeichen mit Arm, Aushängeschilder (`ausleger`) und Fahnen, gebaut von `werkstatt/gen/zunft.py`, mit demselben Baukasten `gen/wagner.py` wie die Wagen. Auch sie ersetzen die
   einfachen Formen. `shader/zunft.gdshader` lässt sie schaukeln und wehen und sucht für die Tafeln nach dem Standort eins von sieben Motiven aus. Bilder: `material/zunft.webp`
+- `stadt/kleinkram.glb`: 31 Sorten gemalter Kleinkram (Eimer, Körbe, Fahrräder, Koffer, Säcke, Stühle, Pumpen ...), gebaut von `werkstatt/gen/kleinkram.py`, ebenfalls mit `gen/wagner.py`. Er ersetzt die einfachen
+  Formen, Blumen und Wasser bleiben. Höhen von Schemel, Stuhl und Truhe nicht ändern, darauf stehen andere Dinge. Neue Sorten brauchen auch eine Form in `gen/deko.py`. Bilder: `material/kleinkram.webp`
 - `skripte/wiese.gd`, `strassenkram.gd`, `ranken.gd`, `brunnen.gd`: setzen das um die Figur herum in die Stadt
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
