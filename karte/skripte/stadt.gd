@@ -29,9 +29,11 @@ const WEITE_EINFACH := {
 }
 const WEITE_SONST := 95.0
 ## Tiergruppen werden einzeln aufgestellt, damit jedes Tier für sich läuft (shader/tiere.gdshader): Netz, Radius der Runde, Höhe wie in werkstatt/gen/tiere.py,
-## dann je Tier x, z und die Nummer des Bildes in material/tiere.webp
+## dann je Tier x, z (Katzen sitzen ein Stück vor Kisten und Körben) und die Nummer des Bildes in material/tiere.webp
 const TIERE := {
 	"huehner": ["huhn", 0.2, 0.42, [[0.0, 0.0, 0], [0.62, -0.25, 1], [-0.5, -0.5, 0]]],
+	"katze_rot": ["katze", 0.0, 0.44, [[0.0, 0.5, 2]]],
+	"katze_grau": ["katze", 0.0, 0.44, [[0.0, 0.5, 3]]],
 	"tauben": ["taube", 0.17, 0.235, [[0.0, 0.0, 4], [0.55, -0.2, 4], [-0.45, -0.4, 5], [0.13, -0.8, 4], [-0.8, 0.16, 4], [0.97, 0.4, 4], [0.72, -0.8, 5]]],
 }
 const WEITE_BAU := 380.0

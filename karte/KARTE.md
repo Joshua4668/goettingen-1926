@@ -44,8 +44,8 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
   einfachen Formen. `shader/zunft.gdshader` lässt sie schaukeln und wehen und sucht für die Tafeln nach dem Standort eins von sieben Motiven aus. Bilder: `material/zunft.webp`
 - `stadt/kleinkram.glb`: 31 Sorten gemalter Kleinkram (Eimer, Körbe, Fahrräder, Koffer, Säcke, Stühle, Pumpen ...), gebaut von `werkstatt/gen/kleinkram.py`, ebenfalls mit `gen/wagner.py`. Er ersetzt die einfachen
   Formen, Blumen und Wasser bleiben. Höhen von Schemel, Stuhl und Truhe nicht ändern, darauf stehen andere Dinge. Neue Sorten brauchen auch eine Form in `gen/deko.py`. Bilder: `material/kleinkram.webp`
-- `stadt/tiere.glb`: je ein Huhn und eine Taube, aus gekauften 3D-Modellen vereinfacht von `werkstatt/gen/tiere.py`. `stadt.gd` stellt an jedem Platz von `huehner` und `tauben` einzelne Tiere auf (`TIERE`), jedes mit
-  eigener Zeit. `shader/tiere.gdshader` lässt sie trippeln, picken und sich umschauen. Das ist nur Bild, Kollision haben sie keine. Farben: `material/tiere.webp`
+- `stadt/tiere.glb`: je ein Huhn, eine Katze und eine Taube, aus gekauften 3D-Modellen vereinfacht von `werkstatt/gen/tiere.py`. `stadt.gd` stellt an jedem Platz von `huehner`, `tauben`, `katze_rot` und `katze_grau` einzelne Tiere auf (`TIERE`), jedes mit
+  eigener Zeit. `shader/tiere.gdshader` lässt sie trippeln, picken und sich umschauen, Katzen drehen den Kopf und bewegen den Schwanz. Das ist nur Bild, Kollision haben sie keine. Farben: `material/tiere.webp`
 - `skripte/wiese.gd`, `strassenkram.gd`, `ranken.gd`, `brunnen.gd`: setzen das um die Figur herum in die Stadt
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
