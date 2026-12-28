@@ -11,10 +11,11 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `menue.gd` | Startmenü und Pause mit Esc: allein spielen, Runde eröffnen, beitreten. Merkt sich Name und Farbe |
 | `netz.gd` | Mehrspieler: Runde eröffnen, finden, beitreten, Türen und Tageszeit abgleichen |
 | `mitspieler.gd` | Eine Figur im Netz: verschickt den eigenen Stand, spielt den der anderen ab |
-| `paintball.gd` | Regeln der Runde: Vorlauf, Treffer, Neustart, Schutz, Punkte, Sieg. Zahlen und Startplätze stehen oben |
+| `paintball.gd` | Regeln der Runde: Vorlauf, Treffer, drei Leben, Neustart, Schutz, Punkte, Sieg. Zahlen und Startplätze stehen oben |
+| `taschenuhr.gd`, `werkstatt/uhr.py` | Lebensanzeige unten links. Das Skript malt die Bilder |
 | `fenster.gd` | Zerbrochene Fenster im Mehrspieler abgleichen, nach 90 Sekunden wieder heil machen |
 | `kutsche.gd`, `kutsche.glb`, `werkstatt/kutsche.py` | Droschke in Spielerfarbe am Startplatz, Tür geht auf und zu. Das Skript baut das Modell in Blender |
-| `farbschleier.gd` | Farbspritzer auf dem Bildschirm, wenn man getroffen ist |
+| `farbschleier.gd` | Farbspritzer auf dem Bildschirm: kurz bei einem Treffer, bis zum Neustart nach dem dritten |
 | `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
 | `befreien.gd` | F gedrückt halten: Wer feststeckt, steht wieder auf seinem eigenen Weg, meist zwei bis drei Meter zurück |
 | `koerper.gd` | Die sichtbare Figur: wann welche Bewegung läuft, Hände an der Waffe, welche der vier Figuren. Für eigene Figur und Mitspieler dieselbe |
@@ -67,7 +68,7 @@ p.y = karte.boden(p.x, p.z)
 
 ## Hocken und Schritte
 
-- **Hocken:** C an und aus, `spieler.hockt`. Rennen, Springen, Fenstersprung und Neustart richten auf. Höhen von Scheitel und Augen stehen in `Koerper.KLEIN`: ganz klein im Stand, etwas höher im Hockgang,
+- **Hocken:** Shift halten, `spieler.hockt`. Springen, Fenstersprung und Neustart richten auf. Höhen von Scheitel und Augen stehen in `Koerper.KLEIN`: ganz klein im Stand, etwas höher im Hockgang,
   kniend beim Zielen und Schießen. Nachgeladen wird unten. Die Kollision mit der Welt bleibt gleich groß, deshalb klemmt beim Aufstehen nichts.
 - **Mitspieler:** Es geht nur das Bit `HOCKT` übers Netz. Die Form für Treffer schrumpft mit (`_trefferform`), und der Name über dem Kopf verschwindet, sonst verriete er jeden hinter seiner Deckung.
 - **Kamera:** In der Ego-Ansicht sind die Augen wirklich unten. Die Verfolgerkamera bleibt auf 1,25 m, damit man draußen über die Deckung schauen kann.
@@ -114,4 +115,4 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Strg langsam gehen, C hocken und aufstehen, Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Shift halten zum Schleichen (geduckt und fast lautlos), Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

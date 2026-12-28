@@ -1,6 +1,6 @@
 class_name Paintball
 extends Node
-## Die Regeln: Vorlauf, Treffer, Neustart, Punkte, Sieg. Kind von netz.gd.
+## Die Regeln: Vorlauf, Treffer, Leben, Neustart, Punkte, Sieg. Kind von netz.gd.
 ## Der Gastgeber entscheidet alles und sagt es den anderen, jeder Rechner führt es bei sich aus.
 
 ## Punkte, Phase oder Mitspieler haben sich geändert
@@ -12,12 +12,21 @@ signal klatsch(ort: Vector3, normale: Vector3, farbe: Color, start: int)
 signal kutsche_weg(ort: Vector3)
 ## Der Spieler an diesem Rechner ist getroffen (Farbe des Schützen) oder wieder im Spiel (durchsichtig)
 signal schleier(farbe: Color)
+## Er ist getroffen, aber noch im Spiel
+signal gestreift(farbe: Color)
 
 ## FREI: zusammen herumlaufen, Treffer zählen nicht. START: alle stehen am Startplatz. ENDE: Pause nach dem Sieg.
 enum Phase { FREI, START, SPIEL, ENDE }
 
-## So viele Treffer braucht man zum Sieg
+## So viele Gegner muss man rauswerfen
 const SIEG := 10
+## So viele Treffer hält man aus, der letzte wirft einen raus
+const LEBEN := 3
+## Sekunden: Nach einem Treffer zählt so lange keiner, denn die Waffe schießt zehnmal je Sekunde.
+## Wer so lange nicht getroffen wird, erholt sich, und so lange dauert dann jedes Leben.
+const LUFT := 0.5
+const RUHE := 6.0
+const ERHOLEN := 4.0
 ## Sekunden: Vorlauf, liegen bleiben nach einem Treffer, unverwundbar danach, Pause bis zur nächsten Runde
 const VORLAUF := 4.0
 const LIEGEN := 3.0
@@ -43,6 +52,9 @@ var punkte := {}
 ## Wer gerade am Boden liegt und wer nach dem Neustart noch geschützt ist
 var raus := {}
 var schutz := {}
+## Treffer, die jemand gerade abbekommen hat, als Liste der Farbnummern ihrer Schützen. Und wie viele Sekunden der letzte her ist
+var wunden := {}
+var ruhe := {}
 ## Wessen Kutsche an welchem Startplatz steht, und die Kutschen selbst
 var wagen := {}
 var kutschen := {}
@@ -89,7 +101,7 @@ func beenden() -> void:
 func dazu(nummer: int) -> void:
 	if not laeuft():
 		return
-	_stand.rpc_id(nummer, phase, uhr, punkte, raus.keys(), schutz.keys(), wagen)
+	_stand.rpc_id(nummer, phase, uhr, punkte, raus.keys(), schutz.keys(), wagen, wunden)
 	if phase != Phase.ENDE:
 		_zurueck.rpc(nummer, _bester_platz(nummer), 0)
 
@@ -105,7 +117,9 @@ func _process(delta: float) -> void:
 	if phase == Phase.START and ceili(uhr) != _gezeigt:
 		_gezeigt = ceili(uhr)
 		if _gezeigt > 0:
-			meldung.emit("Paintball! Wer zuerst %d Treffer hat, gewinnt\n%d" % [SIEG, _gezeigt], 1.5)
+			meldung.emit("Paintball! %d Treffer werfen jemanden raus.\nWer das zuerst %d-mal schafft, gewinnt\n%d" % [LEBEN, SIEG, _gezeigt], 1.5)
+	for n: int in ruhe:
+		ruhe[n] += delta
 	if not netz.ist_gastgeber() or not laeuft():
 		return
 	if phase == Phase.START and uhr <= 0.0:
@@ -120,6 +134,18 @@ func _process(delta: float) -> void:
 		schutz[n] -= delta
 		if schutz[n] <= 0.0:
 			_schutz_weg.rpc(n)
+	for n: int in wunden.keys():
+		if not raus.has(n) and ruhe[n] >= RUHE + ERHOLEN:
+			_erholt.rpc(n)
+
+
+func leben(nummer: int) -> int:
+	return LEBEN - (wunden.get(nummer, []) as Array).size()
+
+
+## Wie weit das nächste Leben schon zurück ist, 0 bis 1
+func erholung(nummer: int) -> float:
+	return clampf((ruhe.get(nummer, 0.0) - RUHE) / ERHOLEN, 0.0, 1.0) if wunden.has(nummer) and not raus.has(nummer) else 0.0
 
 
 ## Der Platz, von dem der nächste Gegner am weitesten weg ist, mit etwas Zufall. Wo eine fremde Kutsche steht, geht es nicht.
@@ -166,8 +192,12 @@ func _werten(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start
 		_getroffen.rpc(schuetze, opfer, stelle, normale, start, -1)
 	elif phase == Phase.SPIEL and not raus.has(opfer) and not schutz.has(opfer):
 		# Wer selbst schon liegt, darf mit einer Kugel, die noch flog, trotzdem treffen
-		_getroffen.rpc(schuetze, opfer, stelle, normale, start, int(punkte.get(schuetze, 0)) + 1)
-		if punkte[schuetze] >= SIEG:
+		if wunden.has(opfer) and ruhe[opfer] < LUFT:
+			_getroffen.rpc(schuetze, opfer, stelle, normale, start, -1)
+			return
+		_verwundet.rpc(schuetze, opfer)
+		_getroffen.rpc(schuetze, opfer, stelle, normale, start, int(punkte.get(schuetze, 0)) + 1 if leben(opfer) <= 0 else -1)
+		if punkte.get(schuetze, 0) >= SIEG:
 			_sieg.rpc(schuetze)
 
 
@@ -197,7 +227,40 @@ func _los() -> void:
 	geaendert.emit()
 
 
-## stand sind die Treffer des Schützen danach, -1 heißt: zählt nicht, gibt nur Flecken
+## Ein Leben weniger. Beim letzten kommt gleich danach _getroffen und wirft raus.
+@rpc("authority", "call_local", "reliable")
+func _verwundet(schuetze: int, opfer: int) -> void:
+	var a := netz.figur(schuetze)
+	var b := netz.figur(opfer)
+	if a == null or b == null:
+		return
+	if not wunden.has(opfer):
+		wunden[opfer] = []
+	wunden[opfer].append(a.farbe)
+	ruhe[opfer] = 0.0
+	if leben(opfer) > 0:
+		if b.ich:
+			gestreift.emit(Netz.FARBEN[a.farbe])
+		elif a.ich:
+			meldung.emit("%s hat noch %d Leben" % [b.spielername, leben(opfer)], 1.2)
+
+
+## Lange genug nicht getroffen: Der letzte Treffer ist vergessen
+@rpc("authority", "call_local", "reliable")
+func _erholt(nummer: int) -> void:
+	if wunden.has(nummer):
+		wunden[nummer].pop_back()
+		ruhe[nummer] = RUHE
+		if wunden[nummer].is_empty():
+			_heil(nummer)
+
+
+func _heil(nummer: int) -> void:
+	wunden.erase(nummer)
+	ruhe.erase(nummer)
+
+
+## stand ist, wie viele der Schütze danach rausgeworfen hat. -1 heißt: Das Opfer bleibt im Spiel, es gibt nur Flecken
 @rpc("authority", "call_local", "reliable")
 func _getroffen(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, start: int, stand: int) -> void:
 	var a := netz.figur(schuetze)
@@ -217,15 +280,16 @@ func _getroffen(schuetze: int, opfer: int, stelle: Vector3, normale: Vector3, st
 	if b.ich:
 		netz.spieler.fest = true
 		schleier.emit(farbe)
-		meldung.emit("Getroffen von " + a.spielername, LIEGEN)
+		meldung.emit("Rausgeworfen von " + a.spielername, LIEGEN)
 	elif a.ich:
-		meldung.emit("Du hast %s getroffen!" % b.spielername, 2.0)
+		meldung.emit("Du hast %s rausgeworfen!" % b.spielername, 2.0)
 	geaendert.emit()
 
 
 @rpc("authority", "call_local", "reliable")
 func _zurueck(nummer: int, platz: int, stand: int) -> void:
 	raus.erase(nummer)
+	_heil(nummer)
 	schutz[nummer] = SCHUTZ
 	punkte[nummer] = stand
 	_vorfahren(nummer, platz, true)
@@ -273,10 +337,13 @@ func _frei(grund: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _stand(phase_: Phase, uhr_: float, punkte_: Dictionary, liegen: Array, geschuetzt: Array, plaetze: Dictionary) -> void:
+func _stand(phase_: Phase, uhr_: float, punkte_: Dictionary, liegen: Array, geschuetzt: Array, plaetze: Dictionary, wunden_: Dictionary) -> void:
 	phase = phase_
 	uhr = uhr_
 	punkte = punkte_
+	wunden = wunden_
+	for n: int in wunden:
+		ruhe[n] = 0.0
 	for n: int in plaetze:
 		_vorfahren(n, plaetze[n], false)
 	for n: int in liegen:
@@ -298,6 +365,8 @@ func _leeren() -> void:
 	punkte = {}
 	raus.clear()
 	schutz.clear()
+	wunden.clear()
+	ruhe.clear()
 	for n: int in wagen.keys():
 		_wegfahren(n)
 	_umzug += 1
@@ -316,7 +385,7 @@ func _wer_ist_da() -> void:
 		return
 	if not netz.aktiv():
 		_leeren()
-	for liste: Dictionary in [punkte, raus, schutz]:
+	for liste: Dictionary in [punkte, raus, schutz, wunden, ruhe]:
 		for n: int in liste.keys():
 			if netz.figur(n) == null:
 				liste.erase(n)

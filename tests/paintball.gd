@@ -47,7 +47,7 @@ func _gastgeber() -> void:
 	_pruefen(welt.klang.gespielt.get("schuss_fern", 0) >= 5, "Seine Schüsse sind zu hören")
 	_melden("jetzt_ich", true)
 	await _bis(func() -> bool: return spiel.raus.has(1), 15.0)
-	_pruefen(spiel.raus.has(1) and spiel.punkte[anna] == 1, "Getroffen, ein Punkt für den Gast")
+	_pruefen(spiel.raus.has(1) and spiel.punkte[anna] == 1 and spiel.leben(1) == 0, "Dreimal getroffen, ein Punkt für den Gast")
 	_pruefen(s.fest and s.figur.liegt and s.figur._flecken.size() > 0, "Getroffener liegt mit Farbe auf der Jacke am Boden")
 	var alt: Vector3 = s.global_position
 	await _bis(func() -> bool: return not spiel.raus.has(1), 5.0)
@@ -68,11 +68,14 @@ func _gastgeber() -> void:
 	await _bis(func() -> bool: return netz.figuren().size() == 2, 6.0)
 	await _sekunden(0.2)
 	_pruefen(spiel.phase == Paintball.Phase.SPIEL and spiel.punkte.size() == 2, "Er geht, zu zweit geht es weiter")
-	# Zehnter Treffer
+	# Zehnter Rauswurf
 	spiel.punkte[1] = Paintball.SIEG - 1
 	await _bis(func() -> bool: return not spiel.schutz.has(anna), 4.0)
-	spiel.melden(anna, Vector3(0.0, 1.2, 0.3), Vector3.BACK, 1)
-	_pruefen(spiel.phase == Paintball.Phase.ENDE and spiel.punkte[1] == Paintball.SIEG, "Mit %d Treffern gewonnen" % Paintball.SIEG)
+	for i in Paintball.LEBEN:
+		_pruefen(spiel.phase == Paintball.Phase.SPIEL, "Treffer %d" % (i + 1))
+		spiel.melden(anna, Vector3(0.0, 1.2, 0.3), Vector3.BACK, 1)
+		await _sekunden(0.6)
+	_pruefen(spiel.phase == Paintball.Phase.ENDE and spiel.punkte[1] == Paintball.SIEG, "Mit %d Rauswürfen gewonnen" % Paintball.SIEG)
 	await _warten("sieg_gesehen")
 	spiel.uhr = 0.2
 	await _sekunden(0.8)

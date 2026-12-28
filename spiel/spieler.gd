@@ -1,8 +1,7 @@
 extends CharacterBody3D
 ## Spieler zu Fuß, mit V zwischen Ego- und Verfolgerkamera umschaltbar.
 
-## Tempo in m/s: mit Strg, normal, mit zweimal W. Im Haus ist bei IM_HAUS Schluss.
-const LANGSAM := Koerper.LANGSAM
+## Tempo in m/s: normal und mit zweimal W. Im Haus und beim Zielen ist bei IM_HAUS Schluss, geduckt bei Koerper.HOCKEN.
 const LAUFEN := 5.0
 const RENNEN := Koerper.RENNEN
 const IM_HAUS := 3.5
@@ -59,6 +58,7 @@ var drinnen := false
 var start := Vector3.ZERO
 var abstand := ABSTAND
 var nur_schatten := false
+## Will rennen: ab zweimal W, bis W losgelassen wird. Zielen und Schleichen bremsen nur, danach geht es gleich weiter
 var rennt := false
 var letztes_w := -DOPPELT
 ## Blickwinkel beim Zielen, setzt die Waffe. 0 heißt: es wird nicht gezielt
@@ -66,7 +66,7 @@ var visier := 0.0
 ## Waffe im Anschlag: Der Körper bleibt dem Ziel zugewandt. Setzt die Waffe
 var anschlag := false
 var rueckwaerts := false
-## Geduckt, mit C an und aus. Zum Zielen und Schießen kommt die Figur von selbst höher.
+## Geduckt schleichen, solange Shift gehalten wird. Zum Zielen und Schießen kommt die Figur von selbst höher.
 var hockt := false
 var fall := 0.0
 var schwerkraft: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -125,12 +125,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			var jetzt := Time.get_ticks_msec()
 			rennt = jetzt - letztes_w < DOPPELT
 			letztes_w = jetzt
-			# Losrennen und Springen richten die Figur auf
-			if rennt:
-				hockt = false
-		elif event.physical_keycode == KEY_C:
-			hockt = not hockt and not fest and kunst == ""
-			rennt = rennt and not hockt
 		elif event.physical_keycode == KEY_V:
 			ego = not ego
 		elif event.physical_keycode == KEY_ESCAPE:
@@ -241,6 +235,8 @@ func _durchs_fenster(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# In der Luft duckt sie sich nicht neu, so richtet Springen auf
+	hockt = _taste(KEY_SHIFT) and kunst == "" and (hockt or is_on_floor())
 	if kunst == "fenster":
 		_durchs_fenster(delta)
 		return
@@ -250,9 +246,9 @@ func _physics_process(delta: float) -> void:
 	var eingabe := Vector3(_achse(KEY_A, KEY_D), 0.0, _achse(KEY_W, KEY_S))
 	var richtung := eingabe.normalized().rotated(Vector3.UP, kopf.rotation.y)
 	# Gerannt wird, bis W losgelassen wird
-	if not _taste(KEY_W) or visier > 0.0:
+	if not _taste(KEY_W):
 		rennt = false
-	var tempo := LANGSAM if _taste(KEY_CTRL) else RENNEN if rennt else LAUFEN
+	var tempo := RENNEN if rennt else LAUFEN
 	if drinnen or visier > 0.0:
 		tempo = minf(tempo, IM_HAUS)
 	if hockt:

@@ -20,6 +20,7 @@ var hinweis: Label
 var ausstieg := {}
 var meldung: Label
 var fps: Label
+var uhr: Taschenuhr
 var meldung_zeit := 0.0
 
 
@@ -57,6 +58,11 @@ func _ready() -> void:
 	var schleier := Farbschleier.new()
 	add_child(schleier)
 	netz.paintball.schleier.connect(schleier.zeigen)
+	netz.paintball.gestreift.connect(schleier.streifen)
+	uhr = Taschenuhr.new()
+	uhr.netz = netz
+	uhr.paintball = netz.paintball
+	anzeige.add_child(uhr)
 	netz.paintball.meldung.connect(zeigen)
 	netz.paintball.geaendert.connect(_mitspieler_zeigen)
 	netz.paintball.klatsch.connect(_spritzer)
@@ -216,7 +222,7 @@ func _process(delta: float) -> void:
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Strg langsam   C hocken   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
+		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Shift schleichen   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""

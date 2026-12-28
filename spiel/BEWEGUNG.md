@@ -16,11 +16,10 @@ Gemessen mit `tests/schritte.gd`:
 
 | | vorher | jetzt | Fuß rutscht jetzt |
 |---|---|---|---|
-| Langsam gehen, Strg halten | – | 2,0 m/s | 6 % |
 | Laufen mit W | 2,6 m/s | 5,0 m/s | 2 % |
 | Rennen, zweimal W | 6,0 m/s | 7,5 m/s | 2 % |
 | Im Haus höchstens | 6,0 m/s | 3,5 m/s | 5 % |
-| Geduckt gehen, C | – | 1,7 m/s | 4 % |
+| Schleichen, Shift halten | – | 1,7 m/s | 4 % |
 
 - Die Beine schwingen so schnell, wie es das Tempo verlangt. Neues Tempo: nur die Zahlen oben in `spieler.gd` und `koerper.gd` ändern. Wie weit ein Doppelschritt reicht, steht in `Koerper.WEITE`.
 - Dazu Vorlage beim Rennen, Neigen in Kurven, eigene Haltung in der Luft, Einfedern beim Landen. Rückwärts laufen auch die Beine rückwärts.
