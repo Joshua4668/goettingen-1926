@@ -4,6 +4,16 @@ extends Node3D
 ## Das Modell baut spiel/werkstatt/kutsche.py.
 
 const MODELL := preload("res://spiel/kutsche.glb")
+const FARBE := preload("res://spiel/kutsche.gdshader")
+const BILD := "res://spiel/bilder/kutsche_%s.webp"
+## Gemalte Stoffe: Rauheit, Metall, Helligkeit, Farbe der abgestoßenen Kanten und wie stark sie zu sehen sind
+const STOFFE := {
+	"lack": [0.42, 0.0, 1.0, Color(0.62, 0.42, 0.26), 0.75], "schwarz": [0.55, 0.0, 2.4, Color(0.50, 0.34, 0.22), 0.6],
+	"dach": [0.8, 0.0, 2.2, Color(0.42, 0.37, 0.34), 0.5], "sitz": [0.6, 0.0, 1.1, Color(0.80, 0.52, 0.36), 0.4],
+	"holz": [0.8, 0.0, 0.95, Color(0.86, 0.66, 0.44), 0.55], "bretter": [0.85, 0.0, 1.1, Color(0.7, 0.55, 0.4), 0.4],
+	"metall": [0.5, 0.3, 1.25, Color(0.62, 0.62, 0.66), 0.7], "messing": [0.38, 0.45, 1.25, Color(1.0, 0.82, 0.46), 0.7],
+	"polster": [0.85, 0.0, 1.0, Color(0.7, 0.2, 0.2), 0.0]
+}
 ## So weit steht die Mitte der Kutsche neben dem Startplatz
 const NEBEN := 2.0
 ## Wo man drinnen sitzt und wo der Tritt ist, für die rechte Tür
@@ -11,12 +21,12 @@ const SITZ := Vector3(0.0, 0.62, 0.12)
 const TRITT := Vector3(0.85, 0.36, 0.0)
 ## Räder, Kasten und Bock als Kästen für die Kollision: Mitte und Größe
 const FEST: Array[Array] = [
-	[Vector3(0.0, 1.33, 0.09), Vector3(1.32, 1.56, 1.62)], [Vector3(0.0, 1.10, -1.02), Vector3(1.0, 0.62, 0.54)],
-	[Vector3(0.0, 0.95, -1.60), Vector3(0.94, 0.45, 0.60)],
-	[Vector3(-0.80, 0.55, 0.80), Vector3(0.20, 1.10, 1.10)], [Vector3(0.80, 0.55, 0.80), Vector3(0.20, 1.10, 1.10)],
-	[Vector3(-0.80, 0.45, -1.28), Vector3(0.20, 0.90, 0.90)], [Vector3(0.80, 0.45, -1.28), Vector3(0.20, 0.90, 0.90)]
+	[Vector3(0.0, 1.38, 0.09), Vector3(1.36, 1.68, 1.82)], [Vector3(0.0, 1.06, -1.04), Vector3(1.04, 0.70, 0.54)],
+	[Vector3(0.0, 0.98, -1.62), Vector3(1.0, 0.56, 0.64)],
+	[Vector3(-0.80, 0.60, 0.95), Vector3(0.24, 1.20, 1.18)], [Vector3(0.80, 0.60, 0.95), Vector3(0.24, 1.20, 1.18)],
+	[Vector3(-0.80, 0.45, -1.28), Vector3(0.22, 0.90, 0.90)], [Vector3(0.80, 0.45, -1.28), Vector3(0.22, 0.90, 0.90)]
 ]
-const HINTEN := 0.80
+const HINTEN := 0.95
 const VORN := -1.28
 
 var farbe := Color.WHITE
@@ -47,54 +57,37 @@ func _ready() -> void:
 	_weg(true)
 
 
-## Lack in Spielerfarbe, der Rest mit denselben gemalten Bildern wie die Stadt
+## Gemalte Oberflächen, der Lack nimmt die Farbe des Spielers an
 func _stoff(name_: String) -> Material:
+	if STOFFE.has(name_):
+		var w: Array = STOFFE[name_]
+		var g := ShaderMaterial.new()
+		g.shader = FARBE
+		g.set_shader_parameter("bild", load(BILD % name_))
+		g.set_shader_parameter("relief", load(BILD % (name_ + "_n")))
+		g.set_shader_parameter("schlamm", load(BILD % "schlamm"))
+		g.set_shader_parameter("rauheit", w[0])
+		g.set_shader_parameter("metall", w[1])
+		g.set_shader_parameter("hell", w[2])
+		g.set_shader_parameter("kantenfarbe", w[3])
+		g.set_shader_parameter("kanten", w[4])
+		g.set_shader_parameter("lackiert", name_ == "lack")
+		g.set_shader_parameter("lack", farbe)
+		return g
 	var m := StandardMaterial3D.new()
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	m.metallic_specular = 0.4
-	var bild := ""
-	match name_:
-		"lack":
-			m.albedo_color = farbe.darkened(0.12)
-			m.roughness = 0.32
-			m.clearcoat_enabled = true
-			m.clearcoat = 0.5
-			m.clearcoat_roughness = 0.15
-		"schwarz":
-			m.albedo_color = Color(0.075, 0.065, 0.07)
-			m.roughness = 0.35
-		"messing":
-			m.albedo_color = Color(0.86, 0.64, 0.28)
-			m.metallic = 0.7
-			m.roughness = 0.32
-		"metall":
-			m.albedo_color = Color(0.20, 0.19, 0.20)
-			m.metallic = 0.5
-			m.roughness = 0.5
-		"holz":
-			m.albedo_color = Color(0.72, 0.50, 0.32)
-			bild = "holz"
-		"polster":
-			m.albedo_color = Color(0.60, 0.13, 0.14)
-			m.roughness = 0.85
-			bild = "stoff"
-		"leder":
-			m.albedo_color = Color(0.27, 0.17, 0.11)
-			m.roughness = 0.55
-		"glas":
-			m.albedo_color = Color(0.72, 0.84, 0.86, 0.22)
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.roughness = 0.08
-		"licht":
-			m.albedo_color = Color(1.0, 0.85, 0.6)
-			m.emission_enabled = true
-			m.emission = Color(1.0, 0.72, 0.40)
-			m.emission_energy_multiplier = 1.6
-	if bild != "":
-		m.albedo_texture = load(Materialien.PFAD % bild)
-		m.normal_enabled = true
-		m.normal_scale = 0.6
-		m.normal_texture = load(Materialien.PFAD % (bild + "_n"))
+	if name_ == "glas":
+		m.albedo_color = Color(0.72, 0.84, 0.86, 0.22)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.roughness = 0.08
+	else:   # die gemalte Flamme der Türlaterne
+		m.albedo_texture = load(BILD % "flamme")
+		m.emission_enabled = true
+		m.emission = Color.BLACK
+		m.emission_texture = m.albedo_texture
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		m.emission_energy_multiplier = 1.4
+		m.roughness = 0.35
 	return m
 
 

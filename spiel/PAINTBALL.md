@@ -42,7 +42,7 @@ Lizenz und letzte Änderung am 24.12.2026 auf GitHub nachgesehen. **Keiner ist b
 | Farbkleckse | In Godot eingebaut: `Decal` | Godot | **Nehmen.** Haftet an Wand und Boden, ohne die Karte zu ändern. Lampen und Kleckse im Bild zusammen höchstens 512, bei Schnellfeuer also die ältesten wieder löschen |
 | Spur der Kugel | In Godot 4.8 eingebaut: `Trail3D` | Godot | **Nehmen** |
 | Glassplitter | Selbst gebaut: `karte/skripte/scheiben.gd` | eigen | **Fertig.** [VoronoiShatter](https://github.com/robertvaradan/voronoishatter) nennt sich sehr experimentell und wurde nicht gebraucht |
-| Kutsche | Selbst gebaut: `spiel/werkstatt/kutsche.py` | eigen | **Fertig.** Freie Modelle waren ein Bollerwagen und ein Planwagen, keins passte |
+| Kutsche | Selbst gebaut: `spiel/werkstatt/kutsche.py`, nach einem gemalten Vorbild | eigen | **Fertig,** am 28.12.2026 neu im Stil der Stadt. Freie Modelle waren ein Bollerwagen und ein Planwagen, keins passte |
 | Waffe als Modell | Selbst gebaut: `spiel/werkstatt/waffe.py` | eigen | **Fertig.** Schwarzer Stahl, dunkles Holz. Im Spiel keinen Markennamen verwenden |
 
 Nicht nehmen:

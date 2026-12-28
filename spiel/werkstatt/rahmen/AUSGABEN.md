@@ -8,5 +8,7 @@
 | 28.12.2026 | Vorbild der Gans (Seedream 5.5): gans.webp | 0,02 $ |
 | 28.12.2026 | die Gans als Modell, aus gans.webp gerechnet (Tripo H3.1): gans_roh.glb | 0,30 $ |
 | 28.12.2026 | Vorbild für Tür- und Straßenlaterne (Seedream 5.5): laterne.webp | 0,02 $ |
+| 28.12.2026 | Vorbild für die Kutsche (Seedream 5.5): kutsche.webp | 0,02 $ |
+| 28.12.2026 | 16 Oberflächen für Kutsche und Wagen (Nano Banana 3), zugeschnitten in spiel/bilder/kutsche_* | 0,11 $ |
 
-Guthaben danach: rund 0,29 $.
+Guthaben nach den Laternen rund 0,29 $, dann aufgeladen. Nach der Kutsche rund 3,72 $.
