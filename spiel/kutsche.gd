@@ -81,7 +81,7 @@ func _stoff(name_: String) -> Material:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.roughness = 0.08
 	else:   # die gemalte Flamme der Türlaterne
-		m.albedo_texture = preload("res://spiel/laterne_glas.jpg")
+		m.albedo_texture = load(BILD % "flamme")
 		m.emission_enabled = true
 		m.emission = Color.BLACK
 		m.emission_texture = m.albedo_texture

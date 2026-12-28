@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Neue gemalte Kutsche (fertig gebaut, Joshua sieht sie sich noch an), danach die Wagen in der Stadt | `joshua/kutsche-gemalt` |
+| niemand | | |
 
 ## Zuletzt passiert
 
