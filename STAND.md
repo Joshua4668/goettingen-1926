@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Wagen und Karren der Stadt neu gebaut und gemalt | `joshua/karte-wagen` |
+| niemand | | |
 
 ## Zuletzt passiert
 
