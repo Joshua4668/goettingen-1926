@@ -352,8 +352,10 @@ func laternen_an(an: bool) -> void:
 	glas.emission_energy_multiplier = 0.8 if an else 0.04
 	glas.albedo_color = Color.WHITE if an else Color(0.8, 0.92, 1.3)
 	var flamme: StandardMaterial3D = Materialien.hol("laternenglas")
-	flamme.emission = Color.WHITE if an else Color.BLACK
-	flamme.emission_energy_multiplier = 1.5
+	flamme.emission = Color(1.0, 0.86, 0.66) if an else Color.BLACK
+	flamme.emission_energy_multiplier = 2.8
+	# Das Licht der Lampe sitzt mitten im Glas und würde es sonst weiß ausbleichen
+	flamme.albedo_color = Color(0.12, 0.12, 0.12) if an else Color(0.78, 0.84, 0.95)
 	_lichter_setzen()
 
 

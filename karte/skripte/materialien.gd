@@ -192,7 +192,7 @@ static func _standard(n: String) -> StandardMaterial3D:
 		"laternenglas":   # gemalte Flamme hinter Glas, wie hell sie brennt, setzt stadt.gd
 			m.emission_enabled = true
 			m.emission = Color.BLACK
-			m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 			m.emission_texture = m.albedo_texture
 			m.roughness = 0.35
 		"rinde":
