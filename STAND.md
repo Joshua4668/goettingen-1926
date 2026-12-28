@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Wagen und Karren der Stadt neu gebaut und gemalt | `joshua/karte-wagen` |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Alle Wagen und Karren der Stadt sind neu gebaut und gemalt: Leiterwagen mit Heu, rote Pritschenwagen, Bollerwagen, Bäckerkarren mit Broten, Bücherkarren und der Sackkarren am Markt.
+  Sie stehen, wo sie standen, und sind gleich groß. In den Laternen der Kutsche brennen echte Kerzen. (`karte/stadt/wagen.glb`, `karte/werkstatt/gen/wagen.py`, `spiel/kutsche.*`)
 - **28.12.2026, Joshua:** In allen Laternen steht jetzt eine echte Kerze mit flackernder Flamme hinter Glas. In Fenstern von Rathaus, Erkern und Giebeln sind Blumen und Gardinen nicht mehr verzogen,
   die Synagoge hat Bleiglas, und in Rundbögen über Fenstern und Portalen ist wieder Glas. Für das Spiel ändert sich nichts. (`karte/stadt`, `karte/shader`, `spiel/laterne.glb`)
 - **28.12.2026, Joshua:** Die Kutsche am Startplatz ist neu gebaut und gemalt: dicke krumme Räder, geschwungener Kasten in Spielerfarbe, Lederdach, Laternen mit Flamme, gepolsterte Bank.

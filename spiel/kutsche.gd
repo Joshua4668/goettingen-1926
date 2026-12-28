@@ -74,20 +74,14 @@ func _stoff(name_: String) -> Material:
 		g.set_shader_parameter("lackiert", name_ == "lack")
 		g.set_shader_parameter("lack", farbe)
 		return g
+	if name_ in ["laternenglas", "laternenscheibe"]:   # Kerzen wie in den Laternen der Stadt, hier brennen sie auch am Tag
+		var kerze := Materialien.hol(name_).duplicate() as ShaderMaterial
+		kerze.set_shader_parameter("an", 1.0)
+		return kerze
 	var m := StandardMaterial3D.new()
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if name_ == "glas":
-		m.albedo_color = Color(0.72, 0.84, 0.86, 0.22)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.roughness = 0.08
-	else:   # die gemalte Flamme der Türlaterne
-		m.albedo_texture = load(BILD % "flamme")
-		m.emission_enabled = true
-		m.emission = Color.BLACK
-		m.emission_texture = m.albedo_texture
-		m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
-		m.emission_energy_multiplier = 1.4
-		m.roughness = 0.35
+	m.albedo_color = Color(0.72, 0.84, 0.86, 0.22)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.08
 	return m
 
 

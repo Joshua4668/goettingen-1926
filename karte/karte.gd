@@ -54,6 +54,12 @@ func _ready() -> void:
 	markt.position = Vector3(47.3, 0.05, 5.2)
 	markt.rotation.y = PI / 2.0
 	Materialien.anwenden(markt)
+	# Der Sackkarren neben den Ständen
+	var karren := MeshInstance3D.new()
+	karren.mesh = stadt.teile["karren"]
+	karren.position = Vector3(8.2, 0.0, 22.5)
+	karren.rotation.y = deg_to_rad(204.0)
+	markt.add_child(karren)
 	var brunnen := Node3D.new()
 	brunnen.set_script(load("res://karte/skripte/brunnen.gd"))
 	markt.add_child(brunnen)

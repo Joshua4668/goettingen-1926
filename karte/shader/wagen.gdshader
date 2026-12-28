@@ -23,12 +23,15 @@ void fragment() {
 	b *= (0.86 + 1.1 * f) * (eisen ? 1.25 : 1.05);
 	vec3 hell = eisen ? vec3(0.42, 0.42, 0.46) : vec3(0.62, 0.40, 0.20);
 	float rau = texture(bilder, vec3(UV * 0.9 + ort.xy, SCHLAMM)).g;
+	if (schicht == 10.0) {
+		b *= 1.35;   // Bücher stehen im Schatten der Fächer
+	}
 	b = mix(b, hell, UV2.y * 0.5 * smoothstep(0.02, 0.22, rau));
 	vec3 s = texture(bilder, vec3(vec2(ort.x + ort.z * 0.3, ort.y) * 1.3 + lage, SCHLAMM)).rgb;
 	float hoch = 0.08 + 0.45 * f + 0.8 * s.g;
 	float dreck = stroh ? 0.0 : (1.0 - smoothstep(hoch * 0.5, hoch * 1.4 + 0.06, ort.y)) * 0.7;
 	b = mix(b, s * 1.35 + vec3(0.03, 0.02, 0.01), dreck);
-	ALBEDO = b * COLOR.rgb * 1.12;
+	ALBEDO = b * COLOR.rgb * 1.45;
 	NORMAL_MAP = texture(reliefs, vec3(UV, schicht)).rgb;
 	NORMAL_MAP_DEPTH = 0.7;
 	ROUGHNESS = mix(eisen ? 0.5 : 0.82, 0.95, dreck);

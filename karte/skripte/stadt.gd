@@ -70,6 +70,7 @@ func _ready() -> void:
 	_module_laden("res://karte/stadt/module.glb")
 	_module_laden("res://karte/innen/module.glb")
 	_pflanzen_laden()
+	_wagen_laden()
 	_bilder_haengen()
 	for skript in ["strassenkram", "ranken"]:
 		var k := Node.new()
@@ -119,6 +120,29 @@ func _pflanzen_laden() -> void:
 		ziel.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mi.mesh.surface_get_arrays(0))
 		ziel.surface_set_material(ziel.get_surface_count() - 1, Materialien.hol(stoffe[n.substr(n.rfind("_") + 1)]))
 	szene.free()
+
+
+## Gemalte Wagen und Karren (werkstatt/gen/wagen.py) statt der einfachen aus module.glb. "heu" liegt nur auf leeren Leiterwagen
+func _wagen_laden() -> void:
+	var szene := (load("res://karte/stadt/wagen.glb") as PackedScene).instantiate()
+	for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
+		var netz: ArrayMesh = mi.mesh
+		netz.surface_set_material(0, Materialien.hol("wagen"))
+		teile[String(mi.name)] = netz
+	szene.free()
+
+
+## Leiterwagen ohne Umzugsgut bekommen Heu
+func _heu(w: Node, leiterwagen: PackedFloat32Array, truhen: PackedFloat32Array) -> void:
+	var puffer := PackedFloat32Array()
+	for i in range(0, leiterwagen.size(), 16):
+		var frei := true
+		for j in range(0, truhen.size(), 16):
+			frei = frei and Vector2(leiterwagen[i + 3] - truhen[j + 3], leiterwagen[i + 11] - truhen[j + 11]).length() > 1.5
+		if frei:
+			puffer.append_array(leiterwagen.slice(i, i + 16))
+	if not puffer.is_empty():
+		multimesh(w, "heu", puffer.size() / 16, puffer, 0.0, WEITE_EINFACH["leiterwagen"])
 
 
 ## Gemälde in den Stuben und das Zifferblatt der Wanduhr: eine Fläche mit Bild vor dem einfarbigen Teil
@@ -256,10 +280,13 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 	add_child(w)
 	aktiv[k.n] = w
 	var datei := FileAccess.open("res://karte/stadt/kacheln/%s.bin" % k.n, FileAccess.READ)
+	var ladung := {"leiterwagen": PackedFloat32Array(), "truhe": PackedFloat32Array()}
 	for eintrag in k.m:
 		var typ: String = eintrag[0]
 		var anzahl := int(eintrag[1])
 		var puffer := datei.get_buffer(anzahl * 64).to_float32_array()
+		if ladung.has(typ):
+			ladung[typ] = puffer
 		if typ == "efeu":   # dort wachsen die Ranken aus ranken.gd
 			continue
 		if LAMPEN.has(typ):
@@ -283,6 +310,7 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 			var mi := multimesh(w, typ, anzahl, puffer, 0.0, WEITE_EINFACH.get(typ, WEITE_SONST))
 			if typ in ["scheibe", "schauscheibe", "rundscheibe", "tuerblatt", "zwerch", "schornstein"] or typ in GROSSTUER:
 				bauteile.get_or_add(k.n, {})[typ] = {"mm": mi.multimesh, "puffer": puffer}
+	_heu(w, ladung.leiterwagen, ladung.truhe)
 
 
 func multimesh(

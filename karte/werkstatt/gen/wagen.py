@@ -28,7 +28,9 @@ if 'bilder' in sys.argv:
                     a = np.moveaxis(q, 0, achse)
         if n == 'brot':   # aus dem Leder wird Kruste: Falten dunkel gebacken, der Rest goldbraun
             l = a.mean(2) / 255; l = ((l - l.min()) / (np.percentile(l, 99) - l.min())).clip(0, 1)[..., None]; a = (np.array([95, 42, 14]) * (1 - l) + np.array([238, 172, 88]) * l).astype('float32')
-        a = a.clip(0, 255); farben.append(a.astype('uint8')); l = a.mean(2) / 255; h = sum(w * gaussian_filter(l, o, mode='wrap') for w, o in ((.5, 1), (1.2, 2.5), (1.2, 6)))
+        if n == 'creme': a = a * (1.12, 1.08, .97)
+        if n in ('holz', 'stirn'): a = a * (.90, .84, .80)
+        a = a.clip(0, 255).astype('float32'); farben.append(a.astype('uint8')); l = a.mean(2) / 255; h = sum(w * gaussian_filter(l, o, mode='wrap') for w, o in ((.5, 1), (1.2, 2.5), (1.2, 6)))
         v = np.stack([-(np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k, np.ones_like(h)], 2); v /= np.linalg.norm(v, axis=2, keepdims=True); reliefs.append(np.asarray(Image.fromarray(((v * .5 + .5) * 255).astype('uint8')).resize((512, 512), Image.LANCZOS)))
     for l, n in ((farben, 'wagen'), (reliefs, 'wagen_n')): Image.fromarray(np.concatenate(l)).save(os.path.join(KARTE, 'material', n + '.webp'), quality=90, method=6)
     sys.exit()
@@ -104,6 +106,10 @@ def dreh(profil, mitte, stoff, n=12, achse='x', kante=(), offen=False):
 def niet(p, r=.016, achse='x', s=1):
     o = dreh([(0, r), (s * r * .5, r * .8), (s * r * .8, .001)], p, 'metall', 5, achse, offen=True)
     for d in o.data.uv_layers['art'].data: d.uv[1] = .6
+def flach(p, stoff, uv, hin):   # einzelne Fläche, die nach hin zeigt
+    o = netz(p, [tuple(range(len(p)))], stoff, uv=[uv]); m = o.data; m.update()
+    if m.polygons[0].normal.dot(V(*hin)) < 0: g = bmesh.new(); g.from_mesh(m); bmesh.ops.reverse_faces(g, faces=g.faces); g.to_mesh(m); g.free()
+    return o
 def beide(f): f(-1); f(1)
 def rad(m, r, s, speichen=10, n=26, dick=1.):   # krummes Holzrad mit Eisenreifen, s: Seite, nach außen zeigt die Nabe
     x, y, z = m; vor = len(teile); W = .040 * dick; H = .085 * dick * (.6 + .4 * r / .42)
@@ -123,8 +129,9 @@ def rad(m, r, s, speichen=10, n=26, dick=1.):   # krummes Holzrad mit Eisenreife
             w = V(x, y, z); q = v.co - w; a = math.atan2(q.z, q.y); l = math.hypot(q.y, q.z) / r; g = 1 + l * (.012 * math.sin(2 * a + ph) + .007 * math.sin(5 * a + ph)); v.co = w + Vector((q.x + l * l * .014 * math.sin(a + ph), q.y * g, q.z * g))
 def scheibenrad(m, r, s, d=.032):   # volles Rad aus einem Baumstamm, vorn die Jahresringe
     x, y, z = m; n = 16; kr = [(math.cos(math.tau * k / n) * r * w_.uniform(.975, 1.02), math.sin(math.tau * k / n) * r * w_.uniform(.975, 1.02)) for k in range(n)]
-    for t in (-1, 1): netz([(x + t * d, y + a * .97, z + b * .97) for a, b in kr], [tuple(range(n))], 'stirn', uv=[[(.5 + .46 * a / r, .5 + .46 * b / r) for a, b in kr]])
-    for v, o in ((d, .97),): netz([(x + t * q, y + a * f, z + b * f) for t, f in ((-1, .97), (-.7, 1.), (.7, 1.), (1, .97)) for q in (d,) for a, b in kr], [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(3) for k in range(n)], 'holz')
+    f = [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(3) for k in range(n)] + [tuple(range(n)), tuple(range(3 * n, 4 * n))]
+    netz([(x + t * d, y + a * g, z + b * g) for t, g in ((-1, .95), (-.65, 1.), (.65, 1.), (1, .95)) for a, b in kr], f, 'holz')
+    for t in (-1, 1): flach([(x + t * (d + .002), y + a * .95, z + b * .95) for a, b in kr], 'stirn', [(.5 + .46 * a / r, .5 + .46 * b / r) for a, b in kr], (t, 0, 0))
     dreh([(s * d, .040), (s * (d + .022), .038), (s * (d + .034), .020), (s * (d + .036), .001)], m, 'metall', 7, kante=(1,), offen=True); [niet((x + s * d, y + .62 * r * math.cos(a), z + .62 * r * math.sin(a)), .010, s=s) for a in (.6, 2.7, 4.8)]
 def strick(p, r=.045, q=(1, 0, 0), dick=.020):   # drei Windungen um einen Balken
     a = Vector(q).normalized(); b = a.orthogonal().normalized(); c = a.cross(b); band([Vector(p) + a * (.05 * (i / 24 - .5)) + (b * math.cos(i * math.pi / 4) + c * math.sin(i * math.pi / 4)) * r for i in range(25)], dick, dick, 'sack', ecken=4)
@@ -225,17 +232,15 @@ def baeckerkarren():
     c, d = math.cos(math.radians(58)), math.sin(math.radians(58)); um(teile[vor:], lambda x, y, z: (.42 + (x - .42) * c + y * d, 1.03 - (x - .42) * d + y * c, z)); band([(.30, .99, -.53), (.10, 1.40, -.55)], .018, .018, 'metall', ecken=5)
     for i in range(8):   # Brote mit Schnitten
         r = w_.uniform(.085, .10); x, z = (-.24 + .17 * (i % 4), -.40 + .25 * (i // 4)); dr = w_.uniform(-.5, .5); vor = len(teile); dreh([(math.sin(a) * r, math.cos(a) * r + .001) for a in (-1.2, -.7, -.1, .4, .8, 1.2, 1.55)], (0, 0, 0), 'brot', 11, 'y', offen=True)
-        for k in (-1, 0, 1): band([(k * .055 - .02, r * (.86 - .10 * abs(k)), -.055), (k * .055, r * (1.0 - .12 * abs(k)), 0), (k * .055 + .02, r * (.86 - .10 * abs(k)), .055)], .016, .012, 'creme')
+        for k in (-1, 0, 1): band([(k * .055 - .02, r * (.86 - .10 * abs(k)), -.055), (k * .055, r * (1.0 - .12 * abs(k)), 0), (k * .055 + .02, r * (.86 - .10 * abs(k)), .055)], .013, .008, 'sack')
         um(teile[vor:], lambda a, y, b: (x + a * 1.35 * math.cos(dr) - b * math.sin(dr), .965 + .05 * (i % 3 == 1) + y * .85, z + a * 1.35 * math.sin(dr) + b * math.cos(dr)))
     beide(lambda s: (rad((s * .475, .40, -.05), .40, s, 9, 24, .85), kasten((s * .29, s * .34), (.36, .47), (-.10, 0), 'metall', .006), band([(s * .33, .84, .50), (s * .335, .90, .75), (s * .33, .98, 1.08)], .050, .055, fase=.010), kasten((s * .30, s * .365), (.80, .90), (.565, .60), 'metall', .005))); achse(-.05, .40, .47, .07)
     band([(-.37, .975, 1.05), (0, .99, 1.06), (.37, .975, 1.05)], .050, .050, ecken=7); band([(0, .48, .46), (0, .0, .53)], .06, .05, fase=.010); kasten((-.05, .05), (0, .03), (.49, .57), 'metall', .005)
 BUCH = [(.004, .160), (.172, .318), (.332, .460), (.474, .672), (.684, .822), (.834, .990)]   # Buchrücken im Bild, siehe geo.py
 def buch(m, dick, h, tief, neigt=0., liegt=False):   # der Rücken zeigt nach -x
     a, b = BUCH[w_.randrange(6)]; vor = len(teile); d = dick / 2; q = [(x, y, z) for x in (-tief / 2, tief / 2) for y in (0, h) for z in (-d, d)]; l, r = a + .1 * (b - a), b - .1 * (b - a); mm = (l + r) / 2
-    netz(q, [(0, 1, 3, 2), (0, 4, 5, 1), (0, 2, 6, 4), (1, 5, 7, 3), (4, 6, 7, 5)], 'buch', uv=[[(a, .03), (b, .03), (b, .95), (a, .95)], [(l, .04), (l, .09), (r, .09), (r, .04)], [(l, .1), (l, .9), (mm, .9), (mm, .1)], [(l, .1), (mm, .1), (mm, .9), (l, .9)], [(l, .1), (l, .9), (r, .9), (r, .1)]])
-    netz([(x, h - .004, z) for x, z in ((-tief / 2 + .008, -d + .004), (tief / 2, -d + .004), (tief / 2, d - .004), (-tief / 2 + .008, d - .004))], [(0, 1, 2, 3)], 'sack')
-    for o in teile[-1:]:   # Seiten zeigen nach oben
-        if o.data.polygons[0].normal.z < 0: g = bmesh.new(); g.from_mesh(o.data); bmesh.ops.reverse_faces(g, faces=g.faces); g.to_mesh(o.data); g.free()
+    netz(q, [(0, 1, 3, 2), (0, 4, 5, 1), (0, 2, 6, 4), (1, 5, 7, 3), (4, 6, 7, 5), (0, 1, 5, 4)], 'buch', uv=[[(a, .03), (b, .03), (b, .95), (a, .95)], [(l, .04), (l, .09), (r, .09), (r, .04)], [(l, .1), (l, .9), (mm, .9), (mm, .1)], [(l, .1), (mm, .1), (mm, .9), (l, .9)], [(l, .1), (l, .9), (r, .9), (r, .1)], [(l, .04), (r, .04), (r, .09), (l, .09)]])
+    flach([(x, h + .001, z) for x, z in ((-tief / 2 + .008, -d + .005), (tief / 2, -d + .005), (tief / 2, d - .005), (-tief / 2 + .008, d - .005))], 'sack', [(0, 0), (.1, 0), (.1, .03), (0, .03)], (0, 1, 0))
     um(teile[vor:], (lambda x, y, z: (m[0] + x, m[1] + d + z, m[2] + y)) if liegt else (lambda x, y, z: (m[0] + x, m[1] + y * math.cos(neigt) + abs(d * math.sin(neigt)), m[2] + z + y * math.sin(neigt))))
 def buecherkarren():
     for x in (-.24, -.08, .08, .24): kasten((x - .077, x + .077), (.205, .245), (-.75, .75), 'gruen', .007, .004)

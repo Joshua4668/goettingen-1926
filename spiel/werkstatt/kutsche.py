@@ -2,7 +2,7 @@
 # Bilder: python spiel/werkstatt/kutsche.py bilder <wagen_blatt.png> -> spiel/bilder/kutsche_*.webp (das Blatt liegt bei Joshua in zielbilder/wagen)
 # Bauen: blender -b --factory-startup -P spiel/werkstatt/kutsche.py -- [vorschau.png] -> spiel/kutsche.glb (unter einer Minute)
 # Maße in Metern und in Godot-Achsen: x rechts, y oben, vorn ist -z, Ursprung am Boden unter dem Wagenkasten.
-# Die Stoffe heißen lack, schwarz, dach, sitz, holz, bretter, metall, messing, polster, glas, licht. Aussehen bekommen sie in spiel/kutsche.gd.
+# Die Stoffe heißen lack, schwarz, dach, sitz, holz, bretter, metall, messing, polster, glas, laternenglas, laternenscheibe. Aussehen bekommen sie in spiel/kutsche.gd.
 # Punktfarben: Rot = Schatten in Ecken, Grün = abgestoßene Kante, Blau = Helligkeit des einzelnen Teils.
 # Maße für das Aussteigen stehen auch in kutsche.gd und müssen dazu passen.
 import math, os, random, sys
@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(HIER, '..', '..', 'karte', 'werkstatt', 'gen'));
 from laternen import Schmied, MESSING, GLANZ   # Baukasten der Stadtlaternen
 VORSCHAU = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv and len(sys.argv) > sys.argv.index('--') + 1 else ''
 bpy.ops.wm.read_factory_settings(use_empty=True); szene = bpy.context.scene; wuerfel = random.Random(1926)
-KACHEL = dict(lack=1.1, schwarz=.7, dach=1.0, sitz=.7, holz=.55, bretter=.62, metall=.42, messing=.5, polster=.42, glas=1, licht=1)   # Meter je Bild
+KACHEL = dict(lack=1.1, schwarz=.7, dach=1.0, sitz=.7, holz=.55, bretter=.62, metall=.42, messing=.5, polster=.42, glas=1, laternenglas=1, laternenscheibe=1)   # Meter je Bild
 STOFF = {n: bpy.data.materials.new(n) for n in KACHEL}; KANTE = bpy.data.materials.new('kante')
 X = .62; GURT = 1.28; TUER = (-.36, .34)   # Außenseite der Seitenwand, Höhe der Zierleiste, Türöffnung von vorn nach hinten
 HINTEN, VORN, RH, RV = .95, -1.28, .58, .43; RX = .80   # Achsen, Radien und Spur
@@ -268,11 +268,12 @@ beide(tritt)
 # --- Laternen aus dem Baukasten der Stadt ---
 def laterne(s):
     l = Schmied(); l.kopf((0, 0, 0), .86); l.eckig([(-.442, .012), (-.462, .026), (-.490, .030), (-.540, .014), (-.60, .010)], (0, 0), 8, farbe=MESSING, kante=GLANZ, fase=.003); l.bm.normal_update(); mitte = Vector((s * .835, 1.90, -.68)); gl = l.uv
-    for stoff in ('metall', 'messing', 'licht'):
-        fl = [f for f in l.bm.faces if stoff == ('licht' if f.material_index else 'messing' if tuple(round(c, 2) for c in f.loops[0][l.farbe][:3]) in {tuple(round(c, 2) for c in m) for m in (MESSING, GLANZ)} else 'metall')]
+    for stoff in ('metall', 'messing', 'laternenglas', 'laternenscheibe'):
+        fl = [f for f in l.bm.faces if stoff == ((0, 'laternenglas', 'laternenscheibe')[f.material_index] if f.material_index else 'messing' if f.loops[0][l.farbe][0] > 2 * f.loops[0][l.farbe][2] else 'metall')]
         p = []; g = []; uv = []; kant = []
-        for f in fl: g.append(tuple(range(len(p), len(p) + len(f.verts)))); p += [tuple(mitte + Vector((e.vert.co.x, e.vert.co.z, -e.vert.co.y))) for e in f.loops]; uv.append([tuple(e[gl].uv) if stoff == 'licht' else (e[gl].uv.x * .06, e[gl].uv.y * .1) for e in f.loops]); kant.append(f.loops[0][l.farbe][2] > .25)
+        for f in fl: g.append(tuple(range(len(p), len(p) + len(f.verts)))); p += [tuple(mitte + Vector((e.vert.co.x, e.vert.co.z, -e.vert.co.y))) for e in f.loops]; uv.append([tuple(e[gl].uv) if stoff[:7] == 'laterne' else (e[gl].uv.x * .06, e[gl].uv.y * .1) for e in f.loops]); kant.append(f.loops[0][l.farbe][2] > .25)
         m = bpy.data.meshes.new('l'); m.from_pydata([V(*q) for q in p], [], g); u = m.uv_layers.new(name='uv'); [setattr(u.data[i], 'uv', q) for i, q in enumerate(q for f in uv for q in f)]
+        if stoff == 'laternenglas': b = bmesh.new(); b.from_mesh(m); bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-6); b.to_mesh(m); b.free()   # die Flamme muss rund sein, daran erkennt der Shader ihre Mitte
         o = bpy.data.objects.new('l', m); szene.collection.objects.link(o); fertig(o, stoff, flach=False); c = o.data.color_attributes['Farbe']
         for f, k in zip(o.data.polygons, kant):
             for i in f.loop_indices: c.data[i].color[1] = float(k)
@@ -304,7 +305,10 @@ for o in wagen + tueren['TuerL'] + tueren['TuerR']:
 
 def verbinden(t, name, ort=(0, 0, 0)):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in t]; bpy.context.view_layer.objects.active = t[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = o.data.name = name
-    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(34)); v = V(*ort)
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(34)); v = V(*ort); u = o.data.uv_layers['uv'].data; k = {tuple(sorted(e.vertices)): e for e in o.data.edges}
+    for f in o.data.polygons:   # die Flamme bleibt rund
+        if o.data.materials[f.material_index].name == 'laternenglas' and min(u[i].uv.x for i in f.loop_indices) > 1.5:
+            for e in f.edge_keys: k[tuple(sorted(e))].use_edge_sharp = False
     for p in o.data.vertices: p.co -= v
     o.location = v; return o
 teile = [verbinden(wagen + rahmen, 'Kasten')] + [verbinden(t, n, ((-1 if n == 'TuerL' else 1) * X, 0, TUER[0])) for n, t in tueren.items()]
@@ -314,7 +318,7 @@ print('Dreiecke', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for
 bpy.ops.mesh.primitive_plane_add(size=12); boden = bpy.context.object; szene.render.engine = 'CYCLES'; szene.cycles.samples = 24; szene.world = bpy.data.worlds.new('w'); szene.world.light_settings.distance = .55
 glas = []
 for o in teile:   # Scheiben werfen keinen Schatten
-    b = bmesh.new(); b.from_mesh(o.data); i = [k for k, m in enumerate(o.data.materials) if m.name in ('glas', 'licht')]; c = b.copy(); bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index in i], context='FACES'); bmesh.ops.delete(c, geom=[f for f in c.faces if f.material_index not in i], context='FACES')
+    b = bmesh.new(); b.from_mesh(o.data); i = [k for k, m in enumerate(o.data.materials) if m.name in ('glas', 'laternenglas', 'laternenscheibe')]; c = b.copy(); bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index in i], context='FACES'); bmesh.ops.delete(c, geom=[f for f in c.faces if f.material_index not in i], context='FACES')
     m = o.data.copy(); c.to_mesh(m); b.to_mesh(o.data); b.free(); c.free(); g = bpy.data.objects.new('g', m); szene.collection.objects.link(g); g.location = o.location; g.hide_render = True; glas.append(g)
     a = o.data.color_attributes.new('Schatten', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = a
 FLAECHE = ('lack', 'schwarz', 'dach', 'sitz', 'polster', 'bretter'); klein = []
@@ -335,9 +339,9 @@ for o, g in zip(teile, glas):
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in teile]
 bpy.ops.export_scene.gltf(filepath=ZIEL, export_format='GLB', use_selection=True, export_yup=True, export_tangents=False, export_animations=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False); print('Fertig', os.path.getsize(ZIEL) // 1024, 'KB')
 if VORSCHAU:   # ohne Bilder, nur um die Form zu beurteilen
-    F = dict(lack=(.05, .32, .32), schwarz=(.03, .028, .03), dach=(.05, .045, .045), sitz=(.25, .08, .03), holz=(.30, .15, .06), bretter=(.2, .1, .05), metall=(.10, .10, .12), messing=(.6, .4, .12), polster=(.3, .02, .03), glas=(.5, .6, .65), licht=(1, .6, .2))
+    F = dict(lack=(.05, .32, .32), schwarz=(.03, .028, .03), dach=(.05, .045, .045), sitz=(.25, .08, .03), holz=(.30, .15, .06), bretter=(.2, .1, .05), metall=(.10, .10, .12), messing=(.6, .4, .12), polster=(.3, .02, .03), glas=(.5, .6, .65), laternenglas=(1, .6, .2), laternenscheibe=(.5, .6, .65))
     for m in bpy.data.materials:
-        if m.name in F: m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (*F[m.name], 1); p.inputs['Roughness'].default_value = .6; p.inputs['Alpha'].default_value = .3 if m.name == 'glas' else 1
+        if m.name in F: m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (*F[m.name], 1); p.inputs['Roughness'].default_value = .6; p.inputs['Alpha'].default_value = .3 if m.name in ('glas', 'laternenscheibe') else 1
     szene.world.use_nodes = True; szene.world.node_tree.nodes['Background'].inputs[0].default_value = (.55, .6, .68, 1)
     bpy.ops.mesh.primitive_plane_add(size=30); l = bpy.data.lights.new('l', 'SUN'); l.energy = 3; l.angle = .1; o = bpy.data.objects.new('l', l); szene.collection.objects.link(o); o.rotation_euler = (.7, .3, .6)
     k = bpy.data.cameras.new('k'); k.lens = 45; o = bpy.data.objects.new('k', k); szene.collection.objects.link(o); szene.camera = o; szene.render.engine = 'BLENDER_EEVEE'; szene.render.resolution_x, szene.render.resolution_y = 1100, 760
