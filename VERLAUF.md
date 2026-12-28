@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **24.12.2026, Joshua:** Die neue Grafik (Himmel, Pflanzen, Häuser, Straßen, Ranken, Läden, Gänseliesel, Wasser) liegt als Testversion bereit, das normale Spiel ist unverändert.
+  Anspielen mit `spielen.cmd`. Sie ist einmal abgestürzt, die Ursache ist offen. (`karte/werkstatt/grafik_neu`)
 - **24.12.2026, Joshua:** Haustüren reichen jetzt bis zur Schwelle. Bei rund 2.500 Türen lag vorher der Steinsockel oder ein Balken quer davor.
   Die Häuser sind sonst unverändert. (`karte/stadt`, `karte/werkstatt/geo_in/abstand.py`)
 - **24.12.2026, Joshua:** Ladenschilder hängen jetzt lesbar vor dem Balken statt darin zu verschwinden, und in den Fenstern schaut keine Hauswand mehr durchs Glas.

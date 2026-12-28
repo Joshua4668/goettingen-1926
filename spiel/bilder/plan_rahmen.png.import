@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://po7dwu1p2po2"
-path="res://.godot/imported/uhr.png-4aac10fa98e44bb1811a613af4fcf38c.ctex"
+uid="uid://or4did7m6nuc"
+path="res://.godot/imported/plan_rahmen.png-b80d9417bdb8b663557e584e8bac5582.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://spiel/bilder/uhr.png"
-dest_files=["res://.godot/imported/uhr.png-4aac10fa98e44bb1811a613af4fcf38c.ctex"]
+source_file="res://spiel/bilder/plan_rahmen.png"
+dest_files=["res://.godot/imported/plan_rahmen.png-b80d9417bdb8b663557e584e8bac5582.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

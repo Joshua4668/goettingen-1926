@@ -8,7 +8,7 @@ Für alle drei und jedes Claude. Stand 28.12.2026. **Gebaut sind Schritt 1 und 3
 - **Paintball statt Shooter:** Farbe statt Blut, das Spiel bleibt niedlich. Später gegeneinander im Mehrspieler, erst einmal nur im selben WLAN.
 - **Zuerst ein offenes Spiel,** jeder schießt auf jeden. Capture the Flag kommt später.
 - **Drei Leben (Joshua, 28.12.2026, vorher reichte ein Treffer):** Der dritte Treffer wirft raus. Nach jedem Treffer zählt eine halbe Sekunde lang keiner, sonst wären drei Treffer
-  im Dauerfeuer nach 0,3 Sekunden da. Wer sechs Sekunden nicht getroffen wird, bekommt danach alle vier Sekunden ein Leben zurück.
+  im Dauerfeuer nach 0,3 Sekunden da. Wer 30 Sekunden nicht getroffen wird, bekommt danach alle vier Sekunden ein Leben zurück.
 - **Schleichen auf Shift, Rennen geht nach dem Zielen weiter,** solange man W hält (Joshua, 28.12.2026).
 - **Start und Neustart nah an der Mitte:** acht Plätze, je rund 170 m Weg bis zum Gänseliesel (Joshua, 25.12.2026). Von den Stadttoren aus wären es 67 bis 93 Sekunden Rennen, Tabelle unten.
 - **Kutschen (gebaut, Joshua, 25.12.2026):** Jeder steigt beim Neustart aus einer Kutsche in seiner Farbe. Ein Pferd hat sie noch nicht, die Schere liegt am Boden.

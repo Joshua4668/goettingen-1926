@@ -12,7 +12,8 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `netz.gd` | Mehrspieler: Runde eröffnen, finden, beitreten, Türen und Tageszeit abgleichen |
 | `mitspieler.gd` | Eine Figur im Netz: verschickt den eigenen Stand, spielt den der anderen ab |
 | `paintball.gd` | Regeln der Runde: Vorlauf, Treffer, drei Leben, Neustart, Schutz, Punkte, Sieg. Zahlen und Startplätze stehen oben |
-| `taschenuhr.gd`, `werkstatt/uhr.py` | Lebensanzeige unten links. Das Skript malt die Bilder |
+| `lebensleiste.gd` | Lebensanzeige unten links, nur während einer Runde. Den eisernen Rahmen schneidet `werkstatt/rahmen.py` zu |
+| `minimap.gd`, `werkstatt/plan.py`, `werkstatt/rahmen.py` | Runder Stadtplan oben rechts mit Straßenschild. `marken` nimmt weitere Punkte auf. `plan.py` malt den Plan aus der fertigen Karte: nach jeder Änderung an Häusern oder Straßen neu laufen lassen |
 | `fenster.gd` | Zerbrochene Fenster im Mehrspieler abgleichen, nach 90 Sekunden wieder heil machen |
 | `kutsche.gd`, `kutsche.glb`, `werkstatt/kutsche.py` | Droschke in Spielerfarbe am Startplatz, Tür geht auf und zu. Das Skript baut das Modell in Blender |
 | `farbschleier.gd` | Farbspritzer auf dem Bildschirm: kurz bei einem Treffer, bis zum Neustart nach dem dritten |
