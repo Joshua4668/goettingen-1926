@@ -17,8 +17,9 @@ const WEITE_EINFACH := {
 	"laden": 190.0, "markise": 260.0, "schornstein": 340.0, "first": 200.0,
 	"rinne": 170.0, "rohr": 150.0, "putzloch": 130.0, "zwerch": 380.0, "erker": 300.0,
 	"erkerfuss": 220.0, "erkerdach": 340.0, "laterne": 220.0, "portal": 180.0, "rosette": 90.0,
-	"rauch": 330.0, "vogel": 320.0, "zunftarm": 130.0, "bettzeug": 120.0, "leine": 160.0, "draht": 160.0, "drahtmast": 220.0, "girlande": 160.0,
+	"rauch": 330.0, "vogel": 320.0, "bettzeug": 120.0, "leine": 160.0, "draht": 160.0, "drahtmast": 220.0, "girlande": 160.0,
 	"saeule": 200.0, "stand": 200.0, "stand2": 200.0, "marktschirm": 220.0, "marktschirm2": 220.0,
+	"zunftarm": 130.0, "ausleger": 130.0, "z_brezel": 130.0, "z_stiefel": 130.0, "z_schluessel": 130.0, "z_buch": 130.0, "z_traube": 130.0, "z_schere": 130.0, "z_uhr": 130.0, "z_schild": 130.0,
 	"marktschirm3": 220.0, "fahne_a": 220.0, "fahne_b": 220.0, "fahne_c": 220.0,
 	"fahne_stadt": 260.0, "wetterfahne": 200.0, "leiterwagen": 150.0, "pritschenwagen": 150.0,
 	"strauch": 230.0, "strauch2": 230.0, "flieder": 230.0, "laube": 280.0, "laube2": 280.0,
@@ -70,7 +71,8 @@ func _ready() -> void:
 	_module_laden("res://karte/stadt/module.glb")
 	_module_laden("res://karte/innen/module.glb")
 	_pflanzen_laden()
-	_wagen_laden()
+	_gemaltes_laden("wagen")
+	_gemaltes_laden("zunft")
 	_bilder_haengen()
 	for skript in ["strassenkram", "ranken"]:
 		var k := Node.new()
@@ -122,12 +124,12 @@ func _pflanzen_laden() -> void:
 	szene.free()
 
 
-## Gemalte Wagen und Karren (werkstatt/gen/wagen.py) statt der einfachen aus module.glb. "heu" liegt nur auf leeren Leiterwagen
-func _wagen_laden() -> void:
-	var szene := (load("res://karte/stadt/wagen.glb") as PackedScene).instantiate()
+## Gemalte Wagen und Karren (werkstatt/gen/wagen.py), Zunftzeichen und Fahnen (zunft.py) statt der einfachen aus module.glb
+func _gemaltes_laden(name_: String) -> void:
+	var szene := (load("res://karte/stadt/%s.glb" % name_) as PackedScene).instantiate()
 	for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
 		var netz: ArrayMesh = mi.mesh
-		netz.surface_set_material(0, Materialien.hol("wagen"))
+		netz.surface_set_material(0, Materialien.hol(name_))
 		teile[String(mi.name)] = netz
 	szene.free()
 

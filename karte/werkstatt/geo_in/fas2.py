@@ -60,6 +60,7 @@ def bekannt():
     print('bekannte Häuser',len(B)); return B
 FERTIG=collections.Counter(); WFR=[]; WFP=[]; SCHILDLETZT=collections.defaultdict(list)
 OFFEN=SPAET=None   # nur bei begehbaren Häusern Listen, siehe innen.py: Türen und Fenster, Wände und Kollision
+ARME=[]   # Enden aller Schilderarme, damit nie zwei Schilder ineinander hängen
 class Fas:
     def __init__(s,k,o,d,n): s.k,s.o,s.d,s.n=k,o,d,n; s.st=[]; s.bel=[]; s.tueren=[]; s.schau=[]; s.fen=[]; s.ofen=[]; s.wand=None
     def off(s,z): return sum(a for q,a in s.st if z>q)
@@ -71,11 +72,20 @@ class Fas:
         if OFFEN and (q:=um_tueren(s,u0,z0,u1,z1,b)) is not None: [s.balken(p,z0,e,z1,b,t,c,typ,y) for p,e in q]; return
         x=v/L; q=np.cross(x,-s.n); ins(s.k,typ,v,-s.n*t,q*b,s.p((u0+u1)/2,(z0+z1)/2,y),lin(c))
     def modul(s,typ,u,z,b=1,h=1,c=(1,1,1),y=0,t=1):
+        if typ=='markise': s.__dict__.setdefault('dach_',[]).append((u-b/2-.12,u+b/2+.12,z))
+        if typ=='ausleger':
+            z=s.ueber_markise(u,z,.28)
+            if s.arm_nah(u,z): return
+            ARME.append(s.p(u,z,.6,z))
         if z<2.2 and typ in('tuer','portal','bogentuer','hoftor','reittor','torblatt_rund','torblatt_spitz'): s.tueren.append((u,1.1*b if typ=='tuer' else 2.9*b))
         elif typ=='auslage': s.schau.append((u,b))
         elif typ in('fenster','fensterstein'): (s.fen.append(u) if z<1.4 else s.ofen.append((u,z)))
         if OFFEN is not None and typ in('tuer','fenster','fensterstein','auslage'): OFFEN.append((s,typ,u,z,b,h,c,y,t)); return
         ins(s.k,typ,s.d*b,-s.n*t,UP*h,s.p(u,z,y,z+.05),lin(c))
+    def ueber_markise(s,u,z,lang):
+        """Höhe, in der ein Zeichen hängen muss, damit es nicht in einer Markise steckt. lang: wie weit es unter z reicht"""
+        return max([z]+[m-.08+lang for u0,u1,m in getattr(s,'dach_',[]) if u0<u<u1])
+    def arm_nah(s,u,z): p=s.p(u,z,.6,z); return any(math.dist(p,q)<1.5 for q in ARME)
     def versperrt(s,u,tief,z):
         """Steht bis tief Meter vor dieser Stelle der Wand ein anderes Haus, das bis zur Höhe z reicht?"""
         a=s.o[:2]+s.d[:2]*u; l=LineString([a+s.n[:2]*.15,a+s.n[:2]*tief]); return any(TEILE[j]['ztop']>s.o[2]+z-.3 for j in TF.query(l,predicate='intersects'))

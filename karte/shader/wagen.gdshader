@@ -1,5 +1,5 @@
 shader_type spatial;
-// Gemalte Wagen der Stadt, gebaut von werkstatt/gen/wagen.py. 12 Bilder übereinander, UV2.x ist die Nummer, UV2.y die abgestoßene Kante.
+// Gemalte Wagen der Stadt, gebaut von werkstatt/gen/wagen.py. 12 Bilder übereinander, UV2.x ist die Nummer, 1 - UV2.y die abgestoßene Kante (der Export zählt v von oben).
 // COLOR: Schatten in den Ecken mal Helligkeit des Teils mal Farbton dieses einen Wagens
 uniform sampler2DArray bilder : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray reliefs : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -26,7 +26,7 @@ void fragment() {
 	if (schicht == 10.0) {
 		b *= 1.35;   // Bücher stehen im Schatten der Fächer
 	}
-	b = mix(b, hell, UV2.y * 0.5 * smoothstep(0.02, 0.22, rau));
+	b = mix(b, hell, (1.0 - UV2.y) * 0.8 * smoothstep(0.02, 0.22, rau));
 	vec3 s = texture(bilder, vec3(vec2(ort.x + ort.z * 0.3, ort.y) * 1.3 + lage, SCHLAMM)).rgb;
 	float hoch = 0.08 + 0.45 * f + 0.8 * s.g;
 	float dreck = stroh ? 0.0 : (1.0 - smoothstep(hoch * 0.5, hoch * 1.4 + 0.06, ort.y)) * 0.7;
