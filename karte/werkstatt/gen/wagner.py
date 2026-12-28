@@ -1,4 +1,4 @@
-# Baukasten für gemalte Dinge aus Holz und Eisen: krumme Balken, Bretter, Räder, Säcke, Beschläge. Benutzt von wagen.py und zunft.py, läuft nur in Blender.
+# Baukasten für gemalte Dinge aus Holz und Eisen: krumme Balken, Bretter, Räder, Säcke, Beschläge. Benutzt von wagen.py, zunft.py und kleinkram.py, läuft nur in Blender.
 # Gebaut wird wie in Godot: x rechts, y oben, Maße in Metern. Erst einrichten(), je Gegenstand neu() und verbinden(), am Ende backen() und speichern().
 # Jeder Punkt hat zwei UV-Lagen: uv für das Bild, art mit der Nummer der Schicht und wie stark die Kante abgestoßen ist. Farbe: Schatten mal Helligkeit.
 import math, os, random, zlib
@@ -74,6 +74,10 @@ def dreh(profil, mitte, stoff, n=12, achse='x', kante=(), offen=False):
 def niet(p, r=.016, achse='x', s=1):
     o = dreh([(0, r), (s * r * .5, r * .8), (s * r * .8, .001)], p, 'metall', 5, achse, offen=True)
     for d in o.data.uv_layers['art'].data: d.uv[1] = .6
+def farbe(o, *c):   # einfärben, dunkler oder heller machen
+    for o_ in o if isinstance(o, list) else [o]:
+        for d in o_.data.color_attributes['Farbe'].data: d.color = (d.color[0] * c[0], d.color[1] * c[-2 if len(c) > 1 else 0], d.color[2] * c[-1], 1)
+    return o
 def flach(p, stoff, uv, hin):   # einzelne Fläche, die nach hin zeigt
     o = netz(p, [tuple(range(len(p)))], stoff, uv=[uv]); m = o.data; m.update()
     if m.polygons[0].normal.dot(V(*hin)) < 0: g = bmesh.new(); g.from_mesh(m); bmesh.ops.reverse_faces(g, faces=g.faces); g.to_mesh(m); g.free()
@@ -134,7 +138,7 @@ def backen(fertige, boden=True, weit=.5):   # Schatten in den Ecken, Ergebnis je
     if boden: bpy.data.objects.remove(boden)
     for o in fertige:
         f, a = o.data.color_attributes['Farbe'], o.data.color_attributes['Schatten']
-        for l in o.data.loops: s = min(1, a.data[l.vertex_index].color[0] * 1.1); h = f.data[l.index].color[0]; f.data[l.index].color = (h * (.34 + .66 * s), h * (.27 + .73 * s), h * (.28 + .72 * s), 1)
+        for l in o.data.loops: s = min(1, a.data[l.vertex_index].color[0] * 1.1); h = f.data[l.index].color; f.data[l.index].color = (h[0] * (.34 + .66 * s), h[1] * (.27 + .73 * s), h[2] * (.28 + .72 * s), 1)
         o.data.color_attributes.remove(o.data.color_attributes['Schatten']); o.location = (0, 0, 0)
 def speichern(fertige, ziel):
     stoff = bpy.data.materials.new('gemalt')
