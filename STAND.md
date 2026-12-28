@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Zunftzeichen, Aushängeschilder und Fahnen neu gebaut und gemalt | `joshua/karte-schilder` |
+| niemand | | |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Zunftzeichen, Ladentafeln und Fahnen sind neu gebaut und gemalt: goldene Brezel, Stiefel, Schlüssel, Uhr und mehr an geschmiedeten Armen, sieben Tafelmotive, Fahnen aus Stoff in Farben von 1926.
+  Sie schaukeln im Wind und stecken nicht mehr in Markisen oder ineinander, einige hängen deshalb höher. (`karte/stadt/zunft.glb`, `karte/werkstatt/gen/zunft.py`, `karte/stadt/kacheln`)
 - **28.12.2026, Joshua:** Alle Wagen und Karren der Stadt sind neu gebaut und gemalt: Leiterwagen mit Heu, rote Pritschenwagen, Bollerwagen, Bäckerkarren mit Broten, Bücherkarren und der Sackkarren am Markt.
   Sie stehen, wo sie standen, und sind gleich groß. In den Laternen der Kutsche brennen echte Kerzen. (`karte/stadt/wagen.glb`, `karte/werkstatt/gen/wagen.py`, `spiel/kutsche.*`)
 - **28.12.2026, Joshua:** In allen Laternen steht jetzt eine echte Kerze mit flackernder Flamme hinter Glas. In Fenstern von Rathaus, Erkern und Giebeln sind Blumen und Gardinen nicht mehr verzogen,
@@ -58,10 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   F gedrückt halten, dann steht man wieder frei, meist zwei bis fünf Meter weiter. (`spiel/befreien.gd`, `karte/stadt`, `karte/werkstatt/geo_in`, `tests/stecken.gd`)
 - **25.12.2026, Joshua:** Paintball im Mehrspieler: Man sieht und hört die Schüsse der anderen, ein Treffer reicht, dann Neustart mit kurzem Schutz. Wer zuerst zehn Treffer hat,
   gewinnt. Der Gastgeber startet die Runde mit Esc im Menü. (`spiel/paintball.gd`, `farbschleier.gd`, `netz.gd`, `mitspieler.gd`, `farbkugel.gd`, `karte/skripte/stadt.gd`)
-- **25.12.2026, Joshua:** Mehrspieler im WLAN, erster Teil: Startmenü mit Name und Farbe, Runde eröffnen oder beitreten, zu viert durch die Stadt laufen. Türen und Tageszeit sind
-  für alle gleich, Schüsse noch nicht. Esc öffnet das Menü, offene Türen bleiben offen. (`spiel/netz.gd`, `mitspieler.gd`, `menue.gd`, `koerper.gd`, `addons`, `karte/karte.gd`)
-- **25.12.2026, Joshua:** Die gemalte Grafik ist im normalen Spiel: neue Bäume, Wiesen mit Blumen, Himmel, Pflaster, Efeu, jedes Haus mit eigenem Putz und Dach, passende Waren in den
-  Schaufenstern, neues Gänseliesel, bewegtes Wasser, gemalte Tapeten. Gebäude unverändert. (`karte/shader`, `karte/material`, `karte/skripte`, `karte/stadt`)
 
 ## Als Nächstes
 
