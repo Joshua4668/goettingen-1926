@@ -6,10 +6,12 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| Joshua | Neue Spielart Gänsejagd, danach Mister X | `joshua/gaensejagd` |
+| Joshua | Straßenlaternen neu (Karte) und neue Spielart Mister X | `joshua/karte-laternen`, `joshua/misterx` |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Neue Spielart Gänsejagd für zwei bis vier: Wer die Gans zusammen 60 Sekunden trägt, gewinnt, der Gastgeber wählt sie im Menü. Jede Runde spielt in einem anderen Viertel,
+  an offenen Häusern hängen Laternen. Alle brauchen den neuen Stand. (`spiel/gaensejagd.gd`, `spielart.gd`, `gans.gd`, `spielfeld.gd`, `tests/gaensejagd.gd`)
 - **28.12.2026, Joshua:** Die Karte nennt dem Spiel jetzt alle Haustüren begehbarer Häuser in einem Umkreis, gebraucht für Laternen an offenen Häusern. Im Spiel sieht man davon noch nichts.
   (`karte.haustueren()` in `karte/karte.gd`, `karte/KARTE.md`)
 - **28.12.2026, Joshua:** Oben rechts gibt es einen runden, gemalten Stadtplan im schmiedeeisernen Rahmen, der sich mitdreht, darunter hängt das Straßenschild. Offene Häuser sind ziegelrot, große Gebäude dunkelrot, Gegner zeigt er nicht.
@@ -58,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   höchstens 150. (`spiel/waffe.gd`, `farbkugel.gd`, `klecks.gd`, `kruemel.gd`, `tests/schiessen.gd`)
 - **24.12.2026, Joshua:** Die Figur ist fast doppelt so schnell: W läuft, zweimal W rennt, Strg geht langsam, im Haus ist man gebremst. Schritte passen zum Tempo,
   sie lehnt sich beim Rennen vor und federt beim Landen ein. (`spiel/spieler.gd`, `tests/schritte.gd`)
-- **24.12.2026, Joshua:** Plan für schnellere Bewegung und richtige Animationen, mit fertigen Bausteinen und dem Grund, warum die Figur heute rutscht. Mehrspieler erst
-  einmal nur im selben WLAN. Im Spiel ändert sich noch nichts. (`spiel/BEWEGUNG.md`, `spiel/PAINTBALL.md`)
 
 ## Als Nächstes
 
