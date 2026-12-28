@@ -70,7 +70,8 @@ func _ready() -> void:
 	_module_laden("res://karte/stadt/module.glb")
 	_module_laden("res://karte/innen/module.glb")
 	_pflanzen_laden()
-	_wagen_laden()
+	_gemaltes_laden("wagen")
+	_gemaltes_laden("zunft")
 	_bilder_haengen()
 	for skript in ["strassenkram", "ranken"]:
 		var k := Node.new()
@@ -122,12 +123,12 @@ func _pflanzen_laden() -> void:
 	szene.free()
 
 
-## Gemalte Wagen und Karren (werkstatt/gen/wagen.py) statt der einfachen aus module.glb. "heu" liegt nur auf leeren Leiterwagen
-func _wagen_laden() -> void:
-	var szene := (load("res://karte/stadt/wagen.glb") as PackedScene).instantiate()
+## Gemalte Wagen und Karren (werkstatt/gen/wagen.py), Zunftzeichen und Fahnen (zunft.py) statt der einfachen aus module.glb
+func _gemaltes_laden(name_: String) -> void:
+	var szene := (load("res://karte/stadt/%s.glb" % name_) as PackedScene).instantiate()
 	for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
 		var netz: ArrayMesh = mi.mesh
-		netz.surface_set_material(0, Materialien.hol("wagen"))
+		netz.surface_set_material(0, Materialien.hol(name_))
 		teile[String(mi.name)] = netz
 	szene.free()
 

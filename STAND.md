@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Zunftzeichen, Aushängeschilder und Fahnen neu gebaut und gemalt | `joshua/karte-schilder` |
 
 ## Zuletzt passiert
 
