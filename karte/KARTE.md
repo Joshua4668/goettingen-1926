@@ -117,8 +117,11 @@ Regeln in `werkstatt/geo_in/fas2.py`, sie gelten bei jedem Bau:
 - **Ladennamen** wiederholen sich frühestens nach 170 m (`laden_neu()`). Hat eine Ladenachse keinen Platz für ein Schaufenster, hängt dort ein Emailleschild.
 - **Schaufenster** haben hinter der Ware eine gemalte Rückwand und eine Messingstange, darüber ist der Laden dunkel (`shader/auslage.gdshaderinc`). Markisen (`markise`)
   hängen in Geschäftsstraßen an 72 % der Schaufenster, sonst an 38 %, nie dort, wo etwas im Weg ist.
+- **Gemalte Fenster:** `fenster.gdshader` misst jede Scheibe selbst (`meter()`), damit Gardinen und Blumen nie verzogen sind. Mehrere Scheiben in einem Bauteil tragen eine Nummer
+  in u (`scheibe()` in `gen/geo.py`) oder teilen sich ein Bild (Rathaus, Erker). Die Synagoge hat Bleiglas, runde Giebelfenster und Türoberlichter bleiben leer.
 - **Nachts** brennt in gut einem Drittel der gemalten Fenster Licht (`stube.gdshaderinc`). Laternen brennen erst ab der Dämmerung (`laternen_an()`).
-- **Laternen** sind kantig geschmiedet mit Messing und gemalter Flamme (`material/laternenglas.png`), alle aus einem Baukasten: `gen/laternen.py` (Straße, Markt, Mauer, Wand, Bogenlampe).
+- **Laternen** sind kantig geschmiedet mit Messing, innen steht eine echte Kerze mit flackernder Flamme hinter dünnem Glas (`laterne.gdshader`, `laternenscheibe.gdshader`,
+  Bild `material/laternenglas.png`), alle aus einem Baukasten: `gen/laternen.py` (Straße, Markt, Mauer, Wand, Bogenlampe).
   Die Türlaternen der Gänsejagd (`spiel/werkstatt/laterne.py`) benutzen ihn auch. Die Wandlampe steht auf ihrem Arm, die Türlaterne hängt, so verwechselt man sie nicht.
 - **Nur Bauteile geändert?** Dann genügt `bauen.sh module`. Ein ganzer Bau auf einem anderen Rechner verschiebt über 300 Kacheln und Zimmer um Haaresbreite, das gehört nicht in dieselbe Änderung.
 - **Türrahmen innen** sind starr, die Wände krumm gezogen. Die Öffnung ist deshalb 3,5 cm höher und 2 cm breiter als der Rahmen, sonst schaut Tapete unter dem Sturz heraus.

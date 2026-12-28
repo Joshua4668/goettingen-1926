@@ -19,5 +19,15 @@ vec4 feld(float i, vec2 p, vec2 dx, vec2 dy) {
 	return t;
 }
 
+// Wie breit und hoch ein ganzes Bild (UV 0 bis 1) auf dieser Scheibe in Metern ist. Die Größe des Bauteils taugt dafür nicht:
+// In Erkern, Zwerchhäusern und am Rathaus stecken mehrere Scheiben in einem Teil, ihre Bilder wären verzogen.
+vec2 meter(vec3 px, vec3 py, vec2 dx, vec2 dy, vec2 ersatz) {
+	float d = dx.x * dy.y - dx.y * dy.x;
+	if (abs(d) < 1e-12) {
+		return ersatz;
+	}
+	return clamp(vec2(length(px * dy.y - py * dx.y), length(py * dx.x - px * dy.x)) / abs(d), vec2(0.15), vec2(12.0));
+}
+
 float h1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 

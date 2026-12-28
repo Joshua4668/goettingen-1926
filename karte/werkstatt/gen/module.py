@@ -87,10 +87,10 @@ einheit(2.3,2.7); w,h,d=2.3,2.7,.75; sch=.35; Q=[(-w/2,0),(-w/2+sch,-d),(w/2-sch
 for (ax,ay),(bx,by) in zip(Q,Q[1:]):
     G.add('putz',[[(ax,ay,0),(bx,by,0),(bx,by,h),(ax,ay,h)]],None,W1); L=math.hypot(bx-ax,by-ay); an=math.degrees(math.atan2(by-ay,bx-ax)); G.push(T(ax,ay,0,rz=an))
     for z in(.10,.86,2.36,2.6): G.box('holz',(L/2,-.03,z),(L+.04,.12,.16),.02,dk)
-    m_=3 if L>1 else 1
+    m_=3 if L>1 else 1; nr=2*G.scheibe()   # alle Scheiben einer Seite zeigen zusammen ein Zimmer
     for i in range(m_+1): G.box('holz',(L*i/m_,-.03,h/2),(.13,.12,h),.02,dk)
     for i in range(m_):
-        x=L*(i+.5)/m_; b=L/m_-.16; G.quad('glas',[(x-b/2,-.02,.95),(x+b/2,-.02,.95),(x+b/2,-.02,2.28),(x-b/2,-.02,2.28)],None,[(.07,.12,.16)]*2+[(.34,.46,.54)]*2); G.box('holz',(x,-.045,1.62),(.045,.05,1.33),.008,EN); G.box('holz',(x,-.045,1.85),(b,.05,.045),.008,EN)
+        x=L*(i+.5)/m_; b=L/m_-.16; G.quad('glas',[(x-b/2,-.02,.95),(x+b/2,-.02,.95),(x+b/2,-.02,2.28),(x-b/2,-.02,2.28)],[(nr+(x+q*b/2)/L,v) for q,v in((-1,0),(1,0),(1,1),(-1,1))],[(.07,.12,.16)]*2+[(.34,.46,.54)]*2); G.box('holz',(x,-.045,1.62),(.045,.05,1.33),.008,EN); G.box('holz',(x,-.045,1.85),(b,.05,.045),.008,EN)
         for s in(-1,1): G.box('holz',(x+s*(b/2-.025),-.045,1.62),(.055,.06,1.33),.008,EN)
     G.pop()
 G.pop()
@@ -127,7 +127,7 @@ G.g='rad'; stadt.rad(0,0,0); G.g='karren'; stadt.karren(0,0,0); G.g='tisch'; sta
 G.g='stand2'; stadt.stand(0,0,0,(.24,.42,.50),[[(.92,.80,.30)],[(.46,.16,.34)],[(.80,.16,.12)],[(.50,.62,.24)]])
 G.g='portal'    # Sandsteinportal rundbogig, 2.2 x 3.6 m
 t=np.linspace(0,math.pi,11); R_=.75; A=[(-R_*math.cos(a),2.05+R_*math.sin(a)) for a in t]; pg=[(-R_,0)]+A+[(R_,0)]
-G.add('holz',[[(-R_,-.02,0),(R_,-.02,0),(R_,-.02,2.05),(-R_,-.02,2.05)]],None,W1); G.add('glasklar',np.array([[(0,-.02,2.05),(b[0],-.02,b[1]),(a[0],-.02,a[1])] for a,b in zip(A,A[1:])])[:,::-1],None,(.18,.24,.28))
+G.add('holz',[[(-R_,-.02,0),(R_,-.02,0),(R_,-.02,2.05),(-R_,-.02,2.05)]],None,W1); G.add('glasklar',np.array([[(0,-.02,2.05),(b[0],-.02,b[1]),(a[0],-.02,a[1])] for a,b in zip(A,A[1:])]),None,(.18,.24,.28))
 for a,b in zip(pg,pg[1:]): G.beam((a[0]*1.16,-.10,a[1]+(.1 if a[1]>2 else 0)),(b[0]*1.16,-.10,b[1]+(.1 if b[1]>2 else 0)),.24,.22,'stein',(.98,.92,.85),.02)
 for s in(-1,1): G.box('stein',(s*1.12,-.08,1.55),(.24,.20,3.1),.03,(1,.96,.9)); G.box('stein',(s*1.12,-.10,.2),(.34,.28,.4),.03,(1,.96,.9)); [G.box('holz',(s*.36,-.05,z),(.5,.05,h_),.03,(1.15,1.15,1.15)) for z,h_ in((.5,.7),(1.4,.95))]
 G.box('stein',(0,-.13,3.2),(2.75,.34,.22),.04,(1,.97,.92)); G.box('stein',(0,-.10,3.45),(1.0,.22,.34),.04,(1,.94,.88)); G.box('holz',(0,-.05,2.05),(1.5,.08,.10),.01)

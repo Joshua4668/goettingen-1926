@@ -69,7 +69,7 @@ for a, b in zip([(-BR, 0)] + BOGEN, BOGEN + [(BR, 0)]):
 G.box('holz', (0, -.04, BK * .5), (.07, .06, BK), .01, EN); G.box('holz', (0, -.04, BK), (1.24, .06, .07), .01, EN)
 [G.box('holz', (0, -.035, z), (1.24, .045, .04), .006, EN) for z in (.75, 1.5)]; G.box('stein', (0, -.11, -.07), (1.66, .24, .14), .03, (1, 1, 1)); G.pop()
 teil('rundscheibe'); einheit(1.3, 2.9)
-for a, b in zip(BOGEN, BOGEN[1:]): G.add('glas', np.array([[(0, -.014, BK), (b[0], -.014, b[1]), (a[0], -.014, a[1])][::-1]]), np.array([[(.5, BK / 2.9), (a[0] / 1.3 + .5, a[1] / 2.9), (b[0] / 1.3 + .5, b[1] / 2.9)]]))
+for a, b in zip(BOGEN, BOGEN[1:]): G.add('glas', np.array([[(0, -.014, BK), (b[0], -.014, b[1]), (a[0], -.014, a[1])]]), np.array([[(.5, BK / 2.9), (b[0] / 1.3 + .5, b[1] / 2.9), (a[0] / 1.3 + .5, a[1] / 2.9)]]))
 G.quad('glas', [(-BR, -.014, 0), (BR, -.014, 0), (BR, -.014, BK), (-BR, -.014, BK)], [(0, 0), (1, 0), (1, BK / 2.9), (0, BK / 2.9)]); G.pop()
 teil('auslagerahmen')
 for s in (-1, 1): G.box('holz', (s * .48, -.05, .5), (.045, .1, 1), .008)

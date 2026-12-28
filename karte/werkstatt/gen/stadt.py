@@ -4,10 +4,10 @@ from geo import *
 G=Geo(); R=np.random.default_rng(1926)
 DK=(.33,.22,.15); OX=(.42,.16,.11); GR=(.30,.30,.24); SCHW=(.20,.16,.13)
 GL=(.10,.15,.19); SAND=(1.0,.93,.88)
-def fenster(x,z,w,h,y,fr=(.93,.90,.82),teil=2,quer=2,laden=None,blumen=False,mat='holz',licht=False):
+def fenster(x,z,w,h,y,fr=(.93,.90,.82),teil=2,quer=2,laden=None,blumen=False,mat='holz',licht=False,uv=None):
     """Fenster, Mitte unten bei (x,z), Glas liegt hinter y"""
     n=3; X=np.linspace(x-w/2,x+w/2,2); cols=[(.06,.10,.14),(.30,.42,.50)]
-    G.add('licht' if licht else 'glas',[[(X[0],y+.06,z),(X[1],y+.06,z),(X[1],y+.06,z+h),(X[0],y+.06,z+h)]],None,[[(1,.70,.36) if licht else cols[0]]*2+[(1,.8,.5) if licht else cols[1]]*2])
+    G.add('licht' if licht else 'glas',[[(X[0],y+.06,z),(X[1],y+.06,z),(X[1],y+.06,z+h),(X[0],y+.06,z+h)]],uv,[[(1,.70,.36) if licht else cols[0]]*2+[(1,.8,.5) if licht else cols[1]]*2])
     t=.085
     for sx in(-1,1): G.box(mat,(x+sx*(w/2-t/2),y,z+h/2),(t,.13,h),.015,fr)
     for zz in(z+t/2,z+h-t/2): G.box(mat,(x,y,zz),(w,.13,t),.015,fr)
@@ -148,7 +148,8 @@ def rathaus():
     def kreuz(x,z,w,h,y,echt=False):   # echt: Glas und Holzrahmen kommen aus geo_in/grossfenster.py, damit man hineinsehen und hinausspringen kann
         for sx in(-1,1): G.box(S,(x+sx*(w/2+.12),y-.03,z+h/2),(.28,.34,h+.5),.04,(.93,.70,.62))
         G.box(S,(x,y-.05,z+h+.14),(w+.5,.40,.30),.04,(.93,.70,.62)); G.box(S,(x,y-.10,z-.13),(w+.62,.50,.24),.05,(.93,.70,.62)); [G.box(S,(x+sx*w/6,y+.05,z+h/2),(.16,.24,h),.04,(.95,.74,.66)) for sx in(-1,1)]; G.box(S,(x,y+.05,z+h*.64),(w,.24,.18),.04,(.95,.74,.66))
-        for sx in() if echt else(-1,0,1): fenster(x+sx*w/3,z,w/3-.12,h,y+.18,(.30,.20,.15),teil=1 if w<2 else 2,quer=4)
+        nr=0 if echt else 2*G.scheibe(); fb=w/3+.06; u=lambda sx,s: nr+.5+(sx*w/3+s*fb/2)/(w+.06)   # die drei Scheiben zeigen zusammen ein Zimmer, ihre Rahmen stecken hinter dem Stein
+        for sx in() if echt else(-1,0,1): fenster(x+sx*w/3,z,fb,h,y+.18+.012*(sx==0),(.30,.20,.15),teil=1 if w<2 else 2,quer=4,uv=[[(u(sx,-1),0),(u(sx,1),0),(u(sx,1),1),(u(sx,-1),1)]])
     # Nordbau
     HN=11.6; ups=[-.9,4.0,8.9,13.1]; low=[(-.9,2.2,2.6),(4.0,2.2,2.6),(13.1,2.2,2.6)]
     ops=[(x-1.05,x+1.05,7.5,10.1) for x in ups]+[(x-1.05,x+1.05,3.6,6.1) for x,_,_ in low]+[(7.9,10.1,2.3,6.0,'spitz')]
