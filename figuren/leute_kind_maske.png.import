@@ -2,24 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://budjoc0pgc83o"
-path="res://.godot/imported/passanten_neutral_n.jpg-6be7c5a42fced128037d8cb262a970a4.ctex"
+uid="uid://ddsewiwl732e3"
+path.bptc="res://.godot/imported/leute_kind_maske.png-95e3a8e7a64062807a0d2540742bdd45.bptc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "0241dd4f378f294558a936a123520371"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://figuren/passanten_neutral_n.jpg"
-dest_files=["res://.godot/imported/passanten_neutral_n.jpg-6be7c5a42fced128037d8cb262a970a4.ctex"]
+source_file="res://figuren/leute_kind_maske.png"
+dest_files=["res://.godot/imported/leute_kind_maske.png-95e3a8e7a64062807a0d2540742bdd45.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

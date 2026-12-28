@@ -70,7 +70,7 @@ Nicht nehmen:
 - **Sicht:** Scheiben sind ab 18 m Abstand gemalt, Räume dahinter werden dann nicht gezeichnet. Einen Schützen am Fenster sähe man von weiter weg also nicht.
   Für zerbrochene Scheiben muss diese Grenze weg, sonst ist es unfair.
 
-**Passanten.** 60 Leute, jeder nur ein Eintrag in `passanten.gd`, gezeichnet als MultiMesh.
+**Passanten.** 80 Leute, jeder nur ein Eintrag in `passanten.gd`, gezeichnet als MultiMesh.
 
 - Ausweichen braucht deshalb keine Kollision: Beim Schuss den Abstand der Flugbahn zu jedem Passanten ausrechnen und bei wem es knapp wird, das Ausweichen starten.
 - Auch wer auf sie zurennt, bringt sie zum Ausweichen: Abstand und Laufrichtung des Spielers reichen, `passanten.gd` kennt ihn schon als `spieler`.

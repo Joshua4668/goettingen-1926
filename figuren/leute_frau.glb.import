@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://brn1em43l4rcf"
-path="res://.godot/imported/passanten.glb-0d69666ddaa27fb189a4cfb8d4b99a35.scn"
+uid="uid://c75v101q4hxjl"
+path="res://.godot/imported/leute_frau.glb-e151a77dca61f9ad7401d13ad9d88e85.scn"
 
 [deps]
 
-source_file="res://figuren/passanten.glb"
-dest_files=["res://.godot/imported/passanten.glb-0d69666ddaa27fb189a4cfb8d4b99a35.scn"]
+source_file="res://figuren/leute_frau.glb"
+dest_files=["res://.godot/imported/leute_frau.glb-e151a77dca61f9ad7401d13ad9d88e85.scn"]
 
 [params]
 
