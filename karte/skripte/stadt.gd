@@ -73,6 +73,7 @@ func _ready() -> void:
 	_pflanzen_laden()
 	_gemaltes_laden("wagen")
 	_gemaltes_laden("zunft")
+	_gemaltes_laden("kleinkram")
 	_bilder_haengen()
 	for skript in ["strassenkram", "ranken"]:
 		var k := Node.new()
@@ -124,12 +125,20 @@ func _pflanzen_laden() -> void:
 	szene.free()
 
 
-## Gemalte Wagen und Karren (werkstatt/gen/wagen.py), Zunftzeichen und Fahnen (zunft.py) statt der einfachen aus module.glb
+## Gemalte Wagen und Karren (werkstatt/gen/wagen.py), Zunftzeichen und Fahnen (zunft.py), Kleinkram (kleinkram.py) statt der einfachen aus module.glb.
+## Blumen in Töpfen und Wasser im Trog bleiben, wie sie sind.
 func _gemaltes_laden(name_: String) -> void:
 	var szene := (load("res://karte/stadt/%s.glb" % name_) as PackedScene).instantiate()
 	for mi: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
 		var netz: ArrayMesh = mi.mesh
 		netz.surface_set_material(0, Materialien.hol(name_))
+		var alt: ArrayMesh = teile.get(String(mi.name))
+		for s in (alt.get_surface_count() if alt else 0):
+			var stoff := alt.surface_get_material(s)
+			if stoff in [Materialien.hol("blume"), Materialien.hol("wasser")]:
+				netz.shadow_mesh = null   # das mitgelieferte Schattennetz kennt nur die eine Fläche
+				netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, alt.surface_get_arrays(s))
+				netz.surface_set_material(netz.get_surface_count() - 1, stoff)
 		teile[String(mi.name)] = netz
 	szene.free()
 

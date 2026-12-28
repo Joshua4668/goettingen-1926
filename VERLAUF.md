@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **25.12.2026, Joshua:** Paintball im Mehrspieler: Man sieht und hört die Schüsse der anderen, ein Treffer reicht, dann Neustart mit kurzem Schutz. Wer zuerst zehn Treffer hat,
+  gewinnt. Der Gastgeber startet die Runde mit Esc im Menü. (`spiel/paintball.gd`, `farbschleier.gd`, `netz.gd`, `mitspieler.gd`, `farbkugel.gd`, `karte/skripte/stadt.gd`)
 - **25.12.2026, Joshua:** Mehrspieler im WLAN, erster Teil: Startmenü mit Name und Farbe, Runde eröffnen oder beitreten, zu viert durch die Stadt laufen. Türen und Tageszeit sind
   für alle gleich, Schüsse noch nicht. Esc öffnet das Menü, offene Türen bleiben offen. (`spiel/netz.gd`, `mitspieler.gd`, `menue.gd`, `koerper.gd`, `addons`, `karte/karte.gd`)
 - **25.12.2026, Joshua:** Die gemalte Grafik ist im normalen Spiel: neue Bäume, Wiesen mit Blumen, Himmel, Pflaster, Efeu, jedes Haus mit eigenem Putz und Dach, passende Waren in den

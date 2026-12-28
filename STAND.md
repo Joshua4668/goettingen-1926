@@ -10,6 +10,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** Der Kleinkram der Stadt ist neu gebaut und gemalt: verbeulte Eimer und Milchkannen, geflochtene Körbe mit Äpfeln und Broten, Fahrräder, Koffer, Truhen, Bücher, Kreidetafeln, Säcke, Pumpen,
+  Stühle, Hühnerställe und mehr, 31 Sorten. Alles steht am selben Platz und ist gleich groß. (`karte/stadt/kleinkram.glb`, `karte/werkstatt/gen/kleinkram.py`)
 - **28.12.2026, Joshua:** Zunftzeichen, Ladentafeln und Fahnen sind neu gebaut und gemalt: goldene Brezel, Stiefel, Schlüssel, Uhr und mehr an geschmiedeten Armen, sieben Tafelmotive, Fahnen aus Stoff in Farben von 1926.
   Sie schaukeln im Wind und stecken nicht mehr in Markisen oder ineinander, einige hängen deshalb höher. (`karte/stadt/zunft.glb`, `karte/werkstatt/gen/zunft.py`, `karte/stadt/kacheln`)
 - **28.12.2026, Joshua:** Alle Wagen und Karren der Stadt sind neu gebaut und gemalt: Leiterwagen mit Heu, rote Pritschenwagen, Bollerwagen, Bäckerkarren mit Broten, Bücherkarren und der Sackkarren am Markt.
@@ -58,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   eine Kutsche in seiner Farbe und steigt dort beim Neustart aus. Neu in der Karte: `scheibe_brechen()`, `ausstieg()`. (`karte/skripte/scheiben.gd`, `spiel/fenster.gd`, `kutsche.gd`)
 - **25.12.2026, Joshua:** Man bleibt nicht mehr stecken: Wagen, Karren und Pumpen haben oben eine feste Fläche, die Treppen und Mauern am Wall tragen richtig. Klemmt es doch einmal,
   F gedrückt halten, dann steht man wieder frei, meist zwei bis fünf Meter weiter. (`spiel/befreien.gd`, `karte/stadt`, `karte/werkstatt/geo_in`, `tests/stecken.gd`)
-- **25.12.2026, Joshua:** Paintball im Mehrspieler: Man sieht und hört die Schüsse der anderen, ein Treffer reicht, dann Neustart mit kurzem Schutz. Wer zuerst zehn Treffer hat,
-  gewinnt. Der Gastgeber startet die Runde mit Esc im Menü. (`spiel/paintball.gd`, `farbschleier.gd`, `netz.gd`, `mitspieler.gd`, `farbkugel.gd`, `karte/skripte/stadt.gd`)
 
 ## Als Nächstes
 
