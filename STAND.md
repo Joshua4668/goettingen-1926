@@ -7,6 +7,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 | Wer | Was | Branch |
 |---|---|---|
 | Joshua | Straßenlaternen neu (Karte) und neue Spielart Mister X | `joshua/karte-laternen`, `joshua/misterx` |
+| Joshua | Neue gemalte Passanten: Professoren, Studenten, Bauern, Kinder (`figuren/`, `spiel/passanten.gd`) | `joshua/passanten-gemalt` |
 
 ## Zuletzt passiert
 
