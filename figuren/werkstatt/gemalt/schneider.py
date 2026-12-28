@@ -108,7 +108,7 @@ def schulter(k,B,art,rr,m,z0,zs,ztop,saum,dicke,kipp,v):
     for i in range(3): N=L@N
     N/=np.linalg.norm(N,axis=1)[:,None]+1e-9; P=P+N*(dicke+.009*g); aw=w[:,ARM].sum(1); t,Q=armweg(k,P); ph=np.arctan2(P[:,0]-m[0],-(P[:,1]-m[1])); u=(ph/np.pi+1)/2; vv=(ztop-P[:,2])/(ztop-saum)
     J=k['J']; A,E,H=[J['Left'+x] for x in('UpperArm','LowerArm','Hand')]; l1=np.linalg.norm(E-A); l2=np.linalg.norm(H-E); Lg=l1+l2*.985; d=(E-A)/l1; e2=np.array([0,-1.,0]); e2=e2-d*(e2@d); e2/=np.linalg.norm(e2); e1=np.cross(e2,d); re=Q-A; ps=np.arctan2(re@e2,re@e1); ua=np.mod((np.pi-ps)/(2*np.pi),1)
-    arm=(aw[f].mean(1)>.8); uf=u[f]; sp_=(uf.max(1)-uf.min(1))>.5; uf[sp_]=np.where(uf[sp_]<.5,uf[sp_]+1,uf[sp_]); uf=np.clip(uf,0,1); uv=B.uv(rr,uf,vv[f]); ra=B.da[k['name']+art+'arm']; ub=ua[f]; s2=(ub.max(1)-ub.min(1))>.5; ub[s2]=np.where(ub[s2]<.5,ub[s2]+1,ub[s2]); ub=np.clip(ub,0,1); uv[arm]=B.uv(ra,ub,np.clip(t/Lg,0,1)[f])[arm]
+    arm=np.zeros(len(f),bool); uf=u[f]; sp_=(uf.max(1)-uf.min(1))>.5; uf[sp_]=np.where(uf[sp_]<.5,uf[sp_]+1,uf[sp_]); uf=np.clip(uf,0,1); uv=B.uv(rr,uf,vv[f]); ra=B.da[k['name']+art+'arm']; ub=ua[f]; s2=(ub.max(1)-ub.min(1))>.5; ub[s2]=np.where(ub[s2]<.5,ub[s2]+1,ub[s2]); ub=np.clip(ub,0,1); uv[arm]=B.uv(ra,ub,np.clip(t/Lg,0,1)[f])[arm]
     tt=dict(V=P,F=f,uv=uv,W=w); oben=P[:,2]-(z0+kipp(P[:,2],ph))
     if v: oben=np.maximum(oben,P[:,2]-(z0-v[0]*np.maximum(0,1-np.abs(ph)/v[1])+kipp(P[:,2],ph)))
     unten=np.where(aw>.5,t-.20*g,zachsel(k)-.04*g-P[:,2]); unten=(1-weich(.3,.7,aw))*(zachsel(k)-.04*g-P[:,2])+weich(.3,.7,aw)*(t-.20*g)
@@ -136,8 +136,8 @@ def rumpf(k,B,art,saum,dicke=.014,weit=0.,faerb=0.,umhaengen=1.,oben=None,vorn=N
     ganz*=(.86+.14*weich(0,.06,1-pv))[...,None]
     fe=faerb
     if art=='student':   # Band in Blau, Weiß, Gold
-        ro=(vornbild[...,0]>vornbild[...,1]*1.7)&(vornbild[...,0]>110); ganz[ro]=ganz[ro][:,[2,1,0]]*[1.,1.1,.95]+[0,22,25]
-        band=ND.binary_dilation(ro|(vornbild.min(-1)>150),iterations=6); fe=faerb*(1-band)
+        vo=np.abs(ph)<np.pi/2+.08; ro=(vornbild[...,0]>vornbild[...,1]*1.7)&(vornbild[...,0]>110)&vo; ganz[ro]=ganz[ro][:,[2,1,0]]*[1.,1.1,.95]+[0,22,25]
+        band=ND.binary_dilation(ro|((vornbild.min(-1)>150)&vo),iterations=6)&vo; fe=faerb*(1-band)
     if art in('gehrock','tweed','arbeiter','student'): # Hemd und Schlips nicht färben
         kr=(np.abs(q)*hw<44)&(y<s['y0']+110)&((ganz.min(-1)>120)|(ganz[...,0]>ganz[...,2]*1.9)); fe=fe*(1-ND.binary_dilation(kr,iterations=5)*1.) if not np.isscalar(fe) or kr.any() else fe
     if art=='maedchen': fe=faerb*ND.binary_opening(ganz[...,2]>ganz[...,0]*1.15,iterations=2)
@@ -174,6 +174,8 @@ def aermelbild(k,B,art,faerb):
     s=KLEID[art]; xs,ys,xe,ye,hw=s['arm']; w,h=160,256; pu,pv=np.meshgrid((np.arange(w)+.5)/w,(np.arange(h)+.5)/h)
     q=np.cos(pu*2*np.pi); b=lies((xs+(xe-xs)*pv+q*hw*.86)*K,(ys+(ye-ys)*pv)*K)
     if art=='student': ro=(b[...,0]>b[...,1]*1.6)&(b[...,0]>110); b[ro]=b[~ro].mean(0)
+    if 'fleck' in s:   # Ärmel so hell wie der Rücken, sonst sieht man die Naht
+        l=lambda x:np.median(x@np.array([.3,.59,.11])); x0,y0,x1,y1=s['fleck']; b=b*np.clip(l(bild()[int(y0*K):int(y1*K),int(x0*K):int(x1*K)])/l(b),.6,1.4)
     if art=='maedchen': faerb=0.
     return B.lege(k['name']+art+'arm',ohne_grund(b),faerb)
 def aermel(k,B,art,bis=.97,dicke=.012,faerb=0.):
@@ -206,7 +208,7 @@ def koerperrest(k,rum=None,arm=None,hut=None,bis_bein=None,weg=None):
         ph=np.arctan2(V[:,0]-rum['m'][0],-(V[:,1]-rum['m'][1])); zo=rum['z0']-.035*g-.035*g*np.cos(ph)
         if rum['v']: zo=zo-rum['v'][0]*np.maximum(0,1-np.abs(ph)/rum['v'][1])*1.15-.02*(np.abs(ph)<rum['v'][1])
         rr=rad(rum['Z'],rum['R'],V[:,2],ph); inn=np.hypot(V[:,0]-rum['m'][0],V[:,1]-rum['m'][1])<rr-.003
-        fort|=(a<.5)&(kopf<.3)&(V[:,2]<zo)&(V[:,2]>rum['saum']+.05*g)&(inn|(V[:,2]>zachsel(k)-.10*g))
+        fort|=(a<.5)&(kopf<.3)&(V[:,2]<zo)&(V[:,2]>rum['saum']+(.012 if rum['saum']<k['J']['LeftUpperLeg'][2]-.2*g else .03)*g)&(inn|(V[:,2]>zachsel(k)-.10*g))
     if arm:
         for S in('Left','Right'):
             A,E,H=J[S+'UpperArm'],J[S+'LowerArm'],J[S+'Hand']; l=np.linalg.norm(H-E); t=(V-E)@(H-E)/l/l; wa=k['W'][:,[NR[S+x] for x in('UpperArm','LowerArm','Hand')]].sum(1); fort|=(wa>=.5)&(t<arm-.03)

@@ -2,24 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wl6ow0miehh8"
-path="res://.godot/imported/passanten_holz.jpg-0a72957ac57c742bfc8da8698363a3f3.ctex"
+uid="uid://bmiru0cjctm4u"
+path.bptc="res://.godot/imported/leute_mann_maske.png-2de2cdebce1729cf8561075a8fc9763b.bptc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "92862b53ec8b5b0a2ccb62dd18be6daf"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://figuren/passanten_holz.jpg"
-dest_files=["res://.godot/imported/passanten_holz.jpg-0a72957ac57c742bfc8da8698363a3f3.ctex"]
+source_file="res://figuren/leute_mann_maske.png"
+dest_files=["res://.godot/imported/leute_mann_maske.png-2de2cdebce1729cf8561075a8fc9763b.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

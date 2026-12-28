@@ -31,7 +31,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `kruemel.gd` | Farbtropfen und Sprühnebel beim Treffer |
 | `bilder/`, `werkstatt/klecks.py` | Bilder der Kleckse und das Skript, das sie malt |
 | `klang.gd`, `klang/`, `werkstatt/klang.py` | Geräusche: `spielen(name)` an der eigenen Waffe, `klecks(ort)` in der Welt. `klirren(ort)` für Scheiben (`werkstatt/glas.py`). `schritt(ort, weit, boden)` für Mitspieler (`werkstatt/schritte.py`). Eigener Tonkanal „Waffe“ mit Zimmerhall und Lautstärkegrenze. Das Skript mischt die Klänge aus `werkstatt/klang_roh/` |
-| `passanten.gd` | Wer wo läuft, Anzahl in `GEHER` (Tag) und `FREI` (Nacht) |
+| `passanten.gd` | Wer wo läuft, Anzahl in `GEHER` (Tag) und `FREI` (Nacht), wie oft welche Art in `ERWACHSEN` und `KINDER`. Figuren: `figuren/FIGUREN.md` |
 
 ## So baut man etwas dazu
 

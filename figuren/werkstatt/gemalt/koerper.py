@@ -73,8 +73,8 @@ def skelett(J):
 def weich(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def rockgewicht(n,V,J,breit=None):
     """Alles unterhalb der Hüfte, das um beide Beine zugleich hängt"""
-    h=J['LeftUpperLeg'][2]; k=J['LeftLowerLeg'][2]; g=weich(h+.06*GROSS[n],k,V[:,2])*.0+.72*weich(-(h+.03),-k,-V[:,2])
-    b=np.maximum(.10*GROSS[n]/1.7*np.ones(len(V)),1e-3); l=weich(-1,1,V[:,0]/b/1.3); W=np.zeros((len(V),len(KN)))
+    h=J['LeftUpperLeg'][2]; k=J['LeftLowerLeg'][2]; g=weich(h+.06*GROSS[n],k,V[:,2])*.0+.82*weich(-(h+.03),-k,-V[:,2])
+    b=np.maximum(.16*GROSS[n]/1.7*np.ones(len(V)),1e-3); l=weich(-1,1,V[:,0]/b/1.3); W=np.zeros((len(V),len(KN)))
     W[:,0]=1-g; W[:,NR['LeftUpperLeg']]=g*l; W[:,NR['RightUpperLeg']]=g*(1-l); return W
 
 def koerper(n):

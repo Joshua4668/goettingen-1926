@@ -14,13 +14,14 @@ def hautmaske(k):
         return np.asarray(b)>0
     r,g,b=T[...,0],T[...,1],T[...,2]; hell=T@np.array([.3,.59,.11]); name=k['name']
     hose={'mann':(z>.125)&(z<.968)&~hand,'alter':(z>.10)&(z<.83)&~hand,'frau':(z>.296)&(z<.966)&~hand,'kind':(z>.31)&(z<.622)&~hand}[name]&~f_kopf
-    st=flaechen(hose)&{'mann':(hell<170)&(r-b>8),'alter':hell<90,'frau':b>r,'kind':(b/r<.62)&(hell<150)}[name]
-    auge={'mann':1.595,'alter':1.51,'frau':1.485,'kind':1.06}[name]; gesicht=(np.abs(z-auge)<.026)&(x<.10)&(y<-.05)
+    st=flaechen(hose)&{'mann':(hell<170)&(r-b>8),'alter':(hell<62)&(r>=b),'frau':b>r,'kind':(b/r<.62)&(hell<150)}[name]
+    auge={'mann':1.595,'alter':1.51,'frau':1.485,'kind':1.06}[name]; gesicht=(z<auge+{'mann':.045,'alter':.03,'frau':.045,'kind':.035}[name])&(x<{'mann':.112,'alter':.12,'frau':.10,'kind':.112}[name])&(y<{'mann':-.02,'alter':0,'frau':-.05,'kind':-.03}[name])
     ha=flaechen(f_kopf&~gesicht)&{'mann':(b/r<.56)&(g/r<.88)&(r>90)&(g/r>.62),'alter':(np.abs(r-b)<26)&(hell>90),'frau':(hell<112),'kind':(b/r<.46)&(g/r<.66)}[name]
-    st=ND.binary_opening(st,iterations=1); ha=ND.binary_dilation(ND.binary_opening(ha,iterations=1),iterations=1)
-    M[...,0]=ND.gaussian_filter(st*1.,.7)*.8; M[...,1]=ND.gaussian_filter(ha*1.,.7); 
-    for m in(st,ha):
-        if m.any(): M[ND.binary_dilation(m,iterations=3),2]=hell[m].mean()/255
+    st=ND.binary_dilation(ND.binary_opening(st,iterations=1),iterations=4)&ND.binary_dilation(flaechen(hose),iterations=3)&{'mann':(hell<175)&(r-b>4),'alter':(hell<66),'frau':b>r-6,'kind':(b<r*.68)&(hell<155)}[name]; ha=ND.binary_dilation(ND.binary_opening(ha,iterations=1),iterations=1)
+    st|=ND.binary_closing(st,iterations=9)&flaechen(hose)&(hell<{'mann':175,'alter':85,'frau':150,'kind':155}[name])
+    M[...,0]=ND.gaussian_filter(ND.binary_dilation(st,iterations=1)*1.,.6)*.85; M[...,1]=ND.gaussian_filter(ha*1.,.7); 
+    # Helligkeit bis zum nächsten gefärbten Punkt fortsetzen, sonst leuchten die Ränder
+    B=np.where(st,hell[st].mean() if st.any() else 128,hell[ha].mean() if ha.any() else 128)/255; i=ND.distance_transform_edt(~(st|ha),return_distances=False,return_indices=True); M[...,2]=B[tuple(i)]
     return M
 def fern(o,ziel):
     import bpy
@@ -32,9 +33,9 @@ def eins(g):
     bew=spielerbewegung(); k=koerper(g); B=Blatt(); proben(B,g); arten=['','korb','schulter']; hal={a:folge(k,bew,'Stehen',a)[0][0] for a in arten}
     P={n:person(k,B,n,hal) for n in LEUTE if LEUTE[n]['grund']==g}; bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; sc.render.fps=24; a=skelett(k['J'])
     Image.fromarray(np.clip(np.concatenate([k['T'].astype('f4'),B.f],1),0,255).astype('u1')).save(os.path.join(FIG,f'leute_{g}.jpg'),quality=90,subsampling=0)
-    M=np.concatenate([hautmaske(k),B.m[::2,::2]],1); Image.fromarray(np.clip(M*255,0,255).astype('u1')).save(os.path.join(FIG,f'leute_{g}_maske.png'),optimize=True)
+    R=B.m[::2,::2].copy(); R[...,2]=np.where(R[...,2]>.02,R[...,2],.5); M=np.concatenate([hautmaske(k),R],1); Image.fromarray(np.clip(M*255,0,255).astype('u1')).save(os.path.join(FIG,f'leute_{g}_maske.png'),optimize=True)
     for n,p in P.items():
-        o=netz_blender(n+'_nah',p['V'],p['F'],p['uv'],p['W']); o.parent=a; m=o.modifiers.new('Skelett','ARMATURE'); m.object=a; f=fern(o,1500); print(n,len(o.data.polygons),len(f.data.polygons),flush=True)
+        o=netz_blender(n+'_nah',p['V'],p['F'],p['uv'],p['W']); o.parent=a; m=o.modifiers.new('Skelett','ARMATURE'); m.object=a; f=fern(o,2600); print(n,len(o.data.polygons),len(f.data.polygons),flush=True)
     for c in('Gehen','Stehen'):
         for t in arten:
             D,l=folge(k,bew,c,t); animieren(a,D,c.lower()+('_'+t if t else ''))

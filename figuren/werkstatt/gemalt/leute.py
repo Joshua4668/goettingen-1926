@@ -30,6 +30,7 @@ def hut(k,B,art):
         def form(X): X=X.copy(); f=np.clip(X[...,2]/.05,0,1); X[...,1]-=f*.022; X[...,2]+=f*.010*np.where(X[...,1]>0,1,-1.2)*np.abs(X[...,1])/ry; X[...,2]+=f*.004*np.cos(8*np.arctan2(X[...,0],X[...,1])); return X
         T.append(drehen(B,'fisch',P,c,1.,ry/rx,32,kp,form)); T.append(schirm(B,'fisch',m,kp,.062))
     elif art in('couleur','baecker'):
+        rx,ry=(rx+.012,ry+.014) if art=='baecker' else (rx,ry)
         P=[(rx-.02,-.004),(rx+.010,-.004),(rx+.012,.034),(rx+.030,.050),(rx+.030,.060),(rx*.6,.070),(1e-4,.074)]; hh=.018
         P=[(a,b+(hh if b>.045 else 0)) for a,b in P]; T.append(drehen(B,'blau' if art=='couleur' else 'leinen',P,c,1.,ry/rx,28,kp)); T.append(drehen(B,'gold' if art=='couleur' else 'leinen',[(rx+.013,.004),(rx+.014,.022),(rx+.010,.023)],c,1.,ry/rx,28,kp)); T+=[schirm(B,'schwarz',m,kp,.055)] if art=='couleur' else []
     elif art=='glocke':
@@ -143,7 +144,7 @@ LEUTE={
  'wirt':dict(grund='alter',form=dict(nase=1.15,backen=1.06),schuerze=.36,bart='schnurr'),
  'baeuerin':dict(grund='frau',form=dict(nase=1.1,backen=1.05,breit=1.04),rock=('rock_rot',.27,0.),schuerze=.36,haube='tuch',dabei=['korb'],trage='korb'),
  'marktfrau':dict(grund='frau',form=dict(nase=1.25,kinn=1.08,backen=1.08,breit=1.08),jacke=('strick',.80,.6),haube='rot',schuerze=.38),
- 'studentin':dict(grund='frau',form=dict(nase=.78,backen=.92,schmal=.94,breit=.84),rock=('rock_karo',.285,.35),jacke=('strick',.82,.8),bubi=1,hut='glocke',dabei=['buch'],trage='korb'),
+ 'studentin':dict(grund='frau',form=dict(nase=.78,backen=.92,schmal=.94,breit=.84),rock=('rock_karo',.285,.35),jacke=('strick',.94,.8),bubi=1,hut='glocke',dabei=['buch'],trage='korb'),
  'dame':dict(grund='frau',form=dict(nase=.75,backen=.94,schmal=.95,breit=.86),jacke=('dame',.40,.55),pelz=1,hut='glocke'),
  'buergerin':dict(grund='frau',form=dict(nase=.85,breit=.90,schmal=.97),hut='kreissaege',dabei=['korb'],trage='korb'),
  'junge':dict(grund='kind',form=dict(),dabei=['ranzen']),
@@ -155,15 +156,15 @@ def person(k0,B,name,haltung):
     if 'rock' in p:
         a,s,f=p['rock']; t,rk=rumpf(k,B,a,s,.016,0.10,f,oben=J['Spine'][2]+.005*g,groesse=(768,384)); T.append(t); zo=rk['z0']; ro=rad
         bein=k['W'][:,[NR[x+y] for x in('Left','Right') for y in('UpperLeg','LowerLeg','Foot')]].sum(1); sa=s
-        if k['name']=='frau': raus.append(lambda V:(V[:,2]<zo-.02)&(V[:,2]>max(sa+.03,.33))&(k['W'][:,ARM].sum(1)<.5))
+        if k['name']=='frau': raus.append(lambda V:(V[:,2]<zo-.02)&(V[:,2]>max(sa+.012,.284))&(k['W'][:,ARM].sum(1)<.5))
         else: raus.append(lambda V:(V[:,2]<zo-.02)&(V[:,2]>sa+.06)&(k['W'][:,ARM].sum(1)<.5))
     if 'jacke' in p:
-        a,s,f=p['jacke']; lang=s<J['LeftUpperLeg'][2]-.2; dk=.018 if lang else .014; aermelbild(k,B,a,f); t,rum=rumpf(k,B,a,s,dk,.42 if a=='maedchen' else .10 if lang else .06,f,groesse=(640,640) if lang else (640,448),taille=.0 if a!='dame' else .012); T.append(t); T+=aermel(k,B,a,.985,.014 if lang else .012,f); arm=.985
+        a,s,f=p['jacke']; lang=s<J['LeftUpperLeg'][2]-.2; dk=.018 if lang else .014; aermelbild(k,B,a,f); t,rum=rumpf(k,B,a,s,dk,.42 if a=='maedchen' else .24 if lang else .06,f,groesse=(640,640) if lang else (640,448),taille=.0 if a!='dame' else .012); T.append(t); T+=aermel(k,B,a,.985,.014 if lang else .012,f); arm=.985
     if 'schuerze' in p:
         k2=dict(k); 
         if T: V2=np.concatenate([k['V']]+[t['V'] for t in T[:2]]); W2=np.concatenate([k['W']]+[t['W'] for t in T[:2]]); k2.update(V=V2,W=W2)
-        s=p['schuerze']; t,_=rumpf(k2,B,'schuerze',s,.012,.05,0.,oben=J['Neck'][2]-.14*g,vorn=.98); T.append(t)
-        z=J['Spine'][2]+.02*g; P=rumpfpunkte(k2); P=P[np.abs(P[:,2]-z)<.03]; m=np.array([0,(P[:,1].min()+P[:,1].max())/2]); h=huelle(P[:,:2]-m)+.012; a=PH[::4]; X=np.stack([np.r_[h,h[0]][::4]*np.sin(a),m[1]-np.r_[h,h[0]][::4]*np.cos(a),0*a+z],-1); X=np.stack([X+[0,0,.018],X-[0,0,.018]]); V,F,u=gitter(X,uvp(B,'leinen',np.linspace(0,1,len(a))[None].repeat(2,0),np.array([[0.],[.2]]).repeat(len(a),1)),True); T.append(teil(V,F,u,nahgewicht(k,V)))
+        s=p['schuerze']; t,_=rumpf(k2,B,'schuerze',s,.020,.05,0.,oben=J['Neck'][2]-.14*g,vorn=.98); T.append(t)
+        z=J['Spine'][2]+.02*g; P=rumpfpunkte(k2); P=P[np.abs(P[:,2]-z)<.07]; m=np.array([0,(P[:,1].min()+P[:,1].max())/2]); h=huelle(P[:,:2]-m)+.026; a=PH[::4]; X=np.stack([np.r_[h,h[0]][::4]*np.sin(a),m[1]-np.r_[h,h[0]][::4]*np.cos(a),0*a+z],-1); X=np.stack([X+[0,0,.018],X-[0,0,.018]]); V,F,u=gitter(X,uvp(B,'leinen',np.linspace(0,1,len(a))[None].repeat(2,0),np.array([[0.],[.2]]).repeat(len(a),1)),True); T.append(teil(V,F,u,nahgewicht(k,V)))
         for vz in(-1,1):
             q=[]; P=rumpfpunkte(k2)
             for zz in np.linspace(J['Neck'][2]-.15*g,J['Neck'][2]+.005*g,5):

@@ -7,10 +7,11 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 | Wer | Was | Branch |
 |---|---|---|
 | Joshua | Straßenlaternen neu (Karte) und neue Spielart Mister X | `joshua/karte-laternen`, `joshua/misterx` |
-| Joshua | Neue gemalte Passanten: Professoren, Studenten, Bauern, Kinder (`figuren/`, `spiel/passanten.gd`) | `joshua/passanten-gemalt` |
 
 ## Zuletzt passiert
 
+- **28.12.2026, Joshua:** In der Stadt laufen neue gemalte Leute: viele Bauern, Marktfrauen, Studenten mit Mütze, Professoren mit Bart und Aktentasche, Damen, Handwerker und Kinder, 80 statt 60.
+  Sie haben ein Skelett, tragen Körbe, Bücher oder Mistgabel, und Kleider- und Haarfarben wechseln. (`figuren/leute_*`, `figuren/werkstatt/gemalt`, `spiel/passanten.gd`, `tests/passanten_bilder.gd`)
 - **28.12.2026, Joshua:** Neue Spielart Gänsejagd für zwei bis vier: Wer die Gans zusammen 60 Sekunden trägt, gewinnt, der Gastgeber wählt sie im Menü. Jede Runde spielt in einem anderen Viertel,
   an offenen Häusern hängen Laternen. Alle brauchen den neuen Stand. (`spiel/gaensejagd.gd`, `spielart.gd`, `gans.gd`, `spielfeld.gd`, `tests/gaensejagd.gd`)
 - **28.12.2026, Joshua:** Die Karte nennt dem Spiel jetzt alle Haustüren begehbarer Häuser in einem Umkreis, gebraucht für Laternen an offenen Häusern. Im Spiel sieht man davon noch nichts.
@@ -59,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   flach mit Spritzern und dünnen Nasen, die Delle passt auch auf Balken und Glas. (`spiel/waffe.glb`, `spiel/klecks.gd`, `spiel/werkstatt`)
 - **24.12.2026, Joshua:** Man kann schießen: links Schnellfeuer, rechts gehalten schaut man durchs Visier. An Wänden und Boden bleiben Farbkleckse mit kleiner Delle,
   höchstens 150. (`spiel/waffe.gd`, `farbkugel.gd`, `klecks.gd`, `kruemel.gd`, `tests/schiessen.gd`)
-- **24.12.2026, Joshua:** Die Figur ist fast doppelt so schnell: W läuft, zweimal W rennt, Strg geht langsam, im Haus ist man gebremst. Schritte passen zum Tempo,
-  sie lehnt sich beim Rennen vor und federt beim Landen ein. (`spiel/spieler.gd`, `tests/schritte.gd`)
 
 ## Als Nächstes
 
