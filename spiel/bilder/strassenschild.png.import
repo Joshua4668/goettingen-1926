@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjge602tngvro"
-path="res://.godot/imported/uhr_farbe_1.png-03592794a9cbacedacf93ad387bcad76.ctex"
+uid="uid://cp3ooy0f4gdo0"
+path="res://.godot/imported/strassenschild.png-54f0eec7ace53d5beb0ed0f67eba289b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://spiel/bilder/uhr_farbe_1.png"
-dest_files=["res://.godot/imported/uhr_farbe_1.png-03592794a9cbacedacf93ad387bcad76.ctex"]
+source_file="res://spiel/bilder/strassenschild.png"
+dest_files=["res://.godot/imported/strassenschild.png-54f0eec7ace53d5beb0ed0f67eba289b.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

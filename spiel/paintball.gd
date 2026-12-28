@@ -25,7 +25,7 @@ const LEBEN := 3
 ## Sekunden: Nach einem Treffer zählt so lange keiner, denn die Waffe schießt zehnmal je Sekunde.
 ## Wer so lange nicht getroffen wird, erholt sich, und so lange dauert dann jedes Leben.
 const LUFT := 0.5
-const RUHE := 6.0
+const RUHE := 30.0
 const ERHOLEN := 4.0
 ## Sekunden: Vorlauf, liegen bleiben nach einem Treffer, unverwundbar danach, Pause bis zur nächsten Runde
 const VORLAUF := 4.0

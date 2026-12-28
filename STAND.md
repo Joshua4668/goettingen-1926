@@ -9,8 +9,10 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
-- **28.12.2026, Joshua:** Im Paintball hat jeder drei Leben. Eine Taschenuhr unten links zeigt sie: Jeder Treffer färbt ein Drittel, wer flüchtet, erholt sich langsam. Shift halten heißt
-  jetzt geduckt schleichen (statt Strg und C), und nach dem Zielen rennt man gleich weiter. Alle brauchen den neuen Stand. (`spiel/paintball.gd`, `taschenuhr.gd`, `spieler.gd`, `tests/leben.gd`)
+- **28.12.2026, Joshua:** Oben rechts gibt es einen runden, gemalten Stadtplan im schmiedeeisernen Rahmen, der sich mitdreht, darunter hängt das Straßenschild. Offene Häuser sind ziegelrot, große Gebäude dunkelrot, Gegner zeigt er nicht.
+  Die Leben stehen unten links auf einer Leiste statt auf der Taschenuhr und laden sich erst nach 30 Sekunden ohne Treffer auf. (`spiel/minimap.gd`, `lebensleiste.gd`, `spiel/werkstatt/plan.py`, `tests/minimap.gd`)
+- **28.12.2026, Joshua:** Im Paintball hat jeder drei Leben. Eine Leiste unten links zeigt sie, wer flüchtet, erholt sich langsam. Shift halten heißt
+  jetzt geduckt schleichen (statt Strg und C), und nach dem Zielen rennt man gleich weiter. Alle brauchen den neuen Stand. (`spiel/paintball.gd`, `spieler.gd`, `tests/leben.gd`)
 - **26.12.2026, aemuna:** Die Altstadt ist gründlich überarbeitet: Marktplatz und Häuser näher am Vorbild von 1926, eigene Schaufenster und Markisen, Steinpflaster statt Asphalt, wärmeres Licht am Abend,
   verschieden hohe Häuser. Dächer und Balken schweben nicht mehr, Gehwege sind frei, und es läuft etwas flüssiger. (`karte/stadt`, `karte/shader`, `karte/werkstatt/geo_in`, `karte/KARTE.md`)
 - **26.12.2026, Joshua:** Das Spiel schreibt mit, wo man ist und was die Grafikkarte macht. Stürzt es ab, liegt danach ein Bericht im Ordner `absturz`, man merkt beim Spielen nichts davon.
@@ -57,8 +59,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   einmal nur im selben WLAN. Im Spiel ändert sich noch nichts. (`spiel/BEWEGUNG.md`, `spiel/PAINTBALL.md`)
 - **24.12.2026, Joshua:** Der Plan für das Spiel steht: Paintball in der Stadt, ein Treffer reicht, Passanten weichen aus, Scheiben gehen zu Bruch. Dazu eine Liste fertiger
   Bausteine für Godot. Im Spiel ändert sich noch nichts. (`spiel/PAINTBALL.md`)
-- **24.12.2026, Joshua:** Die neue Grafik (Himmel, Pflanzen, Häuser, Straßen, Ranken, Läden, Gänseliesel, Wasser) liegt als Testversion bereit, das normale Spiel ist unverändert.
-  Anspielen mit `spielen.cmd`. Sie ist einmal abgestürzt, die Ursache ist offen. (`karte/werkstatt/grafik_neu`)
 
 ## Als Nächstes
 

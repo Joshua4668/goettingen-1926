@@ -13,14 +13,14 @@ var netz: Netz
 var anzeige: CanvasLayer
 var mitspieler: VBoxContainer
 var vorrat: Label
-var ort: Label
 var ort_takt := 0.0
 var hinweis: Label
 ## Fenster, aus dem man hier springen könnte
 var ausstieg := {}
 var meldung: Label
 var fps: Label
-var uhr: Taschenuhr
+var leiste: Lebensleiste
+var minimap: Minimap
 var meldung_zeit := 0.0
 
 
@@ -59,10 +59,10 @@ func _ready() -> void:
 	add_child(schleier)
 	netz.paintball.schleier.connect(schleier.zeigen)
 	netz.paintball.gestreift.connect(schleier.streifen)
-	uhr = Taschenuhr.new()
-	uhr.netz = netz
-	uhr.paintball = netz.paintball
-	anzeige.add_child(uhr)
+	leiste = Lebensleiste.new()
+	leiste.netz = netz
+	leiste.paintball = netz.paintball
+	anzeige.add_child(leiste)
 	netz.paintball.meldung.connect(zeigen)
 	netz.paintball.geaendert.connect(_mitspieler_zeigen)
 	netz.paintball.klatsch.connect(_spritzer)
@@ -155,9 +155,6 @@ func _anzeige() -> void:
 	ebene.add_child(hinweis)
 	meldung = _text(38, Control.PRESET_CENTER_TOP)
 	ebene.add_child(meldung)
-	ort = _text(30, Control.PRESET_TOP_RIGHT)
-	ort.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	ebene.add_child(ort)
 	vorrat = _text(34, Control.PRESET_BOTTOM_RIGHT)
 	vorrat.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	vorrat.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -165,6 +162,10 @@ func _anzeige() -> void:
 	vorrat.offset_top -= 44.0
 	vorrat.offset_bottom -= 44.0
 	ebene.add_child(vorrat)
+	minimap = Minimap.new()
+	minimap.spieler = spieler
+	minimap.karte = karte
+	ebene.add_child(minimap)
 	mitspieler = VBoxContainer.new()
 	mitspieler.position = Vector2(28.0, 60.0)
 	ebene.add_child(mitspieler)
@@ -223,13 +224,19 @@ func _process(delta: float) -> void:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
 		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Shift schleichen   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
+	# Gegner stehen nicht auf der Karte, beim freien Herumlaufen findet man sich so aber wieder
+	minimap.marken.clear()
+	if not netz.paintball.laeuft():
+		for f in netz.figuren():
+			if not f.ich and f.visible:
+				minimap.marken[f.nummer] = {"ort": f.global_position, "farbe": Netz.FARBEN[f.farbe], "rand": true}
 	meldung_zeit -= delta
 	if meldung_zeit <= 0.0:
 		meldung.text = ""
 	ort_takt -= delta
 	if ort_takt <= 0.0:
 		ort_takt = 0.5
-		ort.text = karte.strasse(p)
+		minimap.strasse = karte.strasse(p)
 		_mitspieler_zeigen()
 	fps.text = "%d FPS" % Engine.get_frames_per_second()
 
