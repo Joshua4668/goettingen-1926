@@ -12,6 +12,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 - **28.12.2026, Joshua:** In allen Laternen steht jetzt eine echte Kerze mit flackernder Flamme hinter Glas. In Fenstern von Rathaus, Erkern und Giebeln sind Blumen und Gardinen nicht mehr verzogen,
   die Synagoge hat Bleiglas, und in Rundbögen über Fenstern und Portalen ist wieder Glas. Für das Spiel ändert sich nichts. (`karte/stadt`, `karte/shader`, `spiel/laterne.glb`)
+- **28.12.2026, Joshua:** Die Kutsche am Startplatz ist neu gebaut und gemalt: dicke krumme Räder, geschwungener Kasten in Spielerfarbe, Lederdach, Laternen mit Flamme, gepolsterte Bank.
+  Ein- und Aussteigen geht wie vorher. (`spiel/kutsche.*`, `spiel/bilder/kutsche_*`, `spiel/werkstatt/kutsche.py`)
 - **28.12.2026, Joshua:** Neue Spielart Mister X, am besten ab drei: Einer flieht mit 20 Sekunden Vorsprung, die anderen jagen ihn vier Minuten lang. Alle 20 Sekunden und bei jedem Schuss zeigt die Karte,
   wo er ist, drei Treffer fangen ihn. Jeder ist einmal dran. Alle brauchen den neuen Stand. (`spiel/misterx.gd`, `spielfeld.gd`, `tests/misterx.gd`)
 - **28.12.2026, Joshua:** In der Stadt laufen neue gemalte Leute: viele Bauern, Marktfrauen, Studenten mit Mütze, Professoren mit Bart und Aktentasche, Damen, Handwerker und Kinder, 80 statt 60.
@@ -58,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   für alle gleich, Schüsse noch nicht. Esc öffnet das Menü, offene Türen bleiben offen. (`spiel/netz.gd`, `mitspieler.gd`, `menue.gd`, `koerper.gd`, `addons`, `karte/karte.gd`)
 - **25.12.2026, Joshua:** Die gemalte Grafik ist im normalen Spiel: neue Bäume, Wiesen mit Blumen, Himmel, Pflaster, Efeu, jedes Haus mit eigenem Putz und Dach, passende Waren in den
   Schaufenstern, neues Gänseliesel, bewegtes Wasser, gemalte Tapeten. Gebäude unverändert. (`karte/shader`, `karte/material`, `karte/skripte`, `karte/stadt`)
-- **25.12.2026, Joshua:** 13 große Gebäude sind begehbar: Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater, Reitstall, Paulinerkirche (Bibliothek), Synagoge und
-  fünf Kirchen mit Empore und Orgel. Haustür mit E. (`karte/innen/gross`, `karte/skripte/grossbau.gd`, `karte/werkstatt/gross`)
 
 ## Als Nächstes
 
