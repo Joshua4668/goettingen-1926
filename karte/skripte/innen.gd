@@ -449,6 +449,16 @@ func _im_haus(h: Dictionary, p: Vector3) -> bool:
 	return p.y > h.unten - 0.4 and p.y < h.oben and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), h.umriss)
 
 
+func haustueren(p: Vector3, umkreis: float) -> Array[Dictionary]:
+	var liste: Array[Dictionary] = []
+	for h: Dictionary in haeuser.values():
+		for t in h.tueren:
+			var ort := Vector3(t.ort[0], t.ort[1], t.ort[2])
+			if Vector2(ort.x - p.x, ort.z - p.z).length() < umkreis:
+				liste.append({"ort": ort, "aus": Vector3(t.aus[0], 0.0, t.aus[1]).normalized()})
+	return liste
+
+
 func drinnen(p: Vector3) -> bool:
 	for n in da:
 		if _im_haus(haeuser[n], p):

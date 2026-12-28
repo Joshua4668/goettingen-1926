@@ -143,6 +143,12 @@ func offene_tueren() -> Array[Vector3]:
 	return _offene.duplicate()
 
 
+## Haustüren der begehbaren Häuser im Umkreis, auch wenn dort noch nichts geladen ist: [{"ort": Mitte der Schwelle, "aus": Richtung nach draußen}].
+## Die 13 großen Gebäude sind nicht dabei.
+func haustueren(p: Vector3, umkreis: float) -> Array[Dictionary]:
+	return innen.haustueren(p, umkreis)
+
+
 ## Liegt einer dieser Orte genau hier? Mit etwas Spiel, weil andere Rechner anders runden.
 static func ist_dabei(orte_: Array, ort: Vector3) -> bool:
 	return orte_.any(func(o: Vector3) -> bool: return o.distance_to(ort) < 0.3)
