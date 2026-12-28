@@ -6,6 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
+| Joshua | Schleichen auf Shift, Sprint nach dem Zielen, drei Leben mit Taschenuhr. Danach Minimap, Gänsejagd, Mister X | `joshua/steuerung-leben` |
 
 ## Zuletzt passiert
 
