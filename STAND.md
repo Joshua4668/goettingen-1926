@@ -10,6 +10,10 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **01.01.2027, Joshua:** Gänsejagd: Wer rausfliegt, behält die Gans nicht mehr, sie bleibt liegen, bis jemand sie holt. Außerhalb des Viertels zählt das Schild herunter, bis man zurück an den Start muss.
+  Alle brauchen den neuen Stand. (`spiel/gaensejagd.gd`, `paintball.gd`, `tests/gaensejagd.gd`)
+- **01.01.2027, Joshua:** Bei Mister X kann man nicht mehr aus dem Kreis fliehen: Draußen läuft ein Countdown von 8 Sekunden, dann steht man wieder am letzten Ort im Kreis, und die Jäger erfahren, wo Mister X ist.
+  Das gilt auch für die Jäger, kurz hinein und wieder hinaus hilft nicht. Alle brauchen den neuen Stand. (`spiel/misterx.gd`, `netz.gd`, `tests/misterx.gd`)
 - **01.01.2027, aemuna:** Auf dem Mac läuft das Spiel flüssiger, beim Laufen durch die Stadt 30 statt 23 FPS (MacBook Air M2). Dort zielt man auch mit Q und ändert den Kameraabstand mit zwei Fingern auf dem Trackpad.
   Auf allen Rechnern braucht es rund 100 MB weniger Bildspeicher, aussehen soll es wie vorher. (`project.godot`, `spiel/sichtblenden.gd`, `passanten.gd`, `waffe.gd`, `figuren/spieler`, `export_presets.cfg`)
 - **29.12.2026, Joshua:** Vor jeder Kutsche steht jetzt ein Pferd mit Geschirr und Zügeln. Es atmet, nickt und schlägt mit dem Schweif, Passanten und Spieler laufen darum herum.
@@ -56,10 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   Scheiben zerbrechen, und mit E springt man hinaus. Kirchen und Synagoge bleiben bunt verglast. (`karte/skripte/grossbau.gd`, `scheiben.gd`, `karte/werkstatt/geo_in/grossfenster.py`, `tests/grossfenster.gd`)
 - **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Bänke, Bücherkarren, Auslagen, Kübel und Obst sind jetzt gemalt wie der Rest der Stadt, Obst ist rund und oben zu.
   In St. Albani ragen kein Komposthaufen und kein Strauch mehr aus dem Boden. (`karte/material/kram.webp`, `karte/stadt`, `karte/werkstatt/gen`, `tests/stecken.gd`)
-- **25.12.2026, Joshua:** Die großen Gebäude sind aufgeräumt: keine alten Wände mehr in den Räumen, nichts blinkt, keine Lücken an den Türschwellen, und man sieht nirgends mehr durch einen
-  fehlenden Raum in den Himmel. Am Alten Rathaus sind die unteren Steine nicht mehr lang gezogen. (`karte/innen/gross`, `karte/stadt`, `karte/skripte/stadt.gd`, `karte/werkstatt/gross`)
-- **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Kübel, Auslagetische und Bänke sind fest: Man kann sich dahinter hinhocken, Farbkugeln bleiben darin stecken,
-  und man kann hinaufspringen. In engen Gassen bleiben sie durchlässig. (`karte/stadt`, `karte/werkstatt/geo_in/deckung.py`, `tests/stecken.gd`)
 
 ## Als Nächstes
 

@@ -65,12 +65,23 @@ func _gastgeber() -> void:
 		await _sekunden(0.6)
 	_pruefen(jagd.traeger == 0 and not s.traegt and jagd.ort.distance_to(s.global_position) < 2.0, "Beim dritten Treffer fällt sie herunter")
 	_pruefen(spiel.punkte[1] > 3.0 and spiel.punkte[anna] == 0, "Die Sekunden bleiben, Treffer geben keine Punkte")
+	await _liegen_lassen(1, "Gastgeber")
 	_melden("hol_sie", true)
 	await _bis(func() -> bool: return jagd.traeger == anna, 10.0)
 	await _sekunden(0.4)
 	var f := netz.figur(anna)
 	_pruefen(jagd.traeger == anna and f._traegt and not f._waffe.visible and jagd._gans.global_position.distance_to(f.global_position) < 1.6, "Jetzt hat der Gast sie im Arm, auch hier zu sehen")
 	_pruefen(jagd.marken().has("gans") and welt.minimap.marken.has("gans"), "Sie steht auf der Karte")
+	# Auch der Gast verliert sie, wenn er rausfliegt, und holt sie sich danach wieder
+	await _bis(func() -> bool: return not spiel.schutz.has(anna), 4.0)
+	for i in Paintball.LEBEN:
+		spiel._werten(1, anna, Vector3(0.0, 1.2, 0.3), Vector3.BACK, 1)
+		await _sekunden(0.6)
+	_pruefen(jagd.traeger == 0 and spiel.raus.has(anna) and not f._traegt, "Auch beim Gast fällt sie herunter")
+	await _liegen_lassen(anna, "Gast")
+	_melden("hol_sie_wieder", true)
+	await _bis(func() -> bool: return jagd.traeger == anna, 10.0)
+	_pruefen(jagd.traeger == anna, "Wer rausgeflogen ist, kann wieder hinlaufen und sie nehmen")
 	# Grenze
 	_melden("raus_hier", true)
 	await _bis(func() -> bool: return jagd.traeger == 0, 12.0)
@@ -118,16 +129,24 @@ func _gast() -> void:
 	await _hin(jagd.ort)
 	await _bis(func() -> bool: return jagd.traeger == netz.eigene().nummer, 4.0)
 	_pruefen(welt.spieler.traegt, "Aufgehoben")
+	await _warten("hol_sie_wieder")
+	_pruefen(jagd.traeger == 0 and not welt.spieler.traegt and not netz.figur(1)._traegt and _platz(welt.spieler.global_position) >= 0, "Nach dem Rauswurf ohne Gans am Startplatz")
+	await _hin(jagd.ort)
 	await _warten("raus_hier")
 	var aussen := jagd.mitte() + Vector3(Gaensejagd.VIERTEL[jagd.viertel].weite + 12.0, 0.0, 0.0)
 	welt.spieler.global_position = aussen + Vector3.UP * 30.0
+	var warnungen := {}
 	for i in 400:
 		# In der Luft halten, dort steht vielleicht ein Haus
 		if jagd.traeger == 0:
 			break
+		warnungen[jagd.zeile()] = true
 		welt.spieler.global_position = aussen + Vector3.UP * 30.0
 		await get_tree().physics_frame
 	_pruefen(jagd.traeger == 0 and not welt.spieler.traegt, "Entwischt")
+	var gezaehlt := [4, 3, 2, 1].all(func(n: int) -> bool: return warnungen.has("Zurück ins Viertel, in %d s entwischt die Gans!" % n))
+	_pruefen(gezaehlt, "Vorher zählt die Warnung herunter: %s" % ", ".join(warnungen.keys()))
+	_pruefen(jagd.zeile() == "Zurück ins Viertel, in 6 s musst du an den Start!", "Ohne Gans geht es weiter: %s" % jagd.zeile())
 	while _platz(welt.spieler.global_position) < 0 and spiel.phase == Paintball.Phase.SPIEL:
 		welt.spieler.global_position = aussen + Vector3.UP * 30.0
 		await get_tree().physics_frame
@@ -154,6 +173,27 @@ func _spaet() -> void:
 	_melden("mittendrin", true)
 	await _warten("wieder_weg")
 	netz.verlassen()
+
+
+## Der Rausgeworfene steigt neu ein, und niemand hebt die Gans auf: Sie muss liegen bleiben, statt mit ihm an den Start zu springen
+func _liegen_lassen(nummer: int, wer: String) -> void:
+	var wo := jagd.ort
+	var f := netz.figur(nummer)
+	var geschnappt := false
+	# Hier ist er schon wieder im Spiel, steht aber noch am alten Ort. Ob dazwischen ein Bild liegt, ist Glück, deshalb fest eins einschieben
+	var gleich := func() -> void:
+		if not spiel.raus.has(nummer) and jagd.traeger == 0:
+			jagd.leiten(0.0)
+	spiel.geaendert.connect(gleich)
+	var ende := Time.get_ticks_msec() + 9000
+	var da := INF
+	while Time.get_ticks_msec() < minf(ende, da):
+		await get_tree().process_frame
+		geschnappt = geschnappt or jagd.traeger != 0
+		if da == INF and not spiel.raus.has(nummer) and _platz(f.ort) >= 0:
+			da = Time.get_ticks_msec() + 1500.0
+	spiel.geaendert.disconnect(gleich)
+	_pruefen(da < INF and not geschnappt and jagd.ort == wo, "%s steigt ohne Gans wieder ein, sie liegt noch da" % wer)
 
 
 ## Stellt den eigenen Spieler an einen Ort

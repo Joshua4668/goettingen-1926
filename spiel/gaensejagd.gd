@@ -104,6 +104,8 @@ var _schnattern := 0.0
 ## So viele Sekunden zählt es im Haus noch, für die Anzeige
 var _haus_rest := IM_HAUS
 var _im_haus := false
+## So viele Sekunden ist der eigene Spieler schon außerhalb des Viertels, für die Warnung
+var _verlaufen := 0.0
 # Nur beim Gastgeber
 var _sperre := 0.0
 var _haus := 0.0
@@ -154,6 +156,7 @@ func einrichten(d: Dictionary) -> void:
 	traeger = 0
 	_boden.clear()
 	_ausserhalb.clear()
+	_verlaufen = 0.0
 	var m := mitte()
 	netz.karte.laden(m)
 	_feld.aufbauen(m, VIERTEL[viertel].weite, netz.karte.haustueren(m, VIERTEL[viertel].weite))
@@ -209,6 +212,11 @@ func platzwert(nummer: int, p: Vector2) -> float:
 	return minf(super(nummer, p), p.distance_to(Vector2(g.x, g.z)))
 
 
+## Liegt am Boden oder ist noch auf dem Weg zum Startplatz, dann stimmt sein ort noch nicht
+func _weg(nummer: int) -> bool:
+	return paintball.raus.has(nummer) or paintball.unterwegs.has(nummer)
+
+
 func _drin(p: Vector3) -> bool:
 	return Vector2(p.x, p.z).distance_to(VIERTEL[viertel].mitte) < VIERTEL[viertel].weite
 
@@ -217,7 +225,7 @@ func leiten(delta: float) -> void:
 	_sperre = maxf(_sperre - delta, 0.0)
 	for f in netz.figuren():
 		var n := f.nummer
-		if paintball.raus.has(n) or not f.ort.is_finite():
+		if _weg(n) or not f.ort.is_finite():
 			_ausserhalb.erase(n)
 			continue
 		if _drin(f.ort):
@@ -232,6 +240,7 @@ func leiten(delta: float) -> void:
 		elif _ausserhalb[n] > VERLAUFEN:
 			_ausserhalb.erase(n)
 			paintball.neu_einsteigen(n)
+			_sagen.rpc_id(n, "Du warst zu lange außerhalb des Viertels, zurück an den Start")
 	if traeger == 0:
 		_greifen()
 	else:
@@ -245,7 +254,7 @@ func _greifen() -> void:
 	var weit := GREIFEN
 	for f in netz.figuren():
 		var d := f.ort - ort
-		if not paintball.raus.has(f.nummer) and absf(d.y) < 1.3 and Vector2(d.x, d.z).length() < weit:
+		if not _weg(f.nummer) and absf(d.y) < 1.3 and Vector2(d.x, d.z).length() < weit:
 			weit = Vector2(d.x, d.z).length()
 			naechster = f
 	if naechster:
@@ -345,6 +354,9 @@ func _absetzen(wo: Vector3) -> void:
 func takt(delta: float) -> void:
 	if _gans == null:
 		return
+	var ich := netz.eigene()
+	var draussen := ich != null and paintball.phase == Paintball.Phase.SPIEL and not paintball.raus.has(ich.nummer) and not _drin(ich.global_position)
+	_verlaufen = _verlaufen + delta if draussen else 0.0
 	var f := netz.figur(traeger)
 	if f:
 		_gans.global_transform = f.arme()
@@ -374,7 +386,8 @@ func zeile() -> String:
 	if ich == null or paintball.phase != Paintball.Phase.SPIEL or paintball.raus.has(ich.nummer):
 		return ""
 	if not _drin(ich.global_position):
-		return "Zurück ins Viertel, sonst entwischt die Gans!" if ich.nummer == traeger else "Zurück ins Viertel!"
+		var rest := maxi(ceili((ENTWISCHT if ich.nummer == traeger else VERLAUFEN) - _verlaufen), 1)
+		return ("Zurück ins Viertel, in %d s entwischt die Gans!" if ich.nummer == traeger else "Zurück ins Viertel, in %d s musst du an den Start!") % rest
 	if ich.nummer != traeger:
 		var f := netz.figur(traeger)
 		return "%s hat die Gans, hol sie dir!" % f.spielername if f else "Hol dir die Gans! Sie steht auf der Karte."
