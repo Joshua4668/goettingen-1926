@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Doppelte Wände in begehbaren Häusern, Fenster vor Nachbarwänden | `joshua/karte-doppelwaende` |
 
 ## Zuletzt passiert
 
