@@ -10,6 +10,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **02.01.2027, Joshua:** Springt man aus einem Fenster, landet man nicht mehr in einem Hof, aus dem kein Weg hinausführt: 42 solche Höfe sind mit Hinterhäusern zugebaut, zwei Nischen am Theater und am Auditorium haben geschlossene Fenster.
+  Fenster, die dort hinausgingen, sind zugemauert, die Karte oben rechts stimmt wieder. (`karte/stadt`, `karte/innen`, `spiel/bilder/plan.webp`, `werkzeuge/hoefe.sh`)
 - **01.01.2027, Joshua:** Gänsejagd: Wer rausfliegt, behält die Gans nicht mehr, sie bleibt liegen, bis jemand sie holt. Außerhalb des Viertels zählt das Schild herunter, bis man zurück an den Start muss.
   Alle brauchen den neuen Stand. (`spiel/gaensejagd.gd`, `paintball.gd`, `tests/gaensejagd.gd`)
 - **01.01.2027, Joshua:** Bei Mister X kann man nicht mehr aus dem Kreis fliehen: Draußen läuft ein Countdown von 8 Sekunden, dann steht man wieder am letzten Ort im Kreis, und die Jäger erfahren, wo Mister X ist.
@@ -58,8 +60,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   Das holt vorher den neuesten Stand, eigene Änderungen bleiben unberührt. (`Spiel starten.*`, `werkzeuge/spiel_starten.ps1`, `README.md`)
 - **25.12.2026, Joshua:** Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater und Reitstall haben echte Fenster: Man sieht von draußen hinein und von drinnen die Leute vorbeigehen,
   Scheiben zerbrechen, und mit E springt man hinaus. Kirchen und Synagoge bleiben bunt verglast. (`karte/skripte/grossbau.gd`, `scheiben.gd`, `karte/werkstatt/geo_in/grossfenster.py`, `tests/grossfenster.gd`)
-- **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Bänke, Bücherkarren, Auslagen, Kübel und Obst sind jetzt gemalt wie der Rest der Stadt, Obst ist rund und oben zu.
-  In St. Albani ragen kein Komposthaufen und kein Strauch mehr aus dem Boden. (`karte/material/kram.webp`, `karte/stadt`, `karte/werkstatt/gen`, `tests/stecken.gd`)
 
 ## Als Nächstes
 

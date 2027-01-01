@@ -70,6 +70,7 @@ m², 2 · (129, 113) 8 m², 3 · (203, -72) 8 m², 3 · (-120, 24) 4 m², 8 · (
 - 67 weitere Landeplätze mit 301 Fenstern liegen nicht in einem Hof, sondern in geschlossenen Nachbarhäusern: Das Fenster sitzt dicht vor der Nachbarwand, man springt hindurch und steht im leeren Haus. Die Suche nennt sie „Nachbarhäuser“.
 - 199 umschlossene Lücken ohne Fenster bleiben offen, man kommt heute nicht hinein. Sind die Dächer begehbar, kann man von oben hineinfallen. Dann `hoefe.sh` auch von den Dächern aus suchen lassen.
 - Hinterhäuser haben wie alle Häuser Wände, aber keine feste Dachfläche. Sie tragen `hof=True` in `TEILE` und müssen bei begehbaren Dächern mit.
+- `werkzeuge/fassaden.sh` meldet vorher und nachher dasselbe (Innenstadt Löcher 258, Lücken 14, schwebend 10, steckend 7), dazu ein Schild mehr (22 statt 21): Bei (166, 78) steckt ein altes Hofschild unsichtbar im Hinterhaus.
 - Die Kacheln in `main` stammen teils von einem anderen Rechner. Ein unveränderter Neubau hier verschiebt Möbel in 84 Häusern. Deshalb mit `BASIS` vergleichen, und bei geänderten Fenstern nur die Öffnungen in die vorhandenen Innenräume übertragen.
 
 ## Offen, wichtigstes zuerst
