@@ -60,6 +60,18 @@ func _abzug() -> void:
 		await _warten(15)
 		_pruefen(schuesse.size() == 1, "Ein kurzer Klick ist genau ein Schuss (%d)" % schuesse.size())
 		schuesse.clear()
+		if OS.has_feature("macos"):
+			_taste(true, KEY_Q)
+			await _warten(30)
+			_pruefen(welt.waffe.zielt and s.kamera.fov < 60.0, "Mac: Q gehalten zielt (Blickwinkel %.0f Grad)" % s.kamera.fov)
+			_maus(MOUSE_BUTTON_LEFT, true)
+			_maus(MOUSE_BUTTON_LEFT, false)
+			await _warten(15)
+			_pruefen(schuesse.size() == 1 and welt.waffe.zielt, "Mac: Klick schießt, während Q gehalten ist")
+			_taste(false, KEY_Q)
+			await _warten(30)
+			_pruefen(not welt.waffe.zielt, "Mac: Q losgelassen zielt nicht mehr")
+			schuesse.clear()
 		_maus(MOUSE_BUTTON_LEFT, true)
 	else:
 		welt.waffe.abzug = true

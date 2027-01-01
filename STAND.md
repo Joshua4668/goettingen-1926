@@ -10,8 +10,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
-- **01.01.2027, aemuna:** Auf dem Mac läuft das Spiel flüssiger, beim Laufen durch die Stadt 30 statt 23 FPS (MacBook Air M2). Zwei Finger auf dem Trackpad ändern den Kameraabstand, die Hilfezeile passt ganz ins Bild.
-  Auf allen Rechnern braucht es rund 100 MB weniger Bildspeicher, aussehen soll es wie vorher. (`project.godot`, `spiel/sichtblenden.gd`, `passanten.gd`, `figuren/spieler`, `export_presets.cfg`)
+- **01.01.2027, aemuna:** Auf dem Mac läuft das Spiel flüssiger, beim Laufen durch die Stadt 30 statt 23 FPS (MacBook Air M2). Dort zielt man auch mit Q und ändert den Kameraabstand mit zwei Fingern auf dem Trackpad.
+  Auf allen Rechnern braucht es rund 100 MB weniger Bildspeicher, aussehen soll es wie vorher. (`project.godot`, `spiel/sichtblenden.gd`, `passanten.gd`, `waffe.gd`, `figuren/spieler`, `export_presets.cfg`)
 - **29.12.2026, Joshua:** Vor jeder Kutsche steht jetzt ein Pferd mit Geschirr und Zügeln. Es atmet, nickt und schlägt mit dem Schweif, Passanten und Spieler laufen darum herum.
   (`spiel/pferd.*`, `spiel/kutsche.*`, `spiel/werkstatt/pferd.py`)
 - **29.12.2026, Joshua:** Der Rest der Stadt ist neu gebaut und gemalt: Denkmäler aus Bronze, Steinfiguren, Litfaßsäule mit Plakaten, Marktstände, Schirme, Markisen, Lauben, Wäsche, Gräber und alle Möbel in den Stuben.

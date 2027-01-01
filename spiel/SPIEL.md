@@ -152,4 +152,4 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Shift halten zum Schleichen (geduckt und fast lautlos), Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad oder zwei Finger auf dem Trackpad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste (auf dem Mac auch Q) halten zum Zielen, zweimal schnell W (und halten) rennen, Shift halten zum Schleichen (geduckt und fast lautlos), Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad oder zwei Finger auf dem Trackpad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

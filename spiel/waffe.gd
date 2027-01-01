@@ -132,6 +132,9 @@ func _maus_gefangen() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.physical_keycode == KEY_R and event.pressed and not event.echo and _maus_gefangen():
 		nachladen()
+	# Auf dem Trackpad lassen sich nicht zwei Maustasten zugleich halten, deshalb zielt auf dem Mac auch Q
+	if event is InputEventKey and event.physical_keycode == KEY_Q and not event.echo and (_maus_gefangen() or not event.pressed) and OS.has_feature("macos"):
+		zielt = event.pressed
 	if not event is InputEventMouseButton or (event.pressed and not _maus_gefangen()):
 		return
 	if event.button_index == MOUSE_BUTTON_LEFT:

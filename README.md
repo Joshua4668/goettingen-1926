@@ -30,7 +30,7 @@ arbeitet auf einem eigenen Branch, prüft das Spiel und trägt deine Änderung i
 WASD laufen, zweimal schnell W (und halten) rennen, Leertaste springen, F gedrückt halten befreit dich, wenn du feststeckst, V Ansicht wechseln, Mausrad Kameraabstand, T Tageszeit,
 E am Brunnen, F3 FPS, Esc Menü.
 
-**Auf dem Mac:** Zwei Finger auf dem Trackpad ändern den Kameraabstand, für F3 meist fn dazu drücken. Gleichzeitig zielen und schießen geht am besten mit einer Maus.
+**Auf dem Mac:** Zwei Finger auf dem Trackpad ändern den Kameraabstand, für F3 meist fn dazu drücken. Zielen geht dort auch mit Q (gedrückt halten), dann bleibt das Trackpad zum Umsehen und Schießen frei.
 
 ## Zusammen spielen
 
