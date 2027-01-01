@@ -307,7 +307,7 @@ for n_ in('Auditorium','Deutsches Theater','Accouchierhaus'):
 spez((258.28,118.28),(.402,-.916),aula); spez((17.23,579.67),(-.974,-.227),auditorium); spez((416.71,386.64),(.383,-.924),theater); spez((231.6,80.3),(.927,.375),mensa)
 an=name['Accouchierhaus'].centroid; spez((an.x-11,an.y),(-1,0),accou_west); spez((an.x,an.y-15.5),(0,-1),accou_sued); rn=np.array(REIT.exterior.coords); ro_=np.array([.974,.227]); spez(np.array([.4,402.1])+ro_*8.7,ro_,reitstall); so_=np.array([math.cos(SR),math.sin(SR)]); spez(sy(16.2,0),so_,syn_ost)
 soll_zuordnen(); exec(open('hoehen.py').read()); exec(open('anbau.py').read())
-exec(open('innen.py').read()); KANTEN=collections.defaultdict(collections.Counter)
+exec(open('innen.py').read()); exec(open('hoefe.py').read()); KANTEN=collections.defaultdict(collections.Counter)
 for T in TEILE:
     for w in T['roof']:
         for p,q in zip(w[0],np.roll(w[0],-1,0)): KANTEN[T['id']][tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))]+=1
@@ -320,7 +320,7 @@ for i,T in enumerate(TEILE):
     offen_,OFFEN,SPAET=(OFFEN,SPAET),None,None
     for w in T['roof']: dach(T,w,T['st'])
     if offen_[0]: haus_innen(T,*offen_)
-HA_AKT[0]=0; exec(open('hausart.py').read()); hausarten()
+hoefe_bauen(); HA_AKT[0]=0; exec(open('hausart.py').read()); hausarten()
 johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_rest()
 for T in TEILE:
     if 'gang' in T:
@@ -372,7 +372,7 @@ nb=0
 for t,g,i in W:
     if t.get('natural')=='tree':
         p=g[0]
-        if BODEN.contains(Point(p)) and not MARKT.contains(Point(p)) and BAND.distance(Point(p))>0 and im_ausschnitt(*p):
+        if BODEN.contains(Point(p)) and not MARKT.contains(Point(p)) and BAND.distance(Point(p))>0 and im_ausschnitt(*p) and not HOFU.intersects(Point(p)):
             rb=rng(f'baum{p[0]:.1f}{p[1]:.1f}'); s=rb.uniform(.75,1.3); a=rb.uniform(0,6.28); z=float(hz([p[0]],[p[1]])[0]); ins(kach(*p),'baum',(s*math.cos(a),s*math.sin(a),0),(-s*math.sin(a),s*math.cos(a),0),(0,0,s*rb.uniform(.9,1.2)),(*p,z-.1),np.full(3,rb.uniform(.8,1.1))); nb+=1; KOL[kach(*p)].append(np.array([[p[0]+.3*math.cos(q),p[1]+.3*math.sin(q),z+zz] for q0 in range(5) for q,zz in((q0*1.2566,-.5),((q0+1)*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,3))]))
 for k_ in sorted(INS):   # Bäume an der Straße stehen in einer Baumscheibe: Erde mit Einfassung statt Stamm direkt im Pflaster
     for a in INS[k_]['baum']:
@@ -425,7 +425,7 @@ innen_umnummern(); fenster_schreiben()
 gs=collections.defaultdict(list); echt={t['name'] for t,l in STR if 'name' in t and t['highway'] in ECHT}; NAMSTR=[(t['name'],l) for t,l in STR if 'name' in t and (t['highway'] in ECHT or t['name'] not in echt)]; [gs[n].append([[round(p[0],1),round(-p[1],1)] for p in l.coords]) for n,l in NAMSTR if ALT.buffer(30).intersects(l)]
 MODERN={'Robert-Gernhardt-Platz','Christian-Gottlob-Heyne-Ufer','Kornmarkt-Passage','Am Wochenmarkt','Reitstallstraße','Alte-Wollenweber-Weg','Berliner Straße','Godehardstraße','Platz der Göttinger Sieben','Bertha-von-Suttner-Platz','Hiroshimaplatz','Willi-Eichler-Straße'}; gs={k_:v for k_,v in gs.items() if k_ not in MODERN}
 gs={{'Goethe-Allee':'Allee (heute Goethe-Allee)'}.get(q,q):v for q,v in gs.items()}
-rand=[[round(x,1),round(-y,1)] for x,y in rand_weiten(GRENZE,[T['fp'] for T in TEILE]).simplify(.6).exterior.coords]
+rand=[[round(x,1),round(-y,1)] for x,y in rand_weiten(GRENZE,[T['fp'] for T in TEILE if not T.get('hof')]).simplify(.6).exterior.coords]
 json.dump(dict(kachel=K,kacheln=kl,strassen=gs,rand=rand,stat={**stat,'Teile':len(TEILE)}),open(OUT+'/stadt.json','w'),ensure_ascii=False)
 print('Abstand:',{k:int(v) for k,v in sorted(ABST.items())}); print(dict(NTM)); print(len(kl),'Kacheln',nt,'Dreiecke',dict(ni),'Bäume',nb,time.time()-t0); print(round(sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs)/2**20),'MB',OUT)
 B={}

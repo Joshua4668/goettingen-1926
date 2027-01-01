@@ -3,10 +3,12 @@
 Byte für Byte geht nicht: Je nach Rechner weichen Zahlen in der letzten Stelle ab, und ebene Flächen werden
 anders in Dreiecke geteilt. Gleich heißt hier: dieselben Netze mit gleich vielen Dreiecken und gleicher Fläche,
 zu jedem Eckpunkt (Lage, Normale, UV, Farbe) ein Gegenstück, und dieselben Bauteile an derselben Stelle.
+Mit BASIS=ordner (der Ordner gen eines Baus OHNE die Änderung, auf demselben Rechner) bleibt außerdem alles unangetastet, was der
+Neubau genauso baut wie dieser. So bringt ein anderer Rechner nicht hunderte Zimmer mit, in denen nur ein Bild anders hängt.
 Einzelne Punkte ohne Gegenstück sind erlaubt, wenn sie in beiden Netzen mitten auf derselben Fläche liegen, mit
 denselben Merkmalen: Dann liegt nur eine Diagonale anders. Im Zweifel gilt eine Datei als geändert.
 """
-import json, shutil, struct, sys
+import json, os, shutil, struct, sys
 from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
@@ -114,8 +116,9 @@ def main():
         for p in sorted(p for e in ('*.glb', '*.bin') for p in (stadt / 'kacheln').glob(e) if not (aus / 'kacheln' / p.name).exists()):
             print(f'  {p.name}: gibt es im Neubau nicht mehr, bitte von Hand löschen')
         for p in sorted(p for e in ('D*.glb', 'D*.bin') for p in innen.glob(e) if not (aus / 'innen' / p.name).exists()): print(f'  innen/{p.name}: Haus ist nicht mehr begehbar, bitte von Hand löschen')
-    bytegleich = gerundet = 0; anders = []
+    bytegleich = gerundet = 0; anders = []; basis = os.environ.get('BASIS')
     for neu, alt in paare:
+        if basis and alt.exists() and (b := Path(basis) / neu.relative_to(gen)).exists() and b.read_bytes() == neu.read_bytes(): bytegleich += 1; continue
         if not alt.exists(): anders.append((neu, alt, ['neu'])); continue
         if neu.read_bytes() == alt.read_bytes(): bytegleich += 1; continue
         if neu.suffix == '.glb': b = glb(neu, alt)

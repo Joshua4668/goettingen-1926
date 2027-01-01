@@ -502,7 +502,7 @@ def wand(T,ring,st):
     if offen: T['gang']=zb+3.4; Q=max(teile(Q.intersection(box(-1,3.4,w+1,99))),key=lambda q:q.area,default=None)
     if Q is None: return
     ms=Point(m+n[:2]*3.0); nah=TN.query_nearest(ms); dist=NAMSTR[nah[0]][1].distance(ms); sicht=LineString([m+n[:2]*.6,m+n[:2]*5.5]); frei=not any(shapely.intersects(FP[j],sicht) for j in TF.query(sicht) if FP[j] is not T['fp'])
-    front=(dist<(24 if T.get('aussen') else 11) or dist<18 and frei and blick(m+n[:2]*.6,n[:2],NAMSTR[nah[0]][1])) and frei and cov<1 and Q.bounds[1]<2 and w>2.2 and not offen and T['innen'] and not st['klein']; sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.wand=Q.buffer(.3); shapely.prepare(F.wand); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
+    front=(dist<(24 if T.get('aussen') else 11) or dist<18 and frei and blick(m+n[:2]*.6,n[:2],NAMSTR[nah[0]][1])) and frei and cov<1 and Q.bounds[1]<2 and w>2.2 and not offen and T['innen'] and not st['klein'] and not st.get('hof'); sn=NAMSTR[nah[0]][0]; F=Fas(k,o,d,n); F.wand=Q.buffer(.3); shapely.prepare(F.wand); F.strd=NAMSTR[nah[0]][1].distance(Point(m)); F.sicht=frei and dist<22
     ob,he,ge,ng,hg,Z=geschosse(Q,st); H_=Q.bounds[3]; ends=(0,0); F.Z=list(Z)
     F.soll=soll_seite(st,F,w) if st.get('soll') and cov<1 and Q.bounds[1]<1 and he>7 else None
     if F.soll and st['art']=='fach' and H_-he<.8:

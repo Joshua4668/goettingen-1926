@@ -224,7 +224,8 @@ def _innen(T,offen,spaet,anlauf):
         for X_ in nah:
             q=X_-p
             if np.abs(q@F.n).max()<.6 and Polygon(np.c_[q@F.d,q[:,2]]).buffer(0).intersection(box(-.3,-.4,.3,.4)).area>.03: o['zu']=True; break
-    erste=min((o for o in oeff if o['haupt'] and not o['zu']),key=lambda o:abs(o['a']-W/2),default=None)
+        o['hof']=hof_fenster(F,o['u'],o['z'])   # zum gefüllten Hof geht nichts mehr auf (hoefe.py). Die Möbel stehen trotzdem wie mit Fenster, deshalb zählt es bis zum Einrichten mit
+    erste=min((o for o in oeff if o['haupt'] and not o['zu'] and not o['hof']),key=lambda o:abs(o['a']-W/2),default=None)
     if erste is None: raise Ungeeignet('Haustür von einem Nachbarteil verdeckt')
     for o in oeff: o['haupt']=o is erste
     tr,plan=Plan(W,D,I,oeff,zf,dachhoehe,H.r).bauen(anlauf); H.treppe=tr; loch=RE(tr['x0'],tr['bs'],tr['x1'],tr['be']); oben=len(zf)-1 if tr['dach'] else len(zf)-2; ng=len(zf)-2; H.oben=oben
@@ -259,7 +260,7 @@ def _innen(T,offen,spaet,anlauf):
         for p,q in zip(c,c[1:]):
             L=float(np.hypot(*(q-p))); t=(q-p)/max(L,1e-9); m=np.array([-t[1],t[0]])
             if L<.02: continue
-            K=dict(p=p,t=t,m=m,L=L,loecher=[],fenster=[],tueren=[]); R['kanten'].append(K)
+            K=dict(p=p,t=t,m=m,L=L,loecher=[],blind=[],fenster=[],tueren=[]); R['kanten'].append(K)
             if dg:
                 x=np.linspace(0,L,max(2,int(L/.25)+1)); z=np.array([max(dachhoehe(*(p+t*s_)),z0-.2)+.12 for s_ in x]); w_=Polygon([(0,z0-.05),(L,z0-.05)]+list(zip(x[::-1],z[::-1]))).buffer(0)
             else:
@@ -273,14 +274,15 @@ def _innen(T,offen,spaet,anlauf):
                 if not .02<ab_<.8 or s_-o['hb']<.05 or s_+o['hb']>L-.05 or not(-.35<z0-o['z0']<.62 if tu else o['z0']>z0-.2) or o['z1']>(hoch if not dg else dachhoehe(*(p+t*s_))-.05): continue
                 if tu and (R['i']>0 or o['z1']-z0<1.80): continue
                 if R['name']=='flur' and not RE(tr['x0'],0,tr['x1'],tr['bs']-(.4 if tu else 0)).buffer(.05).contains(Point(p+t*s_)): continue   # am Treppenlauf bleibt das Fenster zu
-                if any(b_.intersects(box(s_-o['hb'],o['z0'],s_+o['hb'],o['z1'])) for b_ in K['loecher']): continue
-                o['auf']=True; o['raum']=R; o['kante']=K; o['s']=s_; K['loecher'].append(box(s_-o['hb'],max(o['z0'],z0-.05) if tu else o['z0'],s_+o['hb'],o['z1'])); (K['tueren'] if tu else K['fenster']).append((s_-o['hb'],s_+o['hb'],o['z0']-z0,o)); R['blick'].append((o['F'],o))
+                if any(b_.intersects(box(s_-o['hb'],o['z0'],s_+o['hb'],o['z1'])) for b_ in K['loecher']+K['blind']): continue
+                o['auf']=True; o['raum']=R; o['kante']=K; o['s']=s_; K['blind' if o['hof'] else 'loecher'].append(box(s_-o['hb'],max(o['z0'],z0-.05) if tu else o['z0'],s_+o['hb'],o['z1'])); (K['tueren'] if tu else K['fenster']).append((s_-o['hb'],s_+o['hb'],o['z0']-z0,o))
+                if not o['hof']: R['blick'].append((o['F'],o))
             for a_,b_,(x,y),ax in H.tuerplan[R['i']]:
                 if R['name'] not in(a_,b_): continue
                 e=np.array([x,y])-p; s_=e@t
                 if abs(e@m)<.09 and abs(t[ax==0 and 1 or 0])>.9 and TB<s_<L-TB: K['loecher'].append(box(s_-TB-.02,z0-.05,s_+TB+.02,z0+TH+.035)); K['tueren'].append((s_-TB,s_+TB,0,None))   # größer als der starre Rahmen: Der Verzug biegt die Wand, sonst schaut Tapete unter dem Sturz heraus
             if K['loecher']: w_=w_.difference(unary_union(K['loecher']))
-            kw=box(0,z0-.02,L,(hoch or z0+2.4)); H.vieleck('innenwand',w_,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(s_+ds,z-z0),col,False); H.vieleck(None,kw.difference(unary_union([box(a_,z0-.1,e_,z0+(max(2.0,o_['z1']-z0) if o_ else TH)) for a_,e_,_,o_ in K['tueren']])) if K['tueren'] else kw,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(0,0),col)
+            kw=box(0,z0-.02,L,(hoch or z0+2.4)); H.vieleck('innenwand',w_,lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(s_+ds,z-z0),col,False); H.vieleck(None,kw.difference(unary_union([box(a_,z0-.1,e_,z0+(max(2.0,o_['z1']-z0) if o_ else TH)) for a_,e_,_,o_ in K['tueren'] if not(o_ and o_['hof'])])),lambda s_,z:(*(p+t*s_),z),(*m,0),lambda s_,z:(0,0),col)
         # Boden und Decke. Flur: ab dem ersten Stock nur vor der Treppe, darüber das Treppenloch
         bo=Q.difference(loch) if R['i']>0 else Q; de=Q.difference(loch) if R['i']<oben else Q; fl='kueche' in R['art']; holzf=(.86,.70,.50) if not dg else (.72,.58,.44)
         H.vieleck('dielen',bo,lambda a,b:(a,b,z0),(0,0,1),(lambda a,b:(a+64*fl,b)) if fl or R['i']%2 else (lambda a,b:(b,a)),(.86,.80,.70) if fl else holzf,False)
@@ -292,7 +294,9 @@ def _innen(T,offen,spaet,anlauf):
     for i in range(1,oben+1): H.viereck('innenwand',[(lo_[0],lo_[2],zd[i-1]),(lo_[1],lo_[2],zd[i-1]),(lo_[1],lo_[2],zf[i]),(lo_[0],lo_[2],zf[i])],(0,1,0),(.60,.44,.30),4,False)
     # ---------- Haustüren und Fenster: Laibung nach außen, Rahmen in die Fassade
     for o in oeff:
+        if o['hof']: o['auf']=False
         F=o['F']; k=F.k; M=lambda typ,u,b,h:INS[k][typ].append(np.r_[F.d*b,-F.n,UP*h,F.p(u,o['z'],o['y'],o['z']+.05),lin(o['c'])])
+        if o['hof']=='weg': stat['Öffnung hinter Hinterhaus']+=1; continue
         if not o['auf']: ins(k,o['typ'],F.d*o['breite'],-F.n,UP*o['h_'],F.p(o['u'],o['z'],o['y'],o['z']+.05),lin(o['c'])); stat['Öffnung bleibt zu']+=1; continue
         if 'putzloch' in INS[k]: INS[k]['putzloch'][:]=[a for a in INS[k]['putzloch'] if not(abs((a[9:12]-F.o)@F.n)<.3 and abs((a[9:12]-F.o)@F.d-o['u'])<o['hb']+np.linalg.norm(a[:3])/2 and o['fz0']-np.linalg.norm(a[6:9])<a[11]-F.o[2]<o['fz1']+np.linalg.norm(a[6:9]))]   # sonst schwebt der Putzfleck in der Öffnung
         K,R=o['kante'],o['raum']; tu=o['typ']=='tuer'; H.g=R['nr']; m3=np.array([*K['m'],0]); z0=max(o['z0'],R['z0']) if tu else o['z0']; ec=[]
@@ -478,6 +482,7 @@ def einrichten(H,zf):
         vor=[(.93,.90,.82),(.74,.36,.30),(.52,.62,.50),(.86,.74,.50)][int(r.integers(4))]
         for K in R['kanten']:
             for p,q,zs,o in K['fenster']:
+                if o['hof']: continue
                 if a in('stube','wohnzimmer','schlafzimmer','studierstube','kinderzimmer') and o['typ']!='auslage' and p>.32 and q<K['L']-.32: H.teil('gardine',-np.array([*K['t'],0])*(q-p),-np.array([*K['m'],0]),(0,0,o['z1']-o['z0']),o['innen'],vor)
         # Licht: eine Deckenlampe je Raum, im Dach am First
         g=max(teile(Q.difference(RE(t['x0']-.1,t['bs'],t['x1']+.1,t['be']))),key=lambda q:q.area) if R['name'] in('flur','boden') else Q; c=g.centroid if g.contains(g.centroid) else g.representative_point(); zl=R['z1'] if not dg else min(DH(c.x,c.y),z0+3.0)
