@@ -6,7 +6,7 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 | Wer | Was | Branch |
 |---|---|---|
-| niemand | | |
+| Joshua | Mister X: wer den Kreis verlässt, wird zurückgesetzt | `joshua/misterx-kreis` |
 
 ## Zuletzt passiert
 
