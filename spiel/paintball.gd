@@ -33,6 +33,8 @@ const VORLAUF := 4.0
 const LIEGEN := 3.0
 const SCHUTZ := 3.0
 const PAUSE := 12.0
+## So lange wartet der Gastgeber höchstens auf die Meldung, dass jemand aus seiner Kutsche steigt
+const ANKOMMEN := 10.0
 ## Startplätze (x, z) auf der Straße und wohin man schaut, dazu die Seite der Kutsche: 1 rechts, -1 links.
 ## Im Kreis sortiert. Von jedem sind es 163 bis 178 m bis zum Gänseliesel.
 const PLAETZE: Array[Array] = [
@@ -56,6 +58,8 @@ var punkte := {}
 ## Wer gerade am Boden liegt und wer nach dem Neustart noch geschützt ist
 var raus := {}
 var schutz := {}
+## Nur beim Gastgeber: Wer neu einsteigt, aber noch nicht aus der Kutsche steigt. Sein ort ist so lange noch der alte
+var unterwegs := {}
 ## Treffer, die jemand gerade abbekommen hat, als Liste der Farbnummern ihrer Schützen. Und wie viele Sekunden der letzte her ist
 var wunden := {}
 var ruhe := {}
@@ -112,6 +116,7 @@ func dazu(nummer: int) -> void:
 
 ## Schickt jemanden mit seiner Kutsche an einen Startplatz
 func neu_einsteigen(nummer: int) -> void:
+	unterwegs[nummer] = ANKOMMEN
 	_zurueck.rpc(nummer, _bester_platz(nummer), punkte.get(nummer, 0))
 
 
@@ -140,6 +145,11 @@ func _process(delta: float) -> void:
 		art.takt(delta)
 	if not netz.ist_gastgeber() or not laeuft():
 		return
+	for n: int in unterwegs.keys():
+		unterwegs[n] -= delta
+		var f := netz.figur(n)
+		if unterwegs[n] <= 0.0 or (f and f.zustand & Mitspieler.STEIGT_AUS):
+			unterwegs.erase(n)
 	if phase == Phase.START and uhr <= 0.0:
 		_los.rpc()
 	elif phase == Phase.SPIEL:
@@ -393,6 +403,7 @@ func _leeren() -> void:
 	punkte = {}
 	raus.clear()
 	schutz.clear()
+	unterwegs.clear()
 	wunden.clear()
 	ruhe.clear()
 	for n: int in wagen.keys():
@@ -416,7 +427,7 @@ func _wer_ist_da() -> void:
 	for n: int in punkte.keys():
 		if netz.figur(n) == null:
 			art.gegangen(n)
-	for liste: Dictionary in [punkte, raus, schutz, wunden, ruhe]:
+	for liste: Dictionary in [punkte, raus, schutz, unterwegs, wunden, ruhe]:
 		for n: int in liste.keys():
 			if netz.figur(n) == null:
 				liste.erase(n)
