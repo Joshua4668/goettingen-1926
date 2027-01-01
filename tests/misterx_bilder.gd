@@ -60,6 +60,17 @@ func _ready() -> void:
 	x._naechste = 12.0
 	await _bilder(200)
 	await _foto("x_flieht")
+	# Aus dem Kreis gelaufen: Warnung, dann zurückgesetzt
+	await _hin(Vector3(63.5, 0.0, -224.0), Vector3(63.5, 0.0, -240.0))
+	await _bilder(30)
+	x._uhren[1] = 3.4
+	await _hin(Vector3(63.5, 0.0, -236.0), Vector3(63.5, 0.0, -200.0))
+	s.ego = false
+	await _bilder(45)
+	await _foto("x_draussen")
+	x._uhren[1] = 7.9
+	await _bilder(60)
+	await _foto("x_zurueck")
 	# Laternen weit draußen, am Rand des Spielfelds
 	var t: Array[Dictionary] = welt.karte.haustueren(MisterX.MITTE, MisterX.WEITE)
 	t.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.ort.distance_to(MisterX.MITTE) > b.ort.distance_to(MisterX.MITTE))
