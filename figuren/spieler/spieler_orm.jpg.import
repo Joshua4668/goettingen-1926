@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck6no0x8ycogk"
-path="res://.godot/imported/spieler_orm.jpg-e52e2d8c611ec620c2ab3231b672ae56.ctex"
+path.bptc="res://.godot/imported/spieler_orm.jpg-e52e2d8c611ec620c2ab3231b672ae56.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6fcf39617f6783f459c016d3d055807d"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://figuren/spieler/spieler_orm.jpg"
-dest_files=["res://.godot/imported/spieler_orm.jpg-e52e2d8c611ec620c2ab3231b672ae56.ctex"]
+dest_files=["res://.godot/imported/spieler_orm.jpg-e52e2d8c611ec620c2ab3231b672ae56.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

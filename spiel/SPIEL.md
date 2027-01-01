@@ -24,6 +24,7 @@ Was als Nächstes gebaut werden soll (Paintball), steht in `PAINTBALL.md`, schne
 | `kutsche.gd`, `kutsche.glb`, `kutsche.gdshader`, `bilder/kutsche_*`, `werkstatt/kutsche.py`, `pferd.glb`, `pferd.gdshader`, `bilder/pferd.webp`, `werkstatt/pferd.py` | Droschke in Spielerfarbe am Startplatz, Tür geht auf und zu. Davor steht ein Pferd, es bewegt sich nur im Shader. Das Skript schneidet die gemalten Oberflächen zu und baut das Modell in Blender, der Shader färbt nur den Lack und lässt abgeplatztes Holz braun |
 | `farbschleier.gd` | Farbspritzer auf dem Bildschirm: kurz bei einem Treffer, bis zum Neustart nach dem dritten |
 | `spieler.gd` | Tasten, Laufen, Springen, Kamera des eigenen Spielers |
+| `sichtblenden.gd` | Nur auf dem Mac: lässt weg, was ganz hinter Häusern liegt. In begehbaren Häusern aus |
 | `befreien.gd` | F gedrückt halten: Wer feststeckt, steht wieder auf seinem eigenen Weg, meist zwei bis drei Meter zurück |
 | `koerper.gd` | Die sichtbare Figur: wann welche Bewegung läuft, Hände an der Waffe, welche der vier Figuren. Für eigene Figur und Mitspieler dieselbe |
 | `waffe.gd` | Abzug, Zielen, Trommel mit 50 Schuss und Nachladen (R), Haltung der Waffe, Fadenkreuz. Meldet jeden Schuss mit `geschossen`, Klicken und Ladegeräusche mit `geraeusch` |
@@ -134,6 +135,21 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 - Alles bleibt auf dem eigenen Rechner. Die letzten 12 Spiele bleiben liegen, Ordner mit Bericht immer.
 - **Leistung:** kein messbarer Unterschied (Aula und Altes Rathaus, 1080p, RTX 4070 Laptop).
 
+## Auf dem Mac
+
+- **Einstellungen** stehen in `project.godot` mit der Endung `.macos`, Windows liest sie nicht. Das 3D-Bild wird in 0,4-facher Größe gerechnet und mit Apples MetalFX über mehrere Bilder hinweg hochgerechnet,
+  dazu eine kleinere Schattenkarte und das indirekte Licht in halber Auflösung, seltener nachgerechnet. Mehr Kantenglättung verträgt MetalFX nicht.
+- **Sichtblenden** (`sichtblenden.gd`): Die Grafikeinheit ist voll ausgelastet, der Prozessor kaum. Er sortiert deshalb vorher aus, was hinter Häusern liegt.
+  Die Blenden stehen 0,5 m hinter der Wand, sonst verschwinden Fensterrahmen, die flach darauf sitzen. Im Haus sind sie aus.
+  Gewinn: Jüdenstraße und Weender Straße 4 bis 6 ms je Bild, Markt kaum etwas.
+- **Passanten** außerhalb des Blickfelds und weiter als 15 m weg werden nicht gezeichnet (`RUECKEN` in `passanten.gd`, auf allen Systemen). Spart rund 1,5 ms.
+- **Gemessen am 01.01.2027** (MacBook Air M2 mit 8 Grafikkernen, 8 GB, macOS 15.8, 2940 mal 1782, am Netzteil, ohne VSync, stehende Kamera): Markt 34 FPS, Weender Straße 34, Rote Straße 31, Jüdenstraße 31 (nachts 30), Aula 36.
+  Mit den Einstellungen vom 26.12. waren es am selben Tag 27 am Markt und 23 in der Jüdenstraße, ganz ohne Mac-Einstellungen 10 bis 12.
+- **Wohin die Zeit geht** (Markt, 36 ms vor der Anpassung): 13 ms auch ohne Stadt, davon 5 bis 6 das Hochrechnen auf volle Bildschirmauflösung, 2,4 das Glühen und 3 das indirekte Licht. Die Sonnenschatten kosten 6 ms.
+- **Verworfen:** MetalFX räumlich (5 ms schneller, flimmert aber doppelt so stark und malt Streifen auf Dächer), Ausgabe in 1920 statt 2940 (3 bis 4 FPS mehr, aber sichtbar weicher),
+  Schattenkarte 2048, 4-facher Texturfilter, Lambert statt Burley und echtes Vollbild (kein nennenswerter Unterschied).
+- **Schneller, aber flacher:** Mit `--rendering-method mobile` und `scaling_3d/mode.macos=3` waren es am 26.12. 45 bis 52 FPS (Skala 0,65 bis 0,5). Dafür fehlt das indirekte Licht, vor allem nachts und in Häusern.
+
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste halten zum Zielen, zweimal schnell W (und halten) rennen, Shift halten zum Schleichen (geduckt und fast lautlos), Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.
+WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste (auf dem Mac auch Q) halten zum Zielen, zweimal schnell W (und halten) rennen, Shift halten zum Schleichen (geduckt und fast lautlos), Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad oder zwei Finger auf dem Trackpad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

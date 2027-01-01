@@ -123,6 +123,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			abstand = maxf(1.8, abstand - 0.3)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			abstand = minf(6.0, abstand + 0.3)
+	elif event is InputEventPanGesture:   # zwei Finger auf dem Trackpad (Mac). Godot 4.8 meldet jede Geste doppelt
+		abstand = clampf(abstand + event.delta.y * 0.005, 1.8, 6.0)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_W:
 			var jetzt := Time.get_ticks_msec()

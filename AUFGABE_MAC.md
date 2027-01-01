@@ -23,6 +23,9 @@ Dein Mensch ist nicht Joshua, also sind `karte/`, `werkzeuge/`, `.github/`, `.cl
 
 Was unten „geprüft“ heißt, wurde am 24.12.2026 unter Windows mit Godot 4.8 ausprobiert. Alles andere ist eine Vermutung, die du auf dem Mac prüfst.
 
+**Stand 01.01.2027 (MacBook Air M2):** Schritt 1 bis 4 sind erledigt, Ergebnisse in `spiel/SPIEL.md`, Abschnitt „Auf dem Mac“. Die 40 FPS am Markt sind mit dem schönen Bild nicht erreicht (34).
+Offen sind Cmd+Tab und Ton von Hand prüfen.
+
 ### 1. Starten und anschauen
 
 - Gerät notieren: `sysctl -n machdep.cpu.brand_string hw.memsize; sw_vers -productVersion`. Vermutlich ist es ein M3. Keine Seriennummern ins Repo.
@@ -32,9 +35,8 @@ Was unten „geprüft“ heißt, wurde am 24.12.2026 unter Windows mit Godot 4.8
   Auf fehlende Texturen, schwarze Flächen, Flackern, falsche Farben und fehlende Schatten achten.
 - Dein Mensch läuft fünf Minuten selbst: Markt, ein Haus betreten, Wall, alle Tageszeiten mit T.
 
-**Falle:** Auf Apple-Chips braucht Godot ein anderes Texturformat (ETC2/ASTC) und kann deshalb beim Import die `.import`-Dateien von 40 Texturen in `karte/material` und 3 in `figuren/kopf` ändern.
-Diese Änderungen nie committen: `git restore karte figuren`. Meldet `pruefen.sh` nur wegen solcher `.import`-Dateien „Dateien der Karte geändert“, ist das kein Fehler von dir.
-Diese Dateien darf nur Joshua hochladen. Stören sie bei der Arbeit, ein Issue mit dem Label `karte` anlegen.
+**Texturformat (auf einem M2 geprüft, 26.12.2026):** Godot 4.8 bleibt auf dem Mac beim selben Format wie unter Windows. Der Import ändert keine einzige `.import`-Datei,
+`git status` bleibt sauber. Einen Filter oder ein `git restore` braucht es nicht.
 
 ### 2. Steuerung
 

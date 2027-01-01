@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckefar0ilu1nt"
-path="res://.godot/imported/gans_orm.jpg-c60956dc97fdf826d39e3cb43da5491a.ctex"
+path.bptc="res://.godot/imported/gans_orm.jpg-c60956dc97fdf826d39e3cb43da5491a.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7f6e01d9bfec1017c546434c0e2ecaff"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://spiel/gans_orm.jpg"
-dest_files=["res://.godot/imported/gans_orm.jpg-c60956dc97fdf826d39e3cb43da5491a.ctex"]
+dest_files=["res://.godot/imported/gans_orm.jpg-c60956dc97fdf826d39e3cb43da5491a.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

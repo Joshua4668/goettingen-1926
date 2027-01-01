@@ -7,6 +7,8 @@ const NAH := 95.0
 const FREI := 26
 ## So weit weg sieht man noch die feine Figur, dahinter eine einfache
 const FEIN := 20.0
+## Wer weiter weg ist und nicht im Blickfeld, wird nicht gezeichnet. Näher schon, sein Schatten könnte ins Bild fallen
+const RUECKEN := 15.0
 ## Je Grundfigur ein Skelett. Meter je Doppelschritt, damit die Füße nicht rutschen, siehe figuren/FIGUREN.md
 const SCHRITT := {"mann": 1.572, "alter": 1.01, "frau": 1.193, "kind": 1.025}
 ## Wie oft wer unterwegs ist: viele vom Land, dazu Studenten und ein paar Professoren
@@ -44,6 +46,7 @@ var netze := {}
 var schritte := {}
 var geher: Array[Dictionary] = []
 var blick := Vector3.ZERO
+var vorn := Vector3.FORWARD
 
 
 func _ready() -> void:
@@ -223,6 +226,7 @@ func _process(delta: float) -> void:
 		zahl[art] = [0, 0]
 	var auge := get_viewport().get_camera_3d()
 	blick = auge.global_position if auge else spieler.global_position
+	vorn = -auge.global_basis.z if auge else Vector3.ZERO
 	var p := spieler.global_position
 	var viele := FREI if nacht else GEHER
 	for i in viele:
@@ -283,7 +287,11 @@ func umgehen(p: Vector3) -> Vector3:
 
 
 func _zeigen(g: Dictionary, zahl: Dictionary, phase: float, staerke: float, ort: Vector3) -> void:
-	var stufe := 0 if ort.distance_squared_to(blick) < FEIN * FEIN else 1
+	var weit := ort.distance_to(blick)
+	# 0,4 sind 66 Grad zur Seite, das Bild reicht bis in die Ecken nur 55 Grad weit
+	if weit > RUECKEN and vorn != Vector3.ZERO and vorn.dot(ort - blick) < 0.4 * weit:
+		return
+	var stufe := 0 if weit < FEIN else 1
 	var mm: MultiMesh = netze[g.art][stufe].multimesh
 	var i: int = zahl[g.art][stufe]
 	if i >= mm.instance_count:

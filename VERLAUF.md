@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **25.12.2026, Joshua:** Man hört die Schritte der Mitspieler: rennend 45 m weit, laufend 25 m, langsam 8 m, geduckt 3 m, hinter Wänden dumpf und leiser. Mit C hockt man sich hin (0,88 m), zum Zielen
+  und Schießen kommt die Figur auf ein Knie hoch, nachgeladen wird unten. Alle brauchen den neuen Stand. (`spiel/koerper.gd`, `klang.gd`, `spieler.gd`, `mitspieler.gd`, `tests/hocken.gd`)
 - **25.12.2026, Joshua:** Die alte Spielfigur und Joshuas Gesicht sind gelöscht, das Spiel benutzt nur noch die vier neuen Figuren. In älteren Ständen auf GitHub gibt es beides weiterhin.
   (`figuren/kopf`, `figuren/student.glb`, `figuren/werkstatt`)
 - **25.12.2026, Joshua:** Vier neue Spielfiguren mit Mantel, Schiebermütze und Uhrkette, je Spielerfarbe eine eigene. Sie haben ein Skelett und echte Bewegungen: gehen, rennen, zielen, Fenstersprung,

@@ -36,6 +36,10 @@ func _ready() -> void:
 	spieler.start = Karte.START
 	spieler.kopf.rotation.y = PI / 2.0 - 0.1
 	karte.folgen(spieler)
+	if OS.has_feature("macos"):
+		var blenden := Sichtblenden.new()
+		blenden.karte = karte
+		add_child(blenden)
 	passanten = Node3D.new()
 	passanten.set_script(load("res://spiel/passanten.gd"))
 	add_child(passanten)
@@ -229,7 +233,7 @@ func _process(delta: float) -> void:
 	elif am_brunnen:
 		hinweis.text = "E  Gänseliesel küssen"
 	else:
-		hinweis.text = "WASD laufen   Maus links schießen, rechts zielen   R nachladen   2x W rennen   Shift schleichen   Leertaste springen   F halten befreien   V Ansicht   T Tageszeit   F3 FPS   Esc Menü"
+		hinweis.text = "WASD laufen  %s  R nachladen  2x W rennen  Shift schleichen  Leertaste springen  F halten befreien  V Ansicht  T Tageszeit  F3 FPS  Esc Menü" % ("Klick schießen  Q zielen" if OS.has_feature("macos") else "Maus links schießen, rechts zielen")
 	# In einer Runde sagt die Spielart, was auf der Karte steht. Beim freien Herumlaufen findet man sich darauf wieder
 	var runde := netz.paintball.laeuft()
 	minimap.marken = netz.paintball.art.marken() if runde else {}
