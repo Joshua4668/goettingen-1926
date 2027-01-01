@@ -118,7 +118,10 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
   Nach 20 Sekunden im selben Haus zählt nichts mehr, bis man 2 Sekunden draußen war. Sie schnattert alle paar Sekunden, und alle 10 Sekunden zeigt die Karte, wo sie ist.
 - **Mister X, am besten ab 3 Spielern** (`misterx.gd`): Einer flieht, die anderen warten 20 Sekunden und jagen dann bis zu 4 Minuten. Drei Treffer, und er ist gefangen. Alle 20 Sekunden
   erfahren die Jäger Straße und Ort, ein Schuss verrät ihn sofort, und über dem Kopf steht kein Name. Jeder ist einmal dran, wer am längsten durchhält, gewinnt.
-  Gespielt wird 235 m um das Gänseliesel, weiter draußen wird er alle paar Sekunden gemeldet. Jäger steigen nah an der letzten Meldung neu ein, aber mindestens 70 m von ihm.
+  Gespielt wird 235 m um das Gänseliesel. Jäger steigen nah an der letzten Meldung neu ein, aber mindestens 70 m von ihm.
+- **Kreisregel bei Mister X**, für alle gleich: Wer den Kreis verlässt, sieht sofort einen Countdown von 8 Sekunden (`HINAUS`). Danach steht er wieder an seinem letzten sicheren Ort im Kreis, Leben, Zeit und Rolle bleiben, ohne Schutz.
+  Drinnen läuft die Uhr nur halb so schnell zurück (`ABKLINGEN`). Mister X wird ab 3 Sekunden jede Sekunde gemeldet, und beim Zurücksetzen erfahren die Jäger seinen Ort. Im Vorsprung, in der Pause und solange man liegt, läuft keine Uhr.
+  Der Gastgeber zählt und merkt sich von jedem die letzten Orte (`_kreisregel()`, `_merken()`), der Rechner des Spielers zeigt an und sucht den neuesten Ort, an dem noch Platz ist (`_hinstellen()`).
 - **Laternen an offenen Häusern** hängt `spielfeld.gd` erst auf, wenn man näher als 100 m kommt, vorher sind die Wände nicht geladen.
 - **Viertel der Gänsejagd:** Jede Runde spielt in einem von acht (`Gaensejagd.VIERTEL`), 75 m um die Mitte. Neue sucht `tests/viertel_suchen.tscn`.
 - **Tests:** `Godot --headless --path . res://tests/gaensejagd.tscn` und `res://tests/misterx.tscn` (je drei Spiele, nie zugleich mit den anderen Netztests). Bilder: `tests/gaensejagd_bilder.tscn`, `tests/misterx_bilder.tscn` mit Zielordner hinter `--`.
