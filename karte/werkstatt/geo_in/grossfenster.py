@@ -137,7 +137,7 @@ def grossfenster():
         if n_ not in GFHAEUSER or not os.path.exists(p): continue
         S_=scheiben_lesen(p)
         if not S_: continue
-        q0=np.array([o['o'][0],-o['o'][2],o['o'][1]]); a1=np.array([o['e1'][0],-o['e1'][1],0]); a2=np.array([-a1[1],a1[0],0]); ohne=[]; zahl=neu=0
+        q0=np.array([o['o'][0],-o['o'][2],o['o'][1]]); a1=np.array([o['e1'][0],-o['e1'][1],0]); a2=np.array([-a1[1],a1[0],0]); ohne=[]; zu_=[]; zahl=neu=0
         # Zuordnen und Schneiden nach dem Verzug, in INS stehen die Zeilen davor
         nah=[(k,t,i,np.asarray(q,float),ins_verziehen(t,np.array([q]))[0]) for k,v in INS.items() if abs((k[0]+.5)*K-q0[0])<2*K and abs((k[1]+.5)*K-q0[1])<2*K for t in FTAUSCH for i,q in enumerate(v.get(t,()))]; weg=collections.defaultdict(set); dazu=[]
         def setzen(k,t,q,v,tief,s):
@@ -145,6 +145,7 @@ def grossfenster():
             if n_!='rathaus': GF.append((v[9:12],fenster_kasten(v,t,max(tief,.12)+.06))); laibung(k,v,t,max(tief,.02))
         for s in S_:
             m=q0+a1*s['m'][0]+a2*s['m'][1]+UP*s['m'][2]; r=a1*s['r'][0]+a2*s['r'][1]; f=partner(m,s['b'],s['h'],r,[(t,v) for _,t,_,_,v in nah])
+            if f is not None and hof_flug(m,-nah[f[0]][4][3:6],m[2]): zu_.append([round(float(v),1) for v in s['m']]); continue   # davor liegt ein gefüllter Hof oder gleich der Stadtrand (hoefe.py): bleibt gemalt
             flach=f is not None and f[1]<.03 or f is None and (n_=='theater' or n_=='aula' and s['m'][1]>44.9)   # Hier ragt der Innenraum bis vor die Fassade: Das Fenster rückt davor
             if n_=='rathaus' or n_ in NEU or flach:
                 if n_=='rathaus': n,d,t=(-a2 if abs(s['r'][0])>.7 else a1),-.16,'kreuz'   # Fassade aus gen/stadt.py: Die Wand ist dort schon offen, der Rahmen sitzt hinter dem Steinkreuz
@@ -172,7 +173,7 @@ def grossfenster():
             weg[k,t].add(i); setzen(k,t,q,v,f[1],s); zahl+=1
         for (k,t),l in weg.items(): INS[k][t]=[q for i,q in enumerate(INS[k][t]) if i not in l]
         for k,t,q in dazu: INS[k][t].append(q)
-        VERZ.clear(); print('Großfenster',n_,zahl,'getauscht',neu,'neu von',len(S_),'ohne Fenster außen:',ohne)
+        VERZ.clear(); print('Großfenster',n_,zahl,'getauscht',neu,'neu von',len(S_),'ohne Fenster außen:',ohne,'bleibt zu:',zu_)
 def DREH(nah):
     """Drehsinn der Fensterzeilen (Breite, nach innen), bei allen gleich"""
     q=nah[0][3]; return 1 if np.cross(q[:3],q[3:6])@UP>0 else -1

@@ -53,7 +53,7 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 - `skripte/wiese.gd`, `strassenkram.gd`, `ranken.gd`, `brunnen.gd`: setzen das um die Figur herum in die Stadt
 - `skripte/stadt.gd`: Nachladen, Sichtweiten in `WEITE`. `skripte/umland.gd`: Umland. `karte.gd`: Licht und Himmel in `ZEITEN`
 - `werkstatt/`: Python-Skripte und Daten, aus denen die Stadt entsteht. Neu bauen: `bash karte/werkstatt/bauen.sh`,
-  nur ansehen, was sich ändern würde: `bash karte/werkstatt/bauen.sh alles probe`. Braucht Python 3.13, den Rest holt das Skript selbst.
+  nur ansehen, was sich ändern würde: `bash karte/werkstatt/bauen.sh alles probe`. Ein anderer Rechner rechnet die letzten Stellen anders, dann stehen Möbel woanders, obwohl niemand etwas geändert hat: erst einen unveränderten Stand bauen und mit `BASIS=<dessen gen-Ordner>` davor vergleichen. Braucht Python 3.13, den Rest holt das Skript selbst.
   Nur einen Ausschnitt bauen (zum Testen, landet nicht in `stadt`): `AUSSCHNITT=x0,y0,x1,y1` vor `python bauen.py` in `geo_in`, y zählt nach Norden
 
 ## Begehbare Häuser
@@ -79,6 +79,16 @@ Nachbarhauses ragt hinein (21), zu steil am Hang (19), Geschoss zu niedrig (5) o
   nachgesehenen neuen Meldungen fehlt keine Wand: Die Prüfung stört sich an Rahmen und Blicken durch die klaren Fenster begehbarer Häuser.
 - **Leistung:** die Innenräume kosten auf der Straße 0 bis 3 FPS (RTX 4070 Laptop, 1080p, ohne VSync). Tag und Nacht: Markt 107 und 99, Weender Straße 98 und 93,
   Rote Straße 91 und 85, Nikolaistraße 89. Drinnen: Laden 104, Stube 97, unterm Dach 103. Vergleichen: `tests/rundgang.gd` mit `fps`, `"innen": false` blendet die Räume aus.
+
+## Innenhöfe und Hinterhäuser
+
+Bis Januar 2027 gab es 44 Innenhöfe, in die man nur durch einen Sprung aus dem Fenster kam und aus denen kein Weg herausführte. Dort stehen jetzt 100 Hinterhäuser, alle geschlossen.
+
+- **Werkstatt:** `geo_in/hoefe.json` nennt die Umrisse. `geo_in/hoefe.py` setzt Häuser mit eigenem Dach hinein (Teile heißen `HOF…`), Höhe und Dachform richten sich nach den Nachbarn. Türen, Fenster und Schmuck der Nachbarwände,
+  die dahinter verschwänden, entfallen. Fenster begehbarer Häuser vor einem Hinterhaus werden zugemauert, innen läuft die Wand durch. Höhere Fenster bleiben, wenn man darüber hinwegschaut, und sind gemalt, wenn ein Sprung auf dem Dach enden würde.
+- **Zu schmal für ein Haus:** Einträge mit `"zu": true` bekommen kein Hinterhaus, dort bleiben nur die Fenster gemalt: am Theater der Streifen vor der unsichtbaren Stadtgrenze (421, -405) und eine Nische am Auditorium (35, -589).
+- **Suche:** `bash werkzeuge/hoefe.sh` springt aus jedem zerbrechlichen Fenster und sucht von dort zu Fuß eine Straße, läuft auch bei `pruefen.sh lauf` mit und dauert gut eine Minute. Sie meldet getrennt, wenn ein Fenster in ein geschlossenes Nachbarhaus führt.
+  Neue Höfe eintragen: `hoefe.sh liste.json`, dann `karte/werkstatt/hoefe_umrisse.py liste.json`, dann die Kacheln neu bauen.
 
 ## Große Gebäude
 

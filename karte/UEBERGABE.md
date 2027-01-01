@@ -52,6 +52,27 @@ Für sich gemessen trat es in vier Durchgängen nicht mehr auf. Die Ursache ist 
 - **Beule im Pflaster:** lag bei (383, 113). `HUEGEL` und `einebnen()` in `stadtwall.py`.
 - **Naht im Himmel:** Sonnenrichtung in `shader/himmel.gdshader` neu gerechnet.
 
+## Innenhöfe ohne Ausgang (02.01.2027)
+
+Die Suche `bash werkzeuge/hoefe.sh` fand 44 Höfe mit 4.150 m², in die 211 zerbrechliche Fenster führten. Aus keinem kam man zu Fuß wieder hinaus. Höfe mit Durchgang, Tor oder eigener Tür hat sie nicht gemeldet, sie sind unverändert.
+42 sind mit Hinterhäusern gefüllt, am Theater und am Auditorium bleiben stattdessen die Fenster gemalt (dort ist kein Platz für ein Haus). Technik in `karte/KARTE.md`, „Innenhöfe und Hinterhäuser“.
+
+Ort in Spielkoordinaten (x, z), Fläche, Zahl der Fenster:
+(-119, 46) 693 m², 14 · (173, 57) 628 m², 5 · (48, 192) 338 m², 6 · (241, 18) 326 m², 8 · (136, -131) 276 m², 5 · (220, 28) 272 m², 16 · (40, 162) 192 m², 20 · (124, -2)
+168 m², 4 · (-35, 135) 165 m², 15 · (175, -24) 132 m², 1 · (145, -113) 110 m², 4 · (191, 41) 95 m², 10 · (-47, -123) 81 m², 2 · (238, -41) 70 m², 1 · (54, 72) 50 m², 3 ·
+(134, -174) 48 m², 1 · (191, -143) 44 m², 2 · (113, -77) 43 m², 9 · (-8, 133) 39 m², 2 · (-7, 73) 35 m², 2 · (101, -72) 32 m², 4 · (-22, 74) 24 m², 3 · (96, -133) 23 m²,
+4 · (96, -162) 23 m², 5 · (-12, 63) 22 m², 1 · (189, -109) 22 m², 5 · (-20, 129) 20 m², 5 · (-31, 75) 19 m², 2 · (111, 165) 16 m², 1 · (200, 57) 15 m², 3 · (97, -37) 13
+m², 3 · (130, 8) 13 m², 12 · (130, 8) 13 m², 4 · (82, -196) 12 m², 1 · (211, 92) 11 m², 2 · (158, -97) 11 m², 3 · (30, 153) 10 m², 3 · (397, -402) 10 m², 1 · (62, 90) 9
+m², 2 · (129, 113) 8 m², 3 · (203, -72) 8 m², 3 · (-120, 24) 4 m², 8 · (421, -405) 4 m², 2 · (35, -589) 2 m², 1
+
+**Aufgefallen, nicht geändert** (Doppelwände und begehbare Dächer sind eigene Aufgaben):
+
+- 67 weitere Landeplätze mit 301 Fenstern liegen nicht in einem Hof, sondern in geschlossenen Nachbarhäusern: Das Fenster sitzt dicht vor der Nachbarwand, man springt hindurch und steht im leeren Haus. Die Suche nennt sie „Nachbarhäuser“.
+- 199 umschlossene Lücken ohne Fenster bleiben offen, man kommt heute nicht hinein. Sind die Dächer begehbar, kann man von oben hineinfallen. Dann `hoefe.sh` auch von den Dächern aus suchen lassen.
+- Hinterhäuser haben wie alle Häuser Wände, aber keine feste Dachfläche. Sie tragen `hof=True` in `TEILE` und müssen bei begehbaren Dächern mit.
+- `werkzeuge/fassaden.sh` meldet vorher und nachher dasselbe (Innenstadt Löcher 258, Lücken 14, schwebend 10, steckend 7), dazu ein Schild mehr (22 statt 21): Bei (166, 78) steckt ein altes Hofschild unsichtbar im Hinterhaus.
+- Die Kacheln in `main` stammen teils von einem anderen Rechner. Ein unveränderter Neubau hier verschiebt Möbel in 84 Häusern. Deshalb mit `BASIS` vergleichen, und bei geänderten Fenstern nur die Öffnungen in die vorhandenen Innenräume übertragen.
+
 ## Offen, wichtigstes zuerst
 
 1. **Schmale Schlitze an Dachkanten.** Echt, aber klein, auf Joshuas Wunsch vorerst gelassen: Giebelkanten bei (6, 354) und (90, 251), Traufen bei (63, -256), (222, -554),
