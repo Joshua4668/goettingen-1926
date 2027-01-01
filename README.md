@@ -30,6 +30,8 @@ arbeitet auf einem eigenen Branch, prüft das Spiel und trägt deine Änderung i
 WASD laufen, zweimal schnell W (und halten) rennen, Leertaste springen, F gedrückt halten befreit dich, wenn du feststeckst, V Ansicht wechseln, Mausrad Kameraabstand, T Tageszeit,
 E am Brunnen, F3 FPS, Esc Menü.
 
+**Auf dem Mac:** Zwei Finger auf dem Trackpad ändern den Kameraabstand, für F3 meist fn dazu drücken. Gleichzeitig zielen und schießen geht am besten mit einer Maus.
+
 ## Zusammen spielen
 
 Alle brauchen denselben Stand (mit `Spiel starten` oder `git pull`) und dasselbe WLAN. Einer klickt „Runde im WLAN eröffnen“, bei den anderen erscheint sie im Menü unter „Offene Runden“.

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cto5612yl2ur"
-path="res://.godot/imported/spieler_farbe_3.jpg-83ee237a79cd28a703860ac6d0273fd5.ctex"
+path.bptc="res://.godot/imported/spieler_farbe_3.jpg-83ee237a79cd28a703860ac6d0273fd5.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://figuren/spieler/spieler_farbe_3.jpg"
-dest_files=["res://.godot/imported/spieler_farbe_3.jpg-83ee237a79cd28a703860ac6d0273fd5.ctex"]
+dest_files=["res://.godot/imported/spieler_farbe_3.jpg-83ee237a79cd28a703860ac6d0273fd5.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
