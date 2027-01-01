@@ -81,6 +81,7 @@ func _rennen() -> void:
 	_pruefen(_tempo() > 7.0, "Shift losgelassen: rennt weiter, %.1f m/s" % _tempo())
 	_taste(KEY_W, false)
 	await _bilder(40)
+	OS.delay_msec(500)   # Doppeltippen misst echte Zeit, ohne Bild läuft der Test schneller als sie
 	_taste(KEY_W, true)
 	await _bilder(40)
 	_pruefen(absf(_tempo() - 5.0) < 0.3, "Einmal W nach dem Anhalten: läuft nur, %.1f m/s" % _tempo())

@@ -10,6 +10,8 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **01.01.2027, aemuna:** Auf dem Mac läuft das Spiel flüssiger, beim Laufen durch die Stadt 30 statt 23 FPS (MacBook Air M2). Zwei Finger auf dem Trackpad ändern den Kameraabstand, die Hilfezeile passt ganz ins Bild.
+  Auf allen Rechnern braucht es rund 100 MB weniger Bildspeicher, aussehen soll es wie vorher. (`project.godot`, `spiel/sichtblenden.gd`, `passanten.gd`, `figuren/spieler`, `export_presets.cfg`)
 - **29.12.2026, Joshua:** Vor jeder Kutsche steht jetzt ein Pferd mit Geschirr und Zügeln. Es atmet, nickt und schlägt mit dem Schweif, Passanten und Spieler laufen darum herum.
   (`spiel/pferd.*`, `spiel/kutsche.*`, `spiel/werkstatt/pferd.py`)
 - **29.12.2026, Joshua:** Der Rest der Stadt ist neu gebaut und gemalt: Denkmäler aus Bronze, Steinfiguren, Litfaßsäule mit Plakaten, Marktstände, Schirme, Markisen, Lauben, Wäsche, Gräber und alle Möbel in den Stuben.
@@ -58,15 +60,15 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   fehlenden Raum in den Himmel. Am Alten Rathaus sind die unteren Steine nicht mehr lang gezogen. (`karte/innen/gross`, `karte/stadt`, `karte/skripte/stadt.gd`, `karte/werkstatt/gross`)
 - **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Kübel, Auslagetische und Bänke sind fest: Man kann sich dahinter hinhocken, Farbkugeln bleiben darin stecken,
   und man kann hinaufspringen. In engen Gassen bleiben sie durchlässig. (`karte/stadt`, `karte/werkstatt/geo_in/deckung.py`, `tests/stecken.gd`)
-- **25.12.2026, Joshua:** Man hört die Schritte der Mitspieler: rennend 45 m weit, laufend 25 m, langsam 8 m, geduckt 3 m, hinter Wänden dumpf und leiser. Mit C hockt man sich hin (0,88 m), zum Zielen
-  und Schießen kommt die Figur auf ein Knie hoch, nachgeladen wird unten. Alle brauchen den neuen Stand. (`spiel/koerper.gd`, `klang.gd`, `spieler.gd`, `mitspieler.gd`, `tests/hocken.gd`)
 
 ## Als Nächstes
 
-- **Mehrspieler, erster Test zu zweit:** Bisher nur mit zwei Spielen auf einem Rechner geprüft, noch nie mit zwei Rechnern im WLAN und nie mit dem Mac. Anleitung in `README.md`.
+- **Mehrspieler:** Am 29.12. lief auf dem Mac eine Runde zu dritt 19 Minuten lang, dann blieb dort das Bild stehen (siehe „Bildspeicher“). Anleitung in `README.md`.
+- **Bildspeicher läuft voll (Karte, für Joshua):** `karte/skripte/grossbau.gd` lädt große Gebäude mit `load_threaded_request()` vor, holt sie aber mit `load()` statt `load_threaded_get()`. Godot behält sie deshalb bis zum Spielende.
+  Gemessen: nach einem Besuch aller 13 Gebäude 2.281 statt 1.130 MB Texturen, nach dem Abholen 1.438. Auf einem Mac mit 8 GB ist das vermutlich der Grund für Hänger nach langem Spielen.
 - **Paintball:** Startplätze bleiben nah an der Mitte (entschieden). Kutschen und zerbrechende Fenster sind fertig, als Nächstes eigene Köpfe. Regeln in `spiel/PAINTBALL.md`.
-- **Neue Grafik:** auf schwächeren Rechnern und dem Mac messen. Auf der RTX 4070 Laptop kostet sie 1 bis 2 ms je Bild (höchstens 12 ms) und rund 270 MB mehr Bildspeicher.
-- **Mac-Version:** auf dem MacBook testen, Bildrate anpassen, fertige App bauen. Alles Nötige steht in `AUFGABE_MAC.md`.
+- **Neue Grafik:** auf schwächeren Windows-Rechnern messen. Auf der RTX 4070 Laptop kostet sie 1 bis 2 ms je Bild (höchstens 12 ms) und rund 270 MB mehr Bildspeicher.
+- **Mac-Version:** läuft aus Godot und als App (`AUFGABE_MAC.md`, Werte in `spiel/SPIEL.md`). Für deutlich mehr als 30 FPS müssten Schatten und indirektes Licht der Karte sparsamer werden, das entscheidet Joshua.
 - **Begehbare Häuser:** 51 weitere Häuser im selben Umkreis gehen noch nicht sauber auf (Hang, Nachbarteile, zu niedrige Geschosse) und sind zu. Gründe in `karte/KARTE.md`,
   Abschnitt „Begehbare Häuser“.
 - **Bewegung:** Das Tempo ist fertig, als Nächstes Skelett und echte Animationen, Plan in `spiel/BEWEGUNG.md`. Am besten vor Paintball, noch hat niemand angefangen.

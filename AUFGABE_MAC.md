@@ -23,8 +23,8 @@ Dein Mensch ist nicht Joshua, also sind `karte/`, `werkzeuge/`, `.github/`, `.cl
 
 Was unten „geprüft“ heißt, wurde am 24.12.2026 unter Windows mit Godot 4.8 ausprobiert. Alles andere ist eine Vermutung, die du auf dem Mac prüfst.
 
-**Stand 26.12.2026 (MacBook Air M2):** Schritt 1 bis 3 sind erledigt, Ergebnisse in `spiel/SPIEL.md`, Abschnitt „Auf dem Mac“. Die 40 FPS am Markt sind mit dem schönen Bild nicht erreicht (28).
-Offen sind die fertige App (Schritt 4), Cmd+Tab und Ton von Hand prüfen und der Mehrspieler mit Windows.
+**Stand 01.01.2027 (MacBook Air M2):** Schritt 1 bis 4 sind erledigt, Ergebnisse in `spiel/SPIEL.md`, Abschnitt „Auf dem Mac“. Die 40 FPS am Markt sind mit dem schönen Bild nicht erreicht (34).
+Offen sind Cmd+Tab und Ton von Hand prüfen.
 
 ### 1. Starten und anschauen
 

@@ -137,14 +137,18 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 
 ## Auf dem Mac
 
-- **Einstellungen** stehen in `project.godot` mit der Endung `.macos`, Windows liest sie nicht. Das 3D-Bild wird in halber Auflösung gerechnet und mit Apples MetalFX hochskaliert,
-  dazu eine kleinere Schattenkarte und das indirekte Licht in halber Auflösung. Mehr Kantenglättung verträgt MetalFX nicht.
+- **Einstellungen** stehen in `project.godot` mit der Endung `.macos`, Windows liest sie nicht. Das 3D-Bild wird in 0,4-facher Größe gerechnet und mit Apples MetalFX über mehrere Bilder hinweg hochgerechnet,
+  dazu eine kleinere Schattenkarte und das indirekte Licht in halber Auflösung, seltener nachgerechnet. Mehr Kantenglättung verträgt MetalFX nicht.
 - **Sichtblenden** (`sichtblenden.gd`): Die Grafikeinheit ist voll ausgelastet, der Prozessor kaum. Er sortiert deshalb vorher aus, was hinter Häusern liegt.
   Die Blenden stehen 0,5 m hinter der Wand, sonst verschwinden Fensterrahmen, die flach darauf sitzen. Im Haus sind sie aus.
-  Gewinn: Weender Straße 4 bis 6 ms je Bild, Markt und Rote Straße kaum etwas.
-- **Gemessen** (MacBook Air M2 mit 8 Grafikkernen, 8 GB, macOS 15.8, 2940 mal 1782): vorher 10 bis 12 FPS, jetzt Markt 28 (nachts 26), Weender Straße 26, Rote Straße 23 bis 25, Aula 30, im Haus 28. Am Markt bleibt das über fünf Minuten Last gleich.
-- **Verworfen:** Ausgabe in 1920 statt 2940 (3 bis 4 FPS mehr, aber sichtbar weicher), 4-facher Texturfilter und echtes Vollbild (kein Unterschied).
-- **Schneller, aber flacher:** Mit `--rendering-method mobile` und `scaling_3d/mode.macos=3` sind es 45 bis 52 FPS (Skala 0,65 bis 0,5). Dafür fehlt das indirekte Licht, vor allem nachts und in Häusern.
+  Gewinn: Jüdenstraße und Weender Straße 4 bis 6 ms je Bild, Markt kaum etwas.
+- **Passanten** außerhalb des Blickfelds und weiter als 15 m weg werden nicht gezeichnet (`RUECKEN` in `passanten.gd`, auf allen Systemen). Spart rund 1,5 ms.
+- **Gemessen am 01.01.2027** (MacBook Air M2 mit 8 Grafikkernen, 8 GB, macOS 15.8, 2940 mal 1782, am Netzteil, ohne VSync, stehende Kamera): Markt 34 FPS, Weender Straße 34, Rote Straße 31, Jüdenstraße 31 (nachts 30), Aula 36.
+  Mit den Einstellungen vom 26.12. waren es am selben Tag 27 am Markt und 23 in der Jüdenstraße, ganz ohne Mac-Einstellungen 10 bis 12.
+- **Wohin die Zeit geht** (Markt, 36 ms vor der Anpassung): 13 ms auch ohne Stadt, davon 5 bis 6 das Hochrechnen auf volle Bildschirmauflösung, 2,4 das Glühen und 3 das indirekte Licht. Die Sonnenschatten kosten 6 ms.
+- **Verworfen:** MetalFX räumlich (5 ms schneller, flimmert aber doppelt so stark und malt Streifen auf Dächer), Ausgabe in 1920 statt 2940 (3 bis 4 FPS mehr, aber sichtbar weicher),
+  Schattenkarte 2048, 4-facher Texturfilter, Lambert statt Burley und echtes Vollbild (kein nennenswerter Unterschied).
+- **Schneller, aber flacher:** Mit `--rendering-method mobile` und `scaling_3d/mode.macos=3` waren es am 26.12. 45 bis 52 FPS (Skala 0,65 bis 0,5). Dafür fehlt das indirekte Licht, vor allem nachts und in Häusern.
 
 ## Tasten
 
