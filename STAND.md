@@ -9,8 +9,10 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
 
 ## Zuletzt passiert
 
+- **02.01.2027, Joshua:** Auf allen Dächern kann man jetzt stehen, laufen und springen, auch auf steilen Ziegeln, Gauben und Schornsteinen, und aus dem Fenster aufs Nachbardach kommen.
+  Wer in einen Hof ohne Ausgang fällt, findet eine Leiter (E). Statt 287 sind nur noch 51 Fenster zum Hinausspringen gesperrt. Alle brauchen den neuen Stand. (`karte/stadt/daecher.bin`, `leitern.json`, `karte/skripte`, `spiel/spieler.gd`, `tests/daecher.gd`, `werkzeuge/gruben.sh`)
 - **02.01.2027, Joshua:** In begehbaren Häusern stehen keine Wände, Balken, Dächer oder Gauben der Nachbarn mehr im Zimmer. 24 Fenster direkt vor einer Nachbarwand haben innen geschlossene Läden.
-  Aus 287 Fenstern, hinter denen man durch ein Nachbardach in ein leeres Haus fiele, kann man nur noch schießen, nicht springen. (`karte/stadt`, `karte/innen`, `karte/skripte/innen.gd`, `scheiben.gd`, `werkzeuge/waende.sh`)
+  (`karte/stadt`, `karte/innen`, `karte/skripte/innen.gd`, `scheiben.gd`, `werkzeuge/waende.sh`)
 - **02.01.2027, Joshua:** Springt man aus einem Fenster, landet man nicht mehr in einem Hof, aus dem kein Weg hinausführt: 42 solche Höfe sind mit Hinterhäusern zugebaut, zwei Nischen am Theater und am Auditorium haben geschlossene Fenster.
   Fenster, die dort hinausgingen, sind zugemauert, die Karte oben rechts stimmt wieder. (`karte/stadt`, `karte/innen`, `spiel/bilder/plan.webp`, `werkzeuge/hoefe.sh`)
 - **01.01.2027, Joshua:** Gänsejagd: Wer rausfliegt, behält die Gans nicht mehr, sie bleibt liegen, bis jemand sie holt. Außerhalb des Viertels zählt das Schild herunter, bis man zurück an den Start muss.
@@ -57,8 +59,6 @@ Das gemeinsame Gedächtnis des Projekts. Regeln zum Pflegen stehen in `CLAUDE.md
   verschieden hohe Häuser. Dächer und Balken schweben nicht mehr, Gehwege sind frei, und es läuft etwas flüssiger. (`karte/stadt`, `karte/shader`, `karte/werkstatt/geo_in`, `karte/KARTE.md`)
 - **26.12.2026, Joshua:** Das Spiel schreibt mit, wo man ist und was die Grafikkarte macht. Stürzt es ab, liegt danach ein Bericht im Ordner `absturz`, man merkt beim Spielen nichts davon.
   Dafür über `Spiel starten` starten. (`spiel/protokoll.gd`, `werkzeuge/waechter.ps1`, `werkzeuge/spiel_starten.ps1`, Anleitung in `spiel/SPIEL.md`)
-- **26.12.2026, Joshua:** Das Spiel startet per Doppelklick im Projektordner: `Spiel starten.bat` (Windows) oder `Spiel starten.command` (Mac, dort noch nicht ausprobiert).
-  Das holt vorher den neuesten Stand, eigene Änderungen bleiben unberührt. (`Spiel starten.*`, `werkzeuge/spiel_starten.ps1`, `README.md`)
 
 ## Als Nächstes
 

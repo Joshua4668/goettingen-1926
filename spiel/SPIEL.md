@@ -71,9 +71,17 @@ p.y = karte.boden(p.x, p.z)
   Kaputt sind nur Fenster der begehbaren Häuser, die anderen sind gemalt.
 - **Ablauf:** `netz.fenster.treffen(nr, ort, richtung)` zerbricht sofort beim Schützen, der Gastgeber sagt es allen. Heil wird eine Scheibe nur, wenn niemand näher als 6 m ist.
 - **Springen:** Mit E am Fenster (`spieler.hinausspringen`). Während der Bewegung ist die Kollision aus, die Figur wird geführt. Danach fällt sie, ab dem ersten Stock rollt sie sich ab.
-- **Kunststücke** heißen `fenster`, `fallen`, `abrollen` und `aussteigen`. Dauer in `Koerper.DAUER`, `Koerper.kunststueck(name, anteil)` spielt die Bewegung, `spieler.kunst` sagt, was gerade läuft.
+- **Kunststücke** heißen `fenster`, `fallen`, `abrollen`, `klettern` und `aussteigen`. Dauer in `Koerper.DAUER`, `Koerper.kunststueck(name, anteil)` spielt die Bewegung, `spieler.kunst` sagt, was gerade läuft.
   Solange kann man nicht schießen. Am Fenster steckt das Hochziehen in der Bewegung, `spieler.gd` gleicht nur andere Höhen der Fensterbank aus (`BANKHOEHE`).
 - **Test:** `Godot --headless --fixed-fps 60 --path . res://tests/fenster.tscn`: Von 344 Fenstern fliegen durch 343 Kugeln, aus 339 kann man springen. Bilder: `--windowed` und Zielordner hinter `--`.
+
+## Dächer und Leitern
+
+- **Laufen:** `spieler.auf_dach` sagt, ob unter den Füßen ein Dach ist. Nur dann gelten 62 statt 48 Grad und gleiches Tempo bergauf und bergab. Woher die Flächen kommen, steht in `karte/KARTE.md`, „Feste Dächer“.
+- **Ebenen:** Dächer liegen auf Kollisionsebene 5. Figur, Kamera und `befreien.gd` beachten sie (`Daecher.FEST`), `karte.boden()`, Passanten, Kutsche, Startplätze und die Gans nicht.
+- **Leitern:** In jedem Hof ohne Ausgang lehnt eine Leiter, E klettert hinauf (`spieler.hochklettern`, Kunststück `klettern`). Übers Netz geht dafür das Bit `KLETTERT`.
+- **Kleben an der Wand:** Kommt die Figur trotz Tempo gar nicht vom Fleck, schiebt `spieler.gd` sie 3 mm von der Wand weg. Ohne das hing sie nach manchem Fenstersprung in der Luft fest.
+- **Tests:** `tests/daecher.tscn` (fallen, laufen, aus Fenstern auf Dächer springen, mit `-- 0 1 spruenge` alle Fenster), `werkzeuge/gruben.sh` (Ausgänge), Bilder: `tests/daecher_bilder.tscn` mit Zielordner hinter `--`.
 
 ## Hocken und Schritte
 
@@ -157,4 +165,4 @@ Bis zu vier im selben WLAN. Man läuft zusammen durch die Stadt, der Gastgeber s
 
 ## Tasten
 
-WASD laufen, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste (auf dem Mac auch Q) halten zum Zielen, zweimal schnell W (und halten) rennen, Shift halten zum Schleichen (geduckt und fast lautlos), Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad oder zwei Finger auf dem Trackpad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.
+WASD laufen, E am Fuß einer Leiter hinaufklettern, linke Maustaste schießen (halten für Schnellfeuer), rechte Maustaste (auf dem Mac auch Q) halten zum Zielen, zweimal schnell W (und halten) rennen, Shift halten zum Schleichen (geduckt und fast lautlos), Leertaste springen, F halten zum Befreien, wenn man feststeckt, V Ansicht, Mausrad oder zwei Finger auf dem Trackpad Abstand, T Tageszeit, E am Brunnen, an Haustüren und zum Hinausspringen am Fenster (im Haus gilt immer die Ego-Ansicht), F3 FPS, Esc Menü.

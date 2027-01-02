@@ -466,7 +466,12 @@ func tuer_stellen(ort: Vector3, offen: bool) -> void:
 
 
 func _im_haus(h: Dictionary, p: Vector3) -> bool:
-	return p.y > h.unten - 0.4 and p.y < h.oben and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), h.umriss)
+	return p.y > h.unten - 0.4 and p.y < h.oben and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), h.umriss) and not _auf_dem_dach(p)
+
+
+## Die Höhe allein reicht nicht: Neben dem First steht man tiefer als er und trotzdem draußen
+func _auf_dem_dach(p: Vector3) -> bool:
+	return Daecher.darunter(get_world_3d().direct_space_state, p)
 
 
 func haustueren(p: Vector3, umkreis: float) -> Array[Dictionary]:

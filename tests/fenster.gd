@@ -95,6 +95,10 @@ func _spruenge(haeuser: Array) -> void:
 			var fuss: Vector3 = Vector3(f.mitte.x, h.boden[stock] + 0.05, f.mitte.z) - f.aus * 0.85
 			if karte.ausstieg(fuss, f.aus).is_empty() or not s.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(fuss + Vector3.UP, fuss + Vector3.UP * 0.3, 1)).is_empty():
 				continue
+			# Hier zählt der tiefe Sturz bis zur Straße, Sprünge auf Nachbardächer prüft tests/daecher.gd
+			var davor: Vector3 = f.mitte + f.aus * 1.5
+			if Daecher.darunter(s.get_world_3d().direct_space_state, davor, 15.0) or Daecher.darunter(s.get_world_3d().direct_space_state, davor + f.aus * 2.5, 15.0):
+				continue
 			offen.erase(stock)
 			await _sprung(f, fuss, stock)
 			break

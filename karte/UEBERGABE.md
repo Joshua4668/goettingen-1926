@@ -65,10 +65,8 @@ Ort in Spielkoordinaten (x, z), Fläche, Zahl der Fenster:
 m², 3 · (130, 8) 13 m², 12 · (130, 8) 13 m², 4 · (82, -196) 12 m², 1 · (211, 92) 11 m², 2 · (158, -97) 11 m², 3 · (30, 153) 10 m², 3 · (397, -402) 10 m², 1 · (62, 90) 9
 m², 2 · (129, 113) 8 m², 3 · (203, -72) 8 m², 3 · (-120, 24) 4 m², 8 · (421, -405) 4 m², 2 · (35, -589) 2 m², 1
 
-**Aufgefallen, nicht geändert** (begehbare Dächer sind eine eigene Aufgabe):
+**Aufgefallen, nicht geändert:**
 
-- 199 umschlossene Lücken ohne Fenster bleiben offen, man kommt heute nicht hinein. Sind die Dächer begehbar, kann man von oben hineinfallen. Dann `hoefe.sh` auch von den Dächern aus suchen lassen.
-- Hinterhäuser haben wie alle Häuser Wände, aber keine feste Dachfläche. Sie tragen `hof=True` in `TEILE` und müssen bei begehbaren Dächern mit.
 - `werkzeuge/fassaden.sh` meldet vorher und nachher dasselbe (Innenstadt Löcher 258, Lücken 14, schwebend 10, steckend 7), dazu ein Schild mehr (22 statt 21): Bei (166, 78) steckt ein altes Hofschild unsichtbar im Hinterhaus.
 - Die Kacheln in `main` stammen teils von einem anderen Rechner. Ein unveränderter Neubau hier verschiebt Möbel in 84 Häusern. Deshalb mit `BASIS` vergleichen, und bei geänderten Fenstern nur die Öffnungen in die vorhandenen Innenräume übertragen.
 
@@ -93,13 +91,28 @@ Ort der Häuser in Spielkoordinaten (x, z) und Zahl der Funde:
 
 **Geprüft:** Außen sind 99 der auffälligsten Stellen aus `aussen.sh` vorher und nachher fotografiert, kein Loch. `fassaden.sh` meldet vorher und nachher dasselbe (Innenstadt Löcher 260, Lücken 14, Schilder 22, schwebend 10, steckend 7).
 
-**Für die Sitzung mit den festen Dächern:**
-
-- `karte/innen/kein_sprung.json` sperrt 287 Fenster in 72 Häusern für den Sprung, weil man durchs Nachbardach in ein leeres Haus fiele. Sind die Dächer fest: `bash werkzeuge/kein_sprung.sh` schreibt die Liste neu, dann geht der Sprung aufs Dach.
-- Manche Dachflächen sind bis 35 cm windschief (Haus bei (252, 55)). Die feste Fläche deshalb aus den sichtbaren Dreiecken bauen, nicht aus einer Ebene.
-- Vergleichsbau auf Joshuas Rechner: `~/.cache/goettingen-waende/gen`, unveränderter Bau der Quellen in `main`. Als `BASIS` nehmen. Der ältere in `~/.cache/goettingen-hoefe/gen` passt nicht mehr.
+**Vergleichsbau auf Joshuas Rechner:** `~/.cache/goettingen-waende/gen`, unveränderter Bau der Quellen in `main`. Als `BASIS` nehmen. Der ältere in `~/.cache/goettingen-hoefe/gen` passt nicht mehr.
 
 **Aufgefallen, nicht geändert:** Im Haus bei (252, 55) sieht man im hinteren Dachboden durch einen schmalen Spalt den Himmel. Dort und bei (-89, 109) läuft zwischen zwei Fenstern eine dünne gestrichelte Linie über die Wand.
+
+## Feste Dächer (02.01.2027)
+
+Man steht und läuft auf allen Dächern. Technik in `karte/KARTE.md`, „Feste Dächer“. Die Kacheln selbst sind unverändert, dazugekommen sind nur `stadt/daecher.bin` und `stadt/leitern.json`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `tests/dachloecher.tscn` | 1,45 Mio. Messstellen auf Dächern, 0 Löcher ab 2 m² |
+| `tests/daecher.tscn` | 3.188 von 3.209 Stellen tragen, 387 Läufe, kein Durchfallen |
+| `tests/daecher.tscn -- 0 1 spruenge` | 237 Fenstersprünge auf Dächer, überall kommt man weiter |
+| `tests/leitern.tscn` | 347 von 347 Leitern führen hinauf |
+| `werkzeuge/gruben.sh`, `hoefe.sh`, `waende.sh` | keine Grube, kein Hof ohne Ausgang, keine doppelte Wand |
+| `werkzeuge/fassaden.sh` Innenstadt | wie vorher: Löcher 260, Lücken 14, Schilder 22, schwebend 10, steckend 7 |
+| Gesperrte Sprungfenster | 51 statt 287 |
+| Bildrate an sechs Orten, 1080p, RTX 4070 Laptop | 111 bis 128 FPS, ohne Dächer 112 bis 129 |
+| Einbau einer Kachel, Speicher, Dateigröße | 6 statt 4,6 ms, 25 MB mehr, 4 MB mehr |
+
+- **Nicht fest:** Die 21 Stellen, die nicht tragen, sind schmale Kanten und Ritzen an Dachrändern. Man rutscht dort ab, fällt aber nicht ins Haus.
+- **Mit F:** In engen Winkeln unter 2 m² steht nicht immer eine Leiter. F bringt dort zurück aufs Dach und setzt niemanden mehr auf die andere Seite der Stadtgrenze.
 
 ## Offen, wichtigstes zuerst
 

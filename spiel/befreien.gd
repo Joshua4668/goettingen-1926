@@ -27,6 +27,7 @@ var spieler: CharacterBody3D
 var karte: Karte
 var _weg: Array[Vector3] = []
 var _vorher := Vector3.INF
+var _rand := PackedVector2Array()
 var _gehalten := 0.0
 var _pause := 0.0
 
@@ -81,12 +82,20 @@ func _ringsum() -> bool:
 	for weit: float in [2.0, 3.0, 4.0, 6.0, NAH]:
 		for i in 16:
 			var q := _boden(p + Vector3(weit, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 16.0))
-			if q == Vector3.INF or karte.drinnen(q) != im_haus or not _frei(q):
+			if q == Vector3.INF or not _in_der_stadt(q) or karte.drinnen(q) != im_haus or not _frei(q):
 				continue
-			if im_haus or _strahl(q + Vector3.UP * 0.5, q + Vector3.UP * 60.0).is_empty():
+			if im_haus or _strahl(q + Vector3.UP * 60.0, q + Vector3.UP * 0.5).is_empty():
 				_stellen(q)
 				return true
 	return false
+
+
+## Nie auf die andere Seite der Stadtgrenze
+func _in_der_stadt(p: Vector3) -> bool:
+	if _rand.is_empty():
+		for q: Array in karte.stadt.plan.rand:
+			_rand.append(Vector2(q[0], q[1]))
+	return Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), _rand)
 
 
 func _stellen(p: Vector3) -> void:
@@ -98,14 +107,18 @@ func _stellen(p: Vector3) -> void:
 	_vorher = spieler.global_position
 
 
-## Boden in der Nähe der eigenen Höhe, damit niemand auf einem Dach landet
+## Boden in der Nähe der eigenen Höhe. Auf ein Dach kommt damit nur, wer schon auf einem steht
 func _boden(p: Vector3) -> Vector3:
 	var t := _strahl(p + Vector3.UP * 1.5, p + Vector3.DOWN * 2.5)
-	return t.position if t and t.normal.y > 0.75 else Vector3.INF
+	if t.is_empty():
+		return Vector3.INF
+	if (t.collider as CollisionObject3D).collision_layer & Daecher.EBENE:
+		return t.position if spieler.auf_dach and t.normal.y > 0.5 else Vector3.INF
+	return t.position if t.normal.y > 0.75 else Vector3.INF
 
 
 func _strahl(von: Vector3, nach: Vector3) -> Dictionary:
-	var frage := PhysicsRayQueryParameters3D.create(von, nach, 1, [spieler.get_rid()])
+	var frage := PhysicsRayQueryParameters3D.create(von, nach, Daecher.FEST, [spieler.get_rid()])
 	return spieler.get_world_3d().direct_space_state.intersect_ray(frage)
 
 

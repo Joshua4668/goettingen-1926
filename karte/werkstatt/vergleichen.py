@@ -93,6 +93,18 @@ def teile(neu, alt, liste_neu, liste_alt):
     return [f'{typ[w.argmax()]} und {(w > TOL).sum() - 1} weitere bis {w.max():.4f} verschoben'] if w.max() > TOL else []
 
 
+def daecher(neu, alt):
+    """Feste Dächer, Aufbau siehe geo_in/dachfest.py: je Kachel gleich viele Dreiecke und gleiche Fläche"""
+    def lesen(p):
+        roh = p.read_bytes(); n = struct.unpack('<i', roh[4:8])[0]; o = 8 + 16 * n; aus = {}
+        for kx, ky, ne, nd in np.frombuffer(roh, '<i4', 4 * n, 8).reshape(-1, 4).tolist():
+            e = np.frombuffer(roh, '<f4', 3 * ne, o).reshape(-1, 3).astype(float); d = np.frombuffer(roh, '<u2', 3 * nd, o + 12 * ne).reshape(-1, 3).astype(int)
+            o += -(-(12 * ne + 6 * nd) // 4) * 4; aus[f'k_{kx}_{ky}'] = (nd, flaeche(e, d))
+        return aus
+    a, b = lesen(neu), lesen(alt)
+    return [f'Dächer {k}' for k in sorted(set(a) | set(b)) if k not in a or k not in b or a[k][0] != b[k][0] or abs(a[k][1] - b[k][1]) > .5]
+
+
 def gleich(a, b):
     if isinstance(a, dict) and isinstance(b, dict): return a.keys() == b.keys() and all(gleich(a[k], b[k]) for k in a)
     if isinstance(a, list) and isinstance(b, list): return len(a) == len(b) and all(map(gleich, a, b))
@@ -106,7 +118,7 @@ def main():
     if was != 'kacheln': paare += [(gen / f'stadt_{n}.glb', stadt / f'{n}.glb') for n in ('module', 'markt')]
     paare += [(gen / 'innen_module.glb', stadt.parent / 'innen' / 'module.glb')]
     if was != 'module':
-        aus = gen / 'stadt_out'; paare += [(aus / n, stadt / n) for n in ('stadt.json', 'wege.json')]
+        aus = gen / 'stadt_out'; paare += [(aus / n, stadt / n) for n in ('stadt.json', 'wege.json', 'daecher.bin')]
         paare += [(p, stadt / 'kacheln' / p.name) for p in sorted((aus / 'kacheln').iterdir())]
         paare += [(p, stadt.parent / 'umland' / p.name) for p in sorted((gen / 'umland_out').iterdir())]
         plan = [{k['n']: k['m'] for k in lesen(p)['kacheln']} for p in (aus / 'stadt.json', stadt / 'stadt.json')]
@@ -122,6 +134,7 @@ def main():
         if not alt.exists(): anders.append((neu, alt, ['neu'])); continue
         if neu.read_bytes() == alt.read_bytes(): bytegleich += 1; continue
         if neu.suffix == '.glb': b = glb(neu, alt)
+        elif neu.name == 'daecher.bin': b = daecher(neu, alt)
         elif neu.suffix == '.bin': b = teile(neu, alt, plan[0][neu.stem], plan[1].get(neu.stem, []))
         else: b = [] if gleich(lesen(neu), lesen(alt)) else ['Inhalt geändert']
         if b: anders.append((neu, alt, b))
