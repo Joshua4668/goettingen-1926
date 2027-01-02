@@ -193,6 +193,30 @@ def haus_innen(T,offen,spaet):
         if art=='flaeche': flaeche(*a[:5],*a[5])
         else: kollision(*a)
 
+def dach_schliessen(H,fp,dachfl):
+    """Wo zwei Hausteile zusammenstoßen, fehlt manchen Dächern eine Ecke, dort liegt das Dach des Nachbarn. Im Dachboden sähe man den Himmel.
+    Die Dachflächen daneben laufen über dem Loch weiter, nur von innen. Rückgabe wie dachfl"""
+    fl=[(q,n) for q,n,_ in dachfl if n[2]>.05]; aus=[]
+    if not fl: return aus
+    loch=fp.difference(unary_union([Polygon([H.l(x)[:2] for x in r[0]]).buffer(.02) for q,n,r in dachfl if n[2]>.05])).buffer(-.03,join_style=2).buffer(.06,join_style=2)
+    for i,(q,n) in enumerate(fl):
+        g=loch
+        for j,(q2,n2) in enumerate(fl):   # nur dort, wo diese Fläche die niedrigste ist
+            k=np.array([n2[0]/n2[2]-n[0]/n[2],n2[1]/n2[2]-n[1]/n[2]]); c=q2@n2/n2[2]-q@n/n[2]; l=np.hypot(*k)
+            if i==j or g.is_empty: continue
+            if l<1e-6:
+                if c<-1e-6 or abs(c)<=1e-6 and j<i: g=Polygon()
+                continue
+            k,c=k/l,c/l; f=k*c; t=np.array([-k[1],k[0]]); R=300.; g=g.intersection(Polygon([f+t*R,f-t*R,f-t*R-k*R,f+t*R-k*R]))
+        for z in teile(g):
+            if z.area>.05: e=np.array(shapely.geometry.polygon.orient(z,1).exterior.coords)[:-1]; aus.append((np.array([*e[0],(q@n-e[0]@n[:2])/n[2]]),n,[H.w(np.c_[e,(q@n-e@n[:2])/n[2]])])); stat['Dachboden: Loch im Dach geschlossen']+=1
+    return aus
+def innenlaeden(H,o,K,q,nr):
+    """Geschlossene Innenläden in der Fensteröffnung: zwei Flügel mit je drei Querleisten. q: Mitte der Unterkante auf der Zimmerwand"""
+    H.g=nr; t,m=np.array([*K['t'],0]),np.array([*K['m'],0]); h=o['z1']-o['z0']; b=o['hb']; c=(.60,.47,.33)
+    for s in(-1,1):
+        e=q+t*s*b/2-m*.05; H.brett(e+[0,0,.005],e+[0,0,h-.005],b-.012,.03,c,m)
+        for z in(.12,.5,.88): f=e+m*.02+[0,0,h*z]; H.brett(f-t*(b/2-.05),f+t*(b/2-.05),.07,.02,tuple(.9*x for x in c),m)
 def _innen(T,offen,spaet,anlauf):
     global DH
     tuer=[r for r in offen if r[1]=='tuer']
@@ -205,6 +229,7 @@ def _innen(T,offen,spaet,anlauf):
     if zf[0]>.62: raise Ungeeignet(f'zu steil am Hang')
     dachfl=[(H.l(r[0][0]),(lambda n_:np.array([n_@H.e1,n_@H.e2,n_[2]])*(1 if n_[2]>0 else -1))(newell(r[0])),r) for r in T['roof']]; DT=.22
     dachhoehe=lambda a,b:min((p[2]-((a-p[0])*n[0]+(b-p[1])*n[1])/n[2]-DT/n[2] for p,n,_ in dachfl if n[2]>.05)); DH=H.dh=dachhoehe
+    dachfl+=dach_schliessen(H,fp,dachfl)
     while len(zf)>2 and min(dachhoehe(*p) for p in I.exterior.coords)<zf[-1]-.30: zf.pop()   # das Dach reicht in die obersten Zimmer: sie werden zum Dachboden
     if len(zf)<2 or min(np.diff(zf))<2.30: raise Ungeeignet('Geschoss zu niedrig')
     if max(np.diff(zf[:-1] if len(zf)>2 else zf))>3.95: raise Ungeeignet('Geschoss zu hoch für die Treppe')
@@ -232,7 +257,7 @@ def _innen(T,offen,spaet,anlauf):
     if not I.buffer(.03).contains(RE(tr['x0'],tr['bs']-.8,tr['x1'],tr['be'])): raise Ungeeignet('Raum für die Treppe fehlt, Wand zu schief')
     H.oben=oben   # oben: oberstes Geschoss, zu dem die Treppe führt
     if oben<1: raise Ungeeignet('nur Erdgeschoss')
-    zd=[z-.26 for z in zf[1:]]; H.dach=[]; H.zug=[]   # Gauben, Zwerchhaus und Schornstein: innen.gd schneidet ab, was unter die Dachhaut reicht. Der Schornstein geht innen als Mauer weiter
+    zd=[z-.26 for z in zf[1:]]; H.dach=[]; H.zug=[]; H.klar=[]   # Gauben, Zwerchhaus und Schornstein: innen.gd schneidet ab, was unter die Dachhaut reicht. Der Schornstein geht innen als Mauer weiter
     k0=kach(*T['fp'].centroid.coords[0])
     for k,v in INS.items() if tr['dach'] else ():
         if max(abs(k[0]-k0[0]),abs(k[1]-k0[1]))>1: continue
@@ -312,7 +337,7 @@ def _innen(T,offen,spaet,anlauf):
             for j in range(st_:=max(0,math.ceil((tief-.20)/.17))): zo=o['z']+tief-.03-.17*j; F.balken(o['u']-.72,zo-.2,o['u']+.72,zo-.2,.4,.34+.28*j,(.86,.82,.76),'stein')   # Stufen vor der Tür, wenn der Boden drinnen höher liegt
             H.tueren.append(dict(pos=H.w((a+c_)/2)[0],n=F.n,k=k,i=len(INS[k]['tuerblatt'])-1)); H.teil('zarge',np.array([*K['t'],0])*1.25*o['breite'],m3,(0,0,(o['z1']-z0)/2.03),(*q[:2],z0),(.62,.46,.32)); H.haupt=(q[:2],K['m'],z0) if o is erste else getattr(H,'haupt',None)
         else:
-            M(o['rahm'],o['u'],o['breite'],o['h_']); M(o['schei'],o['u'],o['breite'],o['h_']); H.scheiben.append((k,o['schei'],len(INS[k][o['schei']])-1)); o['innen']=q
+            M(o['rahm'],o['u'],o['breite'],o['h_']); M(o['schei'],o['u'],o['breite'],o['h_']); H.scheiben.append((k,o['schei'],len(INS[k][o['schei']])-1)); H.klar.append((o,K,R,q)); o['innen']=q
             if o['typ']=='auslage': H.teil('brett',np.array([*K['t'],0])*(2*o['hb']+.1),m3*.2,(0,0,.04),q+m3*.06-[0,0,.02],(.93,.91,.85))
             else: H.teil('fensterbrett',-np.array([*K['t'],0])*2*o['hb'],-m3,(0,0,o['z1']-o['z0']),q,(.93,.91,.85))
     def ausschnitt(o_,d,kol):
@@ -334,9 +359,9 @@ def _innen(T,offen,spaet,anlauf):
         else: kollision(k,o_,d,Q)
     # ---------- Dach von innen
     HO=(.44,.32,.23); H.g=len(H.raeume)-1
-    for p,n,r in dachfl if tr['dach'] else ():
+    for p,n,r in dachfl if tr['dach'] else ():   # windschiefes Dach: die Schalung liegt unter dem tiefsten Eckpunkt
         if n[2]<.05: continue
-        ri=np.array([H.l(x) for x in r[0]]); P=ri-n*DT; h_=np.cross((0,0,1),n); h_=h_/max(np.linalg.norm(h_),1e-9) if n[2]<.99 else np.array([1.,0,0]); v_=np.cross(n,h_); q=Polygon(np.c_[(P-P[0])@h_,(P-P[0])@v_]).buffer(0)
+        ri=np.array([H.l(x) for x in r[0]]); ab=p@n-(ri@n).min(); P=ri-n*(ab+.10 if .2<ab<.6 else DT); h_=np.cross((0,0,1),n); h_=h_/max(np.linalg.norm(h_),1e-9) if n[2]<.99 else np.array([1.,0,0]); v_=np.cross(n,h_); q=Polygon(np.c_[(P-P[0])@h_,(P-P[0])@v_]).buffer(0)
         if q.is_empty: continue
         H.vieleck('dielen',q,lambda x,y:tuple(P[0]+h_*x+v_*y),-n,lambda x,y:(x,y),(.62,.48,.35)); q=max(teile(q),key=lambda g:g.area); x0,y0,x1,y1=q.bounds; m_=max(2,int((x1-x0)/1.0))
         for i in range(m_):
@@ -345,7 +370,7 @@ def _innen(T,offen,spaet,anlauf):
                 if l_.is_empty or l_.length<.3: continue
                 (a,b),(c_,d)=l_.coords[0],l_.coords[-1]; f=lambda x,y:P[0]+h_*x+v_*y-n*.06; H.brett(f(a,b),f(c_,d),.13,.13,HO,n,'balken')
     treppen(H,zf,oben); innentueren(H,zf); einrichten(H,zf); wege(H,loch,zf,oben)
-    H.fp=fp; H.zf=zf; INNENRAUM.append(H); stat['begehbar']+=1; print('begehbar',T['nr'],'Räume',len(H.raeume),'Öffnungen auf',sum(o['auf'] for o in oeff),'von',len(oeff),'Dachboden' if tr['dach'] else 'ohne Dachboden','Boden',round(zf[0],2))
+    H.fp=fp; H.zf=zf; H.dachfl=dachfl; INNENRAUM.append(H); stat['begehbar']+=1; print('begehbar',T['nr'],'Räume',len(H.raeume),'Öffnungen auf',sum(o['auf'] for o in oeff),'von',len(oeff),'Dachboden' if tr['dach'] else 'ohne Dachboden','Boden',round(zf[0],2))
     H.info=dict(raeume=len(H.raeume),auf=sum(o['auf'] for o in oeff),alle=len(oeff),dach=tr['dach'],zf0=zf[0],W=W,D=D,stock=oben,fehlt=H.fehlt)
 
 def treppen(H,zf,oben):
@@ -525,6 +550,13 @@ def wege(H,loch,zf,oben):
             l_=LineString([P_[c] for c in w[::-1]]+([P_[z]+[0,.001]] if len(w)<2 else [])).simplify(.02); H.weg+=[(x,y,zf[i]) for x,y in l_.coords]; start=z
         if i<oben: zp=(zf[i]+zf[i+1])/2; H.weg+=[(li,t['bs']-.45,zf[i]),(li,bp+.45,zp),(re_,bp+.45,zp),(re_,t['bs']-.45,zf[i+1])]; ort=np.array([re_,t['bs']-.45])
 
+def dachschnitt(typ,p,n,s):
+    """Ebene, an der innen.gd Gaube, Zwerchhaus oder Schornstein abschneidet: 3 cm über der Schalung im Dachboden, und zwar dort, wo sie nach dem Verzug liegt.
+    Der Verzug hebt und senkt das Dach um bis zu 12 cm, mit der geraden Ebene blieben schwarze Ränder zwischen den Sparren stehen. s: Abstand wie in innen.gd, das 12 cm dazurechnet"""
+    b,t0,t1=dict(gaube=(.9,0,2.4),zwerch=(2.,0,4.),schornstein=(.5,-.5,.5))[typ]; n=np.asarray(n,float); p=np.asarray(p,float); q=p+feld(p[None])[0]
+    h=np.cross((0,0,1.),n); h=h/np.linalg.norm(h) if np.linalg.norm(h)>1e-6 else np.array([1.,0,0]); v=np.cross(n,h); G=np.array([p-n*(s+.19)+h*x+v*y for x in np.linspace(-b,b,7) for y in np.linspace(t0,t1,9)]); G=G+feld(G)
+    m=np.linalg.svd(G-G.mean(0))[2][2]; m=m*np.sign(m@n); return typ,q,m,float(q@m-(G@m).max()-.12)
+
 def innen_schreiben():
     """Je Haus eine .glb (Wände, Böden, Kollision) und eine .bin (Möbel nach Räumen), dazu haeuser.json. Alles bekommt denselben Verzug wie die Fassaden."""
     os.makedirs(OUT+'/innen',exist_ok=True); C4_=np.array([[1,0,0],[0,0,1],[0,-1,0]]); aus={}; z=lambda p:[round(float(p[0]),3),round(float(p[2]),3),round(float(-p[1]),3)]; kn=lambda k:f'k_{k[0]}_{k[1]}'
@@ -539,5 +571,5 @@ def innen_schreiben():
         open(f'{OUT}/innen/{n_}.bin','wb').write(bl); s_=collections.defaultdict(lambda:collections.defaultdict(list)); [s_[kn(k)][t].append(i) for k,t,i in H.scheiben]; q=H.w([(*p,0) for p in H.fp.exterior.coords[:-1]]); lp=np.array([l[:3] for l in H.lampen]); lp=lp+feld(lp); wg=[H.weg[0]]; [wg.append(tuple(np.array(a)+(np.array(b)-a)*(j+1)/m_)) for a,b in zip(H.weg,H.weg[1:]) for m_ in[max(1,math.ceil(math.hypot(b[0]-a[0],b[1]-a[1])/1.2))] for j in range(m_)]; wg=H.w(wg); wg=wg+feld(wg)
         # raeume: Geschoss und die klaren Fenster (Mitte, Richtung nach außen), durch die man hineinsehen kann. Gruppe -1 in m: Treppe
         aus[n_]=dict(umriss=[[round(float(x),2),round(float(-y),2)] for x,y,_ in q],unten=round(float(H.o[2]+H.zf[0]),2),oben=round(float(H.T['ztop']+6),2),boden=[round(float(H.o[2]+x),2) for x in H.zf[:H.oben+1]],raeume=[[R['i'],int(R['name']=='flur'),[[*z(F.p(o['u'],o['z']+o['h_']*(1.2 if o['typ']=='tuer' else .5),0,o['z']+.05)),round(float(F.n[0]),2),round(float(-F.n[1]),2),int(o['typ']=='tuer')] for F,o in R['blick']]] for R in H.raeume],
-          scheiben=s_,tueren=[dict(ort=z(t['pos']),aus=[round(float(t['n'][0]),3),round(float(-t['n'][1]),3)],kachel=kn(t['k']),i=t['i']) for t in H.tueren],dach=[dict(typ=t,ort=z(p+feld(p[None])[0]),n=[round(float(v),4) for v in(n[0],n[2],-n[1])],s=round(float(s),3)) for t,p,n,s in H.dach],lampen=[[*z(p),int(l[3]),round(float(l[4]),1)] for p,l in zip(lp,H.lampen)],m=hd,weg=[z(p) for p in wg])
+          scheiben=s_,tueren=[dict(ort=z(t['pos']),aus=[round(float(t['n'][0]),3),round(float(-t['n'][1]),3)],kachel=kn(t['k']),i=t['i']) for t in H.tueren],dach=[dict(typ=t,ort=z(p),n=[round(float(v),4) for v in(n[0],n[2],-n[1])],s=round(float(s),3)) for t,p,n,s in(dachschnitt(*d) for d in H.dach)],lampen=[[*z(p),int(l[3]),round(float(l[4]),1)] for p,l in zip(lp,H.lampen)],m=hd,weg=[z(p) for p in wg])
     print('innen',len(aus),'Häuser'); json.dump(aus,open(OUT+'/innen/haeuser.json','w'),ensure_ascii=False,separators=(',',':'))

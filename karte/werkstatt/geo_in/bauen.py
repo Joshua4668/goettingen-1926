@@ -394,7 +394,7 @@ for x_,y_,typ_,w_ in((56.2,5.2,'bogenlampe',90),(77.6,10.5,'kandelaber',0),(77.6
 exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read()); exec(open('deckung.py').read())
 # ---------- Schreiben
 hz=hz_gelaende
-exec(open('verzug.py').read()); innen_schreiben(); exec(open('grosstuer.py').read()); gross_schreiben(); baeume_raus(); exec(open('grossfenster.py').read()); grossfenster()
+exec(open('freiraum.py').read()); freiraeumen(); exec(open('verzug.py').read()); innen_schreiben(); exec(open('grosstuer.py').read()); gross_schreiben(); baeume_raus(); exec(open('grossfenster.py').read()); grossfenster()
 if os.environ.get('NUR_INNEN'): sys.exit()   # nur zum Testen: Häuser von innen, ohne Kacheln
 C4=np.array([[1,0,0],[0,0,1],[0,-1,0]]); kl=[]; nt=0; NTM=collections.Counter(); ni=collections.Counter()
 def netz_fertig(mat,P,N,U,C): C=hausart_ecken(C); _,f,inv=np.unique(np.round(np.c_[P,N,U,C],4),axis=0,return_index=True,return_inverse=True); return mat,mat,P[f],N[f],U[f],C[f],inv.ravel()

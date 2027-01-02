@@ -90,6 +90,20 @@ Bis Januar 2027 gab es 44 Innenhöfe, in die man nur durch einen Sprung aus dem 
 - **Suche:** `bash werkzeuge/hoefe.sh` springt aus jedem zerbrechlichen Fenster und sucht von dort zu Fuß eine Straße, läuft auch bei `pruefen.sh lauf` mit und dauert gut eine Minute. Sie meldet getrennt, wenn ein Fenster in ein geschlossenes Nachbarhaus führt.
   Neue Höfe eintragen: `hoefe.sh liste.json`, dann `karte/werkstatt/hoefe_umrisse.py liste.json`, dann die Kacheln neu bauen.
 
+## Doppelte Wände
+
+Bis Januar 2027 ragten Wände, Balken, Traufen und Gauben der Nachbarn in manche Zimmer, und einige klare Fenster saßen direkt vor einer fremden Wand.
+
+- **Werkstatt:** `geo_in/freiraum.py` läuft am Ende von `bauen.py`, vor dem Verzug. Es kennt den Luftraum jedes begehbaren Hauses, Geschoss für Geschoss, im Dachboden bis unter die Dachhaut. Was von der Stadt hineinragt, schneidet es an der
+  Zimmerwand ab: Wandflächen, Kollision, Balken, Steine, Rinnen und Firste. Außen bleibt alles stehen. Außen sichtbares Fachwerk bleibt, unter windschiefen Dächern hört der Schnitt am tiefsten Eckpunkt auf. Geschlossene gemalte Fenster und Türen, die auf einer klaren Scheibe lagen, entfallen.
+- **Fenster vor einer Nachbarwand:** Steht auf weniger als einem Meter eine fremde Wand oder ein fremdes Dach davor, bekommt das Fenster innen geschlossene Holzläden und geht nicht kaputt (`_verdeckt()` in `freiraum.py`, `innenlaeden()` in `innen.py`).
+- **Loch im Dachboden:** Wo das Dach des Nachbarn eine Ecke des eigenen ersetzt, schließt `dach_schliessen()` in `innen.py` die Schalung von innen.
+- **Fenster, aus denen man in einem leeren Haus landen würde:** `innen/kein_sprung.json`. Die Scheibe zerbricht wie jede andere, nur hindurchspringen kann man nicht (`skripte/scheiben.gd`). Grund ist, dass Dächer keine feste Fläche haben.
+  Nach jedem Neubau der Kacheln und sobald die Dächer fest sind: `bash werkzeuge/kein_sprung.sh` schreibt die Liste neu.
+- **Gauben, Zwerchhäuser, Schornsteine:** `skripte/innen.gd` schneidet sie beim Betreten unter dem Dach ab, auch die der Nachbarn. Die Ebene dafür rechnet `dachschnitt()` in `innen.py` nach dem Verzug aus, 3 cm über der Schalung.
+- **Suche:** `bash werkzeuge/waende.sh` schaut in jedem Raum rundum und meldet sichtbare Stadtteile vor der Zimmerwand, unsichtbare Kollision, flackernde Flächen und Fenster vor einer Wand. Sie läuft bei `pruefen.sh lauf` mit und dauert knapp eine Minute.
+- **Nach jedem Neubau:** `bash werkzeuge/aussen.sh alt neu` vergleicht zwei Ordner mit Kacheln und meldet Flächen, die außen fehlen und vorher von weitem zu sehen waren. Dauert ein bis zwei Minuten. Kleine Meldungen an Dachkanten sind meist harmlos, auf Bildern nachsehen.
+
 ## Große Gebäude
 
 13 Stück: Aula am Wilhelmsplatz, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater, Reitstall, St. Johannis, St. Jacobi, St. Albani, St. Marien, St. Michael,

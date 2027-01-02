@@ -65,13 +65,41 @@ Ort in Spielkoordinaten (x, z), Fläche, Zahl der Fenster:
 m², 3 · (130, 8) 13 m², 12 · (130, 8) 13 m², 4 · (82, -196) 12 m², 1 · (211, 92) 11 m², 2 · (158, -97) 11 m², 3 · (30, 153) 10 m², 3 · (397, -402) 10 m², 1 · (62, 90) 9
 m², 2 · (129, 113) 8 m², 3 · (203, -72) 8 m², 3 · (-120, 24) 4 m², 8 · (421, -405) 4 m², 2 · (35, -589) 2 m², 1
 
-**Aufgefallen, nicht geändert** (Doppelwände und begehbare Dächer sind eigene Aufgaben):
+**Aufgefallen, nicht geändert** (begehbare Dächer sind eine eigene Aufgabe):
 
-- 67 weitere Landeplätze mit 301 Fenstern liegen nicht in einem Hof, sondern in geschlossenen Nachbarhäusern: Das Fenster sitzt dicht vor der Nachbarwand, man springt hindurch und steht im leeren Haus. Die Suche nennt sie „Nachbarhäuser“.
 - 199 umschlossene Lücken ohne Fenster bleiben offen, man kommt heute nicht hinein. Sind die Dächer begehbar, kann man von oben hineinfallen. Dann `hoefe.sh` auch von den Dächern aus suchen lassen.
 - Hinterhäuser haben wie alle Häuser Wände, aber keine feste Dachfläche. Sie tragen `hof=True` in `TEILE` und müssen bei begehbaren Dächern mit.
 - `werkzeuge/fassaden.sh` meldet vorher und nachher dasselbe (Innenstadt Löcher 258, Lücken 14, schwebend 10, steckend 7), dazu ein Schild mehr (22 statt 21): Bei (166, 78) steckt ein altes Hofschild unsichtbar im Hinterhaus.
 - Die Kacheln in `main` stammen teils von einem anderen Rechner. Ein unveränderter Neubau hier verschiebt Möbel in 84 Häusern. Deshalb mit `BASIS` vergleichen, und bei geänderten Fenstern nur die Öffnungen in die vorhandenen Innenräume übertragen.
+
+## Doppelte Wände (02.01.2027)
+
+`bash werkzeuge/waende.sh` fand in den begehbaren Häusern 181 Stellen in 52 Häusern, jetzt keine mehr. Alle Arten sind auf Bildern angesehen. Technik in `karte/KARTE.md`, „Doppelte Wände“.
+
+- **155 sichtbare Reste der Stadt im Zimmer:** Balken 41, Ziegel 34, Gauben 23, Schiefer 15, Putzwände 13, Zwerchhäuser 11, Regenrinnen 10, gemalte Fenster 6, Holzwände 2. Fast immer vom Nachbarhaus, meist im Dachgeschoss. An der Zimmerwand abgeschnitten.
+- **18 klare Fenster dicht vor einer fremden Wand oder einem Dach:** Zusammen mit knapperen Fällen haben 24 Fenster in 11 Häusern innen geschlossene Holzläden. Kein Zimmer ist dafür zugemauert.
+- **8 flackernde Flächen:** Balken und Putz in derselben Ebene, entfernt.
+- **Gauben, die beim Betreten stehen blieben:** in 4 Häusern (neun Dachteile, z. B. (240, -3)), weil das Spiel sie in der falschen Kachel suchte. Das fand erst das Ansehen der Bilder, `waende.sh` meldet jetzt, wenn ein Dachteil fehlt.
+- **Große Gebäude:** keine doppelten Wände in allen 13.
+
+Ort der Häuser in Spielkoordinaten (x, z) und Zahl der Funde:
+(-35, -58) 26 · (180, -140) 14 · (26, 50) 14 · (-32, 118) 10 · (84, -133) 9 · (101, -7) 6 · (252, 55) 6 · (-109, 72) 5 · (-31, -125) 5 · (101, 43) 5 · (158,
+29) 5 · (46, 120) 5 · (-30, -87) 4 · (183, -6) 4 · (188, 19) 4 · (-10, 87) 3 · (-7, -101) 3 · (-92, -41) 3 · (69, 97) 3 · (91, -16) 3 · (-11, 118) 2 · (-130,
+-7) 2 · (-20, 118) 2 · (-58, 157) 2 · (1, 62) 2 · (117, 40) 2 · (177, 21) 2 · (208, -16) 2 · (240, -3) 2 · (244, -32) 2 · (30, -187) 2 · (47, 49) 2 · (-10,
+-145) 1 · (-104, -1) 1 · (-127, 20) 1 · (-34, 144) 1 · (-4, 28) 1 · (-79, 143) 1 · (-98, 70) 1 · (114, 116) 1 · (137, -74) 1 · (183, -108) 1 · (222, 47) 1 ·
+(25, 150) 1 · (29, 163) 1 · (36, 94) 1 · (55, -114) 1 · (65, 61) 1 · (68, 87) 1 · (81, -154) 1 · (89, -72) 1 · (93, 195) 1
+
+**Kleiner als die Meldegrenze:** schwarzer Splitter in der Giebelwand bei (174, -142), Dachgeschoss.
+
+**Geprüft:** Außen sind 99 der auffälligsten Stellen aus `aussen.sh` vorher und nachher fotografiert, kein Loch. `fassaden.sh` meldet vorher und nachher dasselbe (Innenstadt Löcher 260, Lücken 14, Schilder 22, schwebend 10, steckend 7).
+
+**Für die Sitzung mit den festen Dächern:**
+
+- `karte/innen/kein_sprung.json` sperrt 287 Fenster in 72 Häusern für den Sprung, weil man durchs Nachbardach in ein leeres Haus fiele. Sind die Dächer fest: `bash werkzeuge/kein_sprung.sh` schreibt die Liste neu, dann geht der Sprung aufs Dach.
+- Manche Dachflächen sind bis 35 cm windschief (Haus bei (252, 55)). Die feste Fläche deshalb aus den sichtbaren Dreiecken bauen, nicht aus einer Ebene.
+- Vergleichsbau auf Joshuas Rechner: `~/.cache/goettingen-waende/gen`, unveränderter Bau der Quellen in `main`. Als `BASIS` nehmen. Der ältere in `~/.cache/goettingen-hoefe/gen` passt nicht mehr.
+
+**Aufgefallen, nicht geändert:** Im Haus bei (252, 55) sieht man im hinteren Dachboden durch einen schmalen Spalt den Himmel. Dort und bei (-89, 109) läuft zwischen zwei Fenstern eine dünne gestrichelte Linie über die Wand.
 
 ## Offen, wichtigstes zuerst
 

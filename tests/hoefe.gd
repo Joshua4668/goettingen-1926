@@ -5,6 +5,7 @@ extends Node
 ## sonst zählt er erst im zweiten Durchgang: Dann kommt man zwar heraus, aber nicht hinein.
 ## Dächer gelten dabei als fest: Wer heute durch ein Nachbardach in ein zugemauertes Haus fällt, steht in keinem Hof.
 ## Liegt ein Landeplatz unter einem Dach, führt das Fenster in ein zugemauertes Nachbarhaus. Das wird getrennt gezählt (art "haus").
+## Fenster aus karte/innen/kein_sprung.json zählen nicht, dort kommt niemand hinaus. Mit ALLE_FENSTER=1 doch, daraus macht werkzeuge/kein_sprung.sh die Liste neu.
 ## Aufruf: bash werkzeuge/hoefe.sh [liste.json]   oder ein Teil: godot --headless --path . res://tests/hoefe.tscn -- ziel.json 0 4
 
 const G := 0.2
@@ -44,6 +45,9 @@ var dach := StaticBody3D.new()
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var ziel: String = a[0] if a.size() > 0 else "hoefe.json"
+	if ziel == "kein_sprung":
+		get_tree().quit(_kein_sprung(a[1]))
+		return
 	var teil := int(a[1]) if a.size() > 2 else 0
 	var teile := int(a[2]) if a.size() > 2 else 1
 	karte = Karte.new()
@@ -106,7 +110,7 @@ func _ready() -> void:
 					continue
 				if not hoefe.has(g):
 					hoefe[g] = {"fenster": {}, "ort": _punkt(c)}
-				hoefe[g].fenster.get_or_add(n, {})[f.nr] = true
+				hoefe[g].fenster.get_or_add(n, {})[f.nr] = [snappedf(f.mitte.x, 0.01), snappedf(f.mitte.y, 0.01), snappedf(f.mitte.z, 0.01)]
 	var liste := []
 	for g: int in hoefe:
 		liste.append(_beschreiben(g, hoefe[g]))
@@ -120,6 +124,31 @@ func _ready() -> void:
 	d.close()
 	print("Hofsuche Teil %d: %d Häuser, %d Fenster, aus %d kann man springen, %d Höfe, %d Nachbarhäuser, %.0f s" % [teil, namen.size(), fenster, wege, zahl.hof, zahl.haus, Time.get_ticks_msec() / 1000.0])
 	get_tree().quit(1 if zahl.hof > 0 else 0)
+
+
+## Macht aus den Listen aller Teile karte/innen/kein_sprung.json, siehe werkzeuge/kein_sprung.sh
+func _kein_sprung(liste: String) -> int:
+	var aus := {}
+	var zahl := 0
+	var i := 0
+	while FileAccess.file_exists("%s.%d" % [liste, i]):
+		for h: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("%s.%d" % [liste, i])).hoefe:
+			for n: String in h.stellen if h.art == "haus" else {}:
+				for ort: Array in h.stellen[n].values():
+					if not aus.get_or_add(n, []).has(ort):
+						aus[n].append(ort)
+						zahl += 1
+		i += 1
+	if i == 0:
+		return 1
+	for n: String in aus:
+		aus[n].sort()
+	aus.sort()
+	var d := FileAccess.open(Scheiben.KEIN_SPRUNG, FileAccess.WRITE)
+	d.store_string(JSON.stringify(aus, "", false).replace("],\"", "],\n\"") + "\n")
+	d.close()
+	print("Kein Sprung: %d Fenster in %d Häusern" % [zahl, aus.size()])
+	return 0
 
 
 ## Legt Kollision auf alle Dächer, nur für die Strahlen dieser Suche (Ebene 10)
@@ -161,6 +190,8 @@ func _punkt(c: Vector3i) -> Vector3:
 ## Alle Stellen, an denen man nach dem Sprung aus diesem Fenster stehen kann
 func _landen(n: String, f: Dictionary) -> Dictionary:
 	var h: Dictionary = karte.scheiben._haus(n)
+	if not f.springen and OS.get_environment("ALLE_FENSTER") == "":
+		return {}
 	var unten: float = f.mitte.y - f.hoehe * 0.5
 	if karte.innen.haeuser.has(n):
 		var geht := false
@@ -343,6 +374,6 @@ func _beschreiben(g: int, hof: Dictionary) -> Dictionary:
 		art = "podest"   # ein Stand oder Mauerrest, von dem man nur hinunterspringen kann
 	return {
 		"art": art, "ort": [snappedf(p.x, 0.1), snappedf(p.y, 0.01), snappedf(p.z, 0.1)], "flaeche": snappedf(flach.size() * G * G, 0.1), "tief": snappedf(tief, 0.01), "hoch": snappedf(hoch, 0.01),
-		"heraus": heraus, "haeuser": haeuser, "strasse": karte.strasse(p), "offen": snappedf(1.0 - float(dunkel) / zellen.size(), 0.01), "scheiben": hof.fenster.values().map(func(x: Dictionary) -> Array: return x.keys()),
+		"heraus": heraus, "haeuser": haeuser, "strasse": karte.strasse(p), "offen": snappedf(1.0 - float(dunkel) / zellen.size(), 0.01), "scheiben": hof.fenster.values().map(func(x: Dictionary) -> Array: return x.keys()), "stellen": hof.fenster,
 		"zellen": flach.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y])
 	}
