@@ -19,6 +19,9 @@ const BANK := 1.25
 const BANK_GROSS := 1.6
 ## Sekunden, bis die Splitter weg sind
 const SPLITTER := 6.0
+## Fenster, unter denen nur das Dach eines geschlossenen Nachbarhauses liegt. Dächer tragen nicht, man fiele hindurch. Hinausschauen und
+## hinausschießen geht, hinausspringen nicht. Mitte der Scheiben je Haus, erzeugt von werkzeuge/kein_sprung.sh
+const KEIN_SPRUNG := "res://karte/innen/kein_sprung.json"
 const RAHMEN := {"scheibe": ["fensterrahmen", "steinrahmen", "kreuzrahmen"], "schauscheibe": ["auslagerahmen"], "rundscheibe": ["rundrahmen"]}
 ## Innenseite des Rahmens in Anteilen des Fensters, wie OEFF in karte/werkstatt/geo_in/innen.py
 const GLAS := {"scheibe": Rect2(-0.455, 0.04, 0.91, 0.92), "schauscheibe": Rect2(-0.47, 0.035, 0.94, 0.93), "rundscheibe": Rect2(-0.47, 0.02, 0.94, 0.965)}
@@ -37,6 +40,7 @@ var kaputt := {}
 
 var _namen: Array = []
 var _liste := {}
+var _kein_sprung := {}
 var _glas := ShaderMaterial.new()
 
 
@@ -51,6 +55,8 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_namen = innen.haeuser.keys()
+	if FileAccess.file_exists(KEIN_SPRUNG):
+		_kein_sprung = JSON.parse_string(FileAccess.get_file_as_string(KEIN_SPRUNG))
 	if gross:
 		_namen.append_array(gross.haeuser.keys().filter(func(n: String) -> bool: return not gross.haeuser[n].scheiben.is_empty()))
 	_glas.shader = load("res://karte/shader/splitter.gdshader")
@@ -113,11 +119,15 @@ func fenster(n: String) -> Array:
 				liste.append({
 					"nr": _namen.find(n) * 1000 + liste.size(), "haus": n, "art": art, "kachel": kachel, "stelle": stelle, "i": int(i),
 					"lage": lage, "zurueck": lage.affine_inverse(), "aus": lage.basis.z.normalized(), "quer": lage.basis.x.normalized(),
-					"mitte": (unten + oben) * 0.5, "breite": lage.basis.x.length() * glas.size.x, "hoehe": oben.y - unten.y
+					"mitte": (unten + oben) * 0.5, "breite": lage.basis.x.length() * glas.size.x, "hoehe": oben.y - unten.y, "springen": _darf_springen(n, (unten + oben) * 0.5)
 				})
 				stelle += 1
 	_liste[n] = liste
 	return liste
+
+
+func _darf_springen(n: String, mitte: Vector3) -> bool:
+	return not _kein_sprung.get(n, []).any(func(q: Array) -> bool: return mitte.distance_to(Vector3(q[0], q[1], q[2])) < 0.2)
 
 
 func _finden(nr: int) -> Dictionary:
@@ -475,7 +485,7 @@ func ausstieg(p: Vector3, blick: Vector3) -> Dictionary:
 			var hoch: float = hin.y - f.hoehe * 0.5
 			if weit < 0.1 or weit > nah or absf(seite) > f.breite * 0.5 + 0.1 or hoch < -0.3 or hoch > hoechstens:
 				continue
-			if flach.dot(f.aus) < 0.6 or f.breite < DURCH.x or f.hoehe < DURCH.y:
+			if not f.springen or flach.dot(f.aus) < 0.6 or f.breite < DURCH.x or f.hoehe < DURCH.y:
 				continue
 			# An breiten Schaufenstern geht es dort hinaus, wo man steht
 			var frei: float = f.breite * 0.5 - 0.36

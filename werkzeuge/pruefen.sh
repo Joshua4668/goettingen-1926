@@ -15,6 +15,7 @@ if [ "${1:-}" = lauf ]; then timeout 900 "$GODOT" --headless --path . res://test
   P=(); G=("aula mensa" auditorium "theater reitstall rathaus"); for i in 0 1 2; do timeout 300 "$GODOT" --headless --fixed-fps 60 --path . res://tests/grossfenster.tscn -- ${G[$i]} >"$L.$i" 2>&1 & P+=($!); done   # echte Fenster der großen Gebäude
   for i in 0 1 2; do wait "${P[$i]}" || F=1; grep -E "Großfenstertest|FEHLER|SCRIPT ERROR" "$L.$i"; rm -f "$L.$i"; done
   bash werkzeuge/hoefe.sh || F=1   # Innenhöfe, in die man nur durch einen Sprung aus dem Fenster kommt
+  bash werkzeuge/waende.sh || F=1   # Wände und Dächer von Nachbarn, die in Zimmern oder dicht vor Fenstern stehen
   for t in schritte hocken leben minimap; do   # Füße und Takt der Schritte, Hocken, Hörweite, drei Leben, Stadtplan
     timeout 120 "$GODOT" --headless --fixed-fps 60 --path . "res://tests/$t.tscn" 2>&1 | grep -E "Schritttest|Hocktest|Lebenstest|Minimaptest|FEHLER|SCRIPT ERROR"; [ "${PIPESTATUS[0]}" = 0 ] || F=1; done
   for t in mehrspieler paintball gaensejagd misterx; do   # mehrere Spiele in einer Runde, nacheinander, weil beide denselben Anschluss brauchen

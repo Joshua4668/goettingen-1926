@@ -319,31 +319,40 @@ func _tuer(t: Dictionary, haus: Dictionary) -> void:
 	haus.tueren.append({"ort": ort, "blatt": blatt, "sperre": k, "offen": k.disabled, "winkel": 0.0})
 
 
-## Gauben, Zwerchhaus und Schornstein stecken von außen tief im Dach. Unter der Dachhaut wird abgeschnitten.
-func _dachaufbau(d: Dictionary, h: Dictionary, haus: Dictionary) -> void:
+## Kachel und Nummer des Bauteils. Es kann in einer anderen Kachel stehen als die Fenster des Hauses.
+func dachteil(d: Dictionary) -> Array:
 	var ort := Vector3(d.ort[0], d.ort[1], d.ort[2])
-	var kachel := ""
-	var i := -1
+	var teil := []
 	var weite := 0.5
-	for k in h.kacheln:
-		if not stadt.bauteile[k].has(d.typ):
+	for plan: Dictionary in stadt.plan.kacheln:
+		var k: String = plan.n
+		if absf(plan.x - ort.x) > 90.0 or absf(plan.z - ort.z) > 90.0 or not stadt.bauteile.has(k) or not stadt.bauteile[k].has(d.typ):
 			continue
 		var puffer: PackedFloat32Array = stadt.bauteile[k][d.typ].puffer
+		@warning_ignore("integer_division")
 		for j in puffer.size() / 16:
 			var o := Vector3(puffer[j * 16 + 3], puffer[j * 16 + 7], puffer[j * 16 + 11])
 			if o.distance_to(ort) < weite:
 				weite = o.distance_to(ort)
-				i = j
-				kachel = k
-	if i < 0:
+				teil = [k, j]
+	return teil
+
+
+## Gauben, Zwerchhaus und Schornstein stecken von außen tief im Dach. Unter der Dachhaut wird abgeschnitten.
+func _dachaufbau(d: Dictionary, h: Dictionary, haus: Dictionary) -> void:
+	var teil := dachteil(d)
+	if teil.is_empty():
 		return
+	var kachel: String = teil[0]
+	var i: int = teil[1]
 	var lage := _lage(stadt.bauteile[kachel][d.typ].puffer, i)
 	var n := Vector3(d.n[0], d.n[1], d.n[2])
 	# Ebene 12 cm unter der Dachhaut, in den Maßen des Bauteils
 	var eben := Plane(lage.basis.transposed() * n, 0.0)
 	var laenge := eben.normal.length()
 	eben = Plane(eben.normal / laenge, (float(d.s) * -1.0 - 0.12) / laenge)
-	var vorn := -INF if d.typ == "schornstein" else 0.22 / lage.basis.z.length()
+	# Die vorderen Zentimeter bleiben, soweit sie vor dem Zimmer in der Hauswand oder davor hängen
+	var vorn := -INF if d.typ == "schornstein" else (0.22 - _hinter_der_wand(h, lage.origin)) / lage.basis.z.length()
 	# Das Schneiden dauert einige Millisekunden, deshalb nebenher. Bis dahin bleibt das ganze Bauteil stehen.
 	var fertig := []
 	var auftrag := WorkerThreadPool.add_task(func(): fertig.append(_schneiden(stadt.teile[d.typ], eben, vorn)))
@@ -366,6 +375,17 @@ func _dachaufbau_tauschen(fertig: Array, kachel: String, typ: String, i: int, ha
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	haus.wurzel.add_child(mi)
+
+
+## Wie weit liegt der Punkt im Grundriss hinter der Hauswand? Vor dem Haus 0
+func _hinter_der_wand(h: Dictionary, p: Vector3) -> float:
+	var q := Vector2(p.x, p.z)
+	if not Geometry2D.is_point_in_polygon(q, h.umriss):
+		return 0.0
+	var weit := INF
+	for i in h.umriss.size():
+		weit = minf(weit, q.distance_to(Geometry2D.get_closest_point_to_segment(q, h.umriss[i], h.umriss[(i + 1) % h.umriss.size()])))
+	return weit
 
 
 ## Behält alles über der Ebene und die vorderen Zentimeter, die vor der Hauswand hängen.
