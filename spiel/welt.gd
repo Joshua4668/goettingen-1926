@@ -17,6 +17,8 @@ var ort_takt := 0.0
 var hinweis: Label
 ## Fenster, aus dem man hier springen könnte
 var ausstieg := {}
+## Leiter in Reichweite, siehe karte.leiter()
+var leiter := []
 var meldung: Label
 var fps: Label
 var leiste: Lebensleiste
@@ -225,9 +227,12 @@ func _process(delta: float) -> void:
 	vorrat.visible = not spieler.traegt
 	vorrat.modulate = Color(1.0, 0.45, 0.35) if waffe.magazin <= 10 else Color.WHITE
 	var tuer := karte.tuer(p)
+	leiter = karte.leiter(p) if spieler.kunst == "" else []
 	ausstieg = karte.ausstieg(p, -spieler.kamera.global_basis.z) if spieler.drinnen and spieler.kunst == "" and spieler.is_on_floor() else {}
 	if not ausstieg.is_empty():
 		hinweis.text = "E  Aus dem Fenster springen"
+	elif not leiter.is_empty():
+		hinweis.text = "E  Leiter hochklettern"
 	elif tuer != "":
 		hinweis.text = "E  Tür schließen" if tuer == "auf" else "E  Tür öffnen"
 	elif am_brunnen:
@@ -267,6 +272,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		fps.visible = not fps.visible
 	elif event.physical_keycode == KEY_E and not ausstieg.is_empty():
 		spieler.hinausspringen(ausstieg)
+	elif event.physical_keycode == KEY_E and not leiter.is_empty():
+		spieler.hochklettern(leiter)
 	elif event.physical_keycode == KEY_E and hinweis.text.begins_with("E  Tür"):
 		karte.tuer_bewegen(spieler.global_position)
 	elif event.physical_keycode == KEY_E and hinweis.text.begins_with("E "):

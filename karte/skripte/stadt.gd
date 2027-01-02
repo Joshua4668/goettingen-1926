@@ -74,6 +74,7 @@ const BRETTER := {
 const GROSSTUER := ["tuer", "bogentuer", "portal", "reittor", "torblatt_rund", "torblatt_spitz", "torblatt_eckig"]
 ## Scheiben, Rahmen, Türblätter und Dachaufbauten je Kachel, die innen.gd und scheiben.gd bei begehbaren Häusern austauschen
 var bauteile := {}
+var daecher := Daecher.new()
 var wartend := {}
 var takt := 0.0
 var lampen := {}
@@ -83,6 +84,7 @@ var licht_an := false
 
 func _ready() -> void:
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://karte/stadt/stadt.json"))
+	daecher.zuordnen(plan.kacheln)
 	huellen = plan.kacheln.filter(func(k: Dictionary) -> bool: return k.has("haus"))
 	_module_laden("res://karte/stadt/module.glb")
 	_module_laden("res://karte/innen/module.glb")
@@ -331,6 +333,7 @@ func _einbauen(k: Dictionary, szene: PackedScene) -> void:
 		for i in mi.mesh.get_surface_count():
 			if mi.get_surface_override_material(i) == Materialien.hol("glas"):
 				mi.set_surface_override_material(i, Materialien.hol("bleiglas" if synagoge else "glasklar"))
+	daecher.aufstellen(k.n, w)
 	add_child(w)
 	aktiv[k.n] = w
 	var datei := FileAccess.open("res://karte/stadt/kacheln/%s.bin" % k.n, FileAccess.READ)

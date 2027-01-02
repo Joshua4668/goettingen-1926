@@ -2,6 +2,8 @@
 
 Ältere Einträge aus `STAND.md`, neueste oben.
 
+- **26.12.2026, Joshua:** Das Spiel startet per Doppelklick im Projektordner: `Spiel starten.bat` (Windows) oder `Spiel starten.command` (Mac, dort noch nicht ausprobiert).
+  Das holt vorher den neuesten Stand, eigene Änderungen bleiben unberührt. (`Spiel starten.*`, `werkzeuge/spiel_starten.ps1`, `README.md`)
 - **25.12.2026, Joshua:** Aula, Auditorium, Altes Rathaus, Alte Mensa, Stadttheater und Reitstall haben echte Fenster: Man sieht von draußen hinein und von drinnen die Leute vorbeigehen,
   Scheiben zerbrechen, und mit E springt man hinaus. Kirchen und Synagoge bleiben bunt verglast. (`karte/skripte/grossbau.gd`, `scheiben.gd`, `karte/werkstatt/geo_in/grossfenster.py`, `tests/grossfenster.gd`)
 - **25.12.2026, Joshua:** Fässer, Kisten, Holzstapel, Regentonnen, Bänke, Bücherkarren, Auslagen, Kübel und Obst sind jetzt gemalt wie der Rest der Stadt, Obst ist rund und oben zu.

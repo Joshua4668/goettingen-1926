@@ -3,8 +3,9 @@ extends Node
 ## Springt in Gedanken aus jedem zerbrechlichen Fenster der begehbaren Häuser und großen Gebäude und läuft vom Landeplatz aus über die echte
 ## Kollision weiter, mit offenen Haustüren und durch begehbare Häuser hindurch, bis zur nächsten Straße. Jeder Schritt muss in beide Richtungen gehen,
 ## sonst zählt er erst im zweiten Durchgang: Dann kommt man zwar heraus, aber nicht hinein.
-## Dächer gelten dabei als fest: Wer heute durch ein Nachbardach in ein zugemauertes Haus fällt, steht in keinem Hof.
+## Wer auf einem Dach landet, muss von dort irgendwie zur Straße kommen: laufen, klettern, herunterspringen oder eine Leiter nehmen.
 ## Liegt ein Landeplatz unter einem Dach, führt das Fenster in ein zugemauertes Nachbarhaus. Das wird getrennt gezählt (art "haus").
+## Alle Stellen, in die man von den Dächern fallen kann, sucht tests/gruben.gd mit denselben Schritten.
 ## Fenster aus karte/innen/kein_sprung.json zählen nicht, dort kommt niemand hinaus. Mit ALLE_FENSTER=1 doch, daraus macht werkzeuge/kein_sprung.sh die Liste neu.
 ## Aufruf: bash werkzeuge/hoefe.sh [liste.json]   oder ein Teil: godot --headless --path . res://tests/hoefe.tscn -- ziel.json 0 4
 
@@ -15,6 +16,8 @@ const HOCH := 1.8
 ## Höhe eines Sprungs: 4,6² / (2 * 9,8) = 1,08 m
 const SPRUNG := 1.05
 const STEIL := 0.669
+## Dasselbe auf Dächern, 62 Grad wie in spieler.gd
+const STEIL_DACH := 0.469
 ## So nah an der Straßenachse gilt man als draußen
 const STRASSE := 1.6
 ## Größer wird kein Hof. Wer so weit läuft, ohne eine Straße zu finden, wird trotzdem gemeldet
@@ -40,6 +43,14 @@ var gebiet := {}
 var gebiete: Array[Dictionary] = []
 var nah := {}
 var dach := StaticBody3D.new()
+## Stellen auf einem Dach
+var oben := {}
+## Stellen, von denen man zur Straße kommt, und solche, von denen es keinen Weg gibt, auch nicht mit einem Sturz
+var gut := {}
+var schlecht := {}
+## Rasterplatz -> Leitern, die dort beginnen: [Fuß, Dachplatz]
+var leitern := {}
+var leitern_nah := {}
 
 
 func _ready() -> void:
@@ -50,20 +61,7 @@ func _ready() -> void:
 		return
 	var teil := int(a[1]) if a.size() > 2 else 0
 	var teile := int(a[2]) if a.size() > 2 else 1
-	karte = Karte.new()
-	add_child(karte)
-	for h: Dictionary in karte.innen.haeuser.values():
-		for t in h.tueren:
-			karte._offene.append(Vector3(t.ort[0], t.ort[1], t.ort[2]))
-	for h: Dictionary in karte.gross.haeuser.values():
-		for t in h.tueren:
-			karte._offene.append(karte.gross._welt(h, t.a, t.b, t.z))
-	for linien: Array in karte.stadt.plan.strassen.values():
-		for l: Array in linien:
-			var p := PackedVector2Array()
-			for q in l:
-				p.append(Vector2(q[0], q[1]))
-			netz.append(p)
+	_stadt()
 	# Nach Westen und Osten geordnet, damit ein Teil ein zusammenhängendes Stück Stadt ist
 	var namen: Array = karte.scheiben._namen.duplicate()
 	var lage := {}
@@ -84,16 +82,7 @@ func _ready() -> void:
 			if (karte.scheiben._mitte(karte.gross.haeuser[n]) as Vector2).distance_to(lage[m]) < 80.0:
 				karte.gross._einbauen(n)
 				break
-	_daecher()
-	for i in 3:
-		await get_tree().physics_frame
-	raum = karte.get_world_3d().direct_space_state
-	strahl.collision_mask = 1 | 1 << 9
-	frage.collision_mask = 1
-	var form := CapsuleShape3D.new()
-	form.radius = DICK
-	form.height = HOCH
-	frage.shape = form
+	await _bereit()
 	var hoefe := {}
 	var fenster := 0
 	var wege := 0
@@ -105,6 +94,8 @@ func _ready() -> void:
 			var orte := _landen(n, f)
 			wege += int(not orte.is_empty())
 			for c: Vector3i in orte:
+				if (oben.has(c) or not leitern.is_empty()) and _heraus(c):
+					continue
 				var g := _gebiet(c)
 				if gebiete[g].strasse:
 					continue
@@ -124,6 +115,44 @@ func _ready() -> void:
 	d.close()
 	print("Hofsuche Teil %d: %d Häuser, %d Fenster, aus %d kann man springen, %d Höfe, %d Nachbarhäuser, %.0f s" % [teil, namen.size(), fenster, wege, zahl.hof, zahl.haus, Time.get_ticks_msec() / 1000.0])
 	get_tree().quit(1 if zahl.hof > 0 else 0)
+
+
+## Die ganze Stadt mit offenen Haustüren, noch ohne Kacheln
+func _stadt() -> void:
+	karte = Karte.new()
+	add_child(karte)
+	for h: Dictionary in karte.innen.haeuser.values():
+		for t in h.tueren:
+			karte._offene.append(Vector3(t.ort[0], t.ort[1], t.ort[2]))
+	for h: Dictionary in karte.gross.haeuser.values():
+		for t in h.tueren:
+			karte._offene.append(karte.gross._welt(h, t.a, t.b, t.z))
+	for linien: Array in karte.stadt.plan.strassen.values():
+		for l: Array in linien:
+			var p := PackedVector2Array()
+			for q in l:
+				p.append(Vector2(q[0], q[1]))
+			netz.append(p)
+	for l: Array in karte.leitern.liste:
+		_leiter_merken(l[0], l[2])
+
+
+func _leiter_merken(unten: Vector3, hinauf: Vector3) -> void:
+	leitern.get_or_add(Vector2i((Vector2(unten.x, unten.z) / G).round()), []).append([unten, hinauf])
+
+
+## Alles geladen: Strahlen und Körper für die Suche
+func _bereit() -> void:
+	_daecher()
+	for i in 3:
+		await get_tree().physics_frame
+	raum = karte.get_world_3d().direct_space_state
+	strahl.collision_mask = Daecher.FEST
+	frage.collision_mask = Daecher.FEST
+	var form := CapsuleShape3D.new()
+	form.radius = DICK
+	form.height = HOCH
+	frage.shape = form
 
 
 ## Macht aus den Listen aller Teile karte/innen/kein_sprung.json, siehe werkzeuge/kein_sprung.sh
@@ -239,7 +268,8 @@ func _stelle(xz: Vector2i, ab: float) -> Vector3i:
 	strahl.from = Vector3(xz.x * G, ab, xz.y * G)
 	strahl.to = strahl.from + Vector3.DOWN * 30.0
 	var t := raum.intersect_ray(strahl)
-	if t.is_empty() or t.normal.y < STEIL or t.collider == dach:
+	var auf_dach: bool = not t.is_empty() and (t.collider as CollisionObject3D).collision_layer == Daecher.EBENE
+	if t.is_empty() or t.normal.y < (STEIL_DACH if auf_dach else STEIL):
 		return Vector3i(xz.x, xz.y, -999)
 	var c := Vector3i(xz.x, xz.y, roundi(t.position.y / 0.5))
 	for e in [0, -1, 1]:
@@ -250,6 +280,8 @@ func _stelle(xz: Vector2i, ab: float) -> Vector3i:
 	for hub: float in [DICK / t.normal.y - DICK + 0.03, 0.2]:
 		if _frei(t.position + Vector3.UP * hub):
 			fuss[c] = t.position.y
+			if auf_dach:
+				oben[c] = true
 			return c
 	return Vector3i(xz.x, xz.y, -999)
 
@@ -264,7 +296,7 @@ func _schritte(c: Vector3i, sturz: bool) -> Array[Vector3i]:
 		if d.z != -999 and absf(fuss[d] - h) <= SPRUNG:
 			aus.append(d)
 			continue
-		if d.z != -999 and sturz and fuss[d] < h and _frei(Vector3(xz.x * G, h + 0.1, xz.y * G)):
+		if d.z != -999 and sturz and fuss[d] < h and _frei(Vector3(xz.x * G, h + 0.1, xz.y * G)) and _faellt(xz, h + 0.1, fuss[d]):
 			aus.append(d)
 			continue
 		# Etwas im Weg: darüber springen, hochkant geradeaus
@@ -276,10 +308,75 @@ func _schritte(c: Vector3i, sturz: bool) -> Array[Vector3i]:
 			if not _frei(Vector3(xz2.x * G, h + SPRUNG, xz2.y * G)):
 				break
 			var e := _stelle(xz2, h + SPRUNG)
-			if weit > 1 and e.z != -999 and (absf(fuss[e] - h) <= SPRUNG or sturz):
+			if weit > 1 and e.z != -999 and (absf(fuss[e] - h) <= SPRUNG or sturz and _faellt(xz2, h + SPRUNG, fuss[e])):
 				aus.append(e)
 				break
+	if sturz:
+		for l: Array in leitern.get(Vector2i(c.x, c.y), []):
+			var d := _stelle(Vector2i((Vector2(l[1].x, l[1].z) / G).round()), l[1].y + 0.5)
+			if d.z != -999 and absf(h - l[0].y) < 0.6:
+				aus.append(d)
 	return aus
+
+
+## Passt die ganze Figur hier hinunter? Durch eine Ritze zwischen zwei Dächern geht nur der Strahl
+func _faellt(xz: Vector2i, von: float, bis: float) -> bool:
+	if von - bis < 1.5:
+		return true
+	frage.transform.origin = Vector3(xz.x * G, von + HOCH * 0.5, xz.y * G)
+	frage.motion = Vector3.DOWN * (von - bis - 0.6)
+	var weit := raum.cast_motion(frage)
+	frage.motion = Vector3.ZERO
+	return weit[0] > 0.99
+
+
+## Kommt man von hier irgendwie zur Straße? Mit Springen, Stürzen und Leitern
+func _heraus(anfang: Vector3i) -> bool:
+	if gut.has(anfang):
+		return true
+	if schlecht.has(anfang):
+		return false
+	var von := {anfang: anfang}
+	var stapel: Array[Array] = []
+	stapel.resize(400)
+	stapel[_rang(anfang)] = [anfang]
+	var erstes := 0
+	while true:
+		while erstes < 400 and stapel[erstes].is_empty():
+			erstes += 1
+		if erstes == 400:
+			break
+		var c: Vector3i = stapel[erstes].pop_back()
+		if gut.has(c) or _zur_strasse(c) < STRASSE and not oben.has(c):
+			while true:
+				gut[c] = true
+				if c == von[c]:
+					return true
+				c = von[c]
+		if schlecht.has(c):
+			continue
+		for d in _schritte(c, true):
+			if von.has(d):
+				continue
+			von[d] = c
+			var k := _rang(d)
+			stapel[k].append(d)
+			erstes = mini(erstes, k)
+	for c: Vector3i in von:
+		schlecht[c] = true
+	return false
+
+
+## Was zuerst abgelaufen wird: erst hin zur Straße oder zur nächsten Leiter
+func _rang(c: Vector3i) -> int:
+	var weit := _zur_strasse(c)
+	var feld := Vector2i((Vector2(c.x, c.y) * G / 10.0).floor())
+	if not leitern_nah.has(feld):
+		var m := (Vector2(feld) + Vector2(0.5, 0.5)) * 10.0
+		leitern_nah[feld] = leitern.keys().map(func(k: Vector2i) -> Vector2: return Vector2(k) * G).filter(func(q: Vector2) -> bool: return q.distance_to(m) < 60.0)
+	for q: Vector2 in leitern_nah[feld]:
+		weit = minf(weit, q.distance_to(Vector2(c.x, c.y) * G))
+	return clampi(int(weit * 2.0), 0, 399)
 
 
 func _zur_strasse(c: Vector3i) -> float:

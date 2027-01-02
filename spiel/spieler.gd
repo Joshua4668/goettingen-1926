@@ -17,6 +17,9 @@ const AUGE := 1.68
 ## In der Hocke bleibt die Verfolgerkamera so hoch, damit man über seine Deckung schauen kann
 const AUGE_VERFOLGER := 1.25
 const ABSTAND := 3.4
+## So steil darf der Boden sein, auf dem man läuft, in Grad: auf der Straße und auf Dächern. Die meisten Ziegeldächer haben 45 bis 55.
+const STEIL := 48.0
+const STEIL_DACH := 62.0
 
 ## Schneller Aufprall in m/s, ab dem man sich abrollt, das sind gut zwei Meter Fall
 const ABROLLEN := 6.8
@@ -30,6 +33,9 @@ const STURZ := 2.0
 
 ## Dafür ist die Bewegung am Fenster gemacht: Höhe der Fensterbank über den Füßen. Andere Höhen gleicht der Weg aus.
 const BANKHOEHE := 0.83
+
+## Tempo auf einer Leiter in m/s
+const KLETTERN := 2.4
 
 ## So weit dreht man beim Aussteigen den Kopf zur Tür
 const AUSBLICK := 1.15
@@ -49,7 +55,7 @@ var fest := false
 ## Hat die Gans in den Armen: keine Waffe, und Rennen geht nur so schnell
 var traegt := false
 const RENNEN_GANS := 6.4
-## Läuft gerade ein Kunststück? "fenster", "abrollen" oder "aussteigen", sonst leer. Solange hört die Figur auf keine Taste.
+## Läuft gerade ein Kunststück? "fenster", "abrollen", "aussteigen" oder "klettern", sonst leer. Solange hört die Figur auf keine Taste.
 var kunst := ""
 var kunst_zeit := 0.0
 var _sprung := {}
@@ -58,6 +64,8 @@ var _fallzeit := 0.0
 var _stuerzt := false
 ## Im Haus ist es für die Verfolgerkamera zu eng, dort gilt immer die Ego-Ansicht
 var drinnen := false
+## Hat ein Dach unter den Füßen
+var auf_dach := false
 var start := Vector3.ZERO
 var abstand := ABSTAND
 var nur_schatten := false
@@ -83,7 +91,8 @@ func _ready() -> void:
 	koll.shape = form
 	koll.position.y = 0.9
 	add_child(koll)
-	floor_max_angle = deg_to_rad(48.0)
+	floor_max_angle = deg_to_rad(STEIL)
+	collision_mask = Daecher.FEST
 	floor_snap_length = 0.4
 
 	figur = Koerper.new()
@@ -97,6 +106,7 @@ func _ready() -> void:
 	kugel.radius = 0.2
 	arm.shape = kugel
 	arm.margin = 0.05
+	arm.collision_mask = Daecher.FEST
 	arm.add_excluded_object(get_rid())
 	kopf.add_child(arm)
 	kamera = Camera3D.new()
@@ -158,7 +168,7 @@ func hinausspringen(a: Dictionary) -> void:
 	# Draußen hängen die Füße so weit unter der Bank wie in der Bewegung, aber nie im Boden
 	var ende: Vector3 = a.draussen
 	ende.y = a.bank.y - BANKHOEHE
-	var frage := PhysicsRayQueryParameters3D.create(a.draussen + Vector3.UP * 0.3, ende, 1, [get_rid()])
+	var frage := PhysicsRayQueryParameters3D.create(a.draussen + Vector3.UP * 0.3, ende, Daecher.FEST, [get_rid()])
 	var t := get_world_3d().direct_space_state.intersect_ray(frage)
 	if t:
 		ende.y = t.position.y + 0.02
@@ -202,6 +212,39 @@ func _aus_der_kutsche(delta: float) -> void:
 		fall = 0.0
 
 
+## Klettert eine Leiter hinauf, l kommt von karte.leiter()
+func hochklettern(l: Array) -> void:
+	if fest or kunst != "" or l.is_empty():
+		return
+	var hin: Vector3 = (l[1] - l[0]) * Vector3(1, 0, 1)
+	hin = hin.normalized()
+	_sprung = {"von": global_position, "fuss": l[0], "kante": (l[1] as Vector3) - hin * 0.35 + Vector3.UP * 0.1, "ziel": (l[2] as Vector3) + Vector3.UP * 0.1, "hin": hin}
+	kunst = "klettern"
+	hockt = false
+	kunst_zeit = 0.0
+	rennt = false
+
+
+## Erst an den Fuß der Leiter, dann hinauf, zuletzt über die Kante aufs Dach
+func _die_leiter_hinauf(delta: float) -> void:
+	kunst_zeit += delta
+	var t := kunst_zeit - 0.2
+	var hoch: float = (_sprung.kante as Vector3).distance_to(_sprung.fuss) / KLETTERN
+	if t < 0.0:
+		global_position = (_sprung.von as Vector3).lerp(_sprung.fuss, smoothstep(-0.2, 0.0, t))
+	elif t < hoch:
+		global_position = (_sprung.fuss as Vector3).lerp(_sprung.kante, t / hoch)
+	else:
+		global_position = (_sprung.kante as Vector3).lerp(_sprung.ziel, minf((t - hoch) / 0.4, 1.0))
+	velocity = Vector3.ZERO
+	figur.rotation.y = lerp_angle(figur.rotation.y, atan2(_sprung.hin.x, _sprung.hin.z), 1.0 - exp(-14.0 * delta))
+	figur.bewegen(KLETTERN, true, false, delta)
+	figur.kunststueck("")
+	if t >= hoch + 0.4:
+		kunst = ""
+		fall = 0.0
+
+
 ## Bricht ein Kunststück ab, zum Beispiel beim Neustart
 func aufhoeren() -> void:
 	kunst = ""
@@ -239,6 +282,13 @@ func _durchs_fenster(delta: float) -> void:
 		_stuerzt = true
 
 
+## Auf Dächern geht es steiler hinauf als auf der Straße, und bergauf so schnell wie bergab
+func _dach_pruefen() -> void:
+	auf_dach = Daecher.darunter(get_world_3d().direct_space_state, global_position, 1.5, [get_rid()])
+	floor_max_angle = deg_to_rad(STEIL_DACH if auf_dach else STEIL)
+	floor_constant_speed = auf_dach
+
+
 func _physics_process(delta: float) -> void:
 	# In der Luft duckt sie sich nicht neu, so richtet Springen auf
 	hockt = _taste(KEY_SHIFT) and kunst == "" and (hockt or is_on_floor())
@@ -247,6 +297,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if kunst == "aussteigen":
 		_aus_der_kutsche(delta)
+		return
+	if kunst == "klettern":
+		_die_leiter_hinauf(delta)
 		return
 	var eingabe := Vector3(_achse(KEY_A, KEY_D), 0.0, _achse(KEY_W, KEY_S))
 	var richtung := eingabe.normalized().rotated(Vector3.UP, kopf.rotation.y)
@@ -279,11 +332,15 @@ func _physics_process(delta: float) -> void:
 	if in_der_luft:
 		# Umgerechnet auf normale Schwerkraft, damit für das Abrollen nur die Höhe zählt
 		fall = -velocity.y / (sqrt(STURZ) if _stuerzt else 1.0)
+	_dach_pruefen()
 	var ort := global_position
 	move_and_slide()
 	# Steckt die Figur durch Rundung einen Hauch im Boden, lässt Godot sie nicht weiter: ein wenig anheben
 	if is_on_floor() and not is_on_wall() and Vector2(velocity.x, velocity.z).length() > 0.5 and ort.distance_to(global_position) < 0.0005:
 		global_position.y += 0.003
+	# Dasselbe an einer Wand: Sonst klebt sie dort und fällt in der Luft nicht einmal mehr herunter
+	elif is_on_wall() and velocity.length() > 0.5 and ort.distance_to(global_position) < 0.0005:
+		global_position += get_wall_normal() * 0.003
 	if in_der_luft and is_on_floor():
 		_stuerzt = false
 		if fall > ABROLLEN and not fest:
@@ -332,7 +389,7 @@ func _process(delta: float) -> void:
 	kamera.position.y = -0.10 * figur.landung
 	# Durchs Fenster und beim Abrollen geht der Kopf hinunter
 	var tief := 0.0
-	if kunst != "":
+	if Koerper.DAUER.has(kunst):
 		var t: float = kunst_zeit / Koerper.DAUER[kunst]
 		tief = smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.75, 1.0, t)) if kunst == "abrollen" else 0.0
 		if kunst == "aussteigen":

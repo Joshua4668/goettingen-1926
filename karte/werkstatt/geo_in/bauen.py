@@ -3,6 +3,7 @@ from basis import *; from glb import schreibe; import shapely, shapely.ops, mapb
 t0=time.time(); OUT=os.environ.get('AUSGABE','../gen/stadt_out'); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/kacheln',exist_ok=True); Z0=149.0; K=80
 VORSTADT=125; INNEN=FERN=ALT.buffer(3000); BODEN=ALT.buffer(150)
 MARKT=box(23,-31,80,18)
+exec(open('dachfest.py').read())   # feste Dächer
 rng=lambda s:np.random.default_rng(zlib.crc32(s.encode()))
 def hz(x,y):
     h=hoehe(x,y)-Z0; x=np.asarray(x,float);y=np.asarray(y,float); d=np.hypot(np.maximum(np.maximum(28-x,x-76),0),np.maximum(np.maximum(-30-y,y-16),0)); k=np.clip(1-d/9,0,1); k=k*k*(3-2*k); return h*(1-k)+.05*k
@@ -11,7 +12,9 @@ exec(open('vorstadt.py').read())
 S=collections.defaultdict(lambda:collections.defaultdict(list)); INS=collections.defaultdict(lambda:collections.defaultdict(list)); KOL=collections.defaultdict(list)
 kach=lambda x,y:(int(math.floor(x/K)),int(math.floor(y/K)))
 HA_AKT=[0]; HA_NR={}   # Hausnummer der laufenden Wand, siehe hausart.py
-def tri(k,mat,P,N,U,C): C=np.asarray(C,float)+[10.*HA_AKT[0],0,0]; S[k][mat].append((np.asarray(P,float).reshape(-1,3),np.broadcast_to(N,(len(P),3)),np.asarray(U,float),np.broadcast_to(np.asarray(C,float),(len(P),3))))
+def tri(k,mat,P,N,U,C):
+    if FEST_AN[0] and not IM_DACH[0]: drauf_merken(k,P,N)
+    C=np.asarray(C,float)+[10.*HA_AKT[0],0,0]; S[k][mat].append((np.asarray(P,float).reshape(-1,3),np.broadcast_to(N,(len(P),3)),np.asarray(U,float),np.broadcast_to(np.asarray(C,float),(len(P),3))))
 def ins(k,typ,x,y,z,o,c=(1,1,1)): INS[k][typ].append(np.r_[x,y,z,o,c])
 TILE=dict(klinker=1.5,sandstein=2.4,backstein=1.5,stein=2.0,putz=3.2,bruchstein=2.6,ziegel=1.6,neutral=1.5,holz=1.6,schiefer=1.3)
 def ear(q): # Shapely-Polygon -> Dreiecke
@@ -181,6 +184,7 @@ def dach(T,ring,st):
         for q in teile(q):
             v,ix=ear(q); P=np.c_[v,np.full(len(v),z)]; X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])<0; ix[f]=ix[f][:,::-1]; tri(k,'neutral',P[ix.ravel()],UP,v[ix.ravel()]/1.5,lin((.40,.36,.33)))
             if niedrig: KOL[k].append(P[ix.ravel()])
+            dach_merken(k,P[ix.ravel()],UP*.01/UEBER)
         return
     h=np.cross(UP,n); h/=np.linalg.norm(h); v=np.cross(n,h); o=r[0]; f=lambda a:np.c_[(a-o)@h,(a-o)@v]; q=Polygon(f(r),[f(x) for x in ring[1:]]).buffer(0); dz=verwunden([r,*ring[1:]],o,n,f); ab=lambda x,y:o+x*h+y*v+n*float(dz(np.array([[x,y]]))[0])
     if q.is_empty: return
@@ -193,7 +197,8 @@ def dach(T,ring,st):
     if ex and T['innen']:
         q=unary_union([q]+ex); q=max(teile(q),key=lambda x:x.area)
         for g in ex: a,b_,c,e=g.bounds; viereck(k,'holz',[ab(x,y)-n*.04 for x,y in((a,b_),(a,e),(c,e),(c,b_))],np.array(st['holz'])*.6)   # Unterseite des Überstands
-    if niedrig: w_,ix=dreiecke(q); KOL[k].append((o+w_[:,:1]*h+w_[:,1:2]*v+n*dz(w_)[:,None])[ix])
+    w_,ix=dreiecke(q); w_=(o+w_[:,:1]*h+w_[:,1:2]*v+n*dz(w_)[:,None])[ix]; dach_merken(k,w_,n)   # feste Fläche, siehe dachfest.py
+    if niedrig: KOL[k].append(w_)
     x0,v0,x1,v1=q.bounds; R_=.33 if T['innen'] else 1.32; nr=max(1,math.ceil((v1-v0)/R_)); gr=rng(T['id']+str(round(x0,1))); mat='schiefer' if st['schiefer'] else 'ziegel'; dc=lin(st['dach']); ph=int(gr.integers(4)); nn=n
     lo=v0+np.arange(nr)*R_; gx,gd=dachteile(T,r,h,v,x0,x1); lo=np.tile(lo,len(gd)); gl=np.repeat(np.arange(len(gd)),nr); bs=shapely.box(gx[gl],lo,gx[gl+1],lo+R_); cut=shapely.intersection(bs,q); PP=[];UU=[];CC=[]; RP=[]
     for i,g in enumerate(cut):
@@ -307,7 +312,7 @@ for n_ in('Auditorium','Deutsches Theater','Accouchierhaus'):
 spez((258.28,118.28),(.402,-.916),aula); spez((17.23,579.67),(-.974,-.227),auditorium); spez((416.71,386.64),(.383,-.924),theater); spez((231.6,80.3),(.927,.375),mensa)
 an=name['Accouchierhaus'].centroid; spez((an.x-11,an.y),(-1,0),accou_west); spez((an.x,an.y-15.5),(0,-1),accou_sued); rn=np.array(REIT.exterior.coords); ro_=np.array([.974,.227]); spez(np.array([.4,402.1])+ro_*8.7,ro_,reitstall); so_=np.array([math.cos(SR),math.sin(SR)]); spez(sy(16.2,0),so_,syn_ost)
 soll_zuordnen(); exec(open('hoehen.py').read()); exec(open('anbau.py').read())
-exec(open('innen.py').read()); exec(open('hoefe.py').read()); KANTEN=collections.defaultdict(collections.Counter)
+exec(open('innen.py').read()); exec(open('hoefe.py').read()); KANTEN=collections.defaultdict(collections.Counter); FEST_AN[0]=True
 for T in TEILE:
     for w in T['roof']:
         for p,q in zip(w[0],np.roll(w[0],-1,0)): KANTEN[T['id']][tuple(sorted((tuple(np.round(p,1)),tuple(np.round(q,1)))))]+=1
@@ -318,10 +323,12 @@ for i,T in enumerate(TEILE):
     for w,s_,nr_ in abschnitte(T): HA_AKT[0]=nr_; wand(T,w,s_)
     HA_AKT[0]=HA_NR[T['id']]
     offen_,OFFEN,SPAET=(OFFEN,SPAET),None,None
+    IM_DACH[0]=True
     for w in T['roof']: dach(T,w,T['st'])
+    IM_DACH[0]=False
     if offen_[0]: haus_innen(T,*offen_)
 hoefe_bauen(); HA_AKT[0]=0; exec(open('hausart.py').read()); hausarten()
-johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_rest()
+johannis(); jacobi(); albani(); marien(); michael(); denkmale(); tafeln(); syn_rest(); FEST_AN[0]=False
 for T in TEILE:
     if 'gang' in T:
         stat['Durchgang']+=1; v,ix=ear(T['fp']); X=v[ix]; f=(X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,1,1]-X[:,0,1])*(X[:,2,0]-X[:,0,0])>0; ix[f]=ix[f][:,::-1]; tri(kach(*T['fp'].centroid.coords[0]),'holz',np.c_[v,np.full(len(v),T['gang'])][ix.ravel()],-UP,v[ix.ravel()]/1.6,lin((.45,.36,.28)))
@@ -373,7 +380,7 @@ for t,g,i in W:
     if t.get('natural')=='tree':
         p=g[0]
         if BODEN.contains(Point(p)) and not MARKT.contains(Point(p)) and BAND.distance(Point(p))>0 and im_ausschnitt(*p) and not HOFU.intersects(Point(p)):
-            rb=rng(f'baum{p[0]:.1f}{p[1]:.1f}'); s=rb.uniform(.75,1.3); a=rb.uniform(0,6.28); z=float(hz([p[0]],[p[1]])[0]); ins(kach(*p),'baum',(s*math.cos(a),s*math.sin(a),0),(-s*math.sin(a),s*math.cos(a),0),(0,0,s*rb.uniform(.9,1.2)),(*p,z-.1),np.full(3,rb.uniform(.8,1.1))); nb+=1; KOL[kach(*p)].append(np.array([[p[0]+.3*math.cos(q),p[1]+.3*math.sin(q),z+zz] for q0 in range(5) for q,zz in((q0*1.2566,-.5),((q0+1)*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,3))]))
+            rb=rng(f'baum{p[0]:.1f}{p[1]:.1f}'); s=rb.uniform(.75,1.3); a=rb.uniform(0,6.28); z=float(hz([p[0]],[p[1]])[0]); ins(kach(*p),'baum',(s*math.cos(a),s*math.sin(a),0),(-s*math.sin(a),s*math.cos(a),0),(0,0,s*rb.uniform(.9,1.2)),(*p,z-.1),np.full(3,rb.uniform(.8,1.1))); nb+=1; KOL[kach(*p)].append(np.array([[p[0]+.3*math.cos(q),p[1]+.3*math.sin(q),z+zz] for q0 in range(5) for q,zz in((q0*1.2566,-.5),((q0+1)*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,-.5),((q0+1)*1.2566,3),(q0*1.2566,3))])); stamm_deckel(p,.3,z+3)
 for k_ in sorted(INS):   # Bäume an der Straße stehen in einer Baumscheibe: Erde mit Einfassung statt Stamm direkt im Pflaster
     for a in INS[k_]['baum']:
         p=np.array(a[9:12]); L_=FAHR.boundary; q=Point(p[:2])
@@ -394,7 +401,7 @@ for x_,y_,typ_,w_ in((56.2,5.2,'bogenlampe',90),(77.6,10.5,'kandelaber',0),(77.6
 exec(open('deko_streuen.py').read()); exec(open('walldeko.py').read()); exec(open('deckung.py').read())
 # ---------- Schreiben
 hz=hz_gelaende
-exec(open('freiraum.py').read()); freiraeumen(); exec(open('verzug.py').read()); innen_schreiben(); exec(open('grosstuer.py').read()); gross_schreiben(); baeume_raus(); exec(open('grossfenster.py').read()); grossfenster()
+exec(open('freiraum.py').read()); aufbauten_merken(); drauf_sieben(); freiraeumen(); exec(open('verzug.py').read()); innen_schreiben(); exec(open('grosstuer.py').read()); gross_schreiben(); baeume_raus(); exec(open('grossfenster.py').read()); grossfenster(); daecher_schreiben()
 if os.environ.get('NUR_INNEN'): sys.exit()   # nur zum Testen: Häuser von innen, ohne Kacheln
 C4=np.array([[1,0,0],[0,0,1],[0,-1,0]]); kl=[]; nt=0; NTM=collections.Counter(); ni=collections.Counter()
 def netz_fertig(mat,P,N,U,C): C=hausart_ecken(C); _,f,inv=np.unique(np.round(np.c_[P,N,U,C],4),axis=0,return_index=True,return_inverse=True); return mat,mat,P[f],N[f],U[f],C[f],inv.ravel()

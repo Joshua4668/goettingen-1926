@@ -29,6 +29,7 @@ Dieser Ordner gehört Joshua. Alle anderen benutzen die Karte nur über `karte.g
 ## Dateien
 
 - `stadt/kacheln`: 229 Kacheln zu 80 m. `.glb` enthält Wände, Dächer, Boden und Kollision, `.bin` die Lage der Bauteile.
+- `stadt/daecher.bin`: feste Dachflächen der ganzen Stadt, `stadt/leitern.json`: Leitern aus abgeschlossenen Höfen, siehe „Feste Dächer“
 - `stadt/module.glb`: Bauteile, `stadt/markt.glb`: Rathaus, Brunnen, Marktstände
 - `stadt/stadt.json`: Kachelliste, Straßen, Grenze. `stadt/wege.json`: Gehwege. `stadt/orte.json`: bekannte Orte
 - `innen/`: begehbare Häuser, je Haus eine `.glb` (Räume, Treppen, Kollision) und eine `.bin` (Lage der Möbel), dazu `haeuser.json`. `module.glb`: Möbel, Türen, Fensterrahmen
@@ -98,8 +99,8 @@ Bis Januar 2027 ragten Wände, Balken, Traufen und Gauben der Nachbarn in manche
   Zimmerwand ab: Wandflächen, Kollision, Balken, Steine, Rinnen und Firste. Außen bleibt alles stehen. Außen sichtbares Fachwerk bleibt, unter windschiefen Dächern hört der Schnitt am tiefsten Eckpunkt auf. Geschlossene gemalte Fenster und Türen, die auf einer klaren Scheibe lagen, entfallen.
 - **Fenster vor einer Nachbarwand:** Steht auf weniger als einem Meter eine fremde Wand oder ein fremdes Dach davor, bekommt das Fenster innen geschlossene Holzläden und geht nicht kaputt (`_verdeckt()` in `freiraum.py`, `innenlaeden()` in `innen.py`).
 - **Loch im Dachboden:** Wo das Dach des Nachbarn eine Ecke des eigenen ersetzt, schließt `dach_schliessen()` in `innen.py` die Schalung von innen.
-- **Fenster, aus denen man in einem leeren Haus landen würde:** `innen/kein_sprung.json`. Die Scheibe zerbricht wie jede andere, nur hindurchspringen kann man nicht (`skripte/scheiben.gd`). Grund ist, dass Dächer keine feste Fläche haben.
-  Nach jedem Neubau der Kacheln und sobald die Dächer fest sind: `bash werkzeuge/kein_sprung.sh` schreibt die Liste neu.
+- **Fenster, aus denen man in einem leeren Haus landen würde:** `innen/kein_sprung.json`. Die Scheibe zerbricht wie jede andere, nur hindurchspringen kann man nicht (`skripte/scheiben.gd`). Seit die Dächer fest sind, landet man auf ihnen, deshalb stehen dort nur noch 51 Fenster in 17 Häusern.
+  Nach jedem Neubau der Kacheln: `bash werkzeuge/kein_sprung.sh` schreibt die Liste neu.
 - **Gauben, Zwerchhäuser, Schornsteine:** `skripte/innen.gd` schneidet sie beim Betreten unter dem Dach ab, auch die der Nachbarn. Die Ebene dafür rechnet `dachschnitt()` in `innen.py` nach dem Verzug aus, 3 cm über der Schalung.
 - **Suche:** `bash werkzeuge/waende.sh` schaut in jedem Raum rundum und meldet sichtbare Stadtteile vor der Zimmerwand, unsichtbare Kollision, flackernde Flächen und Fenster vor einer Wand. Sie läuft bei `pruefen.sh lauf` mit und dauert knapp eine Minute.
 - **Nach jedem Neubau:** `bash werkzeuge/aussen.sh alt neu` vergleicht zwei Ordner mit Kacheln und meldet Flächen, die außen fehlen und vorher von weitem zu sehen waren. Dauert ein bis zwei Minuten. Kleine Meldungen an Dachkanten sind meist harmlos, auf Bildern nachsehen.
@@ -211,6 +212,20 @@ Flächen halten nur von ihrer Vorderseite. Liegt eine verkehrt herum, sinkt die 
 - **Treppen am Wall:** eine glatte Rampe über den Stufen samt Wangen, an beiden Enden 70 cm Anlauf ins Gelände.
 - **Prüfung:** `tests/stecken.gd` lässt die Figur auf Wagen fallen und über alle Walltreppen laufen, auch bei `pruefen.sh lauf`. Mit `-- 0 1 umher x z` läuft sie
   rund um einen Punkt kreuz und quer und meldet jede Stelle, an der sie klemmt.
+
+## Feste Dächer
+
+Seit Januar 2027 kann man auf allen Dächern stehen und laufen, auch auf Hinterhäusern, großen Gebäuden, Gauben, Zwerchhäusern und Schornsteinen.
+
+- **Eigene Datei, eigene Ebene:** Die Flächen stehen nicht in den Kacheln, sondern in `stadt/daecher.bin`. `skripte/daecher.gd` stellt sie mit jeder Kachel auf, auf Kollisionsebene 5 (`Daecher.EBENE`).
+  `karte.boden()`, Passanten, Kutsche und Startplätze fragen nur Ebene 1 und landen deshalb nie auf einem Dach. Wer Dächer mitmeint, nimmt `Daecher.FEST`. Farbkugeln treffen von selbst beides.
+- **Werkstatt:** `geo_in/dachfest.py` merkt sich beim Bauen die glatte Dachfläche 6,5 cm über der Dachhaut, denn an echten Ziegelkanten bliebe man hängen, dazu Hauben, Vordächer und einfache Körper für die Aufbauten. `freiraum.py` schneidet sie aus den Zimmern.
+  Nur von oben fest: Von unten kommt man immer hindurch, damit niemand in einem Dach eingesperrt ist.
+- **Laufen:** `spiel/spieler.gd` erlaubt auf Dächern 62 statt 48 Grad und gleiches Tempo bergauf und bergab (`floor_max_angle`, `floor_constant_speed`). Auf der Straße ändert sich nichts.
+- **Drinnen oder draußen:** `karte.drinnen()` schaut zusätzlich, ob das Nächste unter den Füßen ein Dach ist. Neben dem First steht man tiefer als er und trotzdem draußen.
+- **Leitern:** Wer vom Dach in einen Hof oder auf ein niedriges Dach zwischen hohen Wänden fällt und nicht mehr wegkäme, findet dort eine Leiter, 347 insgesamt (`skripte/leitern.gd`, im Spiel E). `bash werkzeuge/gruben.sh leitern` sucht alle solchen Höfe und stellt sie neu auf, nach jedem Kartenbau, der Häuser verändert.
+  `bash werkzeuge/gruben.sh` prüft, ob es überall hinausgeht, `tests/leitern.tscn` klettert jede hinauf. Winkel unter 2 m² am Stadtrand haben keine Leiter, dort hilft F.
+- **Prüfung:** `tests/daecher.tscn` lässt die Figur in jeder Kachel auf sichtbare Dächer fallen, laufen und springen. `tests/dachloecher.tscn` vergleicht jeden halben Meter sichtbares Dach mit der festen Fläche (ganze Stadt in etwa 15 Sekunden). Alles läuft bei `pruefen.sh lauf` mit.
 
 ## Wall, Rand und Umland
 

@@ -500,7 +500,7 @@ func _im_haus(h: Dictionary, p: Vector3) -> bool:
 	var q := _innen(h, p)
 	for u in h.umrisse:
 		if q.z > u.z0 - 0.5 and q.z < u.z1 and Geometry2D.is_point_in_polygon(Vector2(q.x, q.y), u.ring):
-			return true
+			return not Daecher.darunter(get_world_3d().direct_space_state, p)
 	return false
 
 

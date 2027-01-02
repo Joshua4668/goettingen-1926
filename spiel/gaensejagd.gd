@@ -230,7 +230,7 @@ func leiten(delta: float) -> void:
 			continue
 		if _drin(f.ort):
 			_ausserhalb.erase(n)
-			if f.zustand & Mitspieler.BODEN:
+			if f.zustand & (Mitspieler.BODEN | Mitspieler.AUF_DACH) == Mitspieler.BODEN:   # vom Dach fällt die Gans dorthin, wo sie alle erreichen
 				_boden[n] = f.ort
 			continue
 		_ausserhalb[n] = _ausserhalb.get(n, 0.0) + delta

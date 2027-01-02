@@ -49,7 +49,7 @@ func _grenze(r: Array) -> int:
 			quer = -quer
 		for j in int(a.distance_to(b) / 0.4) + 1:
 			var m := a.lerp(b, minf(1.0, j * 0.4 / a.distance_to(b)))
-			for h in [-8.0, 0.5, 6.0, 14.0, 25.0]:
+			for h in [-8.0, 0.5, 6.0, 14.0, 25.0, 38.0]:   # bis über die höchsten Dächer, auf denen man laufen kann
 				proben += 1
 				var innen := m - quer * 1.2
 				var aussen := m + quer * 1.2

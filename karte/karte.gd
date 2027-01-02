@@ -15,6 +15,7 @@ var innen: Node3D
 var scheiben: Scheiben
 var gross: Node3D
 var wiese: Node3D
+var leitern: Leitern
 var _orte := {}
 var _offene: Array[Vector3] = []
 
@@ -64,6 +65,9 @@ func _ready() -> void:
 	var brunnen := Node3D.new()
 	brunnen.set_script(load("res://karte/skripte/brunnen.gd"))
 	markt.add_child(brunnen)
+	leitern = Leitern.new()
+	leitern.stadt = stadt
+	add_child(leitern)
 	wiese = Node3D.new()
 	wiese.set_script(load("res://karte/skripte/wiese.gd"))
 	add_child(wiese)
@@ -164,6 +168,11 @@ static func ist_dabei(orte_: Array, ort: Vector3) -> bool:
 ## Aus welchem Fenster kann man hier springen? Siehe scheiben.gd, leer wenn aus keinem.
 func ausstieg(p: Vector3, blick: Vector3) -> Dictionary:
 	return scheiben.ausstieg(p, blick)
+
+
+## Leiter in Reichweite: [Fuß, Dachkante, Platz oben], leer wenn keine da ist. Siehe leitern.gd
+func leiter(p: Vector3) -> Array:
+	return leitern.bei(p)
 
 
 ## Zerbricht eine Fensterscheibe. Ohne ort fallen keine Splitter, dann ist sie einfach weg.

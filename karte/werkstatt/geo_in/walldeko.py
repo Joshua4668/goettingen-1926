@@ -37,7 +37,7 @@ def stelle(typ,p,w=0.,s=1.,c=None,hoch=None,z=None):
     """Bauteil auf den Boden stellen; w ist der Winkel der Längsachse in Grad, die Vorderseite liegt rechts davon"""
     a=math.radians(w); z=float(hz([p[0]],[p[1]])[0]) if z is None else z; ins(kach(p[0],p[1]),typ,(s*math.cos(a),s*math.sin(a),0),(-s*math.sin(a),s*math.cos(a),0),(0,0,s*(hoch or 1)),(p[0],p[1],z),np.ones(3) if c is None else c); WD[typ]+=1; return z
 def stamm_kol(p,r=.3,h=3.):
-    z=float(hz([p[0]],[p[1]])[0]); e=[np.array([p[0]+r*math.cos(q*1.2566),p[1]+r*math.sin(q*1.2566),0]) for q in range(5)]; KOL[kach(p[0],p[1])].append(np.concatenate([[a+UP*(z-.5),b+UP*(z-.5),b+UP*(z+h),a+UP*(z-.5),b+UP*(z+h),a+UP*(z+h)] for a,b in zip(e,e[1:]+e[:1])]))
+    z=float(hz([p[0]],[p[1]])[0]); e=[np.array([p[0]+r*math.cos(q*1.2566),p[1]+r*math.sin(q*1.2566),0]) for q in range(5)]; KOL[kach(p[0],p[1])].append(np.concatenate([[a+UP*(z-.5),b+UP*(z-.5),b+UP*(z+h),a+UP*(z-.5),b+UP*(z+h),a+UP*(z+h)] for a,b in zip(e,e[1:]+e[:1])])); stamm_deckel(p,r,z+h)
 def kasten_k(p,w,b,t,h):
     a=math.radians(w); d=np.array([math.cos(a),math.sin(a)]); n=np.array([-d[1],d[0]]); z=float(hz([p[0]],[p[1]])[0]); e=[np.array([*(np.asarray(p[:2])+d*x*b/2+n*y*t/2),0.]) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]
     KOL[kach(p[0],p[1])].append(np.concatenate([[a_+UP*(z-.3),b_+UP*(z-.3),b_+UP*(z+h),a_+UP*(z-.3),b_+UP*(z+h),a_+UP*(z+h)] for a_,b_ in zip(e,e[1:]+e[:1])]+[[e[0]+UP*(z+h),e[1]+UP*(z+h),e[2]+UP*(z+h),e[0]+UP*(z+h),e[2]+UP*(z+h),e[3]+UP*(z+h)]]))

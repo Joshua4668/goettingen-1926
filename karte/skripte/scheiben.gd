@@ -19,8 +19,8 @@ const BANK := 1.25
 const BANK_GROSS := 1.6
 ## Sekunden, bis die Splitter weg sind
 const SPLITTER := 6.0
-## Fenster, unter denen nur das Dach eines geschlossenen Nachbarhauses liegt. Dächer tragen nicht, man fiele hindurch. Hinausschauen und
-## hinausschießen geht, hinausspringen nicht. Mitte der Scheiben je Haus, erzeugt von werkzeuge/kein_sprung.sh
+## Fenster, aus denen man trotz fester Dächer in einem geschlossenen Nachbarhaus landen würde, zum Beispiel dicht unter dessen Traufe.
+## Hinausschauen und hinausschießen geht, hinausspringen nicht. Mitte der Scheiben je Haus, erzeugt von werkzeuge/kein_sprung.sh
 const KEIN_SPRUNG := "res://karte/innen/kein_sprung.json"
 const RAHMEN := {"scheibe": ["fensterrahmen", "steinrahmen", "kreuzrahmen"], "schauscheibe": ["auslagerahmen"], "rundscheibe": ["rundrahmen"]}
 ## Innenseite des Rahmens in Anteilen des Fensters, wie OEFF in karte/werkstatt/geo_in/innen.py
@@ -459,7 +459,7 @@ func _splittern(f: Dictionary, ort_: Vector3, richtung: Vector3) -> void:
 	mi.global_transform = lage
 	mi.custom_aabb = AABB(Vector3(-5, -16, -7), Vector3(10, 19, 14))
 	var von := lage.origin + lage.basis.z * hin * 0.8
-	var t := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(von, von + Vector3.DOWN * 20.0, 1))
+	var t := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(von, von + Vector3.DOWN * 20.0, Daecher.FEST))
 	mi.set_instance_shader_parameter("unten", (t.position.y if t else von.y - 14.0) - lage.origin.y + 0.012)
 	var uhr := func(z: float) -> void: mi.set_instance_shader_parameter("zeit", z)
 	uhr.call(0.001)
@@ -505,12 +505,12 @@ func _draussen(bank: Vector3, aus: Vector3) -> Vector3:
 	form.height = 1.2
 	var frage := PhysicsShapeQueryParameters3D.new()
 	frage.shape = form
-	frage.collision_mask = 1
+	frage.collision_mask = Daecher.FEST
 	for weit: float in [0.65, 0.85]:
 		var fuss := bank + aus * weit
 		frage.transform.origin = fuss + Vector3.UP * 0.65
 		if raum.intersect_shape(frage, 1).is_empty():
-			var t := raum.intersect_ray(PhysicsRayQueryParameters3D.create(fuss + Vector3.UP * 0.3, fuss + Vector3.DOWN * 25.0, 1))
+			var t := raum.intersect_ray(PhysicsRayQueryParameters3D.create(fuss + Vector3.UP * 0.3, fuss + Vector3.DOWN * 25.0, Daecher.FEST))
 			if t:
 				return fuss
 	return Vector3.INF

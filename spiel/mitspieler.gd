@@ -27,6 +27,8 @@ const ROLLT := 32
 const STEIGT_AUS := 64
 const HOCKT := 128
 const DRINNEN := 256
+const KLETTERT := 512
+const AUF_DACH := 1024
 
 ## Diese fünf gehen übers Netz
 var zeit := 0
@@ -177,8 +179,8 @@ func _ablesen() -> void:
 	ort = ich.global_position
 	blick = Vector2(ich.kopf.rotation.x, ich.kopf.rotation.y)
 	dreh = ich.figur.rotation.y
-	zustand = BODEN * int(ich.is_on_floor()) | RUECKWAERTS * int(ich.rueckwaerts) | ANSCHLAG * int(ich.anschlag) | ZIELT * int(ich.visier > 0.0) \
-		| FENSTER * int(ich.kunst == "fenster") | ROLLT * int(ich.kunst == "abrollen") | STEIGT_AUS * int(ich.kunst == "aussteigen") | HOCKT * int(ich.hockt) | DRINNEN * int(ich.drinnen)
+	zustand = BODEN * int(ich.is_on_floor() and ich.kunst != "klettern") | RUECKWAERTS * int(ich.rueckwaerts) | ANSCHLAG * int(ich.anschlag) | ZIELT * int(ich.visier > 0.0) \
+		| FENSTER * int(ich.kunst == "fenster") | ROLLT * int(ich.kunst == "abrollen") | STEIGT_AUS * int(ich.kunst == "aussteigen") | HOCKT * int(ich.hockt) | DRINNEN * int(ich.drinnen) | KLETTERT * int(ich.kunst == "klettern") | AUF_DACH * int(ich.auf_dach)
 	global_position = ort
 
 
@@ -224,12 +226,13 @@ func _process(delta: float) -> void:
 	var ziel := Vector3.ZERO if t > b.zeit + 50.0 else ((b.ort - a.ort) as Vector3) * 1000.0 / maxf(b.zeit - a.zeit, 1.0)
 	_tempo = _tempo.lerp(ziel, 1.0 - exp(-15.0 * delta))
 	var z: int = b.zustand
-	var am_boden := z & BODEN != 0
+	var klettert := z & KLETTERT != 0
+	var am_boden := z & BODEN != 0 or klettert
 	if am_boden and _in_der_luft and z & ROLLT == 0:
 		_koerper.landen(-_tempo.y)
 	_in_der_luft = not am_boden
 	var hockt := z & HOCKT != 0
-	var v := Vector2(_tempo.x, _tempo.z).length()
+	var v := _tempo.length() if klettert else Vector2(_tempo.x, _tempo.z).length()
 	_koerper.bewegen(v, am_boden, z & RUECKWAERTS != 0, delta, hockt)
 	# Der Name schwebt über dem Kopf und würde jeden hinter seiner Deckung verraten
 	_schild.visible = not hockt and not namenlos

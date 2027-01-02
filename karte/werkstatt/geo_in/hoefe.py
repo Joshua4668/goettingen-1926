@@ -83,5 +83,7 @@ def hoefe_bauen():
         HA_AKT[0]=HA_NR.setdefault(T['id'],len(HA_NR)+1)
         for w,s_,nr_ in abschnitte(T): HA_AKT[0]=nr_; wand(T,w,s_)
         HA_AKT[0]=HA_NR[T['id']]
+        IM_DACH[0]=True
         for w in T['roof']: dach(T,w,T['st'])
+        IM_DACH[0]=False
     print('Höfe: Bauteile dahinter entfernt',n)

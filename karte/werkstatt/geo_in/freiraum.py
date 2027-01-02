@@ -95,13 +95,14 @@ def _netze(F,ks):
                 if neu is None: continue
                 bleibt,stk,w=neu; RAUS[mat]+=w; L[i]=tuple(np.concatenate([np.asarray(A)[bleibt]]+[b@np.asarray(A)[3*j:3*j+3] for j,b in stk]) for A in(P,N,U,C))
             S[k][mat]=[q for q in L if len(q[0])]
-        for i,Q in enumerate(KOL.get(k,[])):
+        for KO,i,Q in [(D,i,Q) for D in(KOL,DKOL) for i,Q in enumerate(D.get(k,[]))]:   # DKOL: feste Dächer, siehe dachfest.py
             Q=np.asarray(Q,float).reshape(-1,3); p=F.lokal(Q)
             if p[:,0].max()<x0 or p[:,0].min()>x1 or p[:,1].max()<y0 or p[:,1].min()>y1 or p[:,2].max()<F.z0: continue
             neu=_schneiden_(F,p)
             if neu is None: continue
-            bleibt,stk,w=neu; RAUS['kollision']+=w; KOL[k][i]=np.concatenate([Q[bleibt]]+[b@Q[3*j:3*j+3] for j,b in stk])
-        if k in KOL: KOL[k]=[q for q in KOL[k] if len(q)]
+            bleibt,stk,w=neu; RAUS['kollision' if KO is KOL else 'Dachkollision']+=w; KO[k][i]=np.concatenate([Q[bleibt]]+[b@Q[3*j:3*j+3] for j,b in stk])
+        for KO in(KOL,DKOL):
+            if k in KO: KO[k]=[q for q in KO[k] if len(q)]
 def _schneiden_(F,p):
     D=p.reshape(-1,3,3); a,b=D.min(1),D.max(1); x0,y0,x1,y1=F.alles.bounds; c=np.flatnonzero((a[:,0]<x1)&(b[:,0]>x0)&(a[:,1]<y1)&(b[:,1]>y0)&(b[:,2]>F.z0)&(a[:,2]<F.z1)); bleibt=np.ones(len(p),bool); stk=[]; w=0.
     for j in c:
